@@ -1,0 +1,309 @@
+import React, { useMemo, useState } from 'react';
+import { ArrowRight, BookOpen, Check, Heart, Users } from 'lucide-react';
+import { OfficeReader } from '../components/OfficeReader';
+import { ColorSwatchDot } from '../components/LiturgicalMark';
+import { getOfficeSymbol, LiturgicalSymbolIcon } from '../components/LiturgicalSymbols';
+import { useAppState } from '../context/AppStateContext';
+import { DAILY_AND_WEEKLY_OFFICES } from '../data/officesDailyAndWeekly';
+import { SEASONAL_OFFICES } from '../data/officesSeasonal';
+import { Office, SeasonId } from '../data/types';
+import { SEASON_THEMES } from '../lib/liturgicalCalendar';
+
+type OfficeTab = 'diarios' | 'semana' | 'estacao' | 'favoritos';
+
+const SEASON_FILTERS: { id: SeasonId | 'all'; label: string }[] = [
+  { id: 'all', label: 'Todas as Estações' },
+  { id: 'advento', label: 'Advento' },
+  { id: 'natal', label: 'Natal' },
+  { id: 'epifania', label: 'Epifania' },
+  { id: 'quaresma', label: 'Quaresma' },
+  { id: 'pascoa', label: 'Tempo Pascoal' },
+  { id: 'comum', label: 'Tempo Comum' },
+];
+
+const WEEKDAY_GROUPS = [
+  { id: 'domingo', label: 'Domingo', theme: 'Igreja e Sacramentos' },
+  { id: 'segunda', label: 'Segunda-feira', theme: 'Criação e Providência' },
+  { id: 'terca', label: 'Terça-feira', theme: 'Queda e Arrependimento' },
+  { id: 'quarta', label: 'Quarta-feira', theme: 'Redenção e Cristo' },
+  { id: 'quinta', label: 'Quinta-feira', theme: 'Espírito Santo e Renovo' },
+  { id: 'sexta', label: 'Sexta-feira', theme: 'Serviço a Deus e ao Próximo' },
+  { id: 'sabado', label: 'Sábado', theme: 'Palavra e Oração' },
+];
+
+export const OficiosPage: React.FC = () => {
+  const {
+    activeOfficeId,
+    openOffice,
+    closeOffice,
+    favoriteOffices,
+    toggleFavoriteOffice,
+    isReadToday,
+    liturgicalToday,
+  } = useAppState();
+
+  const [tab, setTab] = useState<OfficeTab>('diarios');
+  const [seasonFilter, setSeasonFilter] = useState<SeasonId | 'all'>(liturgicalToday.season);
+
+  const allOffices: Office[] = useMemo(
+    () => [...DAILY_AND_WEEKLY_OFFICES, ...SEASONAL_OFFICES],
+    []
+  );
+
+  const activeOffice = useMemo(
+    () => allOffices.find((o) => o.id === activeOfficeId) || null,
+    [allOffices, activeOfficeId]
+  );
+
+  const dailyOffices = useMemo(
+    () => DAILY_AND_WEEKLY_OFFICES.filter((o) => o.group === 'diario'),
+    []
+  );
+
+  const familyOffices = useMemo(
+    () => DAILY_AND_WEEKLY_OFFICES.filter((o) => o.group === 'familia'),
+    []
+  );
+
+  const filteredSeasonal = useMemo(() => {
+    if (seasonFilter === 'all') return SEASONAL_OFFICES;
+    return SEASONAL_OFFICES.filter((o) => o.season === seasonFilter);
+  }, [seasonFilter]);
+
+  const myFavoriteOffices = useMemo(
+    () => allOffices.filter((o) => favoriteOffices.includes(o.id)),
+    [allOffices, favoriteOffices]
+  );
+
+  if (activeOffice) {
+    return <OfficeReader office={activeOffice} onBack={closeOffice} />;
+  }
+
+  const seasonTheme = SEASON_THEMES[liturgicalToday.colorId];
+
+  const renderOfficeCard = (office: Office) => {
+    const isFav = favoriteOffices.includes(office.id);
+    const readDone = isReadToday(office.id);
+    const isCurrentWeek = office.id === liturgicalToday.seasonalOfficeId;
+
+    return (
+      <div
+        key={office.id}
+        className={`rounded-2xl border ${
+          isCurrentWeek
+            ? `${seasonTheme.borderAccentClass} bg-white dark:bg-[#111A27]`
+            : 'border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27]'
+        } p-4 sm:p-5 flex flex-col justify-between gap-4 hover:border-stone-300 dark:hover:border-slate-700 transition-colors`}
+      >
+        <div>
+          <div className="flex items-start justify-between gap-2">
+            <div className="flex items-center gap-2 text-[11px] uppercase tracking-wider text-stone-500 dark:text-stone-400 font-bold">
+              <span className={seasonTheme.textAccentClass}>
+                <LiturgicalSymbolIcon
+                  symbol={getOfficeSymbol(office, liturgicalToday)}
+                  className="w-4 h-4 shrink-0"
+                />
+              </span>
+              <span>
+                {office.liturgicalColor
+                  ? `Cor: ${office.liturgicalColor}`
+                  : office.subtitle || 'Ofício Litúrgico'}
+                {isCurrentWeek && (
+                  <span className={`ml-2 font-bold ${seasonTheme.textAccentClass}`}>
+                    · Esta semana
+                  </span>
+                )}
+              </span>
+            </div>
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                toggleFavoriteOffice(office.id);
+              }}
+              aria-label={isFav ? 'Remover dos favoritos' : 'Favoritar ofício'}
+              className="min-h-[36px] min-w-[36px] -mr-2 -mt-2 flex items-center justify-center rounded-lg text-stone-400 hover:text-stone-700 dark:hover:text-stone-200"
+            >
+              <Heart className={`w-4 h-4 ${isFav ? 'fill-current text-amber-600 dark:text-amber-400' : ''}`} />
+            </button>
+          </div>
+
+          <h3 className="text-lg sm:text-xl font-bold text-stone-950 dark:text-stone-50 mt-1.5 leading-snug">
+            {office.title}
+          </h3>
+
+          <p className="text-xs text-stone-500 dark:text-stone-400 mt-1.5">
+            8 momentos litúrgicos
+            {readDone && (
+              <span className="inline-flex items-center gap-1 ml-2 text-emerald-700 dark:text-emerald-400 font-medium">
+                · <Check className="w-3 h-3" /> Lido hoje
+              </span>
+            )}
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2 pt-2 border-t border-stone-100 dark:border-slate-800/70">
+          <button
+            onClick={() => openOffice(office.id, false)}
+            className="flex-1 min-h-[44px] px-3.5 rounded-xl bg-[#F7F4EC] dark:bg-slate-900/70 hover:bg-[#EFEADF] dark:hover:bg-slate-800 text-xs sm:text-sm font-medium text-stone-900 dark:text-stone-100 flex items-center justify-between transition-colors"
+          >
+            <span>Abrir ofício</span>
+            <ArrowRight className="w-4 h-4" />
+          </button>
+          <button
+            onClick={() => openOffice(office.id, true)}
+            className="min-h-[44px] px-3.5 rounded-xl border border-stone-200 dark:border-slate-700 hover:border-stone-400 text-xs font-medium text-stone-700 dark:text-stone-300 whitespace-nowrap"
+          >
+            Iniciar leitura
+          </button>
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <div className="space-y-6 pb-8">
+      <header>
+        <div className="text-xs uppercase tracking-[0.14em] text-stone-500 dark:text-stone-400 font-bold">
+          Liturgia Devocional
+        </div>
+        <h1 className="font-serif text-2xl sm:text-3xl font-bold text-stone-950 dark:text-stone-50 mt-1">
+          Ofícios Litúrgicos
+        </h1>
+        <p className="text-sm text-stone-600 dark:text-stone-400 mt-1">
+          Ofícios estruturados para o ritmo diário, dias da semana, família e estações do ano cristão.
+        </p>
+      </header>
+
+      {/* Main Segmented Tabs */}
+      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 border-b border-stone-200/80 dark:border-slate-800/80">
+        {(
+          [
+            ['diarios', 'Diários & Família'],
+            ['semana', 'Dia da Semana'],
+            ['estacao', 'Estações Litúrgicas'],
+            ['favoritos', `Meus Ofícios (${favoriteOffices.length})`],
+          ] as [OfficeTab, string][]
+        ).map(([id, label]) => (
+          <button
+            key={id}
+            onClick={() => setTab(id)}
+            className={`min-h-[44px] px-4 rounded-t-xl text-sm font-medium whitespace-nowrap transition-colors border-b-2 ${
+              tab === id
+                ? `border-stone-900 dark:border-stone-100 text-stone-950 dark:text-stone-50`
+                : 'border-transparent text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200'
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {/* Tab 1: Diários & Família */}
+      {tab === 'diarios' && (
+        <div className="space-y-8">
+          <section>
+            <div className="flex items-center gap-2 mb-4">
+              <BookOpen className="w-4 h-4 text-stone-500" />
+              <h2 className="font-serif text-xl font-bold text-stone-900 dark:text-stone-100">
+                Ofícios Diários
+              </h2>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {dailyOffices.map(renderOfficeCard)}
+            </div>
+          </section>
+
+          <section>
+            <div className="flex items-center gap-2 mb-4">
+              <Users className="w-4 h-4 text-stone-500" />
+              <h2 className="font-serif text-xl font-bold text-stone-900 dark:text-stone-100">
+                Culto Familiar e Pequenos Grupos
+              </h2>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {familyOffices.map(renderOfficeCard)}
+            </div>
+          </section>
+        </div>
+      )}
+
+      {/* Tab 2: Dia da Semana */}
+      {tab === 'semana' && (
+        <div className="space-y-6">
+          {WEEKDAY_GROUPS.map((wg) => {
+            const items = DAILY_AND_WEEKLY_OFFICES.filter(
+              (o) => o.group === 'semana' && o.weekday === wg.id
+            );
+            const isToday = liturgicalToday.weekdayId === wg.id;
+            return (
+              <section key={wg.id} className="space-y-3">
+                <div className="flex items-baseline justify-between border-b border-stone-200/70 dark:border-slate-800/70 pb-2">
+                  <h2 className="font-serif text-lg sm:text-xl font-bold text-stone-900 dark:text-stone-100">
+                    {wg.label}
+                    {isToday && (
+                      <span className={`ml-2 text-xs font-sans font-bold uppercase tracking-wider ${seasonTheme.textAccentClass}`}>
+                        · Hoje
+                      </span>
+                    )}
+                  </h2>
+                  <span className="text-xs font-bold text-stone-500 dark:text-stone-400">{wg.theme}</span>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {items.map(renderOfficeCard)}
+                </div>
+              </section>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Tab 3: Estações Litúrgicas */}
+      {tab === 'estacao' && (
+        <div className="space-y-5">
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1">
+            {SEASON_FILTERS.map((sf) => (
+              <button
+                key={sf.id}
+                onClick={() => setSeasonFilter(sf.id)}
+                className={`min-h-[40px] px-3.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-colors flex items-center gap-2 ${
+                  seasonFilter === sf.id
+                    ? 'bg-stone-900 text-stone-50 dark:bg-stone-100 dark:text-stone-900'
+                    : 'border border-stone-200 dark:border-slate-800 bg-white dark:bg-slate-900/50 text-stone-600 dark:text-stone-400 hover:border-stone-400'
+                }`}
+              >
+                {sf.id === liturgicalToday.season && (
+                  <ColorSwatchDot colorId={liturgicalToday.colorId} size="sm" />
+                )}
+                <span>{sf.label}</span>
+              </button>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {filteredSeasonal.map(renderOfficeCard)}
+          </div>
+        </div>
+      )}
+
+      {/* Tab 4: Meus Ofícios */}
+      {tab === 'favoritos' && (
+        <div>
+          {myFavoriteOffices.length === 0 ? (
+            <div className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-8 text-center">
+              <p className="font-serif text-lg text-stone-800 dark:text-stone-200">
+                Nenhum ofício salvo ainda.
+              </p>
+              <p className="text-sm text-stone-500 dark:text-stone-400 mt-1">
+                Toque no ícone de coração em qualquer ofício para mantê-lo aqui para acesso rápido.
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {myFavoriteOffices.map(renderOfficeCard)}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+};

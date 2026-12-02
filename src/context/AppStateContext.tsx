@@ -1,0 +1,447 @@
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { LocalBibleDataset } from '../data/types';
+import { loadLocalBible } from '../lib/bibleRepository';
+import { formatIsoDate, getLiturgicalInfo, LiturgicalDayInfo, SEASON_THEMES } from '../lib/liturgicalCalendar';
+
+export type NavTab = 'hoje' | 'oficios' | 'oracoes' | 'salmos' | 'mais';
+export type ThemePreference = 'light' | 'dark' | 'auto';
+export type FontSizeOption = 'sm' | 'md' | 'lg' | 'xl';
+
+export type MaisSection =
+  | 'menu'
+  | 'credos'
+  | 'liturgias'
+  | 'lecionario'
+  | 'calendario'
+  | 'entendendo-calendario'
+  | 'culto-familiar'
+  | 'guias'
+  | 'favoritos'
+  | 'sobre'
+  | 'configuracoes';
+
+interface PersistedState {
+  theme: ThemePreference;
+  fontSize: FontSizeOption;
+  favoritePrayers: string[];
+  favoriteOffices: string[];
+  favoritePsalms: number[];
+  readByDate: Record<string, string[]>;
+  reminderEnabled: boolean;
+  reminderTime: string;
+  customPsalmCollects: Record<number, string>;
+}
+
+const DEFAULT_PERSISTED: PersistedState = {
+  theme: 'auto',
+  fontSize: 'md',
+  favoritePrayers: [],
+  favoriteOffices: [],
+  favoritePsalms: [],
+  readByDate: {},
+  reminderEnabled: false,
+  reminderTime: '07:00',
+  customPsalmCollects: {},
+};
+
+const STORAGE_KEY = 'oficio_diario_reformado_v1';
+
+interface AppContextValue {
+  activeTab: NavTab;
+  setActiveTab: (tab: NavTab) => void;
+  maisSection: MaisSection;
+  setMaisSection: (sec: MaisSection) => void;
+  activeOfficeId: string | null;
+  openOffice: (id: string, reading?: boolean) => void;
+  closeOffice: () => void;
+  readingMode: boolean;
+  setReadingMode: (v: boolean) => void;
+  selectedPsalm: number | null;
+  setSelectedPsalm: (p: number | null) => void;
+  selectedPrayerId: string | null;
+  setSelectedPrayerId: (id: string | null) => void;
+  searchOpen: boolean;
+  setSearchOpen: (v: boolean) => void;
+  liturgicalToday: LiturgicalDayInfo;
+  theme: ThemePreference;
+  isDarkActive: boolean;
+  setTheme: (t: ThemePreference) => void;
+  fontSize: FontSizeOption;
+  setFontSize: (s: FontSizeOption) => void;
+  favoritePrayers: string[];
+  favoriteOffices: string[];
+  favoritePsalms: number[];
+  toggleFavoritePrayer: (id: string) => void;
+  toggleFavoriteOffice: (id: string) => void;
+  toggleFavoritePsalm: (psalm: number) => void;
+  isReadToday: (itemId: string) => boolean;
+  toggleReadToday: (itemId: string) => void;
+  todayReadItems: string[];
+  reminderEnabled: boolean;
+  reminderTime: string;
+  setReminder: (enabled: boolean, time: string) => void;
+  toast: string | null;
+  showToast: (msg: string) => void;
+  copyText: (text: string, label?: string) => Promise<void>;
+  shareText: (title: string, text: string) => Promise<void>;
+  bibleDataset: LocalBibleDataset | null;
+  bibleLoading: boolean;
+  bibleError: string | null;
+  activeBibleReference: string | null;
+  openBibleReference: (referenceText: string) => void;
+  closeBibleReference: () => void;
+  customPsalmCollects: Record<number, string>;
+  setCustomPsalmCollect: (psalm: number, collectText: string) => void;
+}
+
+const AppStateContext = createContext<AppContextValue | null>(null);
+
+export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [persisted, setPersisted] = useState<PersistedState>(() => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        return { ...DEFAULT_PERSISTED, ...JSON.parse(raw) };
+      }
+    } catch {
+      // ignore storage errors
+    }
+    return DEFAULT_PERSISTED;
+  });
+
+  const [activeTab, setActiveTabState] = useState<NavTab>('hoje');
+  const [maisSection, setMaisSection] = useState<MaisSection>('menu');
+  const [activeOfficeId, setActiveOfficeId] = useState<string | null>(null);
+  const [readingMode, setReadingMode] = useState(false);
+  const [selectedPsalm, setSelectedPsalm] = useState<number | null>(null);
+  const [selectedPrayerId, setSelectedPrayerId] = useState<string | null>(null);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
+  const [bibleDataset, setBibleDataset] = useState<LocalBibleDataset | null>(null);
+  const [bibleLoading, setBibleLoading] = useState<boolean>(true);
+  const [bibleError, setBibleError] = useState<string | null>(null);
+  const [activeBibleReference, setActiveBibleReference] = useState<string | null>(null);
+  const [systemPrefersDark, setSystemPrefersDark] = useState<boolean>(() => {
+    if (typeof window !== 'undefined' && window.matchMedia) {
+      return window.matchMedia('(prefers-color-scheme: dark)').matches;
+    }
+    return false;
+  });
+
+  const liturgicalToday = useMemo(() => getLiturgicalInfo(new Date()), []);
+
+  // Preload local ARA Bible dataset once
+  useEffect(() => {
+    let active = true;
+    setBibleLoading(true);
+    loadLocalBible()
+      .then((data) => {
+        if (!active) return;
+        setBibleDataset(data);
+        setBibleError(null);
+      })
+      .catch((err) => {
+        if (!active) return;
+        setBibleError(err instanceof Error ? err.message : 'Erro ao carregar a Bíblia local.');
+      })
+      .finally(() => {
+        if (active) setBibleLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Persist changes
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(persisted));
+    } catch {
+      // ignore
+    }
+  }, [persisted]);
+
+  // Listen to OS dark mode changes when theme === 'auto'
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const handler = (e: MediaQueryListEvent) => setSystemPrefersDark(e.matches);
+    mq.addEventListener('change', handler);
+    return () => mq.removeEventListener('change', handler);
+  }, []);
+
+  const isDarkActive = useMemo(() => {
+    if (persisted.theme === 'dark') return true;
+    if (persisted.theme === 'light') return false;
+    return systemPrefersDark;
+  }, [persisted.theme, systemPrefersDark]);
+
+  // Apply .dark class and seasonal CSS tokens
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.toggle('dark', isDarkActive);
+    const themeTokens = SEASON_THEMES[liturgicalToday.colorId];
+    root.style.setProperty('--season-primary', isDarkActive ? themeTokens.darkPrimaryHex : themeTokens.primaryHex);
+  }, [isDarkActive, liturgicalToday.colorId]);
+
+  const showToast = useCallback((msg: string) => {
+    setToast(msg);
+  }, []);
+
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(null), 2600);
+    return () => clearTimeout(t);
+  }, [toast]);
+
+  // Optional daily prayer reminder check (non-intrusive check every 30s if enabled)
+  useEffect(() => {
+    if (!persisted.reminderEnabled) return;
+    const check = () => {
+      const now = new Date();
+      const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      const sentKey = `odr_rem_${formatIsoDate(now)}`;
+      if (hhmm === persisted.reminderTime && !sessionStorage.getItem(sentKey)) {
+        sessionStorage.setItem(sentKey, '1');
+        if ('Notification' in window && Notification.permission === 'granted') {
+          new Notification('Ofício Diário Reformado', {
+            body: `Hora do seu ofício de oração — ${liturgicalToday.weekTitle}`,
+          });
+        } else {
+          showToast('Lembrete diário: reserve um momento para o seu Ofício.');
+        }
+      }
+    };
+    const interval = setInterval(check, 30000);
+    return () => clearInterval(interval);
+  }, [persisted.reminderEnabled, persisted.reminderTime, liturgicalToday.weekTitle, showToast]);
+
+  const setActiveTab = useCallback((tab: NavTab) => {
+    setActiveTabState(tab);
+    setReadingMode(false);
+    if (tab !== 'oficios') {
+      setActiveOfficeId(null);
+    }
+    if (tab === 'mais') {
+      setMaisSection('menu');
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const openOffice = useCallback((id: string, reading = false) => {
+    setActiveOfficeId(id);
+    setActiveTabState('oficios');
+    setReadingMode(reading);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const closeOffice = useCallback(() => {
+    setActiveOfficeId(null);
+    setReadingMode(false);
+  }, []);
+
+  const openBibleReference = useCallback((referenceText: string) => {
+    setActiveBibleReference(referenceText.trim());
+  }, []);
+
+  const closeBibleReference = useCallback(() => {
+    setActiveBibleReference(null);
+  }, []);
+
+  const setCustomPsalmCollect = useCallback(
+    (psalm: number, collectText: string) => {
+      const trimmed = collectText.trim();
+      setPersisted((prev) => {
+        const next = { ...(prev.customPsalmCollects || {}) };
+        if (trimmed) {
+          next[psalm] = trimmed;
+        } else {
+          delete next[psalm];
+        }
+        return {
+          ...prev,
+          customPsalmCollects: next,
+        };
+      });
+      showToast(trimmed ? `Coleta do Salmo ${psalm} salva` : `Coleta do Salmo ${psalm} restaurada`);
+    },
+    [showToast]
+  );
+
+  const toggleFavoritePrayer = useCallback(
+    (id: string) => {
+      setPersisted((prev) => {
+        const exists = prev.favoritePrayers.includes(id);
+        showToast(exists ? 'Removida dos favoritos' : 'Oração adicionada aos favoritos');
+        return {
+          ...prev,
+          favoritePrayers: exists
+            ? prev.favoritePrayers.filter((x) => x !== id)
+            : [...prev.favoritePrayers, id],
+        };
+      });
+    },
+    [showToast]
+  );
+
+  const toggleFavoriteOffice = useCallback(
+    (id: string) => {
+      setPersisted((prev) => {
+        const exists = prev.favoriteOffices.includes(id);
+        showToast(exists ? 'Ofício removido dos favoritos' : 'Ofício salvo em Meus Ofícios');
+        return {
+          ...prev,
+          favoriteOffices: exists
+            ? prev.favoriteOffices.filter((x) => x !== id)
+            : [...prev.favoriteOffices, id],
+        };
+      });
+    },
+    [showToast]
+  );
+
+  const toggleFavoritePsalm = useCallback(
+    (psalm: number) => {
+      setPersisted((prev) => {
+        const exists = prev.favoritePsalms.includes(psalm);
+        showToast(exists ? 'Salmo removido dos favoritos' : `Salmo ${psalm} salvo nos favoritos`);
+        return {
+          ...prev,
+          favoritePsalms: exists
+            ? prev.favoritePsalms.filter((x) => x !== psalm)
+            : [...prev.favoritePsalms, psalm],
+        };
+      });
+    },
+    [showToast]
+  );
+
+  const todayKey = liturgicalToday.isoDate;
+  const todayReadItems = persisted.readByDate[todayKey] || [];
+
+  const isReadToday = useCallback(
+    (itemId: string) => todayReadItems.includes(itemId),
+    [todayReadItems]
+  );
+
+  const toggleReadToday = useCallback(
+    (itemId: string) => {
+      setPersisted((prev) => {
+        const cur = prev.readByDate[todayKey] || [];
+        const exists = cur.includes(itemId);
+        showToast(exists ? 'Marcação de leitura removida' : 'Marcado como lido hoje');
+        return {
+          ...prev,
+          readByDate: {
+            ...prev.readByDate,
+            [todayKey]: exists ? cur.filter((x) => x !== itemId) : [...cur, itemId],
+          },
+        };
+      });
+    },
+    [todayKey, showToast]
+  );
+
+  const setTheme = useCallback((theme: ThemePreference) => {
+    setPersisted((prev) => ({ ...prev, theme }));
+  }, []);
+
+  const setFontSize = useCallback((fontSize: FontSizeOption) => {
+    setPersisted((prev) => ({ ...prev, fontSize }));
+  }, []);
+
+  const setReminder = useCallback(
+    (reminderEnabled: boolean, reminderTime: string) => {
+      if (reminderEnabled && 'Notification' in window && Notification.permission === 'default') {
+        Notification.requestPermission().catch(() => {});
+      }
+      setPersisted((prev) => ({ ...prev, reminderEnabled, reminderTime }));
+      showToast(reminderEnabled ? `Lembrete diário definido para ${reminderTime}` : 'Lembrete diário desativado');
+    },
+    [showToast]
+  );
+
+  const copyText = useCallback(
+    async (text: string, label = 'Texto copiado para a área de transferência') => {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(label);
+      } catch {
+        showToast('Não foi possível copiar automaticamente');
+      }
+    },
+    [showToast]
+  );
+
+  const shareText = useCallback(
+    async (title: string, text: string) => {
+      const formatted = `${title}\n\n${text}\n\n— Ofício Diário Reformado`;
+      if (navigator.share) {
+        try {
+          await navigator.share({ title, text: formatted });
+          return;
+        } catch {
+          // user cancelled or unsupported in iframe -> fallback to clipboard
+        }
+      }
+      await copyText(formatted, 'Texto formatado copiado para compartilhar');
+    },
+    [copyText]
+  );
+
+  const value: AppContextValue = {
+    activeTab,
+    setActiveTab,
+    maisSection,
+    setMaisSection,
+    activeOfficeId,
+    openOffice,
+    closeOffice,
+    readingMode,
+    setReadingMode,
+    selectedPsalm,
+    setSelectedPsalm,
+    selectedPrayerId,
+    setSelectedPrayerId,
+    searchOpen,
+    setSearchOpen,
+    liturgicalToday,
+    theme: persisted.theme,
+    isDarkActive,
+    setTheme,
+    fontSize: persisted.fontSize,
+    setFontSize,
+    favoritePrayers: persisted.favoritePrayers,
+    favoriteOffices: persisted.favoriteOffices,
+    favoritePsalms: persisted.favoritePsalms,
+    toggleFavoritePrayer,
+    toggleFavoriteOffice,
+    toggleFavoritePsalm,
+    isReadToday,
+    toggleReadToday,
+    todayReadItems,
+    reminderEnabled: persisted.reminderEnabled,
+    reminderTime: persisted.reminderTime,
+    setReminder,
+    toast,
+    showToast,
+    copyText,
+    shareText,
+    bibleDataset,
+    bibleLoading,
+    bibleError,
+    activeBibleReference,
+    openBibleReference,
+    closeBibleReference,
+    customPsalmCollects: persisted.customPsalmCollects || {},
+    setCustomPsalmCollect,
+  };
+
+  return <AppStateContext.Provider value={value}>{children}</AppStateContext.Provider>;
+};
+
+export function useAppState(): AppContextValue {
+  const ctx = useContext(AppStateContext);
+  if (!ctx) throw new Error('useAppState must be used within AppStateProvider');
+  return ctx;
+}

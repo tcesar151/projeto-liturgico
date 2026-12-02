@@ -1,0 +1,8 @@
+{
+  "name": "Ofício Diário Reformado",
+  "description": "Aplicativo de devoção cristã reformada com ofícios litúrgicos, orações, salmos, credos, modelos de liturgia e lecionário.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

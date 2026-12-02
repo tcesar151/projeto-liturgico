@@ -1,0 +1,907 @@
+import React, { useMemo, useState } from 'react';
+import {
+  ArrowLeft,
+  Bell,
+  BookMarked,
+  BookOpenText,
+  Calendar,
+  ChevronRight,
+  Compass,
+  Copy,
+  ExternalLink,
+  FileText,
+  Heart,
+  Home,
+  Info,
+  Moon,
+  ScrollText,
+  Settings,
+  Share2,
+  Sun,
+  Users,
+} from 'lucide-react';
+import { LiturgicalCalendarView } from '../components/LiturgicalCalendarView';
+import { LiturgicalGuideView } from '../components/LiturgicalGuideView';
+import { LiturgicalText } from '../components/LiturgicalMark';
+import { LiturgicalSymbolIcon } from '../components/LiturgicalSymbols';
+import { FontSizeOption, MaisSection, ThemePreference, useAppState } from '../context/AppStateContext';
+import { CONFESSIONAL_DOCUMENT_GROUPS } from '../lib/confessionalLinks';
+import { CREEDS } from '../data/creeds';
+import { DEVOTIONAL_GUIDES } from '../data/devotionalGuides';
+import { LECTIONARY_ENTRIES } from '../data/lectionary';
+import { LITURGY_MODELS } from '../data/liturgies';
+import { DAILY_AND_WEEKLY_OFFICES } from '../data/officesDailyAndWeekly';
+import { SEASONAL_OFFICES } from '../data/officesSeasonal';
+import { PRAYERS, SICK_PRAYERS } from '../data/prayers';
+import { PSALM_COLLECTS } from '../data/psalms';
+import { SeasonId } from '../data/types';
+
+export const MaisPage: React.FC = () => {
+  const {
+    maisSection,
+    setMaisSection,
+    fontSize,
+    setFontSize,
+    theme,
+    setTheme,
+    reminderEnabled,
+    reminderTime,
+    setReminder,
+    copyText,
+    shareText,
+    favoriteOffices,
+    favoritePrayers,
+    favoritePsalms,
+    openOffice,
+    setActiveTab,
+    setSelectedPrayerId,
+    setSelectedPsalm,
+    todayReadItems,
+    liturgicalToday,
+  } = useAppState();
+
+  const [creedCat, setCreedCat] = useState<string>('all');
+  const [selectedCreedId, setSelectedCreedId] = useState<string | null>(null);
+  const [liturgyCat, setLiturgyCat] = useState<string>('all');
+  const [selectedLiturgyId, setSelectedLiturgyId] = useState<string | null>(null);
+  const [lectSeason, setLectSeason] = useState<SeasonId | 'all'>(liturgicalToday.season);
+  const [selectedLectId, setSelectedLectId] = useState<string | null>(liturgicalToday.lectionaryId);
+  const [selectedGuideId, setSelectedGuideId] = useState<string | null>(null);
+  const [reminderTimeDraft, setReminderTimeDraft] = useState(reminderTime);
+
+  const allOffices = useMemo(() => [...DAILY_AND_WEEKLY_OFFICES, ...SEASONAL_OFFICES], []);
+  const allPrayers = useMemo(() => [...PRAYERS, ...SICK_PRAYERS], []);
+
+  const renderBackHeader = (title: string, subtitle?: string) => (
+    <div className="space-y-2 pb-4 border-b border-stone-200/80 dark:border-slate-800/80">
+      <button
+        onClick={() => {
+          setSelectedCreedId(null);
+          setSelectedLiturgyId(null);
+          setSelectedGuideId(null);
+          setMaisSection('menu');
+        }}
+        className="min-h-[44px] px-3 -ml-3 rounded-xl flex items-center gap-2 text-sm font-medium text-stone-700 dark:text-stone-300 hover:bg-stone-200/50 dark:hover:bg-slate-800/60"
+      >
+        <ArrowLeft className="w-4 h-4" />
+        <span>Voltar ao menu Mais</span>
+      </button>
+      <h1 className="font-serif text-2xl sm:text-3xl font-bold text-stone-950 dark:text-stone-50">
+        {title}
+      </h1>
+      {subtitle && <p className="text-sm font-bold text-stone-600 dark:text-stone-400">{subtitle}</p>}
+    </div>
+  );
+
+  // --- HUB MENU ---
+  if (maisSection === 'menu') {
+    const items: {
+      id: MaisSection;
+      title: string;
+      desc: string;
+      icon: React.FC<{ className?: string }>;
+    }[] = [
+      {
+        id: 'credos',
+        title: 'Afirmações de Fé & Credos',
+        desc: 'Apostólico, Niceno, Atanásio, Calcedônia, Confissões e afirmações sazonais',
+        icon: ScrollText,
+      },
+      {
+        id: 'liturgias',
+        title: 'Modelos de Liturgia',
+        desc: 'Culto Solene, EBD, Batismo, Santa Ceia, Matrimônio, Ordenação e pastoral',
+        icon: FileText,
+      },
+      {
+        id: 'lecionario',
+        title: 'Lecionário Reformado Completo',
+        desc: 'Leituras dominicais (Anos A/B/C), diárias (Anos 1/2), catecismos e coletas',
+        icon: Compass,
+      },
+      {
+        id: 'calendario',
+        title: 'Calendário Litúrgico Interativo',
+        desc: 'Cores, estações e leituras para qualquer data (tabela 2026–2050)',
+        icon: Calendar,
+      },
+      {
+        id: 'entendendo-calendario',
+        title: 'Entendendo o Calendário Litúrgico',
+        desc: 'O Ciclo da Fé, o significado das cores litúrgicas e como santificar o tempo',
+        icon: BookOpenText,
+      },
+      {
+        id: 'culto-familiar',
+        title: 'Culto Familiar & Prática Devocional',
+        desc: 'Instruções de 1647, ofício familiar, prática devocional e leituras temáticas',
+        icon: Users,
+      },
+      {
+        id: 'favoritos',
+        title: 'Favoritos & Leitura de Hoje',
+        desc: `${favoriteOffices.length} ofícios, ${favoritePrayers.length} orações e ${favoritePsalms.length} salmos salvos`,
+        icon: Heart,
+      },
+      {
+        id: 'configuracoes',
+        title: 'Configurações',
+        desc: 'Tamanho da fonte, modo claro/escuro automático e lembrete diário',
+        icon: Settings,
+      },
+      {
+        id: 'sobre',
+        title: 'Sobre o Material',
+        desc: 'Apresentação e propósito do livro Ofício Diário Reformado',
+        icon: Info,
+      },
+    ];
+
+    return (
+      <div className="space-y-6 pb-8">
+        <header>
+          <div className="text-xs uppercase tracking-[0.14em] text-stone-500 dark:text-stone-400 font-bold">
+            Recursos e Acervo Completo
+          </div>
+          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-stone-950 dark:text-stone-50 mt-1">
+            Mais Recursos
+          </h1>
+          <p className="text-sm text-stone-600 dark:text-stone-400 mt-1">
+            Credos históricos, modelos litúrgicos, lecionário reformado, calendário e preferências.
+          </p>
+        </header>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          {items.map((it) => {
+            const Icon = it.icon;
+            return (
+              <button
+                key={it.id}
+                onClick={() => setMaisSection(it.id)}
+                className="min-h-[82px] p-4 sm:p-5 rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] hover:border-stone-400 dark:hover:border-slate-600 text-left flex items-center justify-between gap-4 transition-colors"
+              >
+                <div className="flex items-start gap-3.5 min-w-0">
+                  <div className="p-2.5 rounded-xl bg-[#F7F4EC] dark:bg-slate-900 text-stone-700 dark:text-stone-300 shrink-0">
+                    <Icon className="w-5 h-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <h2 className="font-serif text-base sm:text-lg font-bold text-stone-950 dark:text-stone-50">
+                      {it.title}
+                    </h2>
+                    <p className="text-xs sm:text-sm text-stone-500 dark:text-stone-400 mt-0.5 line-clamp-2">
+                      {it.desc}
+                    </p>
+                  </div>
+                </div>
+                <ChevronRight className="w-4 h-4 text-stone-400 shrink-0" />
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+
+  // --- CREDOS ---
+  if (maisSection === 'credos') {
+    const activeCreed = selectedCreedId ? CREEDS.find((c) => c.id === selectedCreedId) : null;
+    if (activeCreed) {
+      return (
+        <div className="space-y-6 pb-8 max-w-2xl">
+          <button
+            onClick={() => setSelectedCreedId(null)}
+            className="min-h-[44px] px-3 -ml-3 rounded-xl flex items-center gap-2 text-sm font-medium text-stone-700 dark:text-stone-300 hover:bg-stone-200/50 dark:hover:bg-slate-800/60"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span>Voltar aos Credos</span>
+          </button>
+
+          <header className="pb-4 border-b border-stone-200/80 dark:border-slate-800/80">
+            <h1 className="font-serif text-2xl sm:text-3xl font-bold text-stone-950 dark:text-stone-50">
+              {activeCreed.title}
+            </h1>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <button
+                onClick={() => copyText(`${activeCreed.title}\n\n${activeCreed.content}`, 'Credo copiado')}
+                className="min-h-[42px] px-3.5 rounded-xl border border-stone-200 dark:border-slate-700 text-xs font-medium flex items-center gap-1.5"
+              >
+                <Copy className="w-3.5 h-3.5" />
+                <span>Copiar</span>
+              </button>
+              <button
+                onClick={() => shareText(activeCreed.title, activeCreed.content)}
+                className="min-h-[42px] px-3.5 rounded-xl border border-stone-200 dark:border-slate-700 text-xs font-medium flex items-center gap-1.5"
+              >
+                <Share2 className="w-3.5 h-3.5" />
+                <span>Compartilhar</span>
+              </button>
+            </div>
+          </header>
+
+          <LiturgicalText content={activeCreed.content} fontSize={fontSize} serifProse />
+        </div>
+      );
+    }
+
+    const filteredCreeds = creedCat === 'all' ? CREEDS : CREEDS.filter((c) => c.category === creedCat);
+
+    return (
+      <div className="space-y-6 pb-8">
+        {renderBackHeader('Afirmações de Fé & Credos', 'Símbolos ecumênicos, reformados, afirmações sazonais e textos fundamentais.')}
+
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          {[
+            ['all', 'Todos'],
+            ['ecumenico', 'Credos Ecumênicos'],
+            ['reformado', 'Reformados'],
+            ['sazonal', 'Afirmações Sazonais'],
+            ['fundamental', 'Mandamentos & Pai Nosso'],
+          ].map(([k, lbl]) => (
+            <button
+              key={k}
+              onClick={() => setCreedCat(k)}
+              className={`min-h-[40px] px-3.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap ${
+                creedCat === k
+                  ? 'bg-stone-900 text-stone-50 dark:bg-stone-100 dark:text-stone-900'
+                  : 'border border-stone-200 dark:border-slate-800 bg-white dark:bg-[#111A27] text-stone-600 dark:text-stone-400'
+              }`}
+            >
+              {lbl}
+            </button>
+          ))}
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          {filteredCreeds.map((c) => (
+            <button
+              key={c.id}
+              onClick={() => setSelectedCreedId(c.id)}
+              className="p-5 rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] hover:border-stone-400 text-left space-y-2 transition-colors"
+            >
+              <h3 className="text-lg font-bold text-stone-950 dark:text-stone-50">
+                {c.title}
+              </h3>
+              <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400 line-clamp-2">
+                {c.content}
+              </p>
+            </button>
+          ))}
+        </div>
+
+        {/* External Confessional Documents in Portuguese */}
+        <section className="pt-4 border-t border-stone-200/80 dark:border-slate-800/80 space-y-4">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2 text-xs uppercase tracking-[0.14em] text-stone-500 dark:text-stone-400 font-bold">
+              <LiturgicalSymbolIcon symbol="cruz-celta" className="w-4 h-4 shrink-0" />
+              <span>Biblioteca Confessional Reformada</span>
+            </div>
+            <h2 className="text-xl sm:text-2xl font-bold text-stone-950 dark:text-stone-50">
+              Documentos Confessionais Históricos (Texto Completo)
+            </h2>
+            <p className="text-sm text-stone-600 dark:text-stone-400">
+              Links externos confiáveis para leitura integral dos principais símbolos de fé e catecismos da Reforma em português.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {CONFESSIONAL_DOCUMENT_GROUPS.map((group) => (
+              <div
+                key={group.id}
+                className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-5 space-y-3"
+              >
+                <div>
+                  <h3 className="text-lg font-bold text-stone-950 dark:text-stone-50">
+                    {group.title}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400 mt-1 leading-relaxed">
+                    {group.description}
+                  </p>
+                </div>
+
+                <div className="space-y-2 pt-2 border-t border-stone-100 dark:border-slate-800/70">
+                  {group.links.map((lnk) => (
+                    <a
+                      key={lnk.url}
+                      href={lnk.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[#F7F4EC] dark:bg-slate-900/70 hover:bg-[#EFEADF] dark:hover:bg-slate-800 flex items-center justify-between gap-3 transition-colors group"
+                    >
+                      <div className="min-w-0">
+                        <span className="block text-sm font-bold text-stone-900 dark:text-stone-100 group-hover:text-amber-800 dark:group-hover:text-amber-300 transition-colors">
+                          {lnk.title}
+                        </span>
+                        <span className="block text-xs text-stone-500 dark:text-stone-400 truncate">
+                          {lnk.subtitle}
+                        </span>
+                      </div>
+                      <ExternalLink className="w-4 h-4 text-stone-400 group-hover:text-stone-800 dark:group-hover:text-stone-100 shrink-0" />
+                    </a>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      </div>
+    );
+  }
+
+  // --- LITURGIAS ---
+  if (maisSection === 'liturgias') {
+    const activeLit = selectedLiturgyId ? LITURGY_MODELS.find((l) => l.id === selectedLiturgyId) : null;
+    if (activeLit) {
+      return (
+        <div className="space-y-6 pb-8 max-w-2xl">
+          <button
+            onClick={() => setSelectedLiturgyId(null)}
+            className="min-h-[44px] px-3 -ml-3 rounded-xl flex items-center gap-2 text-sm font-medium text-stone-700 dark:text-stone-300 hover:bg-stone-200/50 dark:hover:bg-slate-800/60"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span>Voltar aos Modelos de Liturgia</span>
+          </button>
+
+          <header className="pb-4 border-b border-stone-200/80 dark:border-slate-800/80">
+            <h1 className="font-serif text-2xl sm:text-3xl font-bold text-stone-950 dark:text-stone-50">
+              {activeLit.title}
+            </h1>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <button
+                onClick={() => copyText(`${activeLit.title}\n\n${activeLit.content}`, 'Liturgia copiada')}
+                className="min-h-[42px] px-3.5 rounded-xl border border-stone-200 dark:border-slate-700 text-xs font-medium flex items-center gap-1.5"
+              >
+                <Copy className="w-3.5 h-3.5" />
+                <span>Copiar</span>
+              </button>
+              <button
+                onClick={() => shareText(activeLit.title, activeLit.content)}
+                className="min-h-[42px] px-3.5 rounded-xl border border-stone-200 dark:border-slate-700 text-xs font-medium flex items-center gap-1.5"
+              >
+                <Share2 className="w-3.5 h-3.5" />
+                <span>Compartilhar</span>
+              </button>
+            </div>
+          </header>
+
+          <LiturgicalText content={activeLit.content} fontSize={fontSize} serifProse />
+        </div>
+      );
+    }
+
+    const filteredLits =
+      liturgyCat === 'all'
+        ? LITURGY_MODELS
+        : LITURGY_MODELS.filter((l) => l.category === liturgyCat);
+
+    return (
+      <div className="space-y-6 pb-8">
+        {renderBackHeader('Modelos de Liturgia', 'Ordens de culto solene, sacramentos, ordenações, atos pastorais e celebrações.')}
+
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          {[
+            ['all', `Todos (${LITURGY_MODELS.length})`],
+            ['culto', 'Culto Solene & EBD'],
+            ['sacramentos', 'Batismo, Profissão & Ceia'],
+            ['ordenacao', 'Ordenações & Instalação'],
+            ['ocasioes', 'Matrimônio & Ocasiões'],
+            ['pastoral', 'Cuidado Pastoral & Fúnebre'],
+            ['orientacoes', 'Orientações & Referências'],
+          ].map(([k, lbl]) => (
+            <button
+              key={k}
+              onClick={() => setLiturgyCat(k)}
+              className={`min-h-[40px] px-3.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap ${
+                liturgyCat === k
+                  ? 'bg-stone-900 text-stone-50 dark:bg-stone-100 dark:text-stone-900'
+                  : 'border border-stone-200 dark:border-slate-800 bg-white dark:bg-[#111A27] text-stone-600 dark:text-stone-400'
+              }`}
+            >
+              {lbl}
+            </button>
+          ))}
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          {filteredLits.map((lit) => (
+            <button
+              key={lit.id}
+              onClick={() => setSelectedLiturgyId(lit.id)}
+              className="p-5 rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] hover:border-stone-400 text-left flex items-center justify-between gap-3 transition-colors"
+            >
+              <div className="min-w-0">
+                <h3 className="font-serif text-base sm:text-lg font-bold text-stone-950 dark:text-stone-50">
+                  {lit.title}
+                </h3>
+                <p className="text-xs text-stone-500 dark:text-stone-400 mt-1 line-clamp-2">
+                  {lit.content}
+                </p>
+              </div>
+              <ChevronRight className="w-4 h-4 text-stone-400 shrink-0" />
+            </button>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  // --- LECIONÁRIO ---
+  if (maisSection === 'lecionario') {
+    const activeLect = selectedLectId
+      ? LECTIONARY_ENTRIES.find((l) => l.id === selectedLectId)
+      : null;
+
+    const filteredLect =
+      lectSeason === 'all'
+        ? LECTIONARY_ENTRIES
+        : LECTIONARY_ENTRIES.filter((l) => l.season === lectSeason);
+
+    return (
+      <div className="space-y-6 pb-8">
+        {renderBackHeader('Lecionário Reformado Completo', 'Ciclo de leituras bíblicas, coletas, catecismos, confissões e leituras responsivas.')}
+
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          {(
+            [
+              ['all', 'Todas as Estações'],
+              ['advento', 'Advento'],
+              ['natal', 'Natal'],
+              ['epifania', 'Epifania'],
+              ['quaresma', 'Quaresma'],
+              ['pascoa', 'Tempo Pascoal'],
+              ['comum', 'Tempo Comum'],
+            ] as [SeasonId | 'all', string][]
+          ).map(([k, lbl]) => (
+            <button
+              key={k}
+              onClick={() => setLectSeason(k)}
+              className={`min-h-[40px] px-3.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap ${
+                lectSeason === k
+                  ? 'bg-stone-900 text-stone-50 dark:bg-stone-100 dark:text-stone-900'
+                  : 'border border-stone-200 dark:border-slate-800 bg-white dark:bg-[#111A27] text-stone-600 dark:text-stone-400'
+              }`}
+            >
+              {lbl}
+            </button>
+          ))}
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div className="lg:col-span-5 space-y-2 max-h-[65vh] overflow-y-auto pr-1">
+            {filteredLect.map((item) => {
+              const selected = item.id === selectedLectId;
+              const isTodayWeek = item.id === liturgicalToday.lectionaryId;
+              return (
+                <button
+                  key={item.id}
+                  onClick={() => setSelectedLectId(item.id)}
+                  className={`w-full p-4 rounded-xl border text-left transition-colors ${
+                    selected
+                      ? 'border-stone-900 dark:border-stone-100 bg-white dark:bg-[#162131]'
+                      : 'border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] hover:border-stone-400'
+                  }`}
+                >
+                  <div className="text-[11px] uppercase tracking-wider text-stone-500 dark:text-stone-400 font-bold">
+                    {item.color}
+                    {isTodayWeek && ' · Semana Atual'}
+                  </div>
+                  <div className="font-serif text-base font-bold text-stone-950 dark:text-stone-50 mt-0.5">
+                    {item.weekTitle}
+                  </div>
+                  {item.dateWindow && (
+                    <div className="text-xs font-bold text-stone-500 dark:text-stone-400 mt-0.5">
+                      {item.dateWindow}
+                    </div>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="lg:col-span-7">
+            {activeLect ? (
+              <div className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-5 sm:p-7 space-y-5">
+                <div className="pb-4 border-b border-stone-200/70 dark:border-slate-800/80">
+                  <div className="text-xs uppercase tracking-wider text-stone-500 font-bold">
+                    Cor litúrgica: {activeLect.color}
+                  </div>
+                  <h2 className="font-serif text-2xl font-bold text-stone-950 dark:text-stone-50 mt-1">
+                    {activeLect.weekTitle}
+                  </h2>
+                  {activeLect.dateWindow && (
+                    <p className="text-xs font-bold text-stone-500 dark:text-stone-400 mt-0.5">
+                      {activeLect.dateWindow}
+                    </p>
+                  )}
+                </div>
+
+                {activeLect.extraContent && (
+                  <LiturgicalText content={activeLect.extraContent} fontSize={fontSize} serifProse />
+                )}
+              </div>
+            ) : (
+              <div className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-8 text-center text-sm text-stone-500">
+                Selecione uma semana do lecionário à esquerda para ler as referências e confissões.
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // --- CALENDÁRIO ---
+  if (maisSection === 'calendario') {
+    return (
+      <div className="space-y-6 pb-8">
+        {renderBackHeader('Calendário Litúrgico Interativo', 'Consulte o tempo litúrgico, a cor e as leituras de qualquer data.')}
+        <LiturgicalCalendarView />
+      </div>
+    );
+  }
+
+  // --- ENTENDENDO O CALENDÁRIO LITÚRGICO ---
+  if (maisSection === 'entendendo-calendario') {
+    return (
+      <div className="space-y-6 pb-8">
+        {renderBackHeader(
+          'Entendendo o Calendário Litúrgico',
+          'O Ciclo da Fé, o significado das cores litúrgicas e a santificação do tempo na história da redenção.'
+        )}
+        <LiturgicalGuideView />
+      </div>
+    );
+  }
+
+  // --- CULTO FAMILIAR, PRÁTICA DEVOCIONAL & GUIAS ---
+  if (maisSection === 'culto-familiar' || maisSection === 'guias') {
+    const activeGuide = selectedGuideId
+      ? DEVOTIONAL_GUIDES.find((g) => g.id === selectedGuideId)
+      : null;
+
+    if (activeGuide) {
+      return (
+        <div className="space-y-6 pb-8 max-w-2xl">
+          <button
+            onClick={() => setSelectedGuideId(null)}
+            className="min-h-[44px] px-3 -ml-3 rounded-xl flex items-center gap-2 text-sm font-medium text-stone-700 dark:text-stone-300 hover:bg-stone-200/50 dark:hover:bg-slate-800/60"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span>Voltar aos Guias</span>
+          </button>
+
+          <header className="pb-4 border-b border-stone-200/80 dark:border-slate-800/80">
+            <h1 className="font-serif text-2xl sm:text-3xl font-bold text-stone-950 dark:text-stone-50">
+              {activeGuide.title}
+            </h1>
+          </header>
+
+          <LiturgicalText content={activeGuide.content} fontSize={fontSize} serifProse />
+        </div>
+      );
+    }
+
+    const familyGuides = DEVOTIONAL_GUIDES.filter(
+      (g) => g.category === 'culto_familiar' || g.category === 'pratica'
+    );
+    const thematicReadings = DEVOTIONAL_GUIDES.filter((g) => g.category === 'leituras_tematicas');
+
+    return (
+      <div className="space-y-8 pb-8">
+        {renderBackHeader(
+          'Culto Familiar & Prática Devocional',
+          'Instruções históricas para o culto no lar, disciplinas espirituais e leituras bíblicas por tema.'
+        )}
+
+        <section className="space-y-3">
+          <h2 className="font-serif text-xl font-bold text-stone-900 dark:text-stone-100">
+            Ofícios para o Lar e Comunidade
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <button
+              onClick={() => openOffice('oficio-culto-familiar', false)}
+              className="p-5 rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] hover:border-stone-400 text-left flex items-center justify-between"
+            >
+              <div>
+                <h3 className="font-serif text-lg font-bold text-stone-950 dark:text-stone-50">
+                  Ofício Devocional para Culto Familiar
+                </h3>
+                <p className="text-xs font-bold text-stone-500 mt-1">Ordem completa para a família</p>
+              </div>
+              <Home className="w-5 h-5 text-stone-400" />
+            </button>
+
+            <button
+              onClick={() => openOffice('oficio-pequenos-grupos', false)}
+              className="p-5 rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] hover:border-stone-400 text-left flex items-center justify-between"
+            >
+              <div>
+                <h3 className="font-serif text-lg font-bold text-stone-950 dark:text-stone-50">
+                  Ofício para Pequenos Grupos
+                </h3>
+                <p className="text-xs font-bold text-stone-500 mt-1">Grupos de pastoreio e familiares</p>
+              </div>
+              <Users className="w-5 h-5 text-stone-400" />
+            </button>
+          </div>
+        </section>
+
+        <section className="space-y-3">
+          <h2 className="font-serif text-xl font-bold text-stone-900 dark:text-stone-100">
+            Instruções e Prática Devocional
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            {familyGuides.map((g) => (
+              <button
+                key={g.id}
+                onClick={() => setSelectedGuideId(g.id)}
+                className="p-5 rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] hover:border-stone-400 text-left space-y-1.5"
+              >
+                <h3 className="font-serif text-lg font-bold text-stone-950 dark:text-stone-50">
+                  {g.title}
+                </h3>
+                <p className="text-xs text-stone-500 dark:text-stone-400 line-clamp-2">{g.content}</p>
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <section className="space-y-3">
+          <h2 className="font-serif text-xl font-bold text-stone-900 dark:text-stone-100">
+            Guia Devocional de Leituras Bíblicas por Momento
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {thematicReadings.map((g) => (
+              <button
+                key={g.id}
+                onClick={() => setSelectedGuideId(g.id)}
+                className="p-4 rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] hover:border-stone-400 text-left space-y-1"
+              >
+                <h3 className="font-serif text-base font-bold text-stone-950 dark:text-stone-50">
+                  {g.title}
+                </h3>
+                <p className="text-xs text-stone-500 dark:text-stone-400 line-clamp-2">{g.content}</p>
+              </button>
+            ))}
+          </div>
+        </section>
+      </div>
+    );
+  }
+
+  // --- FAVORITOS ---
+  if (maisSection === 'favoritos') {
+    const favOffs = allOffices.filter((o) => favoriteOffices.includes(o.id));
+    const favPrs = allPrayers.filter((p) => favoritePrayers.includes(p.id));
+    const favPs = PSALM_COLLECTS.filter((c) => favoritePsalms.includes(c.psalm));
+
+    return (
+      <div className="space-y-7 pb-8">
+        {renderBackHeader('Favoritos & Leitura de Hoje', `Itens marcados como lidos hoje: ${todayReadItems.length}.`)}
+
+        <section className="space-y-3">
+          <h2 className="font-serif text-xl font-bold text-stone-900 dark:text-stone-100">
+            Meus Ofícios ({favOffs.length})
+          </h2>
+          {favOffs.length === 0 ? (
+            <p className="text-sm text-stone-500">Nenhum ofício favoritado ainda.</p>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {favOffs.map((o) => (
+                <button
+                  key={o.id}
+                  onClick={() => openOffice(o.id, false)}
+                  className="p-4 rounded-xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-[#111A27] text-left flex items-center justify-between"
+                >
+                  <span className="font-serif font-bold text-stone-900 dark:text-stone-100">{o.title}</span>
+                  <ChevronRight className="w-4 h-4 text-stone-400" />
+                </button>
+              ))}
+            </div>
+          )}
+        </section>
+
+        <section className="space-y-3">
+          <h2 className="font-serif text-xl font-bold text-stone-900 dark:text-stone-100">
+            Minhas Orações ({favPrs.length})
+          </h2>
+          {favPrs.length === 0 ? (
+            <p className="text-sm text-stone-500">Nenhuma oração favoritada ainda.</p>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {favPrs.map((p) => (
+                <button
+                  key={p.id}
+                  onClick={() => {
+                    setSelectedPrayerId(p.id);
+                    setActiveTab('oracoes');
+                  }}
+                  className="p-4 rounded-xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-[#111A27] text-left flex items-center justify-between"
+                >
+                  <div>
+                    <div className="text-xs font-bold text-stone-500">#{p.number} · {p.category}</div>
+                    <div className="font-serif font-bold text-stone-900 dark:text-stone-100">{p.title}</div>
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-stone-400" />
+                </button>
+              ))}
+            </div>
+          )}
+        </section>
+
+        <section className="space-y-3">
+          <h2 className="font-serif text-xl font-bold text-stone-900 dark:text-stone-100">
+            Meus Salmos ({favPs.length})
+          </h2>
+          {favPs.length === 0 ? (
+            <p className="text-sm text-stone-500">Nenhum salmo favoritado ainda.</p>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {favPs.map((c) => (
+                <button
+                  key={c.psalm}
+                  onClick={() => {
+                    setSelectedPsalm(c.psalm);
+                    setActiveTab('salmos');
+                  }}
+                  className="p-4 rounded-xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-[#111A27] text-left flex items-center justify-between"
+                >
+                  <span className="font-serif font-bold text-stone-900 dark:text-stone-100">Salmo {c.psalm}</span>
+                  <ChevronRight className="w-4 h-4 text-stone-400" />
+                </button>
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
+    );
+  }
+
+  // --- SOBRE O MATERIAL ---
+  if (maisSection === 'sobre') {
+    const aboutDocs = DEVOTIONAL_GUIDES.filter((g) => g.category === 'sobre');
+    return (
+      <div className="space-y-8 pb-8 max-w-2xl">
+        {renderBackHeader('Sobre o Material', 'Ofício Diário Reformado — produzido e editado por Tiago Cesar.')}
+        {aboutDocs.map((doc) => (
+          <section key={doc.id} className="space-y-3 pb-6 border-b border-stone-200/70 dark:border-slate-800/70 last:border-b-0">
+            <h2 className="font-serif text-xl font-bold text-stone-950 dark:text-stone-50">
+              {doc.title}
+            </h2>
+            <LiturgicalText content={doc.content} fontSize={fontSize} serifProse />
+          </section>
+        ))}
+      </div>
+    );
+  }
+
+  // --- CONFIGURAÇÕES ---
+  return (
+    <div className="space-y-6 pb-8 max-w-2xl">
+      {renderBackHeader('Configurações', 'Personalize a leitura, a aparência e os lembretes de oração.')}
+
+      {/* Font Size */}
+      <section className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-5 space-y-3">
+        <div className="flex items-center gap-2 text-sm font-bold text-stone-900 dark:text-stone-100">
+          <BookMarked className="w-4 h-4" />
+          <span>Tamanho da fonte</span>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          {(
+            [
+              ['sm', 'Pequena'],
+              ['md', 'Média'],
+              ['lg', 'Grande'],
+              ['xl', 'Extra Grande'],
+            ] as [FontSizeOption, string][]
+          ).map(([id, lbl]) => (
+            <button
+              key={id}
+              onClick={() => setFontSize(id)}
+              className={`min-h-[44px] px-3 rounded-xl text-sm font-medium border transition-colors ${
+                fontSize === id
+                  ? 'bg-stone-900 text-stone-50 border-stone-900 dark:bg-stone-100 dark:text-stone-900 dark:border-stone-100'
+                  : 'border-stone-200 dark:border-slate-700 text-stone-700 dark:text-stone-300'
+              }`}
+            >
+              {lbl}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* Theme */}
+      <section className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-5 space-y-3">
+        <div className="flex items-center gap-2 text-sm font-bold text-stone-900 dark:text-stone-100">
+          <Sun className="w-4 h-4" />
+          <span>Aparência e modo escuro</span>
+        </div>
+        <div className="grid grid-cols-3 gap-2">
+          {(
+            [
+              ['light', 'Claro', Sun],
+              ['dark', 'Escuro', Moon],
+              ['auto', 'Automático', Compass],
+            ] as [ThemePreference, string, React.FC<{ className?: string }>][]
+          ).map(([id, lbl, Icon]) => (
+            <button
+              key={id}
+              onClick={() => setTheme(id)}
+              className={`min-h-[44px] px-3 rounded-xl text-sm font-medium border flex items-center justify-center gap-2 transition-colors ${
+                theme === id
+                  ? 'bg-stone-900 text-stone-50 border-stone-900 dark:bg-stone-100 dark:text-stone-900 dark:border-stone-100'
+                  : 'border-stone-200 dark:border-slate-700 text-stone-700 dark:text-stone-300'
+              }`}
+            >
+              <Icon className="w-4 h-4" />
+              <span>{lbl}</span>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* Daily Prayer Reminder */}
+      <section className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-5 space-y-4">
+        <div className="flex items-center justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <Bell className="w-5 h-5 text-stone-600 dark:text-stone-300 mt-0.5 shrink-0" />
+            <div>
+              <div className="text-sm font-bold text-stone-900 dark:text-stone-100">
+                Lembrete diário de oração
+              </div>
+              <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
+                Receba uma notificação no horário escolhido enquanto o aplicativo estiver aberto ou autorizado no navegador.
+              </p>
+            </div>
+          </div>
+
+          <button
+            onClick={() => setReminder(!reminderEnabled, reminderTimeDraft)}
+            className={`min-h-[40px] px-4 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors ${
+              reminderEnabled
+                ? 'bg-emerald-700 text-white'
+                : 'border border-stone-200 dark:border-slate-700 text-stone-700 dark:text-stone-300'
+            }`}
+          >
+            {reminderEnabled ? 'Ativo' : 'Ativar'}
+          </button>
+        </div>
+
+        <div className="flex items-center gap-3 pt-2 border-t border-stone-100 dark:border-slate-800/70">
+          <label htmlFor="reminder-time" className="text-xs font-medium text-stone-600 dark:text-stone-400">
+            Horário do lembrete:
+          </label>
+          <input
+            id="reminder-time"
+            type="time"
+            value={reminderTimeDraft}
+            onChange={(e) => {
+              setReminderTimeDraft(e.target.value);
+              if (reminderEnabled) setReminder(true, e.target.value);
+            }}
+            className="min-h-[40px] px-3 rounded-xl border border-stone-200 dark:border-slate-700 bg-[#FBF9F5] dark:bg-slate-900 text-sm tabular-nums"
+          />
+        </div>
+      </section>
+    </div>
+  );
+};

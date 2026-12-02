@@ -1,0 +1,504 @@
+import React, { useMemo } from 'react';
+import {
+  ArrowRight,
+  BookOpen,
+  Calendar,
+  Check,
+  Clock,
+  ExternalLink,
+  HandHeart,
+  Instagram,
+  Music,
+  ScrollText,
+  Sparkles,
+  Sun,
+  Sunrise,
+  Sunset,
+} from 'lucide-react';
+import { useAppState } from '../context/AppStateContext';
+import { LECTIONARY_ENTRIES } from '../data/lectionary';
+import { DAILY_AND_WEEKLY_OFFICES } from '../data/officesDailyAndWeekly';
+import { SEASONAL_OFFICES } from '../data/officesSeasonal';
+import { PRAYERS } from '../data/prayers';
+import { PSALM_COLLECTS } from '../data/psalms';
+import { INSTAGRAM_HANDLE_URL, PSALMS_PLAYLIST_URL } from '../lib/hymnLinks';
+import { getDailyLectionaryBundle } from '../lib/lectionaryDetails';
+import { getSuggestedTimeOfDay, SEASON_THEMES } from '../lib/liturgicalCalendar';
+import { DailyLectionaryPanel } from '../components/DailyLectionaryPanel';
+import { BibleRefText, ColorSwatchDot } from '../components/LiturgicalMark';
+import { getSeasonSymbol, LiturgicalSymbolIcon } from '../components/LiturgicalSymbols';
+
+export const HojePage: React.FC = () => {
+  const {
+    liturgicalToday,
+    openOffice,
+    setActiveTab,
+    setSelectedPsalm,
+    setSelectedPrayerId,
+    setMaisSection,
+    isReadToday,
+    toggleReadToday,
+    fontSize,
+    customPsalmCollects,
+  } = useAppState();
+
+  const seasonTheme = SEASON_THEMES[liturgicalToday.colorId];
+  const timeOfDay = getSuggestedTimeOfDay();
+
+  // Suggested daily & seasonal office
+  const suggestedDailyId =
+    timeOfDay === 'manha'
+      ? 'oficio-manha-completo'
+      : timeOfDay === 'meio-dia'
+      ? 'oficio-meio-dia'
+      : 'oficio-noite-completo';
+
+  const suggestedSeasonalOffice = useMemo(
+    () =>
+      SEASONAL_OFFICES.find((o) => o.id === liturgicalToday.seasonalOfficeId) ||
+      SEASONAL_OFFICES[0],
+    [liturgicalToday.seasonalOfficeId]
+  );
+
+  const suggestedDailyOffice = useMemo(
+    () =>
+      DAILY_AND_WEEKLY_OFFICES.find((o) => o.id === suggestedDailyId) ||
+      DAILY_AND_WEEKLY_OFFICES[2],
+    [suggestedDailyId]
+  );
+
+  const suggestedWeekdayOffice = useMemo(() => {
+    const slot = timeOfDay === 'noite' ? 'vespertino' : 'matutino';
+    return DAILY_AND_WEEKLY_OFFICES.find(
+      (o) => o.id === `semana-${liturgicalToday.weekdayId}-${slot}`
+    );
+  }, [liturgicalToday.weekdayId, timeOfDay]);
+
+  // First Psalm number from today's reading plan (morning or evening depending on time)
+  const dailyPsalmSlot =
+    timeOfDay === 'noite'
+      ? liturgicalToday.psalmPlanDay.evening
+      : liturgicalToday.psalmPlanDay.morning;
+
+  const firstPsalmNumber = useMemo(() => {
+    const m = dailyPsalmSlot.match(/\d+/);
+    return m ? Number(m[0]) : 1;
+  }, [dailyPsalmSlot]);
+
+  const psalmCollect = useMemo(() => {
+    const custom = customPsalmCollects[firstPsalmNumber]?.trim();
+    const base = PSALM_COLLECTS.find((c) => c.psalm === firstPsalmNumber);
+    if (custom) {
+      return {
+        psalm: firstPsalmNumber,
+        title: base?.title || `Coleta do Salmo ${firstPsalmNumber}`,
+        collect: custom,
+      };
+    }
+    if (base && base.collect.trim().length > 0) {
+      return base;
+    }
+    return {
+      psalm: firstPsalmNumber,
+      title: `Coleta do Salmo ${firstPsalmNumber}`,
+      collect: 'Coleta não cadastrada',
+    };
+  }, [firstPsalmNumber, customPsalmCollects]);
+
+  // Today's daily prayer (#1-14 corresponds to Sunday..Saturday Morning/Evening)
+  const todayDailyPrayer = useMemo(() => {
+    const order = ['domingo', 'segunda', 'terca', 'quarta', 'quinta', 'sexta', 'sabado'];
+    const dayIdx = order.indexOf(liturgicalToday.weekdayId);
+    const num = dayIdx * 2 + (timeOfDay === 'noite' ? 2 : 1);
+    return PRAYERS.find((p) => p.number === num) || PRAYERS[0];
+  }, [liturgicalToday.weekdayId, timeOfDay]);
+
+  const lectionaryEntry = useMemo(
+    () =>
+      LECTIONARY_ENTRIES.find((l) => l.id === liturgicalToday.lectionaryId) ||
+      LECTIONARY_ENTRIES[0],
+    [liturgicalToday.lectionaryId]
+  );
+
+  const dailyBundle = useMemo(
+    () => getDailyLectionaryBundle(liturgicalToday),
+    [liturgicalToday]
+  );
+
+  const primaryOfficeRead = isReadToday(suggestedSeasonalOffice.id);
+  const psalmReadKey = `psalm-m${liturgicalToday.psalmPlanMonth}-d${liturgicalToday.psalmPlanDay.day}-${timeOfDay === 'noite' ? 'n' : 'm'}`;
+  const psalmReadDone = isReadToday(psalmReadKey);
+
+  const greetingLabel =
+    timeOfDay === 'manha'
+      ? 'Devoção da Manhã'
+      : timeOfDay === 'meio-dia'
+      ? 'Pausa do Meio-Dia'
+      : 'Devoção da Noite';
+
+  const GreetingIcon = timeOfDay === 'manha' ? Sunrise : timeOfDay === 'meio-dia' ? Sun : Sunset;
+
+  return (
+    <div className="space-y-7 pb-6">
+      {/* Date & Liturgical Season Header */}
+      <header className="space-y-2">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs sm:text-sm text-stone-500 dark:text-stone-400">
+          <span className="capitalize font-bold text-stone-700 dark:text-stone-300">
+            {liturgicalToday.formattedDate}
+          </span>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2.5 pt-0.5">
+          <ColorSwatchDot colorId={liturgicalToday.colorId} size="md" />
+          <span className={seasonTheme.textAccentClass}>
+            <LiturgicalSymbolIcon
+              symbol={getSeasonSymbol(liturgicalToday.season, liturgicalToday.seasonalOfficeId)}
+              className="w-4 h-4"
+            />
+          </span>
+          <span className={`text-sm font-bold ${seasonTheme.textAccentClass}`}>
+            {liturgicalToday.seasonName}
+          </span>
+          <span className="text-stone-400 dark:text-stone-600">·</span>
+          <span className="text-xs sm:text-sm font-bold text-stone-600 dark:text-stone-400">
+            Cor litúrgica: {liturgicalToday.colorName}
+          </span>
+          <span className="text-stone-400 dark:text-stone-600">·</span>
+          <span className="text-xs sm:text-sm font-bold text-stone-600 dark:text-stone-400">
+            Ano {liturgicalToday.liturgicalYear}
+          </span>
+        </div>
+      </header>
+
+      {/* Main 2-Column Editorial Grid on Desktop */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Left/Primary Column: Hero Today's Office Card + Daily Readings/Catechism/Responsive + Shortcuts */}
+        <section className="lg:col-span-7 space-y-5">
+          <div
+            className={`rounded-2xl border ${seasonTheme.borderAccentClass} bg-white dark:bg-[#111A27] p-6 sm:p-8 shadow-sm`}
+          >
+            <div className="flex items-center justify-between gap-3">
+              <div className={`inline-flex items-center gap-2 text-xs uppercase tracking-[0.14em] font-bold ${seasonTheme.textAccentClass}`}>
+                <GreetingIcon className="w-4 h-4" />
+                <span>{greetingLabel}</span>
+              </div>
+
+              <button
+                onClick={() => toggleReadToday(suggestedSeasonalOffice.id)}
+                className={`min-h-[38px] px-3 rounded-lg flex items-center gap-1.5 text-xs font-medium transition-colors ${
+                  primaryOfficeRead
+                    ? 'bg-emerald-700 text-white dark:bg-emerald-600'
+                    : 'text-stone-500 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-slate-800'
+                }`}
+              >
+                <Check className="w-3.5 h-3.5" />
+                <span>{primaryOfficeRead ? 'Lido hoje' : 'Marcar lido'}</span>
+              </button>
+            </div>
+
+            <h1 className="font-serif text-2xl sm:text-3xl lg:text-[34px] font-bold text-stone-950 dark:text-stone-50 mt-3 leading-tight tracking-tight">
+              {suggestedSeasonalOffice.title}
+            </h1>
+
+            <p className="text-sm sm:text-base text-stone-600 dark:text-stone-400 mt-2.5 leading-relaxed">
+              Ofício litúrgico da estação preparado para o momento devocional de hoje, com acolhida, confissão, escuta da Palavra, meditação e oração.
+            </p>
+
+            {/* Primary Big CTA */}
+            <div className="mt-6 flex flex-col sm:flex-row gap-3">
+              <button
+                onClick={() => openOffice(suggestedSeasonalOffice.id, false)}
+                className="min-h-[52px] flex-1 px-6 rounded-xl bg-stone-900 hover:bg-stone-800 dark:bg-stone-100 dark:hover:bg-white text-stone-50 dark:text-stone-900 font-medium text-sm sm:text-base flex items-center justify-center gap-2.5 transition-all active:scale-[0.99] shadow-sm"
+              >
+                <BookOpen className="w-[18px] h-[18px]" />
+                <span>Iniciar Ofício de Hoje</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+
+              <button
+                onClick={() => openOffice(suggestedSeasonalOffice.id, true)}
+                className="min-h-[52px] px-5 rounded-xl border border-stone-200 dark:border-slate-700 bg-transparent hover:bg-stone-100/70 dark:hover:bg-slate-800/60 text-stone-800 dark:text-stone-200 font-medium text-sm flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
+              >
+                <span>Modo leitura</span>
+              </button>
+            </div>
+
+            {/* Alternative Daily / Weekday Office Options */}
+            <div className="mt-6 pt-5 border-t border-stone-200/70 dark:border-slate-800/80 grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button
+                onClick={() => openOffice(suggestedDailyOffice.id, false)}
+                className="min-h-[56px] p-3.5 rounded-xl bg-[#F7F4EC] dark:bg-slate-900/60 hover:bg-[#EFEADF] dark:hover:bg-slate-800/80 text-left transition-colors flex items-center justify-between gap-2"
+              >
+                <div className="min-w-0">
+                  <div className="text-[11px] uppercase tracking-wider text-stone-500 dark:text-stone-400 font-bold flex items-center gap-1.5">
+                    <Clock className="w-3 h-3" />
+                    <span>Ofício por horário</span>
+                  </div>
+                  <div className="text-sm font-bold text-stone-900 dark:text-stone-100 truncate mt-0.5">
+                    {suggestedDailyOffice.title}
+                  </div>
+                </div>
+                <ArrowRight className="w-4 h-4 text-stone-400 shrink-0" />
+              </button>
+
+              {suggestedWeekdayOffice && (
+                <button
+                  onClick={() => openOffice(suggestedWeekdayOffice.id, false)}
+                  className="min-h-[56px] p-3.5 rounded-xl bg-[#F7F4EC] dark:bg-slate-900/60 hover:bg-[#EFEADF] dark:hover:bg-slate-800/80 text-left transition-colors flex items-center justify-between gap-2"
+                >
+                  <div className="min-w-0">
+                    <div className="text-[11px] uppercase tracking-wider text-stone-500 dark:text-stone-400 font-bold">
+                      {liturgicalToday.weekdayName}
+                    </div>
+                    <div className="text-sm font-bold text-stone-900 dark:text-stone-100 truncate mt-0.5">
+                      {suggestedWeekdayOffice.subtitle}
+                    </div>
+                  </div>
+                  <ArrowRight className="w-4 h-4 text-stone-400 shrink-0" />
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Daily Lectionary Readings, Catechism / Confession & Responsive Reading */}
+          {dailyBundle && (
+            <DailyLectionaryPanel
+              dayInfo={liturgicalToday}
+              bundle={dailyBundle}
+              fontSize={fontSize}
+              activeTimeOfDay={timeOfDay}
+              variant="hoje"
+            />
+          )}
+
+          {/* Quick Shortcuts Strip */}
+          <div>
+            <h2 className="text-xs uppercase tracking-[0.14em] text-stone-500 dark:text-stone-400 font-bold mb-3">
+              Atalhos Rápidos
+            </h2>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <button
+                onClick={() => {
+                  setSelectedPrayerId(todayDailyPrayer.id);
+                  setActiveTab('oracoes');
+                }}
+                className="min-h-[84px] p-4 rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] hover:border-stone-300 dark:hover:border-slate-700 text-left transition-colors flex flex-col justify-between"
+              >
+                <HandHeart className={`w-5 h-5 ${seasonTheme.textAccentClass}`} />
+                <div>
+                  <span className="block text-sm font-bold text-stone-900 dark:text-stone-100">
+                    Orações Diárias
+                  </span>
+                  <span className="block text-[11px] font-bold text-stone-500 dark:text-stone-400 truncate">
+                    #{todayDailyPrayer.number} {liturgicalToday.weekdayName}
+                  </span>
+                </div>
+              </button>
+
+              <button
+                onClick={() => {
+                  setSelectedPsalm(firstPsalmNumber);
+                  setActiveTab('salmos');
+                }}
+                className="min-h-[84px] p-4 rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] hover:border-stone-300 dark:hover:border-slate-700 text-left transition-colors flex flex-col justify-between"
+              >
+                <Sparkles className={`w-5 h-5 ${seasonTheme.textAccentClass}`} />
+                <div>
+                  <span className="block text-sm font-bold text-stone-900 dark:text-stone-100">
+                    Coletas
+                  </span>
+                  <span className="block text-[11px] font-bold text-stone-500 dark:text-stone-400">
+                    Salmos 1 a 150
+                  </span>
+                </div>
+              </button>
+
+              <button
+                onClick={() => {
+                  setActiveTab('mais');
+                  setMaisSection('credos');
+                }}
+                className="min-h-[84px] p-4 rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] hover:border-stone-300 dark:hover:border-slate-700 text-left transition-colors flex flex-col justify-between"
+              >
+                <ScrollText className={`w-5 h-5 ${seasonTheme.textAccentClass}`} />
+                <div>
+                  <span className="block text-sm font-bold text-stone-900 dark:text-stone-100">
+                    Credos
+                  </span>
+                  <span className="block text-[11px] font-bold text-stone-500 dark:text-stone-400">
+                    Afirmações de Fé
+                  </span>
+                </div>
+              </button>
+
+              <button
+                onClick={() => {
+                  setActiveTab('mais');
+                  setMaisSection('entendendo-calendario');
+                }}
+                className="min-h-[84px] p-4 rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] hover:border-stone-300 dark:hover:border-slate-700 text-left transition-colors flex flex-col justify-between"
+              >
+                <Calendar className={`w-5 h-5 ${seasonTheme.textAccentClass}`} />
+                <div>
+                  <span className="block text-sm font-bold text-stone-900 dark:text-stone-100">
+                    Ano Cristão
+                  </span>
+                  <span className="block text-[11px] font-bold text-stone-500 dark:text-stone-400">
+                    Ciclo e cores
+                  </span>
+                </div>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        {/* Right Column: Salmo do Dia + Coleta + Lecionário */}
+        <aside className="lg:col-span-5 space-y-5">
+          {/* Salmo do Dia */}
+          <div className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-5 sm:p-6">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs uppercase tracking-[0.14em] text-stone-500 dark:text-stone-400 font-bold">
+                Salmo do Dia · Mês {liturgicalToday.psalmPlanMonth}, Dia {liturgicalToday.psalmPlanDay.day}
+              </span>
+              <button
+                onClick={() => toggleReadToday(psalmReadKey)}
+                className={`min-h-[36px] px-2.5 rounded-lg flex items-center gap-1 text-xs font-medium transition-colors ${
+                  psalmReadDone
+                    ? 'bg-emerald-700 text-white dark:bg-emerald-600'
+                    : 'text-stone-500 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-slate-800'
+                }`}
+              >
+                <Check className="w-3.5 h-3.5" />
+                <span>{psalmReadDone ? 'Lido' : 'Já li'}</span>
+              </button>
+            </div>
+
+            <div className="mt-3 flex items-baseline justify-between gap-3">
+              <h3 className="font-serif text-xl sm:text-2xl font-bold text-stone-950 dark:text-stone-50">
+                <BibleRefText text={dailyPsalmSlot} />
+              </h3>
+              <span className="text-xs font-bold text-stone-500 dark:text-stone-400 whitespace-nowrap">
+                {timeOfDay === 'noite' ? 'Leitura da Noite' : 'Leitura da Manhã'}
+              </span>
+            </div>
+
+            <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
+              <span className="font-bold">Manhã: </span>
+              <BibleRefText text={liturgicalToday.psalmPlanDay.morning} />
+              {' · '}
+              <span className="font-bold">Noite: </span>
+              <BibleRefText text={liturgicalToday.psalmPlanDay.evening} />
+            </p>
+
+            <div className="mt-3">
+              <a
+                href={PSALMS_PLAYLIST_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold underline decoration-stone-400/80 underline-offset-2 text-stone-900 dark:text-stone-100 hover:text-amber-800 dark:hover:text-amber-300 transition-colors"
+              >
+                <Music className="w-3.5 h-3.5 shrink-0" />
+                <span>Aprenda a cantar os salmos</span>
+                <ExternalLink className="w-3 h-3 shrink-0 opacity-75" />
+              </a>
+            </div>
+
+            {/* Coleta baseada no Salmo */}
+            <div className="mt-4 pt-4 border-t border-stone-200/70 dark:border-slate-800/80">
+              <p className="text-xs font-bold text-stone-700 dark:text-stone-300 mb-2">
+                {psalmCollect.title}
+              </p>
+              <p className="font-serif text-sm sm:text-[15px] leading-relaxed text-stone-700 dark:text-stone-300 italic">
+                <BibleRefText text={psalmCollect.collect} />
+              </p>
+            </div>
+
+            <button
+              onClick={() => {
+                setSelectedPsalm(firstPsalmNumber);
+                setActiveTab('salmos');
+              }}
+              className="mt-4 w-full min-h-[44px] px-4 rounded-xl bg-[#F7F4EC] dark:bg-slate-900/70 hover:bg-[#EFEADF] dark:hover:bg-slate-800 text-sm font-medium text-stone-800 dark:text-stone-200 flex items-center justify-between transition-colors"
+            >
+              <span>Abrir plano e coletas dos Salmos</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
+
+          {/* Lecionário da Semana */}
+          {lectionaryEntry && (
+            <div className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-5 sm:p-6">
+              <div className="text-xs uppercase tracking-[0.14em] text-stone-500 dark:text-stone-400 font-bold">
+                Lecionário Reformado · Ano {liturgicalToday.liturgicalYear}
+              </div>
+              <h3 className="font-serif text-lg sm:text-xl font-bold text-stone-950 dark:text-stone-50 mt-2">
+                {lectionaryEntry.weekTitle}
+              </h3>
+              {lectionaryEntry.dateWindow && (
+                <p className="text-xs font-bold text-stone-500 dark:text-stone-400 mt-0.5">
+                  {lectionaryEntry.dateWindow}
+                </p>
+              )}
+
+              {(() => {
+                const sunText = dailyBundle
+                  ? liturgicalToday.liturgicalYear === 'A'
+                    ? dailyBundle.details.anoA || dailyBundle.details.genericReadings
+                    : liturgicalToday.liturgicalYear === 'B'
+                    ? dailyBundle.details.anoB || dailyBundle.details.genericReadings
+                    : dailyBundle.details.anoC || dailyBundle.details.genericReadings
+                  : '';
+                if (!sunText) return null;
+                return (
+                  <p className="mt-3 text-xs sm:text-sm text-stone-700 dark:text-stone-300 leading-relaxed">
+                    <span className="font-bold">Leituras Dominicais: </span>
+                    <BibleRefText text={sunText} />
+                  </p>
+                );
+              })()}
+
+              <button
+                onClick={() => {
+                  setActiveTab('mais');
+                  setMaisSection('lecionario');
+                }}
+                className="mt-4 w-full min-h-[44px] px-4 rounded-xl border border-stone-200 dark:border-slate-700 hover:border-stone-400 text-sm font-medium text-stone-800 dark:text-stone-200 flex items-center justify-between transition-colors"
+              >
+                <span>Ver lecionário e leituras diárias</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
+          )}
+        </aside>
+      </div>
+
+      {/* Instagram Editorial Banner */}
+      <aside className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-[#F7F4EC]/80 dark:bg-[#111A27] px-5 py-4 sm:px-6 sm:py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-start sm:items-center gap-3">
+          <Instagram className={`w-5 h-5 shrink-0 mt-0.5 sm:mt-0 ${seasonTheme.textAccentClass}`} />
+          <p className="text-xs sm:text-sm text-stone-700 dark:text-stone-300 leading-relaxed">
+            Siga{' '}
+            <a
+              href={INSTAGRAM_HANDLE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-bold underline decoration-stone-400/80 underline-offset-2 text-stone-950 dark:text-stone-50 hover:text-amber-800 dark:hover:text-amber-300 transition-colors"
+            >
+              @reformado.tradicional
+            </a>{' '}
+            no Instagram e acompanhe as novidades de novos materiais litúrgicos, devocionais e doutrinários
+          </p>
+        </div>
+        <a
+          href={INSTAGRAM_HANDLE_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="min-h-[40px] px-4 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900/60 hover:border-stone-400 text-xs font-bold text-stone-900 dark:text-stone-100 inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+        >
+          <span>Seguir no Instagram</span>
+          <ExternalLink className="w-3.5 h-3.5 opacity-75" />
+        </a>
+      </aside>
+    </div>
+  );
+};

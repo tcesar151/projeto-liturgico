@@ -1,0 +1,371 @@
+import React, { useMemo, useState } from 'react';
+import { ChevronDown, ChevronUp, ExternalLink, Music } from 'lucide-react';
+import { FontSizeOption, useAppState } from '../context/AppStateContext';
+import { BiblicalReading } from '../data/types';
+import { resolveReadingListFromText } from '../lib/bibleRepository';
+import { PSALMS_PLAYLIST_URL } from '../lib/hymnLinks';
+import { DailyOfficeLectionaryBundle } from '../lib/lectionaryDetails';
+import { getSuggestedTimeOfDay, LiturgicalDayInfo, SEASON_THEMES } from '../lib/liturgicalCalendar';
+import { BiblicalReadingCard } from './BiblicalReadingCard';
+import { LiturgicalText } from './LiturgicalMark';
+import { LiturgicalSymbolIcon } from './LiturgicalSymbols';
+
+interface DailyLectionaryPanelProps {
+  dayInfo: LiturgicalDayInfo;
+  bundle: DailyOfficeLectionaryBundle;
+  fontSize: FontSizeOption;
+  readingMode?: boolean;
+  activeTimeOfDay?: 'manha' | 'meio-dia' | 'noite';
+  /**
+   * 'hoje' renders as a standalone card on HojePage;
+   * 'office' renders as standalone office card;
+   * 'embedded' renders borderless inside Step 4 (BLOCO DE LEITURAS DA PALAVRA) of OfficeReader.
+   */
+  variant?: 'office' | 'hoje' | 'embedded';
+}
+
+const PsalmReadingWithCollect: React.FC<{
+  slotLabel: string;
+  readings: BiblicalReading[];
+  defaultExpanded: boolean;
+  loading: boolean;
+  readingMode: boolean;
+  fontSize: FontSizeOption;
+}> = ({ slotLabel, readings, defaultExpanded, loading, readingMode, fontSize }) => {
+  return (
+    <div className="space-y-3">
+      {readings.map((reading, idx) => (
+        <div key={reading.id} className="space-y-2.5">
+          <BiblicalReadingCard
+            reading={reading}
+            headingOverride={`Leitura do Salmo · ${slotLabel}`}
+            defaultExpanded={defaultExpanded && idx === 0}
+            loading={loading}
+            readingMode={readingMode}
+          />
+
+          {/* Coleta do Salmo immediately following the Psalm reading + mandatory response */}
+          {reading.psalmCollects &&
+            reading.psalmCollects.map((col) => (
+              <div
+                key={`collect-${reading.id}-${col.psalm}`}
+                className="rounded-xl border border-stone-200/75 dark:border-slate-800/80 bg-[#F7F4EC]/75 dark:bg-slate-900/55 p-4 space-y-1.5"
+              >
+                <h4 className="text-xs sm:text-sm font-bold text-stone-950 dark:text-stone-50">
+                  {col.title}
+                </h4>
+                <LiturgicalText
+                  content={col.collect}
+                  fontSize={fontSize}
+                  readingMode={readingMode}
+                />
+              </div>
+            ))}
+        </div>
+      ))}
+    </div>
+  );
+};
+
+export const DailyLectionaryPanel: React.FC<DailyLectionaryPanelProps> = ({
+  dayInfo,
+  bundle,
+  fontSize,
+  readingMode = false,
+  activeTimeOfDay,
+  variant = 'office',
+}) => {
+  const { bibleDataset, bibleLoading, customPsalmCollects } = useAppState();
+  const [showSecondaryReadings, setShowSecondaryReadings] = useState(false);
+
+  const seasonTheme = SEASON_THEMES[dayInfo.colorId];
+  const isEmbedded = variant === 'embedded';
+  const effectiveTime = activeTimeOfDay || getSuggestedTimeOfDay();
+  const isEvening = effectiveTime === 'noite';
+
+  const primaryResolved = useMemo(
+    () =>
+      resolveReadingListFromText(
+        bibleDataset,
+        bundle.primaryReadings,
+        'lecionario',
+        'Leitura do Lecionário',
+        customPsalmCollects
+      ),
+    [bibleDataset, bundle.primaryReadings, customPsalmCollects]
+  );
+
+  const secondaryResolved = useMemo(
+    () =>
+      bundle.secondaryReadings
+        ? resolveReadingListFromText(
+            bibleDataset,
+            bundle.secondaryReadings,
+            'lecionario',
+            bundle.secondaryReadingsLabel || 'Ciclo Alternativo',
+            customPsalmCollects
+          )
+        : [],
+    [bibleDataset, bundle.secondaryReadings, bundle.secondaryReadingsLabel, customPsalmCollects]
+  );
+
+  const morningPsalmReadings = useMemo(
+    () =>
+      resolveReadingListFromText(
+        bibleDataset,
+        bundle.psalmMorning,
+        'salmo',
+        'Leitura do Salmo',
+        customPsalmCollects
+      ),
+    [bibleDataset, bundle.psalmMorning, customPsalmCollects]
+  );
+
+  const eveningPsalmReadings = useMemo(
+    () =>
+      resolveReadingListFromText(
+        bibleDataset,
+        bundle.psalmEvening,
+        'salmo',
+        'Leitura do Salmo',
+        customPsalmCollects
+      ),
+    [bibleDataset, bundle.psalmEvening, customPsalmCollects]
+  );
+
+  const wrapperClass = isEmbedded
+    ? 'space-y-5'
+    : `rounded-2xl border ${seasonTheme.borderAccentClass} bg-[#F7F4EC]/75 dark:bg-[#111A27] p-5 sm:p-6 space-y-5 ${
+        variant === 'office' ? 'max-w-2xl' : ''
+      }`;
+
+  const psalmSections = isEvening
+    ? [
+        {
+          key: 'evening',
+          slotLabel: `Noite (${bundle.psalmEvening})`,
+          readings: eveningPsalmReadings,
+          defaultExpanded: true,
+        },
+        {
+          key: 'morning',
+          slotLabel: `Manhã (${bundle.psalmMorning})`,
+          readings: morningPsalmReadings,
+          defaultExpanded: false,
+        },
+      ]
+    : [
+        {
+          key: 'morning',
+          slotLabel: `Manhã (${bundle.psalmMorning})`,
+          readings: morningPsalmReadings,
+          defaultExpanded: true,
+        },
+        {
+          key: 'evening',
+          slotLabel: `Noite (${bundle.psalmEvening})`,
+          readings: eveningPsalmReadings,
+          defaultExpanded: false,
+        },
+      ];
+
+  return (
+    <section aria-label="Bloco de Leituras da Palavra" className={wrapperClass}>
+      {/* Header (omitted/compacted when embedded directly under Step 04 heading) */}
+      {!isEmbedded ? (
+        <div className="pb-3.5 border-b border-stone-200/80 dark:border-slate-800/80">
+          <div
+            className={`text-xs uppercase tracking-[0.14em] font-bold flex items-center gap-2 ${seasonTheme.textAccentClass}`}
+          >
+            <LiturgicalSymbolIcon symbol="biblia-aberta" className="w-4 h-4 shrink-0" />
+            <span>Lecionário Reformado · {bundle.contextTitle}</span>
+          </div>
+          <h2 className="text-xl sm:text-2xl font-bold text-stone-950 dark:text-stone-50 mt-1.5 tracking-tight">
+            Bloco de Leituras da Palavra
+          </h2>
+          <p className="text-xs sm:text-sm font-bold text-stone-600 dark:text-stone-400 mt-0.5 capitalize">
+            {dayInfo.formattedDate} · Ano {dayInfo.liturgicalYear} (Ciclo Diário {dayInfo.dailyCycleYear})
+          </p>
+        </div>
+      ) : (
+        <div className="text-xs sm:text-sm font-bold text-stone-600 dark:text-stone-400 capitalize">
+          {bundle.contextTitle} · {dayInfo.formattedDate} · Ano {dayInfo.liturgicalYear} (Ciclo Diário{' '}
+          {dayInfo.dailyCycleYear})
+        </div>
+      )}
+
+      {/* 4.1 Leituras do Lecionário */}
+      <div className="space-y-3 rounded-xl border border-stone-200/75 dark:border-slate-800/80 bg-white/85 dark:bg-slate-900/45 p-4 sm:p-5">
+        <h3 className="flex items-center gap-2 text-xs uppercase tracking-[0.12em] font-bold text-stone-900 dark:text-stone-100">
+          <LiturgicalSymbolIcon
+            symbol="biblia-aberta"
+            className={`w-4 h-4 shrink-0 ${seasonTheme.textAccentClass}`}
+          />
+          <span>1. Leituras do Lecionário ({bundle.readingsLabel})</span>
+        </h3>
+
+        {primaryResolved.length > 0 ? (
+          <div className="space-y-3">
+            {primaryResolved.map((reading, idx) => (
+              <BiblicalReadingCard
+                key={reading.id}
+                reading={reading}
+                defaultExpanded={idx === 0}
+                loading={bibleLoading}
+                readingMode={readingMode}
+              />
+            ))}
+          </div>
+        ) : (
+          <p className="text-xs italic text-stone-500 dark:text-stone-400">
+            [*Consulte as leituras bíblicas da estação no Lecionário Reformado.*]
+          </p>
+        )}
+
+        {secondaryResolved.length > 0 && bundle.secondaryReadingsLabel && (
+          <div className="pt-2 border-t border-stone-200/60 dark:border-slate-800/70 space-y-2.5">
+            <button
+              type="button"
+              onClick={() => setShowSecondaryReadings((v) => !v)}
+              aria-expanded={showSecondaryReadings}
+              className="w-full min-h-[40px] px-3 py-2 rounded-lg text-xs sm:text-sm font-bold text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-slate-800/60 flex items-center justify-between gap-2 transition-colors"
+            >
+              <span>Outras leituras do ciclo ({bundle.secondaryReadingsLabel})</span>
+              {showSecondaryReadings ? (
+                <ChevronUp className="w-4 h-4 shrink-0" />
+              ) : (
+                <ChevronDown className="w-4 h-4 shrink-0" />
+              )}
+            </button>
+
+            {showSecondaryReadings && (
+              <div className="space-y-3">
+                {secondaryResolved.map((reading) => (
+                  <BiblicalReadingCard
+                    key={reading.id}
+                    reading={reading}
+                    defaultExpanded={false}
+                    loading={bibleLoading}
+                    readingMode={readingMode}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* 4.2 Leitura do Salmo + Coleta do Salmo */}
+      <div className="space-y-4 rounded-xl border border-stone-200/75 dark:border-slate-800/80 bg-white/85 dark:bg-slate-900/45 p-4 sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="flex items-center gap-2 text-xs uppercase tracking-[0.12em] font-bold text-stone-900 dark:text-stone-100">
+            <LiturgicalSymbolIcon
+              symbol="triqueta"
+              className={`w-4 h-4 shrink-0 ${seasonTheme.textAccentClass}`}
+            />
+            <span>
+              2. Leitura do Salmo (Mês {dayInfo.psalmPlanMonth}, Dia {dayInfo.psalmPlanDay.day})
+            </span>
+          </h3>
+
+          <a
+            href={PSALMS_PLAYLIST_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 text-xs font-bold underline decoration-stone-400/80 underline-offset-2 text-stone-900 dark:text-stone-100 hover:text-amber-800 dark:hover:text-amber-300 transition-colors"
+          >
+            <Music className="w-3.5 h-3.5 shrink-0" />
+            <span>Aprenda a cantar os salmos</span>
+            <ExternalLink className="w-3 h-3 shrink-0 opacity-75" />
+          </a>
+        </div>
+
+        <div className="space-y-4">
+          {psalmSections.map((sec) => (
+            <PsalmReadingWithCollect
+              key={sec.key}
+              slotLabel={sec.slotLabel}
+              readings={sec.readings}
+              defaultExpanded={sec.defaultExpanded}
+              loading={bibleLoading}
+              readingMode={readingMode}
+              fontSize={fontSize}
+            />
+          ))}
+        </div>
+      </div>
+
+      {/* 4.3 Coleta do Dia / Estação Litúrgica */}
+      {bundle.coleta && (
+        <div className="space-y-2.5 pt-2 border-t border-stone-200/75 dark:border-slate-800/80">
+          <h3 className="flex items-center gap-2 text-xs uppercase tracking-[0.12em] font-bold text-stone-900 dark:text-stone-100">
+            <LiturgicalSymbolIcon
+              symbol="cruz-celta"
+              className={`w-4 h-4 shrink-0 ${seasonTheme.textAccentClass}`}
+            />
+            <span>3. Coleta do Dia / Estação Litúrgica</span>
+          </h3>
+          <LiturgicalText
+            content={bundle.coleta}
+            fontSize={fontSize}
+            readingMode={readingMode}
+          />
+        </div>
+      )}
+
+      {/* 4.4 Catecismo (Pergunta & Resposta) */}
+      {bundle.catechism && (
+        <div className="space-y-2.5 pt-4 border-t border-stone-200/75 dark:border-slate-800/80">
+          <h3 className="flex items-center gap-2 text-xs uppercase tracking-[0.12em] font-bold text-stone-900 dark:text-stone-100">
+            <LiturgicalSymbolIcon
+              symbol="sarca-ardente"
+              className={`w-4 h-4 shrink-0 ${seasonTheme.textAccentClass}`}
+            />
+            <span>4. Catecismo (Pergunta &amp; Resposta)</span>
+          </h3>
+          <LiturgicalText
+            content={bundle.catechism}
+            fontSize={fontSize}
+            readingMode={readingMode}
+          />
+        </div>
+      )}
+
+      {/* 4.5 Documento Confessional */}
+      {bundle.confession && (
+        <div className="space-y-2.5 pt-4 border-t border-stone-200/75 dark:border-slate-800/80">
+          <h3 className="flex items-center gap-2 text-xs uppercase tracking-[0.12em] font-bold text-stone-900 dark:text-stone-100">
+            <LiturgicalSymbolIcon
+              symbol="cruz-celta"
+              className={`w-4 h-4 shrink-0 ${seasonTheme.textAccentClass}`}
+            />
+            <span>5. Documento Confessional</span>
+          </h3>
+          <LiturgicalText
+            content={bundle.confession}
+            fontSize={fontSize}
+            readingMode={readingMode}
+          />
+        </div>
+      )}
+
+      {/* 4.6 Leitura Responsiva */}
+      {bundle.responsiveReading && (
+        <div className="space-y-2.5 pt-4 border-t border-stone-200/75 dark:border-slate-800/80">
+          <h3 className="flex items-center gap-2 text-xs uppercase tracking-[0.12em] font-bold text-stone-900 dark:text-stone-100">
+            <LiturgicalSymbolIcon
+              symbol="pomba-espirito"
+              className={`w-4 h-4 shrink-0 ${seasonTheme.textAccentClass}`}
+            />
+            <span>6. Leitura Responsiva</span>
+          </h3>
+          <LiturgicalText
+            content={bundle.responsiveReading}
+            fontSize={fontSize}
+            readingMode={readingMode}
+          />
+        </div>
+      )}
+    </section>
+  );
+};

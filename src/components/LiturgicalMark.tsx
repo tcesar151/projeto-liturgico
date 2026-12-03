@@ -252,7 +252,9 @@ export const LiturgicalText: React.FC<{
         }
 
         // 3. Numbered list item (`1. Observar: ...` or `1. Texto`)
-        const numMatch = trimmed.match(/^(\d{1,2}\.)\s+([A-ZÀ-Úa-zà-ú][^:\n]{1,42}:)?\s*(.*)$/);
+        const numMatch = trimmed.match(
+          /^(\d{1,2}\.)\s+([A-ZÀ-Úa-zà-ú](?:[^:\n]|:\d){1,42}:(?=\s|$))?\s*(.*)$/
+        );
         if (numMatch) {
           return (
             <div key={idx} className="flex items-start gap-2.5 py-0.5 leading-relaxed">
@@ -262,7 +264,10 @@ export const LiturgicalText: React.FC<{
               <div className="min-w-0">
                 {numMatch[2] && (
                   <strong className="font-bold text-stone-950 dark:text-stone-50 mr-1.5">
-                    {numMatch[2]}
+                    <InlineLiturgicalSegment
+                      text={numMatch[2]}
+                      includeGenericNovoCantico={includeGenericNovoCantico}
+                    />
                   </strong>
                 )}
                 <InlineLiturgicalSegment
@@ -274,8 +279,10 @@ export const LiturgicalText: React.FC<{
           );
         }
 
-        // 4. Bulleted item (`• Observe: ...` or `- Postura: ...`)
-        const bulletMatch = trimmed.match(/^[•●\-]\s*(?:(Postura:)\s*(.*)|([^:\n]{2,42}:)?\s*(.*))$/);
+        // 4. Bulleted item (`• Observe: ...` or `- Gênesis 18:1–8: ...`)
+        const bulletMatch = trimmed.match(
+          /^[•●\-]\s*(?:(Postura:)\s*(.*)|((?:[^:\n]|:\d){2,48}:(?=\s|$))?\s*(.*))$/
+        );
         if (bulletMatch) {
           if (bulletMatch[1]) {
             return (
@@ -306,7 +313,10 @@ export const LiturgicalText: React.FC<{
               <div className="min-w-0">
                 {bulletMatch[3] && (
                   <strong className="font-bold text-stone-950 dark:text-stone-50 mr-1.5">
-                    {bulletMatch[3]}
+                    <InlineLiturgicalSegment
+                      text={bulletMatch[3]}
+                      includeGenericNovoCantico={includeGenericNovoCantico}
+                    />
                   </strong>
                 )}
                 <InlineLiturgicalSegment
@@ -319,7 +329,7 @@ export const LiturgicalText: React.FC<{
         }
 
         // 4b. Liturgical symbol cues (`♪ ...`, `» ...`, `«...»`)
-        const cueMatch = trimmed.match(/^([♪»])\s*([^:\n]{2,48}:)?\s*(.*)$/);
+        const cueMatch = trimmed.match(/^([♪»])\s*((?:[^:\n]|:\d){2,48}:(?=\s|$))?\s*(.*)$/);
         if (cueMatch) {
           return (
             <div key={idx} className="flex items-start gap-2.5 py-0.5 leading-relaxed">
@@ -329,7 +339,10 @@ export const LiturgicalText: React.FC<{
               <div className="min-w-0">
                 {cueMatch[2] && (
                   <strong className="font-bold text-stone-950 dark:text-stone-50 mr-1.5">
-                    {cueMatch[2]}
+                    <InlineLiturgicalSegment
+                      text={cueMatch[2]}
+                      includeGenericNovoCantico={includeGenericNovoCantico}
+                    />
                   </strong>
                 )}
                 <InlineLiturgicalSegment
@@ -362,7 +375,7 @@ export const LiturgicalText: React.FC<{
 
         // 5. Speaker or prayer/liturgical cue prefix
         const speakerMatch = trimmed.match(
-          /^((?:Dirigente|Congregação(?:\s*\([^)]+\))?|Todos|Leitor(?:\s+ou\s+Ministro)?|Ministro(?:\s*\([^)]+\))?|Oficiante|Povo|Pastor|Presbítero|Noivo|Noiva|Pais|Candidato|Pergunta|Resposta|P|R|ANO [12]|Ano [ABC]|Gratidão|Certeza do [Pp]erdão|Chamada à [Aa]doração|Chamada à [Cc]onfissão|Confissão de pecados|Confissão|Oração de [Cc]onfissão|Oração por [Ii]luminação|Oração de [Ii]luminação|Oração de [Ii]ntercessão|Oração de [Dd]edicação|Oração de [Ee]nvio|Oração de [Ii]nvocação|Oração de [Ll]ouvor|Oração de [Aa]doração|Oração [Ii]nicial|Oração [Ff]inal|Oração sugerida|Oração do Dia|Oração|Dedicação(?: final)?|Conclusão|Declaração(?: do perdão)?|Bênção|Envio|Intercessão e súplicas?|Meditação [Ii]ndutiva|Reflexão [Ii]ndutiva|Roteiro de meditação indutiva[^:]*|Antes das leituras [Bb]íblicas|Preparação|Invocação[^:]*|Propósito|Saudação(?: do ministro)?|Introdução|Leitura bíblica|Leituras sugeridas|Leitura responsiva[^:]*|Sugestões?|Tema sugerido|Tema do cântico[^:]*|Sermão|Convite[^:]*|Versículo de comunhão|Versículo de convite[^:]*|Salmo do Dia|Louvor|Momento de Gratidão|Momento de Conversa[^:]*|Momento de Intercessão|Cântico Final[^:]*):)(.*)$/i
+          /^((?:Dirigente|Congregação(?:\s*\([^)]+\))?|Todos|Leitor(?:\s+ou\s+Ministro)?|Ministro(?:\s*\([^)]+\))?|Oficiante|Povo|Pastor|Presbítero|Noivo|Noiva|Pais|Candidato|Pergunta|Resposta|P|R|ANO [12]|Ano [ABC]|Coletas?(?:\s*\(oração(?:\s+da\s+semana)?\)|\s+da\s+[Ss]emana|\s+do\s+[Dd]ia|\s+do\s+Salmo\s+\d+)?|Súplica\s+por\s+[Ss]antidade(?:\s*\([^)]+\))?|Exame\s+de\s+[Cc]onsciência|Oração\s+da\s+[Nn]oite|Te\s+Lucis\s+Ante\s+Terminum|Hino\s+Final(?:\s*[:–—-][^:]+)?|Afirmação\s+de\s+[Ff]é|Gratidão|Certeza do [Pp]erdão|Chamada à [Aa]doração|Chamada à [Cc]onfissão|Confissão de pecados|Confissão|Oração de [Cc]onfissão|Oração por [Ii]luminação|Oração de [Ii]luminação|Oração de [Ii]ntercessão|Oração de [Dd]edicação|Oração de [Ee]nvio|Oração de [Ii]nvocação|Oração de [Ll]ouvor|Oração de [Aa]doração|Oração [Ii]nicial|Oração [Ff]inal|Oração sugerida|Oração do Dia|Oração|Dedicação(?: final)?|Conclusão|Declaração(?: do perdão)?|Bênção|Envio|Intercessão e súplicas?|Meditação [Ii]ndutiva|Reflexão [Ii]ndutiva|Roteiro de meditação indutiva[^:]*|Antes das leituras [Bb]íblicas|Preparação|Invocação[^:]*|Propósito|Saudação(?: do ministro)?|Introdução|Leitura bíblica|Leituras sugeridas|Leitura responsiva[^:]*|Sugestões?|Tema sugerido|Tema do cântico[^:]*|Sermão|Convite[^:]*|Versículo de comunhão|Versículo de convite[^:]*|Salmo do Dia|Louvor|Momento de Gratidão|Momento de Conversa[^:]*|Momento de Intercessão|Cântico Final[^:]*):)(.*)$/i
         );
         if (speakerMatch) {
           return (

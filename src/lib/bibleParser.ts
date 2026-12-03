@@ -174,12 +174,12 @@ export const BIBLE_BOOKS: BibleBookDef[] = [
   {
     code: '1PE',
     name: '1 Pedro',
-    aliases: ['1 Pedro', '1ª Pedro', '1º Pedro', 'I Pedro', '1Pe', '1 Pe', 'I Pe', 'IPe', '1Ped', '1 Ped', 'I Ped'],
+    aliases: ['1 Pedro', '1ª Pedro', '1º Pedro', 'I Pedro', '1Pe', '1 Pe', 'I Pe', 'IPe', '1Ped', '1 Ped', 'I Ped', '1Pd', '1 Pd'],
   },
   {
     code: '2PE',
     name: '2 Pedro',
-    aliases: ['2 Pedro', '2ª Pedro', '2º Pedro', 'II Pedro', '2Pe', '2 Pe', 'II Pe', 'IIPe', '2Ped', '2 Ped', 'II Ped'],
+    aliases: ['2 Pedro', '2ª Pedro', '2º Pedro', 'II Pedro', '2Pe', '2 Pe', 'II Pe', 'IIPe', '2Ped', '2 Ped', 'II Ped', '2Pd', '2 Pd'],
   },
   {
     code: '1JN',
@@ -200,10 +200,10 @@ export const BIBLE_BOOKS: BibleBookDef[] = [
   },
 
   // Single-name OT & NT books
-  { code: 'GEN', name: 'Gênesis', aliases: ['Gênesis', 'Genesis', 'Gen', 'Gn'] },
+  { code: 'GEN', name: 'Gênesis', aliases: ['Gênesis', 'Genesis', 'Gên', 'Gen', 'Gn'] },
   { code: 'EXO', name: 'Êxodo', aliases: ['Êxodo', 'Exodo', 'Êxo', 'Exo', 'Êx', 'Ex'] },
   { code: 'LEV', name: 'Levítico', aliases: ['Levítico', 'Levitico', 'Lev', 'Lv'] },
-  { code: 'NUM', name: 'Números', aliases: ['Números', 'Numeros', 'Num', 'Nm'] },
+  { code: 'NUM', name: 'Números', aliases: ['Números', 'Numeros', 'Núm', 'Num', 'Nm'] },
   { code: 'DEU', name: 'Deuteronômio', aliases: ['Deuteronômio', 'Deuteronomio', 'Deut', 'Dt'] },
   { code: 'JOS', name: 'Josué', aliases: ['Josué', 'Josue', 'Jos', 'Js'] },
   { code: 'JDG', name: 'Juízes', aliases: ['Juízes', 'Juizes', 'Jz'] },
@@ -212,7 +212,7 @@ export const BIBLE_BOOKS: BibleBookDef[] = [
   { code: 'NEH', name: 'Neemias', aliases: ['Neemias', 'Ne'] },
   { code: 'EST', name: 'Ester', aliases: ['Ester', 'Et'] },
   { code: 'JOB', name: 'Jó', aliases: ['Jó'] },
-  { code: 'PSA', name: 'Salmos', aliases: ['Salmos', 'Salmo', 'Sls', 'Sl'] },
+  { code: 'PSA', name: 'Salmos', aliases: ['Salmos', 'Salmo', 'Sal', 'Sls', 'Sl'] },
   { code: 'PRO', name: 'Provérbios', aliases: ['Provérbios', 'Proverbios', 'Prov', 'Pv'] },
   { code: 'ECC', name: 'Eclesiastes', aliases: ['Eclesiastes', 'Ecl', 'Ec'] },
   {
@@ -244,17 +244,29 @@ export const BIBLE_BOOKS: BibleBookDef[] = [
   { code: 'JHN', name: 'João', aliases: ['João', 'Joao', 'Jão', 'Jo'] },
   { code: 'ACT', name: 'Atos', aliases: ['Atos dos Apóstolos', 'Atos', 'At'] },
   { code: 'ROM', name: 'Romanos', aliases: ['Romanos', 'Rom', 'Rm'] },
-  { code: 'GAL', name: 'Gálatas', aliases: ['Gálatas', 'Galatas', 'Gal', 'Gl'] },
+  { code: 'GAL', name: 'Gálatas', aliases: ['Gálatas', 'Galatas', 'Gál', 'Gal', 'Gl'] },
   { code: 'EPH', name: 'Efésios', aliases: ['Efésios', 'Efesios', 'Ef'] },
-  { code: 'PHP', name: 'Filipenses', aliases: ['Filipenses', 'Fil', 'Fp'] },
+  { code: 'PHP', name: 'Filipenses', aliases: ['Filipenses', 'Fil', 'Fl', 'Fp'] },
   { code: 'COL', name: 'Colossenses', aliases: ['Colossenses', 'Col', 'Cl'] },
   { code: 'TIT', name: 'Tito', aliases: ['Tito', 'Tt'] },
   { code: 'PHM', name: 'Filemom', singleChapter: true, aliases: ['Filemom', 'Filemon', 'Fm'] },
-  { code: 'HEB', name: 'Hebreus', aliases: ['Hebreus', 'Heb', 'Hb'] },
+  { code: 'HEB', name: 'Hebreus', aliases: ['Hebreus', 'Heb', 'Hb', 'He'] },
   { code: 'JAS', name: 'Tiago', aliases: ['Tiago', 'Tgo', 'Tg'] },
   { code: 'JUD', name: 'Judas', singleChapter: true, aliases: ['Judas', 'Jd'] },
   { code: 'REV', name: 'Apocalipse', aliases: ['Apocalipse', 'Apoc', 'Ap'] },
 ];
+
+const BOOK_MAX_CHAPTERS: Record<string, number> = {
+  GEN: 50, EXO: 40, LEV: 27, NUM: 36, DEU: 34, JOS: 24, JDG: 21, RUT: 4,
+  '1SA': 31, '2SA': 24, '1KI': 22, '2KI': 25, '1CH': 29, '2CH': 36,
+  EZR: 10, NEH: 13, EST: 10, JOB: 42, PSA: 150, PRO: 31, ECC: 12, SNG: 8,
+  ISA: 66, JER: 52, LAM: 5, EZK: 48, DAN: 12, HOS: 14, JOL: 3, AMO: 9,
+  OBA: 1, JON: 4, MIC: 7, NAM: 3, HAB: 3, ZEP: 3, HAG: 2, ZEC: 14, MAL: 4,
+  MAT: 28, MRK: 16, LUK: 24, JHN: 21, ACT: 28, ROM: 16, '1CO': 16, '2CO': 13,
+  GAL: 6, EPH: 6, PHP: 4, COL: 4, '1TH': 5, '2TH': 3, '1TI': 6, '2TI': 4,
+  TIT: 3, PHM: 1, HEB: 13, JAS: 5, '1PE': 5, '2PE': 3, '1JN': 5, '2JN': 1,
+  '3JN': 1, JUD: 1, REV: 22,
+};
 
 const ALIAS_LOOKUP = new Map<string, BibleBookDef>();
 const BOOK_BY_CODE = new Map<string, BibleBookDef>();
@@ -291,7 +303,7 @@ const PAREN_VERSE_SPEC =
   `\\(\\s*v\\.?\\s*\\d{1,3}(?:\\s*[-–—]\\s*\\d{1,3})?(?:\\s*,\\s*\\d{1,3}(?:\\s*[-–—]\\s*\\d{1,3})?)*\\s*\\)`;
 
 const BIBLE_CITATION_RE = new RegExp(
-  `(?<![\\p{L}\\d])(${BOOK_ALTERNATION})\\.?\\s+(\\d{1,3})(?!\\s+${NUMBERED_BOOK_TAIL})(?:\\s*${PAREN_VERSE_SPEC}|(?:\\s*[:.]\\s*(?:${VERSE_RANGE_EXPR}(?:\\s*,\\s*${VERSE_RANGE_EXPR})*))?(?:\\s*[-–—]\\s*(?:\\d{1,3}\\s*[:.]\\s*)?\\d{1,3}[ab]?(?!\\s+${NUMBERED_BOOK_TAIL})(?:\\s*\\[\\d+[-–—]\\d+\\])?)?)`,
+  `(?<![\\p{L}\\d])(${BOOK_ALTERNATION})(?:\\.\\s*|\\s+)(\\d{1,3})(?!\\s+${NUMBERED_BOOK_TAIL})(?:\\s*${PAREN_VERSE_SPEC}|(?:\\s*[:.]\\s*(?:${VERSE_RANGE_EXPR}(?:\\s*,\\s*${VERSE_RANGE_EXPR})*))?(?:\\s*[-–—]\\s*(?:\\d{1,3}\\s*[:.]\\s*)?\\d{1,3}[ab]?(?!\\s+${NUMBERED_BOOK_TAIL})(?:\\s*\\[\\d+[-–—]\\d+\\])?)?)`,
   'gu'
 );
 
@@ -516,14 +528,19 @@ export function tokenizeBibleReferences(input: string): BibleTextSegment[] {
     const nextChar = input[endAfterMain];
     if (nextChar && /[ºª°]/.test(nextChar)) continue;
 
-    if (match.index > cursor) {
-      segments.push({ type: 'text', text: input.slice(cursor, match.index) });
-    }
-
     const mainText = match[0];
     const bookEndIdx = mainText.indexOf(match[2]);
     const numericBody = mainText.slice(bookEndIdx).trim();
     const parsedMain = parseCitationBody(bookDef, mainText, numericBody);
+
+    const maxChapters = BOOK_MAX_CHAPTERS[bookDef.code] ?? 150;
+    if (!bookDef.singleChapter && (parsedMain.startChapter < 1 || parsedMain.startChapter > maxChapters)) {
+      continue;
+    }
+
+    if (match.index > cursor) {
+      segments.push({ type: 'text', text: input.slice(cursor, match.index) });
+    }
 
     const hasVerseInFirst =
       /^\d{1,3}\s*[:.]/.test(numericBody) || /^\d{1,3}\s*\(\s*v\.?/i.test(numericBody);
@@ -556,7 +573,7 @@ export function tokenizeBibleReferences(input: string): BibleTextSegment[] {
         if (commaMatch && !itemHasVerse && !allowBareChapterAfterComma) {
           break;
         }
-        if (itemFirstNum < 1 || itemFirstNum > 150) break;
+        if (itemFirstNum < 1 || itemFirstNum > maxChapters) break;
 
         const afterItemStart = rest.slice(sep.length);
         const startsNumberedBook =

@@ -575,7 +575,7 @@ export const SalmosPage: React.FC = () => {
                       {t.theme.toLowerCase()}
                     </h3>
                     <p className="text-xs text-stone-500 dark:text-stone-400 tabular-nums">
-                      Salmos: {t.psalms}
+                      <BibleRefText text={`Salmos ${t.psalms}`} />
                     </p>
                     <div className="flex flex-wrap gap-1.5 pt-1">
                       {nums.map((n) => (

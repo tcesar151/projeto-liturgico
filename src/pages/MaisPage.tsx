@@ -26,6 +26,7 @@ import { LiturgicalText } from '../components/LiturgicalMark';
 import { LiturgicalSymbolIcon } from '../components/LiturgicalSymbols';
 import { FontSizeOption, MaisSection, ThemePreference, useAppState } from '../context/AppStateContext';
 import { CONFESSIONAL_DOCUMENT_GROUPS } from '../lib/confessionalLinks';
+import { parseLiturgySections } from '../lib/liturgyFormatter';
 import { CREEDS } from '../data/creeds';
 import { DEVOTIONAL_GUIDES } from '../data/devotionalGuides';
 import { LECTIONARY_ENTRIES } from '../data/lectionary';
@@ -34,7 +35,16 @@ import { DAILY_AND_WEEKLY_OFFICES } from '../data/officesDailyAndWeekly';
 import { SEASONAL_OFFICES } from '../data/officesSeasonal';
 import { PRAYERS, SICK_PRAYERS } from '../data/prayers';
 import { PSALM_COLLECTS } from '../data/psalms';
-import { SeasonId } from '../data/types';
+import { LiturgyModel, SeasonId } from '../data/types';
+
+const LITURGY_CATEGORY_LABELS: Record<LiturgyModel['category'], string> = {
+  culto: 'Culto Solene & EBD',
+  sacramentos: 'Sacramentos & Profissão de Fé',
+  ordenacao: 'Ordenações & Instalação',
+  ocasioes: 'Matrimônio & Ocasiões',
+  pastoral: 'Cuidado Pastoral & Fúnebre',
+  orientacoes: 'Orientações & Referências',
+};
 
 export const MaisPage: React.FC = () => {
   const {
@@ -351,8 +361,15 @@ export const MaisPage: React.FC = () => {
   if (maisSection === 'liturgias') {
     const activeLit = selectedLiturgyId ? LITURGY_MODELS.find((l) => l.id === selectedLiturgyId) : null;
     if (activeLit) {
+      const parsedSections = parseLiturgySections(activeLit.content, activeLit.title);
+      const copyPayload = [activeLit.title, activeLit.subtitle, '', activeLit.content]
+        .filter((v) => v !== undefined)
+        .join('\n');
+
+      let cardCounter = 0;
+
       return (
-        <div className="space-y-6 pb-8 max-w-2xl">
+        <div className="space-y-6 pb-10 max-w-2xl">
           <button
             onClick={() => setSelectedLiturgyId(null)}
             className="min-h-[44px] px-3 -ml-3 rounded-xl flex items-center gap-2 text-sm font-medium text-stone-700 dark:text-stone-300 hover:bg-stone-200/50 dark:hover:bg-slate-800/60"
@@ -361,21 +378,29 @@ export const MaisPage: React.FC = () => {
             <span>Voltar aos Modelos de Liturgia</span>
           </button>
 
-          <header className="pb-4 border-b border-stone-200/80 dark:border-slate-800/80">
-            <h1 className="font-serif text-2xl sm:text-3xl font-bold text-stone-950 dark:text-stone-50">
+          <header className="pb-5 border-b border-stone-200/80 dark:border-slate-800/80 space-y-2">
+            <div className="text-xs uppercase tracking-[0.14em] font-bold text-stone-500 dark:text-stone-400">
+              {LITURGY_CATEGORY_LABELS[activeLit.category]}
+            </div>
+            <h1 className="text-2xl sm:text-3xl font-bold text-stone-950 dark:text-stone-50 tracking-tight">
               {activeLit.title}
             </h1>
-            <div className="mt-4 flex flex-wrap gap-2">
+            {activeLit.subtitle && (
+              <p className="text-sm font-bold text-stone-600 dark:text-stone-400">
+                {activeLit.subtitle}
+              </p>
+            )}
+            <div className="pt-2 flex flex-wrap gap-2">
               <button
-                onClick={() => copyText(`${activeLit.title}\n\n${activeLit.content}`, 'Liturgia copiada')}
-                className="min-h-[42px] px-3.5 rounded-xl border border-stone-200 dark:border-slate-700 text-xs font-medium flex items-center gap-1.5"
+                onClick={() => copyText(copyPayload, 'Liturgia copiada')}
+                className="min-h-[42px] px-3.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900/50 text-xs font-bold text-stone-700 dark:text-stone-200 flex items-center gap-1.5 hover:border-stone-400"
               >
                 <Copy className="w-3.5 h-3.5" />
                 <span>Copiar</span>
               </button>
               <button
-                onClick={() => shareText(activeLit.title, activeLit.content)}
-                className="min-h-[42px] px-3.5 rounded-xl border border-stone-200 dark:border-slate-700 text-xs font-medium flex items-center gap-1.5"
+                onClick={() => shareText(activeLit.title, copyPayload)}
+                className="min-h-[42px] px-3.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900/50 text-xs font-bold text-stone-700 dark:text-stone-200 flex items-center gap-1.5 hover:border-stone-400"
               >
                 <Share2 className="w-3.5 h-3.5" />
                 <span>Compartilhar</span>
@@ -383,7 +408,51 @@ export const MaisPage: React.FC = () => {
             </div>
           </header>
 
-          <LiturgicalText content={activeLit.content} fontSize={fontSize} serifProse />
+          {/* Isolated cards per liturgical moment */}
+          <div className="space-y-4">
+            {parsedSections.map((sec) => {
+              if (sec.isGroupHeader) {
+                return (
+                  <div
+                    key={sec.id}
+                    className="pt-4 pb-1.5 border-b border-stone-300/70 dark:border-slate-700/70"
+                  >
+                    <h2 className="text-sm uppercase tracking-[0.12em] font-bold text-stone-700 dark:text-stone-300">
+                      {sec.title}
+                    </h2>
+                  </div>
+                );
+              }
+
+              cardCounter += 1;
+              const showSingleTitleMatch =
+                parsedSections.length === 1 && sec.title === activeLit.title;
+
+              return (
+                <section
+                  key={sec.id}
+                  className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-5 sm:p-6 space-y-4"
+                >
+                  {!showSingleTitleMatch && (
+                    <header
+                      className={`flex items-baseline gap-2.5 ${
+                        sec.content ? 'pb-3 border-b border-stone-200/65 dark:border-slate-800/75' : ''
+                      }`}
+                    >
+                      <span className="text-xs font-mono tabular-nums font-bold text-stone-400 dark:text-stone-500 shrink-0">
+                        {String(cardCounter).padStart(2, '0')}
+                      </span>
+                      <h2 className="text-base sm:text-lg font-bold text-stone-950 dark:text-stone-50 tracking-tight">
+                        {sec.title}
+                      </h2>
+                    </header>
+                  )}
+
+                  {sec.content && <LiturgicalText content={sec.content} fontSize={fontSize} />}
+                </section>
+              );
+            })}
+          </div>
         </div>
       );
     }
@@ -426,14 +495,17 @@ export const MaisPage: React.FC = () => {
             <button
               key={lit.id}
               onClick={() => setSelectedLiturgyId(lit.id)}
-              className="p-5 rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] hover:border-stone-400 text-left flex items-center justify-between gap-3 transition-colors"
+              className="p-5 rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] hover:border-stone-400 dark:hover:border-slate-600 text-left flex items-center justify-between gap-3 transition-colors"
             >
-              <div className="min-w-0">
-                <h3 className="font-serif text-base sm:text-lg font-bold text-stone-950 dark:text-stone-50">
+              <div className="min-w-0 space-y-1">
+                <div className="text-[11px] uppercase tracking-[0.12em] font-bold text-stone-500 dark:text-stone-400">
+                  {LITURGY_CATEGORY_LABELS[lit.category]}
+                </div>
+                <h3 className="text-base sm:text-lg font-bold text-stone-950 dark:text-stone-50 tracking-tight">
                   {lit.title}
                 </h3>
-                <p className="text-xs text-stone-500 dark:text-stone-400 mt-1 line-clamp-2">
-                  {lit.content}
+                <p className="text-xs text-stone-500 dark:text-stone-400 line-clamp-2 leading-relaxed">
+                  {lit.subtitle || lit.content}
                 </p>
               </div>
               <ChevronRight className="w-4 h-4 text-stone-400 shrink-0" />
@@ -779,17 +851,48 @@ export const MaisPage: React.FC = () => {
   // --- SOBRE O MATERIAL ---
   if (maisSection === 'sobre') {
     const aboutDocs = DEVOTIONAL_GUIDES.filter((g) => g.category === 'sobre');
+
     return (
-      <div className="space-y-8 pb-8 max-w-2xl">
-        {renderBackHeader('Sobre o Material', 'Ofício Diário Reformado — produzido e editado por Tiago Cesar.')}
-        {aboutDocs.map((doc) => (
-          <section key={doc.id} className="space-y-3 pb-6 border-b border-stone-200/70 dark:border-slate-800/70 last:border-b-0">
-            <h2 className="font-serif text-xl font-bold text-stone-950 dark:text-stone-50">
-              {doc.title}
-            </h2>
-            <LiturgicalText content={doc.content} fontSize={fontSize} serifProse />
-          </section>
-        ))}
+      <div className="space-y-8 pb-10 max-w-2xl">
+        {renderBackHeader(
+          'Sobre o Material',
+          'Ofício Diário Reformado — estrutura devocional ancorada na Escritura e nas Confissões Reformadas.'
+        )}
+
+        {aboutDocs.map((doc) => {
+          const sections = parseLiturgySections(doc.content, doc.title);
+          return (
+            <div key={doc.id} className="space-y-4">
+              <div className="pt-1 space-y-1">
+                <div className="text-xs uppercase tracking-[0.14em] font-bold text-stone-500 dark:text-stone-400">
+                  {doc.id === 'sobre-material' ? 'Apresentação e Propósito' : 'Guia do Lecionário'}
+                </div>
+                <h2 className="text-xl sm:text-2xl font-bold text-stone-950 dark:text-stone-50 tracking-tight">
+                  {doc.title}
+                </h2>
+              </div>
+
+              <div className="space-y-4">
+                {sections.map((sec, idx) => {
+                  const isIntroEpigraph = idx === 0 && sec.title === doc.title;
+                  return (
+                    <section
+                      key={sec.id}
+                      className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-5 sm:p-6 space-y-3.5"
+                    >
+                      {!isIntroEpigraph && (
+                        <h3 className="text-base sm:text-lg font-bold text-stone-950 dark:text-stone-50 tracking-tight pb-2.5 border-b border-stone-200/65 dark:border-slate-800/75">
+                          {sec.title}
+                        </h3>
+                      )}
+                      <LiturgicalText content={sec.content} fontSize={fontSize} />
+                    </section>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
       </div>
     );
   }

@@ -175,7 +175,7 @@ export const LiturgicalText: React.FC<{
   const sizeClass = getProseTextClass(fontSize, readingMode);
 
   return (
-    <div className={`space-y-4 ${sizeClass} font-sans text-stone-800 dark:text-stone-200`}>
+    <div className={`space-y-4.5 ${sizeClass} font-sans text-stone-800 dark:text-stone-200`}>
       {paragraphs.map((para, idx) => {
         const trimmed = para.trim();
 
@@ -183,9 +183,9 @@ export const LiturgicalText: React.FC<{
         if (trimmed.startsWith('[') && trimmed.endsWith(']') && !trimmed.slice(1, -1).includes('[')) {
           const inner = trimmed.slice(1, -1).replace(/^\*+|\*+$/g, '').trim();
           return (
-            <p
+            <div
               key={idx}
-              className="text-stone-500 dark:text-stone-400 italic text-[0.92em] leading-relaxed py-1"
+              className="rounded-xl border border-stone-200/75 dark:border-slate-800/80 bg-[#F7F4EC]/80 dark:bg-slate-900/55 px-3.5 py-2.5 text-stone-600 dark:text-stone-400 italic text-[0.92em] leading-relaxed"
             >
               [
               <BibleRefText
@@ -193,7 +193,23 @@ export const LiturgicalText: React.FC<{
                 includeGenericNovoCantico={includeGenericNovoCantico}
               />
               ]
-            </p>
+            </div>
+          );
+        }
+
+        // 1b. Blockquote (`> ...`)
+        if (trimmed.startsWith('>')) {
+          const inner = trimmed.replace(/^>\s*/, '').trim();
+          return (
+            <blockquote
+              key={idx}
+              className="rounded-xl border border-stone-200/80 dark:border-slate-800 bg-[#F7F4EC]/75 dark:bg-slate-900/55 px-4 py-3 text-stone-700 dark:text-stone-300 italic leading-relaxed"
+            >
+              <InlineLiturgicalSegment
+                text={inner}
+                includeGenericNovoCantico={includeGenericNovoCantico}
+              />
+            </blockquote>
           );
         }
 
@@ -205,7 +221,7 @@ export const LiturgicalText: React.FC<{
           return (
             <div
               key={idx}
-              className="flex items-start gap-3 py-1.5 border-b border-stone-200/55 dark:border-slate-800/60 last:border-b-0"
+              className="flex items-start gap-3 py-2 border-b border-stone-200/55 dark:border-slate-800/60 last:border-b-0"
             >
               <span className="text-xs font-bold tabular-nums text-stone-500 dark:text-stone-400 pt-1 shrink-0 min-w-[24px]">
                 {decMatch[1]}|
@@ -236,7 +252,7 @@ export const LiturgicalText: React.FC<{
         }
 
         // 3. Numbered list item (`1. Observar: ...` or `1. Texto`)
-        const numMatch = trimmed.match(/^(\d{1,2}\.)\s+([A-ZÀ-Úa-zà-ú-]+:)?\s*(.*)$/);
+        const numMatch = trimmed.match(/^(\d{1,2}\.)\s+([A-ZÀ-Úa-zà-ú][^:\n]{1,42}:)?\s*(.*)$/);
         if (numMatch) {
           return (
             <div key={idx} className="flex items-start gap-2.5 py-0.5 leading-relaxed">
@@ -245,7 +261,7 @@ export const LiturgicalText: React.FC<{
               </span>
               <div className="min-w-0">
                 {numMatch[2] && (
-                  <strong className="font-bold text-stone-950 dark:text-stone-50 mr-1">
+                  <strong className="font-bold text-stone-950 dark:text-stone-50 mr-1.5">
                     {numMatch[2]}
                   </strong>
                 )}
@@ -258,22 +274,43 @@ export const LiturgicalText: React.FC<{
           );
         }
 
-        // 4. Bulleted item (`• Observe: ...`)
-        const bulletMatch = trimmed.match(/^[•●]\s*([^:\n]{2,32}:)?\s*(.*)$/);
+        // 4. Bulleted item (`• Observe: ...` or `- Postura: ...`)
+        const bulletMatch = trimmed.match(/^[•●\-]\s*(?:(Postura:)\s*(.*)|([^:\n]{2,42}:)?\s*(.*))$/);
         if (bulletMatch) {
+          if (bulletMatch[1]) {
+            return (
+              <div
+                key={idx}
+                className="flex items-start gap-2.5 py-1 text-stone-600 dark:text-stone-400 italic text-[0.94em] leading-relaxed"
+              >
+                <span className="text-stone-400 dark:text-stone-500 font-bold not-italic shrink-0" aria-hidden="true">
+                  •
+                </span>
+                <div className="min-w-0">
+                  <strong className="font-bold not-italic text-stone-700 dark:text-stone-300 mr-1">
+                    {bulletMatch[1]}
+                  </strong>
+                  <InlineLiturgicalSegment
+                    text={bulletMatch[2]}
+                    includeGenericNovoCantico={includeGenericNovoCantico}
+                  />
+                </div>
+              </div>
+            );
+          }
           return (
             <div key={idx} className="flex items-start gap-2.5 py-0.5 leading-relaxed">
               <span className="text-stone-400 dark:text-stone-500 font-bold shrink-0" aria-hidden="true">
                 •
               </span>
               <div className="min-w-0">
-                {bulletMatch[1] && (
-                  <strong className="font-bold text-stone-950 dark:text-stone-50 mr-1">
-                    {bulletMatch[1]}
+                {bulletMatch[3] && (
+                  <strong className="font-bold text-stone-950 dark:text-stone-50 mr-1.5">
+                    {bulletMatch[3]}
                   </strong>
                 )}
                 <InlineLiturgicalSegment
-                  text={bulletMatch[2]}
+                  text={bulletMatch[4]}
                   includeGenericNovoCantico={includeGenericNovoCantico}
                 />
               </div>
@@ -281,9 +318,51 @@ export const LiturgicalText: React.FC<{
           );
         }
 
+        // 4b. Liturgical symbol cues (`♪ ...`, `» ...`, `«...»`)
+        const cueMatch = trimmed.match(/^([♪»])\s*([^:\n]{2,48}:)?\s*(.*)$/);
+        if (cueMatch) {
+          return (
+            <div key={idx} className="flex items-start gap-2.5 py-0.5 leading-relaxed">
+              <span className="text-stone-500 dark:text-stone-400 font-bold shrink-0" aria-hidden="true">
+                {cueMatch[1]}
+              </span>
+              <div className="min-w-0">
+                {cueMatch[2] && (
+                  <strong className="font-bold text-stone-950 dark:text-stone-50 mr-1.5">
+                    {cueMatch[2]}
+                  </strong>
+                )}
+                <InlineLiturgicalSegment
+                  text={cueMatch[3]}
+                  includeGenericNovoCantico={includeGenericNovoCantico}
+                />
+              </div>
+            </div>
+          );
+        }
+
+        // 4c. Standalone rubric/orientation sentence prefixes (`Orientação:`, `Postura:`)
+        const rubricPrefixMatch = trimmed.match(/^(Orientaç(?:ão|ões)[^:]*:|Postura:)\s*(.*)$/i);
+        if (rubricPrefixMatch) {
+          return (
+            <div
+              key={idx}
+              className="rounded-xl border border-stone-200/75 dark:border-slate-800/80 bg-[#F7F4EC]/80 dark:bg-slate-900/55 px-3.5 py-2.5 text-stone-600 dark:text-stone-400 italic text-[0.92em] leading-relaxed"
+            >
+              <strong className="font-bold not-italic text-stone-800 dark:text-stone-200 mr-1.5">
+                {rubricPrefixMatch[1]}
+              </strong>
+              <InlineLiturgicalSegment
+                text={rubricPrefixMatch[2]}
+                includeGenericNovoCantico={includeGenericNovoCantico}
+              />
+            </div>
+          );
+        }
+
         // 5. Speaker or prayer/liturgical cue prefix
         const speakerMatch = trimmed.match(
-          /^(Dirigente:|Congregação:|Todos:|Leitor:|Ministro:|Povo:|Pastor:|Presbítero:|Noivo:|Noiva:|Pais:|Candidato:|Pergunta:|Resposta:|P:|R:|ANO [12]:|Ano [ABC]:?|Gratidão:|Certeza do [Pp]erdão:|Chamada à confissão:|Confissão de pecados:|Oração de [Cc]onfissão:?|Confissão:|Oração por [Ii]luminação:?|Oração de [Ii]luminação:?|Oração de [Ii]ntercessão:?|Oração de [Dd]edicação:?|Oração de [Ee]nvio:?|Oração [Ii]nicial:?|Oração [Ff]inal:?|Oração do Dia:?|Dedicação(?: final)?:|Conclusão:|Intercessão e súplicas?:|Meditação [Ii]ndutiva:|Reflexão [Ii]ndutiva:|Roteiro de meditação indutiva[^:]*:|Antes das leituras [Bb]íblicas:|Preparação:|Invocação[^:]*:)(.*)$/
+          /^((?:Dirigente|Congregação(?:\s*\([^)]+\))?|Todos|Leitor(?:\s+ou\s+Ministro)?|Ministro(?:\s*\([^)]+\))?|Oficiante|Povo|Pastor|Presbítero|Noivo|Noiva|Pais|Candidato|Pergunta|Resposta|P|R|ANO [12]|Ano [ABC]|Gratidão|Certeza do [Pp]erdão|Chamada à [Aa]doração|Chamada à [Cc]onfissão|Confissão de pecados|Confissão|Oração de [Cc]onfissão|Oração por [Ii]luminação|Oração de [Ii]luminação|Oração de [Ii]ntercessão|Oração de [Dd]edicação|Oração de [Ee]nvio|Oração de [Ii]nvocação|Oração de [Ll]ouvor|Oração de [Aa]doração|Oração [Ii]nicial|Oração [Ff]inal|Oração sugerida|Oração do Dia|Oração|Dedicação(?: final)?|Conclusão|Declaração(?: do perdão)?|Bênção|Envio|Intercessão e súplicas?|Meditação [Ii]ndutiva|Reflexão [Ii]ndutiva|Roteiro de meditação indutiva[^:]*|Antes das leituras [Bb]íblicas|Preparação|Invocação[^:]*|Propósito|Saudação(?: do ministro)?|Introdução|Leitura bíblica|Leituras sugeridas|Leitura responsiva[^:]*|Sugestões?|Tema sugerido|Tema do cântico[^:]*|Sermão|Convite[^:]*|Versículo de comunhão|Versículo de convite[^:]*|Salmo do Dia|Louvor|Momento de Gratidão|Momento de Conversa[^:]*|Momento de Intercessão|Cântico Final[^:]*):)(.*)$/i
         );
         if (speakerMatch) {
           return (
@@ -302,7 +381,7 @@ export const LiturgicalText: React.FC<{
         // 6. Sub-heading inside section (short all-caps or short heading ending with colon)
         if (
           (trimmed.length < 76 && trimmed === trimmed.toUpperCase() && /[A-ZÀ-Ú]/.test(trimmed)) ||
-          (trimmed.length < 58 && trimmed.endsWith(':') && !trimmed.includes('.'))
+          (trimmed.length < 62 && trimmed.endsWith(':') && !trimmed.includes('.'))
         ) {
           return (
             <h4

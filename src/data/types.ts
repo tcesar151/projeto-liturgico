@@ -86,6 +86,7 @@ export interface LectionaryEntry {
 export interface LiturgyModel {
   id: string;
   title: string;
+  subtitle?: string;
   category: 'culto' | 'sacramentos' | 'ordenacao' | 'pastoral' | 'ocasioes' | 'orientacoes';
   content: string;
 }

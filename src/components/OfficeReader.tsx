@@ -308,16 +308,16 @@ export const OfficeReader: React.FC<{
         </section>
       )}
 
-      {/* Canonical 8-Step Liturgical Flow */}
+      {/* Structured Liturgical Flow */}
       <article className="space-y-10 max-w-2xl">
         {structuredFlow.steps.map((step) => (
           <section
             key={step.key}
             id={`office-step-${step.stepNumber}`}
-            className="scroll-mt-20 pb-8 border-b border-stone-200/70 dark:border-slate-800/70 last:border-b-0 space-y-4"
+            className="scroll-mt-20 pb-9 border-b border-stone-200/70 dark:border-slate-800/70 last:border-b-0 space-y-5"
           >
             {/* Moment Heading (bold hierarchical Inter + Liturgical Symbol) */}
-            <div className="space-y-1.5">
+            <div className="space-y-2.5">
               <div className="flex items-center gap-3">
                 <span
                   className={`inline-flex items-center justify-center w-8 h-8 rounded-lg ${seasonTheme.softBgClass} ${seasonTheme.textAccentClass} shrink-0`}
@@ -333,7 +333,7 @@ export const OfficeReader: React.FC<{
               </div>
 
               {step.rubric && (
-                <div className="pl-11">
+                <div className="sm:pl-11">
                   <LiturgicalText content={step.rubric} fontSize={fontSize} readingMode={readingMode} />
                 </div>
               )}

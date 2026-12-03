@@ -5,7 +5,7 @@ import { STANDARD_LITURGICAL_FALLBACKS } from './confessionalLinks';
 import { DailyOfficeLectionaryBundle } from './lectionaryDetails';
 import { LiturgicalSymbolId } from '../components/LiturgicalSymbols';
 
-export type LiturgicalStepKey =
+export type CanonicalLiturgicalStepKey =
   | 'invocacao'
   | 'confissao'
   | 'iluminacao'
@@ -14,6 +14,8 @@ export type LiturgicalStepKey =
   | 'credo'
   | 'pai-nosso'
   | 'intercessao';
+
+export type LiturgicalStepKey = CanonicalLiturgicalStepKey | 'louvor' | 'encerramento';
 
 export interface LiturgicalFlowStep {
   stepNumber: number;
@@ -33,7 +35,7 @@ export interface StructuredLiturgicalOffice {
 }
 
 const STEP_META: Record<
-  LiturgicalStepKey,
+  CanonicalLiturgicalStepKey,
   { number: number; title: string; symbol: LiturgicalSymbolId; defaultRubric: string }
 > = {
   invocacao: {
@@ -200,16 +202,16 @@ function getCleanSeasonalRawText(officeId: string): string {
 }
 
 interface MarkerSplit {
-  bucket: Exclude<LiturgicalStepKey, 'palavra'>;
+  bucket: Exclude<CanonicalLiturgicalStepKey, 'palavra'>;
   idx: number;
 }
 
 function splitIntoLiturgicalBuckets(
   rawText: string
-): Partial<Record<Exclude<LiturgicalStepKey, 'palavra'>, string>> {
+): Partial<Record<Exclude<CanonicalLiturgicalStepKey, 'palavra'>, string>> {
   const formatted = formatReadableLiturgicalText(rawText);
 
-  const markerDefs: { bucket: Exclude<LiturgicalStepKey, 'palavra'>; patterns: RegExp[] }[] = [
+  const markerDefs: { bucket: Exclude<CanonicalLiturgicalStepKey, 'palavra'>; patterns: RegExp[] }[] = [
     {
       bucket: 'invocacao',
       patterns: [
@@ -272,7 +274,7 @@ function splitIntoLiturgicalBuckets(
 
   splits.sort((a, b) => a.idx - b.idx);
 
-  const buckets: Partial<Record<Exclude<LiturgicalStepKey, 'palavra'>, string>> = {};
+  const buckets: Partial<Record<Exclude<CanonicalLiturgicalStepKey, 'palavra'>, string>> = {};
 
   if (splits.length === 0) {
     buckets.invocacao = formatted;
@@ -427,6 +429,98 @@ export function resolveOfficeReadings(
   return [...lectReadings, ...morningPsalms, ...eveningPsalms];
 }
 
+function mapFamilySectionMeta(title: string): {
+  key: LiturgicalStepKey;
+  symbol: LiturgicalSymbolId;
+  rubric?: string;
+} {
+  const t = title.toLowerCase();
+  if (t.includes('acolhida') || t.includes('chamada')) {
+    return {
+      key: 'invocacao',
+      symbol: 'triqueta',
+      rubric: '[*Reúna todos os presentes em ambiente tranquilo e acolhedor diante do Senhor.*]',
+    };
+  }
+  if (t.includes('contrição')) {
+    return {
+      key: 'confissao',
+      symbol: 'sarca-ardente',
+      rubric: '[*Momento de humildade, leitura bíblica e arrependimento sincero diante de Deus.*]',
+    };
+  }
+  if (t.includes('louvor') || t.includes('salmo')) {
+    return {
+      key: 'louvor',
+      symbol: 'pomba-espirito',
+      rubric: '[*Louve ao Senhor com o Salmo do dia, cânticos em conjunto e ações de graças.*]',
+    };
+  }
+  if (t.includes('iluminação')) {
+    return {
+      key: 'iluminacao',
+      symbol: 'pomba-espirito',
+      rubric: '[*Peça a iluminação do Espírito Santo antes da leitura das Escrituras.*]',
+    };
+  }
+  if (t.includes('leituras bíblicas')) {
+    return {
+      key: 'palavra',
+      symbol: 'biblia-aberta',
+      rubric:
+        '[*Leia as Escrituras, o Salmo, a Coleta e o trecho confessional em revezamento com todos os presentes.*]',
+    };
+  }
+  if (t.includes('reflexão e partilha')) {
+    return {
+      key: 'lectio',
+      symbol: 'biblia-aberta',
+      rubric: '[*Conduza a conversa sobre o texto lido seguindo as três etapas abaixo.*]',
+    };
+  }
+  if (t.includes('afirmação') || t.includes('credo')) {
+    return {
+      key: 'credo',
+      symbol: 'cruz-celta',
+      rubric: '[*Confessem juntos em uníssono a fé cristã histórica.*]',
+    };
+  }
+  if (t.includes('pai nosso')) {
+    return {
+      key: 'pai-nosso',
+      symbol: 'triqueta',
+      rubric: '[*Orem juntos a oração que o Senhor Jesus ensinou.*]',
+    };
+  }
+  if (t.includes('conversa') || t.includes('intercessão') || t.includes('partilha')) {
+    return {
+      key: 'intercessao',
+      symbol: 'alpha-omega',
+      rubric: '[*Ouça cada membro com atenção e leve as necessidades em oração.*]',
+    };
+  }
+  return {
+    key: 'encerramento',
+    symbol: 'alpha-omega',
+    rubric: '[*Consagre a família e encerre em louvor e comunhão fraterna.*]',
+  };
+}
+
+function buildFamilyOfficeSteps(office: Office): LiturgicalFlowStep[] {
+  return office.sections.map((sec, idx) => {
+    const meta = mapFamilySectionMeta(sec.title);
+    const isWordBlock = meta.key === 'palavra';
+    return {
+      stepNumber: idx + 1,
+      key: meta.key,
+      title: isWordBlock ? 'BLOCO DE LEITURAS DA PALAVRA' : sec.title,
+      symbol: meta.symbol,
+      rubric: isWordBlock ? sec.content || meta.rubric : meta.rubric,
+      content: isWordBlock ? '' : sec.content,
+    };
+  });
+}
+
 export function buildStructuredOfficeFlow(
   office: Office,
   options?: {
@@ -435,6 +529,21 @@ export function buildStructuredOfficeFlow(
     customPsalmCollects?: Record<number, string>;
   }
 ): StructuredLiturgicalOffice {
+  const readings = resolveOfficeReadings(
+    options?.bundle ?? null,
+    options?.bibleDataset ?? null,
+    options?.customPsalmCollects
+  );
+
+  if (office.group === 'familia') {
+    return {
+      office,
+      steps: buildFamilyOfficeSteps(office),
+      hasEmbeddedDecalogue: false,
+      readings,
+    };
+  }
+
   const rawCombined =
     office.group === 'estacao'
       ? getCleanSeasonalRawText(office.id)
@@ -481,7 +590,7 @@ export function buildStructuredOfficeFlow(
     buckets.intercessao || STANDARD_LITURGICAL_FALLBACKS.intercessaoEnvio
   );
 
-  const order: LiturgicalStepKey[] = [
+  const order: CanonicalLiturgicalStepKey[] = [
     'invocacao',
     'confissao',
     'iluminacao',
@@ -492,7 +601,7 @@ export function buildStructuredOfficeFlow(
     'intercessao',
   ];
 
-  const contentMap: Record<LiturgicalStepKey, string> = {
+  const contentMap: Record<CanonicalLiturgicalStepKey, string> = {
     invocacao: invocacaoText,
     confissao: confissaoText,
     iluminacao: iluminacaoText,
@@ -514,12 +623,6 @@ export function buildStructuredOfficeFlow(
       content: contentMap[key],
     };
   });
-
-  const readings = resolveOfficeReadings(
-    options?.bundle ?? null,
-    options?.bibleDataset ?? null,
-    options?.customPsalmCollects
-  );
 
   return {
     office,

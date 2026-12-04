@@ -2,7 +2,7 @@ import React from 'react';
 import { FontSizeOption, useAppState } from '../context/AppStateContext';
 import { LiturgicalColorId } from '../data/types';
 import { tokenizeBibleReferences } from '../lib/bibleLinks';
-import { tokenizeHymnReferences } from '../lib/hymnLinks';
+import { KYRIE_IECLB_URL, tokenizeHymnReferences } from '../lib/hymnLinks';
 import { CruzCeltaIcon } from './LiturgicalSymbols';
 
 export const LiturgicalEmblem: React.FC<{ className?: string }> = ({ className = 'w-6 h-6' }) => (
@@ -58,7 +58,7 @@ export const BibleRefText: React.FC<{
 
   const defaultLinkClass =
     linkClassName ||
-    'underline decoration-stone-400/75 dark:decoration-stone-500/75 underline-offset-2 text-stone-900 dark:text-stone-100 hover:text-amber-800 dark:hover:text-amber-300 hover:decoration-amber-600/80 transition-colors font-semibold';
+    'underline decoration-stone-400/75 dark:decoration-stone-500/75 underline-offset-2 text-stone-900 dark:text-stone-100 hover:text-amber-800 dark:hover:text-amber-300 hover:decoration-amber-600/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/70 rounded-sm transition-colors font-semibold';
 
   const segments = tokenizeBibleReferences(text);
   return (
@@ -378,10 +378,28 @@ export const LiturgicalText: React.FC<{
           /^((?:Dirigente|Congregação(?:\s*\([^)]+\))?|Todos|Leitor(?:\s+ou\s+Ministro)?|Ministro(?:\s*\([^)]+\))?|Oficiante|Povo|Pastor|Presbítero|Noivo|Noiva|Pais|Candidato|Pergunta|Resposta|P|R|ANO [12]|Ano [ABC]|Coletas?(?:\s*\(oração(?:\s+da\s+semana)?\)|\s+da\s+[Ss]emana|\s+do\s+[Dd]ia|\s+do\s+Salmo\s+\d+)?|Súplica\s+por\s+[Ss]antidade(?:\s*\([^)]+\))?|Exame\s+de\s+[Cc]onsciência|Oração\s+da\s+[Nn]oite|Te\s+Lucis\s+Ante\s+Terminum|Hino\s+Final(?:\s*[:–—-][^:]+)?|Afirmação\s+de\s+[Ff]é|Gratidão|Certeza do [Pp]erdão|Chamada à [Aa]doração|Chamada à [Cc]onfissão|Confissão de pecados|Confissão|Oração de [Cc]onfissão|Oração por [Ii]luminação|Oração de [Ii]luminação|Oração de [Ii]ntercessão|Oração de [Dd]edicação|Oração de [Ee]nvio|Oração de [Ii]nvocação|Oração de [Ll]ouvor|Oração de [Aa]doração|Oração [Ii]nicial|Oração [Ff]inal|Oração sugerida|Oração do Dia|Oração|Dedicação(?: final)?|Conclusão|Declaração(?: do perdão)?|Bênção|Envio|Intercessão e súplicas?|Meditação [Ii]ndutiva|Reflexão [Ii]ndutiva|Roteiro de meditação indutiva[^:]*|Antes das leituras [Bb]íblicas|Preparação|Invocação[^:]*|Propósito|Saudação(?: do ministro)?|Introdução|Leitura bíblica|Leituras sugeridas|Leitura responsiva[^:]*|Sugestões?|Tema sugerido|Tema do cântico[^:]*|Sermão|Convite[^:]*|Versículo de comunhão|Versículo de convite[^:]*|Salmo do Dia|Louvor|Momento de Gratidão|Momento de Conversa[^:]*|Momento de Intercessão|Cântico Final[^:]*):)(.*)$/i
         );
         if (speakerMatch) {
+          const isKyrieAhead =
+            /^Kyrie/i.test(speakerMatch[1]) &&
+            /^\s*[“"]?\s*Senhor,\s*tem\s+piedade/i.test(speakerMatch[2]);
           return (
             <p key={idx} className="leading-relaxed">
               <strong className="font-bold text-stone-950 dark:text-stone-50 tracking-tight">
-                {speakerMatch[1]}
+                {isKyrieAhead ? (
+                  <a
+                    href={KYRIE_IECLB_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline decoration-stone-400/75 dark:decoration-stone-500/75 underline-offset-2 text-stone-900 dark:text-stone-100 hover:text-amber-800 dark:hover:text-amber-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/70 rounded-sm transition-colors"
+                  >
+                    {speakerMatch[1].replace(/:$/, '')}
+                  </a>
+                ) : (
+                  <InlineLiturgicalSegment
+                    text={speakerMatch[1]}
+                    includeGenericNovoCantico={includeGenericNovoCantico}
+                  />
+                )}
+                {isKyrieAhead ? ':' : ''}
               </strong>
               <InlineLiturgicalSegment
                 text={speakerMatch[2]}

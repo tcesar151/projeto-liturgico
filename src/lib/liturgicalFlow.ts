@@ -93,8 +93,13 @@ const STEP_META: Record<
 function stripPdfArtifacts(raw: string): string {
   return raw
     .replace(/\(\s*COR\s+LITÚRGICA[^)]*\)/gi, '')
+    .replace(/\bLITÚRGICA:\s*[A-ZÀ-Ú/\s]+\)?/gi, '')
     .replace(/^DOURADO\)\s*/gim, '')
-    .replace(/OFÍCIOS\s+DO\s+TEMPO\s+(?:DO\s+|DA\s+)?[A-ZÀ-Ú\s]+\s*(?:\([^)]*\))?/gi, '')
+    .replace(/\s*\(\s*(?:418|411|174|448)\s*\)/g, '')
+    .replace(
+      /OFÍCIOS\s+DO\s+TEMPO\s+(?:DO\s+|DA\s+|E\s+)?[A-ZÀ-Ú\s]+\.?(?:\s*\([^)]*\))?/gi,
+      ''
+    )
     .replace(/[ \t]{2,}/g, ' ')
     .replace(/\n{3,}/g, '\n\n')
     .trim();
@@ -112,7 +117,9 @@ function formatReadableLiturgicalText(text: string): string {
   let s = stripPdfArtifacts(text);
   const labels = [
     'Oração do Dia(?![\\p{L}\\d])',
+    '(?:\\d+\\.\\s*)?INVOCAÇÃO E LOUVOR:?',
     'Invocação(?![\\p{L}\\d])',
+    '(?:\\d+\\.\\s*)?CONFISSÃO E (?:CERTEZA DO PERDÃO|COMINAÇÃO|GRAÇA|PECADO):?',
     'CHAMADA À CONFISSÃO:?',
     'Chamada à confissão:?',
     'CONFISSÃO DE PECADOS:?',
@@ -124,6 +131,7 @@ function formatReadableLiturgicalText(text: string): string {
     'Certeza do perdão:?',
     'GRATIDÃO:?',
     'Gratidão:?',
+    '(?:\\d+\\.\\s*)?ESCUTA DA PALAVRA:?',
     'Oração de [Ii]luminação:?',
     'ILUMINAÇÃO:?',
     'Iluminação:?',
@@ -155,6 +163,11 @@ function formatReadableLiturgicalText(text: string): string {
     '\n'
   );
   s = s.replace(/(?<!\n)\s+(?=[•●]\s+)/g, '\n');
+
+  // Unstick PDF-glued uppercase headings such as "ESCUTA DA PALAVRAEspírito" or "SÚPLICAS E DEDICAÇÃO["
+  s = s.replace(/(ESCUTA\s+DA\s+PALAVRA):?(?=[A-ZÀ-Úa-zà-ú\[])/g, '$1\n');
+  s = s.replace(/(SÚPLICAS\s+E\s+(?:DEDICAÇÃO|ENTREGA)):?(?=[A-ZÀ-Úa-zà-ú\[])/g, '$1\n');
+  s = s.replace(/(Roteiro\s+de\s+meditação\s+indutiva[^:\n]*:)/gi, '\n\n$1');
 
   s = normalizeRubricBrackets(s);
   return s.replace(/\n{3,}/g, '\n\n').trim();
@@ -198,6 +211,14 @@ function getCleanSeasonalRawText(officeId: string): string {
     .replace(/^OF[IÍ]CIO[^\n]*\n+/i, '')
     .replace(/^(?:SEGUNDA|TERÇA|QUARTA|QUINTA)\s+SEMANA\s+DA\s+PÁSCOA[^\n]*\n+/i, '');
 
+  // Strip trailing next-office section headers or "DOMINGOS APÓS A TRINDADE" table headers leaked at the tail
+  const trailingNextOfficeRe =
+    /(?:\n|\s|:|•)+(?=(?:(?:•\s*)?DOMINGOS\s+APÓS\s+A\s+TRINDADE|OF[IÍ]CIO(?:S)?\s+(?:DE|DA|DO)\s+[A-ZÀ-Ú]|OF[IÍ]CIO\s*[-–—]\s*[A-ZÀ-Ú]))/;
+  const trailingMatch = ownText.slice(120).match(trailingNextOfficeRe);
+  if (trailingMatch && trailingMatch.index !== undefined) {
+    ownText = ownText.slice(0, 120 + trailingMatch.index).trim();
+  }
+
   return stripPdfArtifacts(ownText);
 }
 
@@ -221,13 +242,13 @@ function splitIntoLiturgicalBuckets(
     {
       bucket: 'confissao',
       patterns: [
-        /(?:^|\n)(?:(?:3|4)\.\s*)?(?:CONFISSÃO(?:\s+E\s+(?:GRAÇA|CERTEZA\s+DO\s+PERDÃO|PECADO))?|Confissão\s+de\s+pecados(?:\s+e\s+Certeza\s+do\s+Perdão)?|CONTRIÇÃO|ORAÇÃO\s+DE\s+(?:AUTOEXAME|CONTRIÇÃO)|Exame\s+de\s+Consciência|Chamada\s+à\s+confissão|Certeza\s+do\s+perdão)(?![\p{L}\d])/iu,
+        /(?:^|\n)(?:(?:3|4)\.\s*)?(?:CONFISSÃO(?:\s+E\s+(?:GRAÇA|CERTEZA\s+DO\s+PERDÃO|COMINAÇÃO|PECADO))?|Confissão\s+de\s+pecados(?:\s+e\s+Certeza\s+do\s+Perdão)?|CONTRIÇÃO|ORAÇÃO\s+DE\s+(?:AUTOEXAME|CONTRIÇÃO)|Exame\s+de\s+Consciência|Chamada\s+à\s+confissão|Certeza\s+do\s+perdão)(?![\p{L}\d])/iu,
       ],
     },
     {
       bucket: 'iluminacao',
       patterns: [
-        /(?:^|\n)(?:(?:4|5)\.\s*)?(?:(?:Momento\s+da\s+Palavra\s+)?(?:Oração\s+de\s+|Oração\s+por\s+)?ILUMINAÇÃO|ESCUTA\s+DA\s+PALAVRA|Antes\s+das\s+leituras\s+[Bb]íblicas)(?![\p{L}\d])/iu,
+        /(?:^|\n)(?:(?:4|5)\.\s*)?(?:ESCUTA\s+DA\s+PALAVRA|(?:Momento\s+da\s+Palavra\s+)?(?:Oração\s+de\s+|Oração\s+por\s+)?ILUMINAÇÃO|Antes\s+das\s+leituras\s+[Bb]íblicas)(?![\p{L}\d])/iu,
       ],
     },
     {
@@ -294,7 +315,7 @@ function splitIntoLiturgicalBuckets(
     // Strip redundant leading numbered/section wrappers
     chunk = chunk
       .replace(
-        /^(?:\d+\.\s*)?(?:Liturgia\s+do\s+Ofício|PREPARAÇÃO(?:\s+E\s+LOUVOR)?|Abertura|CONFISSÃO(?:\s+E\s+(?:GRAÇA|CERTEZA\s+DO\s+PERDÃO))?|Confissão\s+de\s+pecados(?:\s+e\s+Certeza\s+do\s+Perdão)?\.?|CONTRIÇÃO|Momento\s+da\s+Palavra\s+Iluminação|ESCUTA\s+DA\s+PALAVRA(?:\s+Iluminação)?|PAI\s+NOSSO(?:\s+e\s+Afirmação\s+de\s+Fé)?(?:\s+PAI\s+NOSSO)?|AFIRMAÇÃO\s+DE\s+FÉ|SÚPLICAS\s+E\s+(?:DEDICAÇÃO|ENTREGA)|Intercessão\s+e\s+Dedicação)\s*(?::\s*)?(?:\n+|\s*$)/iu,
+        /^(?:\d+\.\s*)?(?:Liturgia\s+do\s+Ofício|PREPARAÇÃO(?:\s+E\s+LOUVOR)?|INVOCAÇÃO\s+E\s+LOUVOR|Abertura|CONFISSÃO(?:\s+E\s+(?:GRAÇA|CERTEZA\s+DO\s+PERDÃO|COMINAÇÃO))?|Confissão\s+de\s+pecados(?:\s+e\s+Certeza\s+do\s+Perdão)?\.?|CONTRIÇÃO|Momento\s+da\s+Palavra\s+Iluminação|ESCUTA\s+DA\s+PALAVRA(?:\s+Iluminação)?|PAI\s+NOSSO(?:\s+e\s+Afirmação\s+de\s+Fé)?(?:\s+PAI\s+NOSSO)?|AFIRMAÇÃO\s+DE\s+FÉ|SÚPLICAS\s+E\s+(?:DEDICAÇÃO|ENTREGA)|Intercessão\s+e\s+Dedicação)\s*(?::\s*|\n+|\s+(?=[A-ZÀ-Ú"“\[]|$))/iu,
         ''
       )
       .replace(/^\d+\.\s+(?=(?:ORAÇÃO|PAI\s+NOSSO))/i, '')

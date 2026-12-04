@@ -182,17 +182,25 @@ function cleanInlineMarkers(s: string): string {
 
 function extractColetaFromSection(readingsSection: string): string {
   if (!readingsSection) return '';
+
+  const stopRe =
+    /(?=\n?\s*(?:[•\s]*Ano\s+[ABC]\b|ANO\s+[ABC]\s*:|Ano\s+1\s+e\s+Ano\s+2|Ano\s+A,\s*B\s+e\s+C|Leituras(?:\s+(?:bíblicas|principais))?\s*:|CATECISMO|Catecismo|SEGUNDA\s+CONF|CONFISSÃO|Confissão\s+(?:de|Belga|Escocesa|Helvética|La\s+Rochelle)|TRINTA|Cânones|DECLARAÇÃO\s+DA\s+FRATERNIDADE|Dirigente:|SEGUNDA-FEIRA:|Números\s+6\.22|Isaías\s+60\.1|$))/;
+
   const m = readingsSection.match(
-    /\b(?:Coletas?(?:\s*\(oração\))?)\s*:\s*([\s\S]*?)(?=\n?\s*(?:[•\s]*Ano\s+[ABC]\b|ANO\s+[ABC]\s*:|Leituras(?:\s+bíblicas)?\s*:|CATECISMO|Catecismo|SEGUNDA\s+CONF|CONFISSÃO|Confissão|TRINTA|Cânones|Dirigente:|SEGUNDA-FEIRA:|$))/i
+    new RegExp(`\\b(?:Coletas?(?:\\s*\\(oração\\))?)\\s*:\\s*([\\s\\S]*?)${stopRe.source}`, 'i')
   );
   if (m && m[1].trim().length >= 15) {
-    return m[1].trim();
+    return m[1]
+      .replace(/Amém\.\s+(?=Deus\s+(?:Todo-poderoso|misericordioso))/g, 'Amém.\n\n')
+      .trim();
   }
   const m2 = readingsSection.match(
-    /\bColeta\s+([\s\S]*?)(?=\n?\s*(?:[•\s]*Ano\s+[ABC]\b|ANO\s+[ABC]\s*:|Leituras(?:\s+bíblicas)?\s*:|CATECISMO|Catecismo|SEGUNDA\s+CONF|CONFISSÃO|Confissão|$))/i
+    new RegExp(`\\bColeta\\s+([\\s\\S]*?)${stopRe.source}`, 'i')
   );
   if (m2 && m2[1].trim().length >= 15) {
-    return m2[1].trim();
+    return m2[1]
+      .replace(/Amém\.\s+(?=Deus\s+(?:Todo-poderoso|misericordioso))/g, 'Amém.\n\n')
+      .trim();
   }
   return '';
 }
@@ -221,9 +229,9 @@ function parseTopBlockFields(
 
   // 2. Catechism & Confession
   const catechismRegex =
-    /(?:\(?\s*(?:Breve\s+)?Catecismo\b[^.\n]*(?:\)|:)?|CATECISMO\b[^\n]*)/i;
+    /(?:\(?\s*(?:Pergunta(?:\s+\d+)?\s+d[eo]\s+)?(?:Breve\s+)?Catecismo\b[^.\n]*(?:\)|:)?|CATECISMO\b[^\n]*|PERGUNTA\s+70\.\s*CATECISMO[^\n]*)/i;
   const confessionRegex =
-    /(?:Confissão\s+(?:de\s+Westminster|Belga|Escocesa|La\s+Rochelle|de\s+Genebra)|Segunda\s+Confissão\s+Helvética|CONFISSÃO\s+(?:DE\s+WESTMINSTER|BELGA|ESCOCESA|LA\s+ROCHELLE)|SEGUNDA\s+CONFISSÃO\s+HELVÉTICA|TRINTA\s+E\s+NOVE\s+ARTIGOS|Trinta\s+e\s+Nove\s+Artigos|Cânones\s+de\s+Dort|CÂNONES\s+DE\s+DORT)/;
+    /(?:Confissão\s+(?:de\s+Westminster|Belga|Escocesa|(?:de\s+)?La\s+Rochelle|de\s+Genebra)|Segunda\s+Confissão\s+Helvética|CONFISSÃO\s+(?:DE\s+WESTMINSTER|BELGA|ESCOCESA|(?:DE\s+)?LA\s+ROCHELLE)|SEGUNDA\s+CONFISSÃO\s+HELVÉTICA|TRINTA\s+E\s+NOVE\s+ARTIGOS|Trinta\s+e\s+Nove\s+Artigos|Cânones\s+de\s+Dort|CÂNONES\s+DE\s+DORT|DECLARAÇÃO\s+DA\s+FRATERNIDADE\s+MUNDIAL)/;
 
   const catMatch = preResponsive.match(catechismRegex);
   const confMatch = preResponsive.match(confessionRegex);
@@ -251,30 +259,66 @@ function parseTopBlockFields(
     }
   }
 
+  // 3. Coleta
+  const coleta = extractColetaFromSection(readingsSection);
+
+  // 4. Readings (Ano A/B/C or Generic)
+  const extractYearLineFrom = (source: string, letter: 'A' | 'B' | 'C'): string => {
+    const re = new RegExp(
+      `(?:^|\\n|\\s)[•\\s]*Ano\\s+${letter}\\b(?!\\s*,\\s*[BC]\\b)(?:\\s*:\\s*|\\s+(?=[1-3]?[A-ZÀ-Ú]))([^\\n]+?)(?=\\s*(?:[•\\s]*Ano\\s+[ABC]\\b|\\(?Pergunta(?:\\s+\\d+)?\\s+d[eo]\\s+(?:Breve\\s+)?Catecismo|\\(?CATECISMO|\\(?Breve\\s+Catecismo|CONFISSÃO|Segunda\\s+Confissão|TRINTA\\s+E\\s+NOVE|CÂNONES|Cânones|DECLARAÇÃO\\s+DA\\s+FRATERNIDADE|\\n|$))`,
+      'i'
+    );
+    const m = source.match(re);
+    if (m) return cleanInlineMarkers(m[1]);
+    return '';
+  };
+
+  let anoA = extractYearLineFrom(readingsSection, 'A');
+  let anoB = extractYearLineFrom(readingsSection, 'B');
+  let anoC = extractYearLineFrom(readingsSection, 'C');
+
+  // Some entries (e.g. Sexta-Feira Santa, Páscoa) place Ano A/B/C right after Catechism
+  if (!anoA && !anoB && !anoC && preResponsive !== readingsSection) {
+    anoA = extractYearLineFrom(preResponsive, 'A');
+    anoB = extractYearLineFrom(preResponsive, 'B');
+    anoC = extractYearLineFrom(preResponsive, 'C');
+  }
+
   if (catechism) {
     catechism = catechism
+      .replace(/(?:^|\n)\s*[•\s]*Ano\s+A\b[\s\S]*$/i, '')
+      .replace(/(?:^|\n)\s*[•\s]*Leituras\s*:[\s\S]*$/i, '')
       .replace(/^\(/, '')
       .replace(/\s+(Pergunta\b|R:|Resposta:|P:)/g, '\n$1')
       .trim();
   }
 
-  // 3. Coleta
-  const coleta = extractColetaFromSection(readingsSection);
+  let genericReadings = '';
+  if (!anoA && !anoB && !anoC) {
+    const cleanGen = (s: string) =>
+      cleanInlineMarkers(s).replace(/\s+(Comunhão\s+(?:Matutina|Vespertina)\s*:)/gi, '\n$1');
 
-  // 4. Readings (Ano A/B/C or Generic)
-  const extractYearLine = (letter: 'A' | 'B' | 'C'): string => {
-    const re = new RegExp(
-      `(?:^|\\n|\\s)[•\\s]*Ano\\s+${letter}\\s*:?\\s*([^\\n]+?)(?=\\s*(?:[•\\s]*Ano\\s+[ABC]\\b|$))`,
-      'i'
-    );
-    const m = readingsSection.match(re);
-    if (m) return cleanInlineMarkers(m[1]);
-    return '';
-  };
+    const genMatch =
+      readingsSection.match(/Leituras(?:\s+(?:Bíblicas|principais))?\s*:\s*([\s\S]+?)$/i) ||
+      readingsSection.match(/Ano\s+1\s+e\s+Ano\s+2[^:]*:\s*([\s\S]+?)$/i) ||
+      readingsSection.match(/Ano\s+A,\s*B\s+e\s+C\s*:?\s*([\s\S]+?)$/i);
 
-  let anoA = extractYearLine('A');
-  let anoB = extractYearLine('B');
-  let anoC = extractYearLine('C');
+    if (genMatch) {
+      genericReadings = cleanGen(genMatch[1]);
+    } else {
+      const afterAmen = readingsSection.match(/Amém\.?\s*([^\n]+(?:\n[^\n]+)*)$/i);
+      if (afterAmen && !/^\(Esta\s+oração/i.test(afterAmen[1].trim())) {
+        genericReadings = cleanGen(afterAmen[1]);
+      } else if (preResponsive !== readingsSection) {
+        const genPostCat = preResponsive.match(
+          /•\s*Leituras(?:\s+(?:Bíblicas|principais))?\s*:\s*([^\n]+)/i
+        );
+        if (genPostCat) {
+          genericReadings = cleanGen(genPostCat[1]);
+        }
+      }
+    }
+  }
 
   const stripTrailingDocHeader = (raw: string) => {
     if (!raw) return '';
@@ -289,25 +333,10 @@ function parseTopBlockFields(
     );
   };
 
-  if (entryFallback) {
-    if (!anoA && entryFallback.anoA) anoA = stripTrailingDocHeader(entryFallback.anoA);
-    if (!anoB && entryFallback.anoB) anoB = stripTrailingDocHeader(entryFallback.anoB);
-    if (!anoC && entryFallback.anoC) anoC = stripTrailingDocHeader(entryFallback.anoC);
-  }
-
-  let genericReadings = '';
-  if (!anoA && !anoB && !anoC) {
-    const genMatch = readingsSection.match(
-      /(?:Leituras(?:\s+Bíblicas)?\s*:)\s*([\s\S]+?)(?=$)/i
-    );
-    if (genMatch) {
-      genericReadings = cleanInlineMarkers(genMatch[1]);
-    } else {
-      const afterAmen = readingsSection.match(/Amém\.\s*([^\n]+(?:\n[^\n]+)*)$/i);
-      if (afterAmen) {
-        genericReadings = cleanInlineMarkers(afterAmen[1]);
-      }
-    }
+  if (entryFallback && !anoA && !anoB && !anoC && !genericReadings) {
+    if (entryFallback.anoA) anoA = stripTrailingDocHeader(entryFallback.anoA);
+    if (entryFallback.anoB) anoB = stripTrailingDocHeader(entryFallback.anoB);
+    if (entryFallback.anoC) anoC = stripTrailingDocHeader(entryFallback.anoC);
   }
 
   return {
@@ -322,9 +351,51 @@ function parseTopBlockFields(
   };
 }
 
+function parseWeekdaysBlock(weekdayBlock: string): ParsedLectionaryDetails['weekdays'] {
+  const weekdays: ParsedLectionaryDetails['weekdays'] = {};
+  if (!weekdayBlock) return weekdays;
+
+  const dayRegex =
+    /(SEGUNDA-FEIRA|TERÇA-FEIRA|QUARTA-FEIRA|QUINTA-FEIRA|SEXTA-FEIRA|SÁBADO)\s*:/gi;
+  const matches: { day: string; idx: number; len: number }[] = [];
+  let dm: RegExpExecArray | null;
+  while ((dm = dayRegex.exec(weekdayBlock)) !== null) {
+    matches.push({ day: dm[1], idx: dm.index, len: dm[0].length });
+  }
+
+  for (let i = 0; i < matches.length; i++) {
+    const cur = matches[i];
+    const nextIdx = i + 1 < matches.length ? matches[i + 1].idx : weekdayBlock.length;
+    const chunk = weekdayBlock.slice(cur.idx + cur.len, nextIdx).trim();
+    const baseKey = normUpperKey(cur.day.split('-')[0]);
+    const dayMeta = WEEKDAY_KEY_MAP[baseKey];
+    if (!dayMeta) continue;
+
+    const ano1Match = chunk.match(/ANO\s*1\s*:\s*([\s\S]*?)(?=ANO\s*2\s*:|$)/i);
+    const ano2Match = chunk.match(/ANO\s*2\s*:\s*([\s\S]*?)$/i);
+
+    weekdays[dayMeta.id] = {
+      weekdayId: dayMeta.id,
+      weekdayLabel: dayMeta.label,
+      ano1: ano1Match ? cleanInlineMarkers(ano1Match[1]) : '',
+      ano2: ano2Match ? cleanInlineMarkers(ano2Match[1]) : '',
+    };
+  }
+
+  return weekdays;
+}
+
 function parseEntryDetails(index: number): ParsedLectionaryDetails {
   const entry = LECTIONARY_ENTRIES[index];
-  const body = getCleanEntryBody(index);
+  let body = getCleanEntryBody(index);
+
+  // Isolate Sexta-Feira Santa strictly before Páscoa Vigília Pascal
+  if (entry.id === 'pascoa-sexta-santa') {
+    const vigilIdx = body.search(/PÁSCOA\s+VIGÍLIA\s+PASCAL/i);
+    if (vigilIdx > 0) {
+      body = body.slice(0, vigilIdx).trim();
+    }
+  }
 
   const firstWeekdayMatch = body.match(
     /(?:^|\n|\s)(SEGUNDA-FEIRA|TERÇA-FEIRA|QUARTA-FEIRA|QUINTA-FEIRA|SEXTA-FEIRA|SÁBADO)\s*:/i
@@ -346,6 +417,14 @@ function parseEntryDetails(index: number): ParsedLectionaryDetails {
     }
   }
 
+  // For natal-semana-1, isolate 1º Domingo Depois do Natal before Circuncisão (Jan 1 has its own extractor)
+  if (entry.id === 'natal-semana-1') {
+    const circIdx = topBlock.search(/CIRCUNCISÃO DO SENHOR/i);
+    if (circIdx > 0) {
+      topBlock = topBlock.slice(0, circIdx).trim();
+    }
+  }
+
   // For pascoa-ramos, isolate Domingo de Ramos topBlock before Segunda-feira da Semana Santa
   if (entry.id === 'pascoa-ramos') {
     const monHolyIdx = topBlock.search(/Segunda-feira da Semana Santa/i);
@@ -356,34 +435,19 @@ function parseEntryDetails(index: number): ParsedLectionaryDetails {
 
   const topFields = parseTopBlockFields(topBlock, entry);
 
-  // Parse Monday–Saturday daily readings
-  const weekdays: ParsedLectionaryDetails['weekdays'] = {};
-  if (weekdayBlock) {
-    const dayRegex =
-      /(SEGUNDA-FEIRA|TERÇA-FEIRA|QUARTA-FEIRA|QUINTA-FEIRA|SEXTA-FEIRA|SÁBADO)\s*:/gi;
-    const matches: { day: string; idx: number; len: number }[] = [];
-    let dm: RegExpExecArray | null;
-    while ((dm = dayRegex.exec(weekdayBlock)) !== null) {
-      matches.push({ day: dm[1], idx: dm.index, len: dm[0].length });
-    }
+  let weekdays = parseWeekdaysBlock(weekdayBlock);
 
-    for (let i = 0; i < matches.length; i++) {
-      const cur = matches[i];
-      const nextIdx = i + 1 < matches.length ? matches[i + 1].idx : weekdayBlock.length;
-      const chunk = weekdayBlock.slice(cur.idx + cur.len, nextIdx).trim();
-      const baseKey = normUpperKey(cur.day.split('-')[0]);
-      const dayMeta = WEEKDAY_KEY_MAP[baseKey];
-      if (!dayMeta) continue;
-
-      const ano1Match = chunk.match(/ANO\s*1\s*:\s*([\s\S]*?)(?=ANO\s*2\s*:|$)/i);
-      const ano2Match = chunk.match(/ANO\s*2\s*:\s*([\s\S]*?)$/i);
-
-      weekdays[dayMeta.id] = {
-        weekdayId: dayMeta.id,
-        weekdayLabel: dayMeta.label,
-        ano1: ano1Match ? cleanInlineMarkers(ano1Match[1]) : '',
-        ano2: ano2Match ? cleanInlineMarkers(ano2Match[1]) : '',
-      };
+  // Weekdays between Dec 26 and Dec 31 belong to Natal Semana 1 (stored in the tail of natal-dia & head of natal-semana-1)
+  if (entry.id === 'natal-semana-1' && Object.keys(weekdays).length === 0) {
+    const xmasIdx = LECTIONARY_ENTRIES.findIndex((e) => e.id === 'natal-dia');
+    if (xmasIdx !== -1) {
+      const prevBody = getCleanEntryBody(xmasIdx);
+      const wdMatch = prevBody.match(
+        /(?:^|\n|\s)(SEGUNDA-FEIRA|TERÇA-FEIRA|QUARTA-FEIRA|QUINTA-FEIRA|SEXTA-FEIRA|SÁBADO)\s*:/i
+      );
+      if (wdMatch && wdMatch.index !== undefined) {
+        weekdays = parseWeekdaysBlock(prevBody.slice(wdMatch.index).trim());
+      }
     }
   }
 
@@ -449,7 +513,7 @@ const FEAST_SEASONAL_IDS = new Set([
 
 const SEASONAL_TO_LECTIONARY_MAP: Record<string, string> = {
   'natal-vespera': 'natal-dia',
-  'natal-circuncisao': 'natal-semana-2',
+  'natal-circuncisao': 'natal-semana-1',
   'pascoa-segunda-santa': 'pascoa-ramos',
   'pascoa-terca-santa': 'pascoa-ramos',
   'pascoa-quarta-santa': 'pascoa-ramos',
@@ -498,6 +562,39 @@ function extractChristmasDayDetails(details: ParsedLectionaryDetails): ParsedLec
   };
 }
 
+function extractCircumcisionDetails(details: ParsedLectionaryDetails): ParsedLectionaryDetails | null {
+  const marker = /CIRCUNCISÃO DO SENHOR/i;
+  const idx = details.cleanBody.search(marker);
+  if (idx === -1) return null;
+  const slice = details.cleanBody.slice(idx).trim();
+  const parsed = parseTopBlockFields(slice);
+
+  return {
+    ...details,
+    weekTitle: 'Circuncisão do Senhor (1º de janeiro)',
+    ...parsed,
+    weekdays: {},
+  };
+}
+
+function extractEasterVigilDetails(): ParsedLectionaryDetails | null {
+  const sextaIdx = LECTIONARY_ENTRIES.findIndex((e) => e.id === 'pascoa-sexta-santa');
+  if (sextaIdx === -1) return null;
+  const fullBody = getCleanEntryBody(sextaIdx);
+  const vigilIdx = fullBody.search(/PÁSCOA\s+VIGÍLIA\s+PASCAL/i);
+  if (vigilIdx === -1) return null;
+  const slice = fullBody.slice(vigilIdx).trim();
+  const parsed = parseTopBlockFields(slice);
+
+  return {
+    id: 'pascoa-vigilia-pascal',
+    weekTitle: 'Sábado Santo — Vigília Pascal',
+    cleanBody: slice,
+    ...parsed,
+    weekdays: {},
+  };
+}
+
 function extractHolyWeekDayDetails(
   palmDetails: ParsedLectionaryDetails,
   seasonalOfficeId: string
@@ -531,15 +628,126 @@ function extractHolyWeekDayDetails(
   return {
     ...palmDetails,
     weekTitle: meta.title,
-    coleta: parsed.coleta || palmDetails.coleta,
+    coleta: parsed.coleta,
     anoA: parsed.anoA,
     anoB: parsed.anoB,
     anoC: parsed.anoC,
-    genericReadings: parsed.genericReadings || palmDetails.genericReadings,
-    catechism: parsed.catechism || palmDetails.catechism,
-    confession: parsed.confession || palmDetails.confession,
-    responsiveReading: parsed.responsiveReading || palmDetails.responsiveReading,
+    genericReadings: parsed.genericReadings,
+    catechism: parsed.catechism,
+    confession: parsed.confession,
+    responsiveReading: parsed.responsiveReading,
+    weekdays: {},
   };
+}
+
+export interface LectionarySubDayBlock {
+  id: string;
+  title: string;
+  subtitle?: string;
+  details: ParsedLectionaryDetails;
+}
+
+export function getLectionarySubDays(lectionaryId: string): LectionarySubDayBlock[] {
+  const details = getParsedLectionaryDetails(lectionaryId);
+  if (!details) return [];
+
+  if (lectionaryId === 'natal-dia') {
+    const blocks: LectionarySubDayBlock[] = [
+      {
+        id: 'natal-vespera',
+        title: 'Véspera de Natal',
+        subtitle: '24 de dezembro',
+        details: {
+          ...details,
+          weekTitle: 'Véspera de Natal (24 de dezembro)',
+          weekdays: {},
+        },
+      },
+    ];
+    const xmasDay = extractChristmasDayDetails(details);
+    if (xmasDay) {
+      blocks.push({
+        id: 'natal-dia',
+        title: 'Natal de Nosso Senhor Jesus Cristo',
+        subtitle: '25 de dezembro',
+        details: { ...xmasDay, weekdays: {} },
+      });
+    }
+    return blocks;
+  }
+
+  if (lectionaryId === 'natal-semana-1') {
+    const blocks: LectionarySubDayBlock[] = [
+      {
+        id: 'natal-semana-1',
+        title: details.weekTitle,
+        subtitle: '26 a 31 de dezembro',
+        details,
+      },
+    ];
+    const circ = extractCircumcisionDetails(details);
+    if (circ) {
+      blocks.push({
+        id: 'natal-circuncisao',
+        title: 'Circuncisão do Senhor',
+        subtitle: '1º de janeiro',
+        details: circ,
+      });
+    }
+    return blocks;
+  }
+
+  if (lectionaryId === 'pascoa-ramos') {
+    const blocks: LectionarySubDayBlock[] = [
+      {
+        id: 'pascoa-ramos',
+        title: 'Domingo de Ramos',
+        subtitle: 'Abertura da Semana Santa',
+        details,
+      },
+    ];
+    for (const hwId of Object.keys(HOLY_WEEK_MARKERS)) {
+      const hw = extractHolyWeekDayDetails(details, hwId);
+      if (hw) {
+        blocks.push({
+          id: hwId,
+          title: hw.weekTitle,
+          subtitle: 'Semana Santa',
+          details: hw,
+        });
+      }
+    }
+    return blocks;
+  }
+
+  if (lectionaryId === 'pascoa-sexta-santa') {
+    const blocks: LectionarySubDayBlock[] = [
+      {
+        id: 'pascoa-sexta-santa',
+        title: 'Sexta-Feira Santa',
+        subtitle: 'Paixão do Senhor',
+        details,
+      },
+    ];
+    const vigil = extractEasterVigilDetails();
+    if (vigil) {
+      blocks.push({
+        id: 'pascoa-vigilia-pascal',
+        title: 'Sábado Santo — Vigília Pascal',
+        subtitle: 'Noite da Ressurreição',
+        details: vigil,
+      });
+    }
+    return blocks;
+  }
+
+  return [
+    {
+      id: details.id,
+      title: details.weekTitle,
+      details,
+    },
+  ];
 }
 
 function buildBundleFromDetails(
@@ -555,6 +763,12 @@ function buildBundleFromDetails(
   if (seasonalIdForReadings === 'natal-dia') {
     const xmasDay = extractChristmasDayDetails(details);
     if (xmasDay) details = xmasDay;
+  } else if (seasonalIdForReadings === 'natal-circuncisao') {
+    const circ = extractCircumcisionDetails(details);
+    if (circ) details = circ;
+  } else if (dayInfo.weekTitle === 'Sábado Santo' && seasonalIdForReadings === 'pascoa-sexta-santa') {
+    const vigil = extractEasterVigilDetails();
+    if (vigil) details = vigil;
   } else if (HOLY_WEEK_MARKERS[seasonalIdForReadings]) {
     const hwDay = extractHolyWeekDayDetails(details, seasonalIdForReadings);
     if (hwDay) details = hwDay;

@@ -283,7 +283,7 @@ export function getLiturgicalInfo(inputDate: Date = new Date()): LiturgicalDayIn
     } else if (month === 1 && day === 1) {
       weekTitle = 'Circuncisão do Senhor (Ano Novo)';
       seasonalOfficeId = 'natal-circuncisao';
-      lectionaryId = 'natal-semana-2';
+      lectionaryId = 'natal-semana-1';
     } else if (month === 12 && day >= 26) {
       weekTitle = 'Semana Depois do Natal';
       seasonalOfficeId = 'natal-semana-1';

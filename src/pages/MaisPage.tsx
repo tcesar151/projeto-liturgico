@@ -22,10 +22,11 @@ import {
 } from 'lucide-react';
 import { LiturgicalCalendarView } from '../components/LiturgicalCalendarView';
 import { LiturgicalGuideView } from '../components/LiturgicalGuideView';
-import { LiturgicalText } from '../components/LiturgicalMark';
+import { BibleRefText, LiturgicalText } from '../components/LiturgicalMark';
 import { LiturgicalSymbolIcon } from '../components/LiturgicalSymbols';
 import { FontSizeOption, MaisSection, ThemePreference, useAppState } from '../context/AppStateContext';
 import { CONFESSIONAL_DOCUMENT_GROUPS } from '../lib/confessionalLinks';
+import { getLectionarySubDays, ParsedWeekdayReading } from '../lib/lectionaryDetails';
 import { parseLiturgySections } from '../lib/liturgyFormatter';
 import { CREEDS } from '../data/creeds';
 import { DEVOTIONAL_GUIDES } from '../data/devotionalGuides';
@@ -527,9 +528,22 @@ export const MaisPage: React.FC = () => {
         ? LECTIONARY_ENTRIES
         : LECTIONARY_ENTRIES.filter((l) => l.season === lectSeason);
 
+    const subDays = activeLect ? getLectionarySubDays(activeLect.id) : [];
+    const weekdayOrder: ParsedWeekdayReading['weekdayId'][] = [
+      'segunda',
+      'terca',
+      'quarta',
+      'quinta',
+      'sexta',
+      'sabado',
+    ];
+
     return (
       <div className="space-y-6 pb-8">
-        {renderBackHeader('Lecionário Reformado Completo', 'Ciclo de leituras bíblicas, coletas, catecismos, confissões e leituras responsivas.')}
+        {renderBackHeader(
+          'Lecionário Reformado Completo',
+          'Ciclo de leituras bíblicas, coletas, catecismos, confissões e leituras responsivas.'
+        )}
 
         <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
           {(
@@ -565,7 +579,13 @@ export const MaisPage: React.FC = () => {
               return (
                 <button
                   key={item.id}
-                  onClick={() => setSelectedLectId(item.id)}
+                  onClick={() => {
+                    setSelectedLectId(item.id);
+                    const detailEl = document.getElementById('lectionary-detail-panel');
+                    if (detailEl && window.innerWidth < 1024) {
+                      detailEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                  }}
                   className={`w-full p-4 rounded-xl border text-left transition-colors ${
                     selected
                       ? 'border-stone-900 dark:border-stone-100 bg-white dark:bg-[#162131]'
@@ -589,26 +609,181 @@ export const MaisPage: React.FC = () => {
             })}
           </div>
 
-          <div className="lg:col-span-7">
+          <div id="lectionary-detail-panel" className="lg:col-span-7 scroll-mt-20">
             {activeLect ? (
-              <div className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-5 sm:p-7 space-y-5">
-                <div className="pb-4 border-b border-stone-200/70 dark:border-slate-800/80">
-                  <div className="text-xs uppercase tracking-wider text-stone-500 font-bold">
+              <div className="space-y-6">
+                <div className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-5 sm:p-7 space-y-2">
+                  <div className="text-xs uppercase tracking-wider text-stone-500 dark:text-stone-400 font-bold">
                     Cor litúrgica: {activeLect.color}
                   </div>
-                  <h2 className="font-serif text-2xl font-bold text-stone-950 dark:text-stone-50 mt-1">
+                  <h2 className="font-serif text-2xl font-bold text-stone-950 dark:text-stone-50">
                     {activeLect.weekTitle}
                   </h2>
                   {activeLect.dateWindow && (
-                    <p className="text-xs font-bold text-stone-500 dark:text-stone-400 mt-0.5">
+                    <p className="text-xs font-bold text-stone-500 dark:text-stone-400">
                       {activeLect.dateWindow}
                     </p>
                   )}
                 </div>
 
-                {activeLect.extraContent && (
-                  <LiturgicalText content={activeLect.extraContent} fontSize={fontSize} serifProse />
-                )}
+                {subDays.map((block) => {
+                  const d = block.details;
+                  const weekdayItems = weekdayOrder
+                    .map((wid) => d.weekdays[wid])
+                    .filter((w): w is ParsedWeekdayReading => Boolean(w && (w.ano1 || w.ano2)));
+
+                  const hasTopReadings = Boolean(d.anoA || d.anoB || d.anoC || d.genericReadings);
+
+                  return (
+                    <section
+                      key={block.id}
+                      aria-label={block.title}
+                      className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-5 sm:p-7 space-y-5"
+                    >
+                      {(subDays.length > 1 || block.subtitle) && (
+                        <header className="pb-3.5 border-b border-stone-200/75 dark:border-slate-800/80">
+                          {block.subtitle && (
+                            <div className="text-[11px] uppercase tracking-[0.14em] font-bold text-stone-500 dark:text-stone-400">
+                              {block.subtitle}
+                            </div>
+                          )}
+                          <h3 className="text-lg sm:text-xl font-bold text-stone-950 dark:text-stone-50 mt-0.5 tracking-tight">
+                            {block.title}
+                          </h3>
+                        </header>
+                      )}
+
+                      {/* 1. Coleta */}
+                      {d.coleta && (
+                        <div className="space-y-2 rounded-xl border border-stone-200/75 dark:border-slate-800/80 bg-[#F7F4EC]/70 dark:bg-slate-900/45 p-4 sm:p-5">
+                          <h4 className="text-xs uppercase tracking-[0.12em] font-bold text-stone-950 dark:text-stone-50">
+                            Coleta
+                          </h4>
+                          <LiturgicalText content={d.coleta} fontSize={fontSize} />
+                        </div>
+                      )}
+
+                      {/* 2. Leituras do Domingo / Dia Festivo */}
+                      {hasTopReadings && (
+                        <div className="space-y-3 rounded-xl border border-stone-200/75 dark:border-slate-800/80 bg-[#F7F4EC]/45 dark:bg-slate-900/35 p-4 sm:p-5">
+                          <h4 className="text-xs uppercase tracking-[0.12em] font-bold text-stone-950 dark:text-stone-50">
+                            {subDays.length > 1
+                              ? `Leituras de ${block.title}`
+                              : 'Leituras do Domingo / Celebração'}
+                          </h4>
+
+                          <div className="space-y-2.5 text-sm sm:text-base leading-relaxed text-stone-800 dark:text-stone-200">
+                            {d.anoA && (
+                              <div className="rounded-lg bg-white/85 dark:bg-slate-900/60 border border-stone-200/60 dark:border-slate-800/70 px-3.5 py-2.5">
+                                <span className="font-bold text-stone-950 dark:text-stone-50 mr-1.5">
+                                  Ano A:
+                                </span>
+                                <BibleRefText text={d.anoA} />
+                              </div>
+                            )}
+                            {d.anoB && (
+                              <div className="rounded-lg bg-white/85 dark:bg-slate-900/60 border border-stone-200/60 dark:border-slate-800/70 px-3.5 py-2.5">
+                                <span className="font-bold text-stone-950 dark:text-stone-50 mr-1.5">
+                                  Ano B:
+                                </span>
+                                <BibleRefText text={d.anoB} />
+                              </div>
+                            )}
+                            {d.anoC && (
+                              <div className="rounded-lg bg-white/85 dark:bg-slate-900/60 border border-stone-200/60 dark:border-slate-800/70 px-3.5 py-2.5">
+                                <span className="font-bold text-stone-950 dark:text-stone-50 mr-1.5">
+                                  Ano C:
+                                </span>
+                                <BibleRefText text={d.anoC} />
+                              </div>
+                            )}
+                            {d.genericReadings && !d.anoA && !d.anoB && !d.anoC && (
+                              <div className="rounded-lg bg-white/85 dark:bg-slate-900/60 border border-stone-200/60 dark:border-slate-800/70 px-3.5 py-2.5 space-y-1.5">
+                                {d.genericReadings.split('\n').map((line, lIdx) => (
+                                  <div key={lIdx}>
+                                    <BibleRefText text={line} />
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      )}
+
+                      {/* 3. Trecho do Catecismo (destaque visual) */}
+                      {d.catechism && (
+                        <div className="space-y-2.5 rounded-xl border border-amber-300/75 dark:border-amber-800/60 bg-[#FBF7EB] dark:bg-amber-950/20 p-4 sm:p-5">
+                          <h4 className="text-xs uppercase tracking-[0.12em] font-bold text-stone-950 dark:text-stone-50">
+                            Trecho do Catecismo
+                          </h4>
+                          <LiturgicalText content={d.catechism} fontSize={fontSize} />
+                        </div>
+                      )}
+
+                      {/* 4. Trecho do Documento Confessional (destaque visual) */}
+                      {d.confession && (
+                        <div className="space-y-2.5 rounded-xl border border-stone-300/85 dark:border-slate-700/85 bg-[#F8FAFC] dark:bg-slate-900/65 p-4 sm:p-5">
+                          <h4 className="text-xs uppercase tracking-[0.12em] font-bold text-stone-950 dark:text-stone-50">
+                            Trecho do Documento Confessional
+                          </h4>
+                          <LiturgicalText content={d.confession} fontSize={fontSize} />
+                        </div>
+                      )}
+
+                      {/* 5. Leitura Responsiva (completa) */}
+                      {d.responsiveReading && (
+                        <div className="space-y-2.5 pt-2 border-t border-stone-200/70 dark:border-slate-800/75">
+                          <h4 className="text-xs uppercase tracking-[0.12em] font-bold text-stone-950 dark:text-stone-50">
+                            Leitura Responsiva
+                          </h4>
+                          <LiturgicalText content={d.responsiveReading} fontSize={fontSize} />
+                        </div>
+                      )}
+
+                      {/* 6. Leituras da Semana (Segunda a Sábado — Ano 1 e Ano 2 separados) */}
+                      {weekdayItems.length > 0 && (
+                        <div className="space-y-3 pt-3 border-t border-stone-200/75 dark:border-slate-800/80">
+                          <h4 className="text-xs uppercase tracking-[0.12em] font-bold text-stone-950 dark:text-stone-50">
+                            Leituras da Semana (Ciclo Diário: Ano 1 e Ano 2)
+                          </h4>
+
+                          <div className="space-y-3">
+                            {weekdayItems.map((wd) => (
+                              <div
+                                key={wd.weekdayId}
+                                className="rounded-xl border border-stone-200/80 dark:border-slate-800 bg-[#FAF8F4] dark:bg-slate-900/45 p-4 space-y-2.5"
+                              >
+                                <h5 className="text-sm font-bold text-stone-950 dark:text-stone-50">
+                                  {wd.weekdayLabel}
+                                </h5>
+
+                                <div className="grid grid-cols-1 gap-2">
+                                  {wd.ano1 && (
+                                    <div className="rounded-lg bg-white dark:bg-slate-900/75 border border-stone-200/70 dark:border-slate-800 px-3 py-2 text-xs sm:text-sm leading-relaxed text-stone-800 dark:text-stone-200">
+                                      <span className="inline-block text-[11px] uppercase tracking-wider font-bold text-stone-950 dark:text-stone-50 mr-2">
+                                        Ano 1:
+                                      </span>
+                                      <BibleRefText text={wd.ano1} />
+                                    </div>
+                                  )}
+
+                                  {wd.ano2 && (
+                                    <div className="rounded-lg bg-white dark:bg-slate-900/75 border border-stone-200/70 dark:border-slate-800 px-3 py-2 text-xs sm:text-sm leading-relaxed text-stone-800 dark:text-stone-200">
+                                      <span className="inline-block text-[11px] uppercase tracking-wider font-bold text-stone-950 dark:text-stone-50 mr-2">
+                                        Ano 2:
+                                      </span>
+                                      <BibleRefText text={wd.ano2} />
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </section>
+                  );
+                })}
               </div>
             ) : (
               <div className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-8 text-center text-sm text-stone-500">

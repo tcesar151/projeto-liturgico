@@ -96,6 +96,59 @@ interface AppContextValue {
 
 const AppStateContext = createContext<AppContextValue | null>(null);
 
+const VALID_TABS = new Set<NavTab>(['hoje', 'oficios', 'oracoes', 'salmos', 'mais']);
+const VALID_MAIS_SECTIONS = new Set<MaisSection>([
+  'menu',
+  'credos',
+  'liturgias',
+  'lecionario',
+  'calendario',
+  'entendendo-calendario',
+  'culto-familiar',
+  'guias',
+  'favoritos',
+  'sobre',
+  'configuracoes',
+]);
+
+function readRouteFromHash(): {
+  tab: NavTab;
+  maisSection: MaisSection;
+  officeId: string | null;
+} {
+  if (typeof window === 'undefined') {
+    return { tab: 'hoje', maisSection: 'menu', officeId: null };
+  }
+  const raw = window.location.hash.replace(/^#/, '');
+  if (!raw) return { tab: 'hoje', maisSection: 'menu', officeId: null };
+  const params = new URLSearchParams(raw);
+  const tabParam = params.get('tab') as NavTab | null;
+  const secParam = params.get('sec') as MaisSection | null;
+  const officeParam = params.get('office');
+
+  const tab: NavTab = tabParam && VALID_TABS.has(tabParam) ? tabParam : 'hoje';
+  const maisSection: MaisSection =
+    secParam && VALID_MAIS_SECTIONS.has(secParam) ? secParam : 'menu';
+  const officeId = tab === 'oficios' && officeParam ? officeParam : null;
+  return { tab, maisSection, officeId };
+}
+
+function buildHashFromRoute(
+  tab: NavTab,
+  maisSection: MaisSection,
+  officeId: string | null
+): string {
+  const params = new URLSearchParams();
+  params.set('tab', tab);
+  if (tab === 'oficios' && officeId) {
+    params.set('office', officeId);
+  }
+  if (tab === 'mais' && maisSection !== 'menu') {
+    params.set('sec', maisSection);
+  }
+  return `#${params.toString()}`;
+}
+
 export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [persisted, setPersisted] = useState<PersistedState>(() => {
     try {
@@ -109,9 +162,10 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     return DEFAULT_PERSISTED;
   });
 
-  const [activeTab, setActiveTabState] = useState<NavTab>('hoje');
-  const [maisSection, setMaisSection] = useState<MaisSection>('menu');
-  const [activeOfficeId, setActiveOfficeId] = useState<string | null>(null);
+  const initialRoute = useMemo(() => readRouteFromHash(), []);
+  const [activeTab, setActiveTabState] = useState<NavTab>(initialRoute.tab);
+  const [maisSection, setMaisSection] = useState<MaisSection>(initialRoute.maisSection);
+  const [activeOfficeId, setActiveOfficeId] = useState<string | null>(initialRoute.officeId);
   const [readingMode, setReadingMode] = useState(false);
   const [selectedPsalm, setSelectedPsalm] = useState<number | null>(null);
   const [selectedPrayerId, setSelectedPrayerId] = useState<string | null>(null);
@@ -215,6 +269,29 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     const interval = setInterval(check, 30000);
     return () => clearInterval(interval);
   }, [persisted.reminderEnabled, persisted.reminderTime, liturgicalToday.weekTitle, showToast]);
+
+  // Sync active route state to URL hash for Browser Back/Forward & F5 refresh
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const desiredHash = buildHashFromRoute(activeTab, maisSection, activeOfficeId);
+    if (!window.location.hash && desiredHash === '#tab=hoje') return;
+    if (window.location.hash !== desiredHash) {
+      window.location.hash = desiredHash;
+    }
+  }, [activeTab, maisSection, activeOfficeId]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onHashChange = () => {
+      const next = readRouteFromHash();
+      setActiveTabState(next.tab);
+      setMaisSection(next.maisSection);
+      setActiveOfficeId(next.officeId);
+      setReadingMode(false);
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
 
   const setActiveTab = useCallback((tab: NavTab) => {
     setActiveTabState(tab);

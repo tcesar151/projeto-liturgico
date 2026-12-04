@@ -194,14 +194,32 @@ export const DailyLectionaryPanel: React.FC<DailyLectionaryPanelProps> = ({
         </div>
       )}
 
-      {/* 4.1 Leituras do Lecionário */}
+      {/* 1. Coleta do Dia / Estação Litúrgica */}
+      {bundle.coleta && (
+        <div className="space-y-2.5 rounded-xl border border-stone-200/75 dark:border-slate-800/80 bg-white/85 dark:bg-slate-900/45 p-4 sm:p-5">
+          <h3 className="flex items-center gap-2 text-xs uppercase tracking-[0.12em] font-bold text-stone-900 dark:text-stone-100">
+            <LiturgicalSymbolIcon
+              symbol="cruz-celta"
+              className={`w-4 h-4 shrink-0 ${seasonTheme.textAccentClass}`}
+            />
+            <span>Coleta do Dia / Estação Litúrgica</span>
+          </h3>
+          <LiturgicalText
+            content={bundle.coleta}
+            fontSize={fontSize}
+            readingMode={readingMode}
+          />
+        </div>
+      )}
+
+      {/* 2. Leituras do Lecionário */}
       <div className="space-y-3 rounded-xl border border-stone-200/75 dark:border-slate-800/80 bg-white/85 dark:bg-slate-900/45 p-4 sm:p-5">
         <h3 className="flex items-center gap-2 text-xs uppercase tracking-[0.12em] font-bold text-stone-900 dark:text-stone-100">
           <LiturgicalSymbolIcon
             symbol="biblia-aberta"
             className={`w-4 h-4 shrink-0 ${seasonTheme.textAccentClass}`}
           />
-          <span>1. Leituras do Lecionário ({bundle.readingsLabel})</span>
+          <span>Leituras do Lecionário ({bundle.readingsLabel})</span>
         </h3>
 
         {primaryResolved.length > 0 ? (
@@ -255,7 +273,7 @@ export const DailyLectionaryPanel: React.FC<DailyLectionaryPanelProps> = ({
         )}
       </div>
 
-      {/* 4.2 Leitura do Salmo + Coleta do Salmo */}
+      {/* 3. Leitura do Salmo + Coleta do Salmo */}
       <div className="space-y-4 rounded-xl border border-stone-200/75 dark:border-slate-800/80 bg-white/85 dark:bg-slate-900/45 p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="flex items-center gap-2 text-xs uppercase tracking-[0.12em] font-bold text-stone-900 dark:text-stone-100">
@@ -264,7 +282,7 @@ export const DailyLectionaryPanel: React.FC<DailyLectionaryPanelProps> = ({
               className={`w-4 h-4 shrink-0 ${seasonTheme.textAccentClass}`}
             />
             <span>
-              2. Leitura do Salmo (Mês {dayInfo.psalmPlanMonth}, Dia {dayInfo.psalmPlanDay.day})
+              Leitura do Salmo (Mês {dayInfo.psalmPlanMonth}, Dia {dayInfo.psalmPlanDay.day})
             </span>
           </h3>
 
@@ -295,33 +313,15 @@ export const DailyLectionaryPanel: React.FC<DailyLectionaryPanelProps> = ({
         </div>
       </div>
 
-      {/* 4.3 Coleta do Dia / Estação Litúrgica */}
-      {bundle.coleta && (
-        <div className="space-y-2.5 pt-2 border-t border-stone-200/75 dark:border-slate-800/80">
-          <h3 className="flex items-center gap-2 text-xs uppercase tracking-[0.12em] font-bold text-stone-900 dark:text-stone-100">
-            <LiturgicalSymbolIcon
-              symbol="cruz-celta"
-              className={`w-4 h-4 shrink-0 ${seasonTheme.textAccentClass}`}
-            />
-            <span>3. Coleta do Dia / Estação Litúrgica</span>
-          </h3>
-          <LiturgicalText
-            content={bundle.coleta}
-            fontSize={fontSize}
-            readingMode={readingMode}
-          />
-        </div>
-      )}
-
-      {/* 4.4 Catecismo (Pergunta & Resposta) */}
+      {/* 4. Catecismo (Pergunta & Resposta) */}
       {bundle.catechism && (
-        <div className="space-y-2.5 pt-4 border-t border-stone-200/75 dark:border-slate-800/80">
-          <h3 className="flex items-center gap-2 text-xs uppercase tracking-[0.12em] font-bold text-stone-900 dark:text-stone-100">
+        <div className="space-y-2.5 rounded-xl border border-amber-300/70 dark:border-amber-800/60 bg-[#FBF7EB] dark:bg-amber-950/20 p-4 sm:p-5">
+          <h3 className="flex items-center gap-2 text-xs uppercase tracking-[0.12em] font-bold text-stone-950 dark:text-stone-50">
             <LiturgicalSymbolIcon
               symbol="sarca-ardente"
               className={`w-4 h-4 shrink-0 ${seasonTheme.textAccentClass}`}
             />
-            <span>4. Catecismo (Pergunta &amp; Resposta)</span>
+            <span>Catecismo (Pergunta &amp; Resposta)</span>
           </h3>
           <LiturgicalText
             content={bundle.catechism}
@@ -331,15 +331,15 @@ export const DailyLectionaryPanel: React.FC<DailyLectionaryPanelProps> = ({
         </div>
       )}
 
-      {/* 4.5 Documento Confessional */}
+      {/* 5. Documento Confessional */}
       {bundle.confession && (
-        <div className="space-y-2.5 pt-4 border-t border-stone-200/75 dark:border-slate-800/80">
-          <h3 className="flex items-center gap-2 text-xs uppercase tracking-[0.12em] font-bold text-stone-900 dark:text-stone-100">
+        <div className="space-y-2.5 rounded-xl border border-stone-300/85 dark:border-slate-700/85 bg-white/95 dark:bg-slate-900/65 p-4 sm:p-5">
+          <h3 className="flex items-center gap-2 text-xs uppercase tracking-[0.12em] font-bold text-stone-950 dark:text-stone-50">
             <LiturgicalSymbolIcon
               symbol="cruz-celta"
               className={`w-4 h-4 shrink-0 ${seasonTheme.textAccentClass}`}
             />
-            <span>5. Documento Confessional</span>
+            <span>Documento Confessional</span>
           </h3>
           <LiturgicalText
             content={bundle.confession}
@@ -349,7 +349,7 @@ export const DailyLectionaryPanel: React.FC<DailyLectionaryPanelProps> = ({
         </div>
       )}
 
-      {/* 4.6 Leitura Responsiva */}
+      {/* 6. Leitura Responsiva */}
       {bundle.responsiveReading && (
         <div className="space-y-2.5 pt-4 border-t border-stone-200/75 dark:border-slate-800/80">
           <h3 className="flex items-center gap-2 text-xs uppercase tracking-[0.12em] font-bold text-stone-900 dark:text-stone-100">
@@ -357,7 +357,7 @@ export const DailyLectionaryPanel: React.FC<DailyLectionaryPanelProps> = ({
               symbol="pomba-espirito"
               className={`w-4 h-4 shrink-0 ${seasonTheme.textAccentClass}`}
             />
-            <span>6. Leitura Responsiva</span>
+            <span>Leitura Responsiva</span>
           </h3>
           <LiturgicalText
             content={bundle.responsiveReading}

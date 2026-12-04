@@ -115,6 +115,8 @@ export const BIBLE_BOOKS: BibleBookDef[] = [
       '1Tess',
       '1 Tess',
       'I Tess',
+      'I Tes',
+      '1 Tes',
     ],
   },
   {
@@ -131,6 +133,8 @@ export const BIBLE_BOOKS: BibleBookDef[] = [
       '2Tess',
       '2 Tess',
       'II Tess',
+      'II Tes',
+      '2 Tes',
     ],
   },
   {
@@ -242,7 +246,7 @@ export const BIBLE_BOOKS: BibleBookDef[] = [
   { code: 'MRK', name: 'Marcos', aliases: ['Marcos', 'Mar', 'Mc'] },
   { code: 'LUK', name: 'Lucas', aliases: ['Lucas', 'Luc', 'Lc'] },
   { code: 'JHN', name: 'João', aliases: ['João', 'Joao', 'Jão', 'Jo'] },
-  { code: 'ACT', name: 'Atos', aliases: ['Atos dos Apóstolos', 'Atos', 'At'] },
+  { code: 'ACT', name: 'Atos', aliases: ['Atos dos Apóstolos', 'Atos', 'Act', 'At'] },
   { code: 'ROM', name: 'Romanos', aliases: ['Romanos', 'Rom', 'Rm'] },
   { code: 'GAL', name: 'Gálatas', aliases: ['Gálatas', 'Galatas', 'Gál', 'Gal', 'Gl'] },
   { code: 'EPH', name: 'Efésios', aliases: ['Efésios', 'Efesios', 'Ef'] },
@@ -294,16 +298,19 @@ function escapeRegex(s: string): string {
 const BOOK_ALTERNATION = ALL_ALIASES.map((a) => escapeRegex(a).replace(/\s+/g, '\\s+')).join('|');
 
 const NUMBERED_BOOK_TAIL =
-  '(?:Samuel|Reis|Cr[oô]nicas|Cor[ií]ntios|Tessalonicenses|Tim[oó]teo|Pedro|Jo[aã]o|Sm|Rs|Cr|Co|Ts|Tm|Pe|Jo|Cor|Ped|Tim|Tess)\\b';
+  '(?:Samuel|Reis|Cr[oô]nicas|Cor[ií]ntios|Tessalonicenses|Tim[oó]teo|Pedro|Jo[aã]o|Sm|Rs|Cr|Co|Ts|Tm|Pe|Jo|Cor|Ped|Tim|Tess|Tes)\\b';
+
+const CHAPTER_NUM_EXPR =
+  `(?:[123](?!\\d|\\s+${NUMBERED_BOOK_TAIL})|[4-9](?!\\d)|[1-9]\\d{1,2}(?!\\d))`;
 
 const VERSE_RANGE_EXPR =
-  `(?:\\d+[ab]?(?!\\s+${NUMBERED_BOOK_TAIL})(?:\\s*[-–—]\\s*(?:\\d+[:.])?\\d+[ab]?(?!\\s+${NUMBERED_BOOK_TAIL}))?|\\[\\d+(?:[-–—]\\d+)?\\])`;
+  `(?:\\d+[ab]?(?!\\d)(?:\\s*[-–—]\\s*(?:\\d+[:.])?\\d+[ab]?(?!\\d))?|\\[\\d+(?:[-–—]\\d+)?\\])`;
 
 const PAREN_VERSE_SPEC =
   `\\(\\s*v\\.?\\s*\\d{1,3}(?:\\s*[-–—]\\s*\\d{1,3})?(?:\\s*,\\s*\\d{1,3}(?:\\s*[-–—]\\s*\\d{1,3})?)*\\s*\\)`;
 
 const BIBLE_CITATION_RE = new RegExp(
-  `(?<![\\p{L}\\d])(${BOOK_ALTERNATION})(?:\\.\\s*|\\s+)(\\d{1,3})(?!\\s+${NUMBERED_BOOK_TAIL})(?:\\s*${PAREN_VERSE_SPEC}|(?:\\s*[:.]\\s*(?:${VERSE_RANGE_EXPR}(?:\\s*,\\s*${VERSE_RANGE_EXPR})*))?(?:\\s*[-–—]\\s*(?:\\d{1,3}\\s*[:.]\\s*)?\\d{1,3}[ab]?(?!\\s+${NUMBERED_BOOK_TAIL})(?:\\s*\\[\\d+[-–—]\\d+\\])?)?)`,
+  `(?<![\\p{L}\\d])(${BOOK_ALTERNATION})(?:\\.\\s*|\\s+)(${CHAPTER_NUM_EXPR})(?:\\s*${PAREN_VERSE_SPEC}|(?:\\s*[:.]\\s*(?:${VERSE_RANGE_EXPR}(?:\\s*,\\s*${VERSE_RANGE_EXPR})*))?(?:\\s*[-–—]\\s*(?:\\d{1,3}\\s*[:.]\\s*)?\\d{1,3}[ab]?(?!\\d)(?:\\s*\\[\\d+[-–—]\\d+\\])?)?)`,
   'gu'
 );
 
@@ -524,17 +531,35 @@ export function tokenizeBibleReferences(input: string): BibleTextSegment[] {
     const bookDef = ALIAS_LOOKUP.get(rawBook);
     if (!bookDef) continue;
 
-    const endAfterMain = match.index + match[0].length;
+    let mainText = match[0];
+    let endAfterMain = match.index + mainText.length;
     const nextChar = input[endAfterMain];
     if (nextChar && /[ºª°]/.test(nextChar)) continue;
 
-    const mainText = match[0];
+    // For plural "Salmos <ch>:<v1>-<v2>, <psalm2>, <psalm3>", keep only the first Psalm in mainText
+    // so the comma-separated Psalm numbers become separate clickable chapter links.
+    const isPluralPsalms = bookDef.code === 'PSA' && /^S(?:almos|ls)\b/i.test(rawBook);
+    if (isPluralPsalms) {
+      const pluralPsalmSplit = mainText.match(
+        /^((?:Salmos|Sls)\s+\d{1,3}\s*[:.]\s*\d{1,3}[ab]?\s*[-–—]\s*\d{1,3}[ab]?)((?:\s*,\s*\d{1,3})+)$/i
+      );
+      if (pluralPsalmSplit) {
+        mainText = pluralPsalmSplit[1];
+        endAfterMain = match.index + mainText.length;
+      }
+    }
+
     const bookEndIdx = mainText.indexOf(match[2]);
     const numericBody = mainText.slice(bookEndIdx).trim();
     const parsedMain = parseCitationBody(bookDef, mainText, numericBody);
 
     const maxChapters = BOOK_MAX_CHAPTERS[bookDef.code] ?? 150;
-    if (!bookDef.singleChapter && (parsedMain.startChapter < 1 || parsedMain.startChapter > maxChapters)) {
+    if (
+      !bookDef.singleChapter &&
+      (parsedMain.startChapter < 1 ||
+        parsedMain.startChapter > maxChapters ||
+        (parsedMain.endChapter ?? parsedMain.startChapter) > maxChapters)
+    ) {
       continue;
     }
 
@@ -557,7 +582,7 @@ export function tokenizeBibleReferences(input: string): BibleTextSegment[] {
     cursor = endAfterMain;
 
     if (!bookDef.singleChapter) {
-      let allowBareChapterAfterComma = !hasVerseInFirst;
+      let allowBareChapterAfterComma = !hasVerseInFirst || isPluralPsalms;
       while (cursor < input.length) {
         const rest = input.slice(cursor);
         const commaMatch = rest.match(TRAILING_COMMA_ITEM_RE);
@@ -577,7 +602,7 @@ export function tokenizeBibleReferences(input: string): BibleTextSegment[] {
 
         const afterItemStart = rest.slice(sep.length);
         const startsNumberedBook =
-          /^(?:[123][ºª]?\s+(?:Samuel|Reis|Crônicas|Cronicas|Coríntios|Corintios|Tessalonicenses|Timóteo|Timoteo|Pedro|João|Joao|Sm|Rs|Cr|Co|Ts|Tm|Pe|Jo|Cor|Ped|Tim|Tess))\b/.test(
+          /^(?:[123][ºª]?\s+(?:Samuel|Reis|Crônicas|Cronicas|Coríntios|Corintios|Tessalonicenses|Timóteo|Timoteo|Pedro|João|Joao|Sm|Rs|Cr|Co|Ts|Tm|Pe|Jo|Cor|Ped|Tim|Tess|Tes))\b/.test(
             afterItemStart
           );
         if (startsNumberedBook) break;

@@ -90,6 +90,7 @@ export const OfficeReader: React.FC<{
     for (const step of structuredFlow.steps) {
       parts.push(`${String(step.stepNumber).padStart(2, '0')}. ${step.title.toUpperCase()}`);
       if (step.key === 'palavra' && officeBundle) {
+        if (officeBundle.coleta) parts.push(`Coleta:\n${officeBundle.coleta}\n`);
         if (structuredFlow.readings.length > 0) {
           for (const reading of structuredFlow.readings) {
             parts.push(`${reading.label}: ${reading.referenceText}`);
@@ -106,17 +107,16 @@ export const OfficeReader: React.FC<{
           }
         } else {
           if (officeBundle.primaryReadings) {
-            parts.push(`1) Leituras do Lecionário (${officeBundle.readingsLabel}): ${officeBundle.primaryReadings}`);
+            parts.push(`Leituras do Lecionário (${officeBundle.readingsLabel}): ${officeBundle.primaryReadings}`);
           }
           parts.push(
-            `2) Leitura do Salmo: Manhã: ${officeBundle.psalmMorning} · Noite: ${officeBundle.psalmEvening} (${PSALMS_PLAYLIST_URL})`
+            `Leitura do Salmo: Manhã: ${officeBundle.psalmMorning} · Noite: ${officeBundle.psalmEvening} (${PSALMS_PLAYLIST_URL})`
           );
         }
-        if (officeBundle.coleta) parts.push(`3) Coleta:\n${officeBundle.coleta}`);
-        if (officeBundle.catechism) parts.push(`4) Catecismo:\n${officeBundle.catechism}`);
-        if (officeBundle.confession) parts.push(`5) Documento Confessional:\n${officeBundle.confession}`);
+        if (officeBundle.catechism) parts.push(`Catecismo:\n${officeBundle.catechism}`);
+        if (officeBundle.confession) parts.push(`Documento Confessional:\n${officeBundle.confession}`);
         if (officeBundle.responsiveReading) {
-          parts.push(`6) Leitura Responsiva:\n${officeBundle.responsiveReading}`);
+          parts.push(`Leitura Responsiva:\n${officeBundle.responsiveReading}`);
         }
       } else {
         parts.push(step.content);

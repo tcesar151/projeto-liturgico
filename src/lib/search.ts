@@ -63,7 +63,7 @@ export function globalSearch(rawQuery: string, limit = 40): SearchResult[] {
       normalizeStr(p.content).includes(normQ)
     ) {
       results.push({
-        id: `res-${p.id}`,
+        id: `res-oracao-${p.id}`,
         type: 'oracao',
         typeLabel: `Oração #${p.number}`,
         title: p.title,
@@ -81,7 +81,7 @@ export function globalSearch(rawQuery: string, limit = 40): SearchResult[] {
       normalizeStr(sp.content).includes(normQ)
     ) {
       results.push({
-        id: `res-${sp.id}`,
+        id: `res-sick-${sp.id}`,
         type: 'oracao',
         typeLabel: 'Ministério aos Doentes',
         title: sp.title,
@@ -148,7 +148,7 @@ export function globalSearch(rawQuery: string, limit = 40): SearchResult[] {
       normalizeStr(joinedSections).includes(normQ)
     ) {
       results.push({
-        id: `res-${off.id}`,
+        id: `res-oficio-${off.id}`,
         type: 'oficio',
         typeLabel: off.group === 'estacao' ? 'Ofício Sazonal' : off.group === 'semana' ? 'Ofício Semanal' : 'Ofício Diário',
         title: off.title,
@@ -163,7 +163,7 @@ export function globalSearch(rawQuery: string, limit = 40): SearchResult[] {
   for (const cr of CREEDS) {
     if (normalizeStr(cr.title).includes(normQ) || normalizeStr(cr.content).includes(normQ)) {
       results.push({
-        id: `res-${cr.id}`,
+        id: `res-credo-${cr.id}`,
         type: 'credo',
         typeLabel: 'Afirmação de Fé',
         title: cr.title,
@@ -178,7 +178,7 @@ export function globalSearch(rawQuery: string, limit = 40): SearchResult[] {
   for (const lit of LITURGY_MODELS) {
     if (normalizeStr(lit.title).includes(normQ) || normalizeStr(lit.content).includes(normQ)) {
       results.push({
-        id: `res-${lit.id}`,
+        id: `res-liturgia-${lit.id}`,
         type: 'liturgia',
         typeLabel: 'Modelo de Liturgia',
         title: lit.title,
@@ -194,7 +194,7 @@ export function globalSearch(rawQuery: string, limit = 40): SearchResult[] {
     const body = lec.extraContent || '';
     if (normalizeStr(lec.weekTitle).includes(normQ) || normalizeStr(body).includes(normQ)) {
       results.push({
-        id: `res-${lec.id}`,
+        id: `res-lecionario-${lec.id}`,
         type: 'lecionario',
         typeLabel: 'Lecionário',
         title: lec.weekTitle,
@@ -210,7 +210,7 @@ export function globalSearch(rawQuery: string, limit = 40): SearchResult[] {
     'Entendendo o Calendário Litúrgico Ciclo da Fé Advento Natal Epifania Quaresma Semana Santa Páscoa Pentecostes Tempo Comum Significado das Cores Litúrgicas Azul-marinho Branco Dourado Roxo Vermelho Verde Santificar o tempo história da redenção';
   if (normalizeStr(calendarGuideText).includes(normQ)) {
     results.push({
-      id: 'res-entendendo-calendario',
+      id: 'res-guia-entendendo-calendario',
       type: 'guia',
       typeLabel: 'Guia Litúrgico',
       title: 'Entendendo o Calendário Litúrgico',
@@ -238,7 +238,7 @@ export function globalSearch(rawQuery: string, limit = 40): SearchResult[] {
   for (const g of DEVOTIONAL_GUIDES) {
     if (normalizeStr(g.title).includes(normQ) || normalizeStr(g.content).includes(normQ)) {
       results.push({
-        id: `res-${g.id}`,
+        id: `res-guia-${g.id}`,
         type: 'guia',
         typeLabel: 'Guia Devocional',
         title: g.title,
@@ -249,5 +249,13 @@ export function globalSearch(rawQuery: string, limit = 40): SearchResult[] {
     }
   }
 
-  return results.slice(0, limit);
+  const seenIds = new Set<string>();
+  const uniqueResults: SearchResult[] = [];
+  for (const item of results) {
+    if (seenIds.has(item.id)) continue;
+    seenIds.add(item.id);
+    uniqueResults.push(item);
+    if (uniqueResults.length >= limit) break;
+  }
+  return uniqueResults;
 }

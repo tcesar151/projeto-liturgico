@@ -15,6 +15,7 @@ export interface LiturgicalDayInfo {
   liturgicalYear: 'A' | 'B' | 'C';
   dailyCycleYear: 1 | 2;
   weekTitle: string;
+  isBibleSunday: boolean;
   seasonalOfficeId: string;
   lectionaryId: string;
   psalmPlanDay: PsalmReadingDay;
@@ -147,6 +148,16 @@ export function computeAdvent1(year: number): Date {
   const dow = nov30.getDay(); // 0 = Sun
   const offset = dow <= 3 ? -dow : 7 - dow;
   return addDays(nov30, offset);
+}
+
+/**
+ * Dia da Bíblia is always observed on the 2nd Sunday of December (between Dec 8 and Dec 14).
+ */
+export function computeBibleSunday(year: number): Date {
+  const dec1 = new Date(year, 11, 1, 12, 0, 0, 0);
+  const dow = dec1.getDay(); // 0 = Sun
+  const firstSundayOffset = dow === 0 ? 0 : 7 - dow;
+  return addDays(dec1, firstSundayOffset + 7);
 }
 
 export function getLiturgicalYearLetter(date: Date): 'A' | 'B' | 'C' {
@@ -445,10 +456,6 @@ export function getLiturgicalInfo(inputDate: Date = new Date()): LiturgicalDayIn
     } else {
       // Determine Próprio number (1..29) by date distance backward from Advent 1 (Próprio 29 is always the week ending before Advent 1!)
       const daysUntilAdvent = diffDays(advent1, d);
-      const weeksBeforeAdvent = Math.ceil(daysUntilAdvent / 7);
-      // Wait: Advent 1 is Sunday. If d is in the week directly before Advent 1 (Mon..Sat before Advent 1, or Sunday 7 days before), Próprio 29 is Sunday 7 days before Advent 1!
-      const proprioNum = Math.min(29, Math.max(1, 30 - Math.floor((daysUntilAdvent + 6) / 7)));
-      // Clamp cleanly:
       const pNum = Math.min(29, Math.max(1, 29 - Math.floor((daysUntilAdvent - 1) / 7)));
       if (pNum === 29) {
         colorId = 'gold';
@@ -459,10 +466,11 @@ export function getLiturgicalInfo(inputDate: Date = new Date()): LiturgicalDayIn
       }
       seasonalOfficeId = `comum-proprio-${pNum}`;
       lectionaryId = `comum-proprio-${pNum}`;
-      void proprioNum;
     }
   }
 
+  const bibleSunday = computeBibleSunday(year);
+  const isBibleSunday = month === 12 && dow === 0 && diffDays(d, bibleSunday) === 0;
   const psalmInfo = getPsalmPlanForDate(d);
   const formattedDate = `${WEEKDAY_NAMES[dow]}, ${day} de ${MONTH_NAMES[month - 1]} de ${year}`;
 
@@ -479,6 +487,7 @@ export function getLiturgicalInfo(inputDate: Date = new Date()): LiturgicalDayIn
     liturgicalYear: getLiturgicalYearLetter(d),
     dailyCycleYear: year % 2 === 1 ? 1 : 2,
     weekTitle,
+    isBibleSunday,
     seasonalOfficeId,
     lectionaryId,
     psalmPlanDay: psalmInfo.entry,

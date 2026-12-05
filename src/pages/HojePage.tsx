@@ -167,6 +167,14 @@ export const HojePage: React.FC = () => {
           <span className="text-xs sm:text-sm font-bold text-stone-600 dark:text-stone-400">
             Ano {liturgicalToday.liturgicalYear}
           </span>
+          {liturgicalToday.isBibleSunday && (
+            <>
+              <span className="text-stone-400 dark:text-stone-600">·</span>
+              <span className={`text-xs sm:text-sm font-bold ${seasonTheme.textAccentClass}`}>
+                Dia da Bíblia (2º Domingo de Dezembro)
+              </span>
+            </>
+          )}
         </div>
       </header>
 
@@ -437,6 +445,11 @@ export const HojePage: React.FC = () => {
               {lectionaryEntry.dateWindow && (
                 <p className="text-xs font-bold text-stone-500 dark:text-stone-400 mt-0.5">
                   {lectionaryEntry.dateWindow}
+                </p>
+              )}
+              {liturgicalToday.isBibleSunday && (
+                <p className={`text-xs font-bold mt-1 ${seasonTheme.textAccentClass}`}>
+                  Comemoração especial: Dia da Bíblia (2º Domingo de Dezembro)
                 </p>
               )}
 

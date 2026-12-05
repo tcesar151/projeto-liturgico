@@ -180,7 +180,7 @@ export const SearchModal: React.FC = () => {
             <div className="divide-y divide-stone-200/70 dark:divide-slate-800/80">
               {results.map((r) => (
                 <button
-                  key={r.id}
+                  key={`${r.type}-${r.id}`}
                   onClick={() => handleSelect(r)}
                   className="w-full text-left py-3.5 px-2 hover:bg-stone-100/80 dark:hover:bg-slate-800/50 rounded-xl transition-colors flex items-start justify-between gap-3 group"
                 >

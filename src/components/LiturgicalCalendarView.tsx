@@ -197,6 +197,11 @@ export const LiturgicalCalendarView: React.FC = () => {
               <p className="text-xs font-bold text-stone-500 dark:text-stone-400 mt-1">
                 Ano Litúrgico {selectedInfo.liturgicalYear} · Ciclo Diário Ano {selectedInfo.dailyCycleYear}
               </p>
+              {selectedInfo.isBibleSunday && (
+                <p className={`text-xs font-bold mt-1 ${selectedTheme.textAccentClass}`}>
+                  Dia da Bíblia (2º Domingo de Dezembro)
+                </p>
+              )}
             </div>
 
             <div className="pt-3 border-t border-stone-200/70 dark:border-slate-800/80 space-y-2 text-xs sm:text-sm">

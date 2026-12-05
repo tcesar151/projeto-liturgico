@@ -27,6 +27,7 @@ import { LiturgicalSymbolIcon } from '../components/LiturgicalSymbols';
 import { FontSizeOption, MaisSection, ThemePreference, useAppState } from '../context/AppStateContext';
 import { CONFESSIONAL_DOCUMENT_GROUPS } from '../lib/confessionalLinks';
 import { getLectionarySubDays, ParsedWeekdayReading } from '../lib/lectionaryDetails';
+import { computeBibleSunday, getLiturgicalInfo } from '../lib/liturgicalCalendar';
 import { parseLiturgySections } from '../lib/liturgyFormatter';
 import { CREEDS } from '../data/creeds';
 import { DEVOTIONAL_GUIDES } from '../data/devotionalGuides';
@@ -82,6 +83,16 @@ export const MaisPage: React.FC = () => {
 
   const allOffices = useMemo(() => [...DAILY_AND_WEEKLY_OFFICES, ...SEASONAL_OFFICES], []);
   const allPrayers = useMemo(() => [...PRAYERS, ...SICK_PRAYERS], []);
+  const currentBibleSunday = useMemo(() => {
+    const year = liturgicalToday.date.getFullYear();
+    const bDate = computeBibleSunday(year);
+    const info = getLiturgicalInfo(bDate);
+    return {
+      year,
+      day: bDate.getDate(),
+      lectionaryId: info.lectionaryId,
+    };
+  }, [liturgicalToday.date]);
 
   const renderBackHeader = (title: string, subtitle?: string) => (
     <div className="space-y-2 pb-4 border-b border-stone-200/80 dark:border-slate-800/80">
@@ -622,6 +633,11 @@ export const MaisPage: React.FC = () => {
                   {activeLect.dateWindow && (
                     <p className="text-xs font-bold text-stone-500 dark:text-stone-400">
                       {activeLect.dateWindow}
+                    </p>
+                  )}
+                  {activeLect.id === currentBibleSunday.lectionaryId && (
+                    <p className="text-xs font-bold text-stone-700 dark:text-stone-300">
+                      Dia da Bíblia em {currentBibleSunday.year}: {currentBibleSunday.day} de dezembro (2º Domingo de Dezembro)
                     </p>
                   )}
                 </div>

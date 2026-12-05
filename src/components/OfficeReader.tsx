@@ -17,7 +17,7 @@ import { FontSizeOption, useAppState } from '../context/AppStateContext';
 import { Office } from '../data/types';
 import { POST_READING_LITURGICAL_RESPONSE } from '../lib/bibleRepository';
 import { SUPLICA_POR_SANTIDADE } from '../lib/confessionalLinks';
-import { getOfficeFixedHymn, PSALMS_PLAYLIST_URL } from '../lib/hymnLinks';
+import { getHymnForOffice, getOfficeFixedHymn, PSALMS_PLAYLIST_URL } from '../lib/hymnLinks';
 import { getLectionaryBundleForOffice } from '../lib/lectionaryDetails';
 import { getSuggestedTimeOfDay, SEASON_THEMES } from '../lib/liturgicalCalendar';
 import { buildStructuredOfficeFlow } from '../lib/liturgicalFlow';
@@ -61,6 +61,26 @@ export const OfficeReader: React.FC<{
 
   const fixedHymn = useMemo(() => getOfficeFixedHymn(office.id), [office.id]);
 
+  const dailyOfficeHymn = useMemo(
+    () =>
+      getHymnForOffice(
+        office.id,
+        office.group,
+        office.season,
+        liturgicalToday.date,
+        liturgicalToday.season,
+        liturgicalToday.seasonalOfficeId
+      ),
+    [
+      office.id,
+      office.group,
+      office.season,
+      liturgicalToday.date,
+      liturgicalToday.season,
+      liturgicalToday.seasonalOfficeId,
+    ]
+  );
+
   const structuredFlow = useMemo(
     () =>
       buildStructuredOfficeFlow(office, {
@@ -84,6 +104,10 @@ export const OfficeReader: React.FC<{
 
     if (fixedHymn) {
       parts.push(`${fixedHymn.sectionTitle.toUpperCase()}: ${fixedHymn.linkLabel} (${fixedHymn.url})`);
+      parts.push('');
+    }
+    if (dailyOfficeHymn) {
+      parts.push(`HINO DO DIA: ${dailyOfficeHymn.title} — ${dailyOfficeHymn.origin} (${dailyOfficeHymn.url})`);
       parts.push('');
     }
 
@@ -127,7 +151,7 @@ export const OfficeReader: React.FC<{
       parts.push('');
     }
     return parts.join('\n');
-  }, [office, fixedHymn, structuredFlow, officeBundle]);
+  }, [office, fixedHymn, dailyOfficeHymn, structuredFlow, officeBundle]);
 
   const adjustFont = (delta: number) => {
     const idx = FONT_STEPS.indexOf(fontSize);
@@ -304,6 +328,38 @@ export const OfficeReader: React.FC<{
           >
             <span>{fixedHymn.linkLabel}</span>
             <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+          </a>
+        </section>
+      )}
+
+      {/* Daily/Seasonal Curated Hymn Link ("Ouvir hino do dia") */}
+      {dailyOfficeHymn && (
+        <section
+          aria-label="Hino sugerido para este ofício"
+          className="max-w-2xl rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-[#F7F4EC]/75 dark:bg-[#111A27] px-4 py-3.5 sm:px-5 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+        >
+          <div className="min-w-0 space-y-0.5">
+            <div className={`flex items-center gap-2 text-[11px] uppercase tracking-[0.12em] font-bold ${seasonTheme.textAccentClass}`}>
+              <Music className="w-3.5 h-3.5 shrink-0" />
+              <span>
+                {office.group === 'estacao' ? 'Hino do Tempo Litúrgico' : 'Hino Devocional do Dia'}
+              </span>
+            </div>
+            <p className="text-sm font-bold text-stone-950 dark:text-stone-50 leading-snug">
+              {dailyOfficeHymn.title}
+            </p>
+            <p className="text-xs text-stone-600 dark:text-stone-400">
+              {dailyOfficeHymn.origin}
+            </p>
+          </div>
+          <a
+            href={dailyOfficeHymn.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="min-h-[40px] px-3.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900/60 hover:border-stone-400 text-xs sm:text-sm font-bold text-stone-900 dark:text-stone-100 inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+          >
+            <span>Ouvir hino do dia</span>
+            <ExternalLink className="w-3.5 h-3.5 shrink-0 opacity-75" />
           </a>
         </section>
       )}

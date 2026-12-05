@@ -14,6 +14,7 @@ import {
   Home,
   Info,
   Moon,
+  Music,
   ScrollText,
   Settings,
   Share2,
@@ -26,6 +27,11 @@ import { BibleRefText, LiturgicalText } from '../components/LiturgicalMark';
 import { LiturgicalSymbolIcon } from '../components/LiturgicalSymbols';
 import { FontSizeOption, MaisSection, ThemePreference, useAppState } from '../context/AppStateContext';
 import { CONFESSIONAL_DOCUMENT_GROUPS } from '../lib/confessionalLinks';
+import {
+  getLectionaryEntryHymn,
+  getLiturgyMomentSuggestedHymn,
+  getThematicGuideHymn,
+} from '../lib/hymnLinks';
 import { getLectionarySubDays, ParsedWeekdayReading } from '../lib/lectionaryDetails';
 import { computeBibleSunday, getLiturgicalInfo } from '../lib/liturgicalCalendar';
 import { parseLiturgySections } from '../lib/liturgyFormatter';
@@ -439,6 +445,12 @@ export const MaisPage: React.FC = () => {
               cardCounter += 1;
               const showSingleTitleMatch =
                 parsedSections.length === 1 && sec.title === activeLit.title;
+              const suggestedHymn = getLiturgyMomentSuggestedHymn(
+                activeLit.id,
+                sec.title,
+                sec.content,
+                cardCounter
+              );
 
               return (
                 <section
@@ -461,6 +473,31 @@ export const MaisPage: React.FC = () => {
                   )}
 
                   {sec.content && <LiturgicalText content={sec.content} fontSize={fontSize} />}
+
+                  {suggestedHymn && (
+                    <div className="pt-3 border-t border-stone-200/60 dark:border-slate-800/75 flex flex-wrap items-center justify-between gap-2">
+                      <a
+                        href={suggestedHymn.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group inline-flex items-start sm:items-center gap-2 text-xs sm:text-sm text-stone-700 dark:text-stone-300 hover:text-amber-800 dark:hover:text-amber-300 transition-colors"
+                      >
+                        <Music className="w-3.5 h-3.5 shrink-0 mt-0.5 sm:mt-0 text-stone-500 dark:text-stone-400 group-hover:text-amber-700 dark:group-hover:text-amber-300" />
+                        <span className="leading-snug">
+                          <span className="font-bold text-stone-900 dark:text-stone-100">
+                            Hino sugerido:
+                          </span>{' '}
+                          <span className="underline decoration-stone-400/75 underline-offset-2 font-medium">
+                            {suggestedHymn.title}
+                          </span>{' '}
+                          <span className="text-stone-500 dark:text-stone-400">
+                            ({suggestedHymn.origin})
+                          </span>
+                        </span>
+                        <ExternalLink className="w-3 h-3 shrink-0 opacity-75 mt-0.5 sm:mt-0" />
+                      </a>
+                    </div>
+                  )}
                 </section>
               );
             })}
@@ -623,24 +660,65 @@ export const MaisPage: React.FC = () => {
           <div id="lectionary-detail-panel" className="lg:col-span-7 scroll-mt-20">
             {activeLect ? (
               <div className="space-y-6">
-                <div className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-5 sm:p-7 space-y-2">
-                  <div className="text-xs uppercase tracking-wider text-stone-500 dark:text-stone-400 font-bold">
-                    Cor litúrgica: {activeLect.color}
-                  </div>
-                  <h2 className="font-serif text-2xl font-bold text-stone-950 dark:text-stone-50">
-                    {activeLect.weekTitle}
-                  </h2>
-                  {activeLect.dateWindow && (
-                    <p className="text-xs font-bold text-stone-500 dark:text-stone-400">
-                      {activeLect.dateWindow}
-                    </p>
-                  )}
-                  {activeLect.id === currentBibleSunday.lectionaryId && (
-                    <p className="text-xs font-bold text-stone-700 dark:text-stone-300">
-                      Dia da Bíblia em {currentBibleSunday.year}: {currentBibleSunday.day} de dezembro (2º Domingo de Dezembro)
-                    </p>
-                  )}
-                </div>
+                {(() => {
+                  const activeLectIndex = Math.max(
+                    0,
+                    LECTIONARY_ENTRIES.findIndex((l) => l.id === activeLect.id)
+                  );
+                  const lectHymn = getLectionaryEntryHymn(
+                    activeLect.id,
+                    activeLect.season,
+                    activeLectIndex,
+                    liturgicalToday.date,
+                    liturgicalToday.season,
+                    liturgicalToday.lectionaryId,
+                    liturgicalToday.seasonalOfficeId
+                  );
+                  return (
+                    <div className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-5 sm:p-7 space-y-3">
+                      <div className="text-xs uppercase tracking-wider text-stone-500 dark:text-stone-400 font-bold">
+                        Cor litúrgica: {activeLect.color}
+                      </div>
+                      <h2 className="font-serif text-2xl font-bold text-stone-950 dark:text-stone-50">
+                        {activeLect.weekTitle}
+                      </h2>
+                      {activeLect.dateWindow && (
+                        <p className="text-xs font-bold text-stone-500 dark:text-stone-400">
+                          {activeLect.dateWindow}
+                        </p>
+                      )}
+                      {activeLect.id === currentBibleSunday.lectionaryId && (
+                        <p className="text-xs font-bold text-stone-700 dark:text-stone-300">
+                          Dia da Bíblia em {currentBibleSunday.year}: {currentBibleSunday.day} de dezembro (2º Domingo de Dezembro)
+                        </p>
+                      )}
+
+                      <div className="pt-3 border-t border-stone-200/70 dark:border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div className="min-w-0 space-y-0.5">
+                          <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.12em] font-bold text-stone-500 dark:text-stone-400">
+                            <Music className="w-3.5 h-3.5 shrink-0" />
+                            <span>Hino sugerido para o domingo</span>
+                          </div>
+                          <p className="text-sm font-bold text-stone-900 dark:text-stone-100 leading-snug">
+                            {lectHymn.title}
+                          </p>
+                          <p className="text-xs text-stone-500 dark:text-stone-400">
+                            {lectHymn.origin}
+                          </p>
+                        </div>
+                        <a
+                          href={lectHymn.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="min-h-[40px] px-3.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-[#F7F4EC] dark:bg-slate-900/60 hover:border-stone-400 text-xs sm:text-sm font-bold text-stone-900 dark:text-stone-100 inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+                        >
+                          <span>Ouvir hino</span>
+                          <ExternalLink className="w-3.5 h-3.5 shrink-0 opacity-75" />
+                        </a>
+                      </div>
+                    </div>
+                  );
+                })()}
 
                 {subDays.map((block) => {
                   const d = block.details;
@@ -842,6 +920,11 @@ export const MaisPage: React.FC = () => {
       : null;
 
     if (activeGuide) {
+      const guideHymn =
+        activeGuide.category === 'leituras_tematicas'
+          ? getThematicGuideHymn(activeGuide.id)
+          : null;
+
       return (
         <div className="space-y-6 pb-8 max-w-2xl">
           <button
@@ -859,6 +942,35 @@ export const MaisPage: React.FC = () => {
           </header>
 
           <LiturgicalText content={activeGuide.content} fontSize={fontSize} serifProse />
+
+          {guideHymn && (
+            <section
+              aria-label="Hino sugerido para este momento"
+              className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-[#F7F4EC]/75 dark:bg-[#111A27] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+            >
+              <div className="min-w-0 space-y-0.5">
+                <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.12em] font-bold text-stone-500 dark:text-stone-400">
+                  <Music className="w-3.5 h-3.5 shrink-0" />
+                  <span>Hino sugerido para este momento</span>
+                </div>
+                <p className="text-sm font-bold text-stone-950 dark:text-stone-50 leading-snug">
+                  {guideHymn.title}
+                </p>
+                <p className="text-xs text-stone-600 dark:text-stone-400">
+                  {guideHymn.origin}
+                </p>
+              </div>
+              <a
+                href={guideHymn.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="min-h-[40px] px-3.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900/60 hover:border-stone-400 text-xs sm:text-sm font-bold text-stone-900 dark:text-stone-100 inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+              >
+                <span>Ouvir hino</span>
+                <ExternalLink className="w-3.5 h-3.5 shrink-0 opacity-75" />
+              </a>
+            </section>
+          )}
         </div>
       );
     }
@@ -933,18 +1045,41 @@ export const MaisPage: React.FC = () => {
             Guia Devocional de Leituras Bíblicas por Momento
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {thematicReadings.map((g) => (
-              <button
-                key={g.id}
-                onClick={() => setSelectedGuideId(g.id)}
-                className="p-4 rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] hover:border-stone-400 text-left space-y-1"
-              >
-                <h3 className="font-serif text-base font-bold text-stone-950 dark:text-stone-50">
-                  {g.title}
-                </h3>
-                <p className="text-xs text-stone-500 dark:text-stone-400 line-clamp-2">{g.content}</p>
-              </button>
-            ))}
+            {thematicReadings.map((g) => {
+              const gHymn = getThematicGuideHymn(g.id);
+              return (
+                <div
+                  key={g.id}
+                  className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] hover:border-stone-400 transition-colors flex flex-col justify-between overflow-hidden"
+                >
+                  <button
+                    onClick={() => setSelectedGuideId(g.id)}
+                    className="p-4 text-left space-y-1 flex-1"
+                  >
+                    <h3 className="font-serif text-base font-bold text-stone-950 dark:text-stone-50">
+                      {g.title}
+                    </h3>
+                    <p className="text-xs text-stone-500 dark:text-stone-400 line-clamp-2">{g.content}</p>
+                  </button>
+                  {gHymn && (
+                    <div className="px-4 py-2.5 border-t border-stone-100 dark:border-slate-800/75 bg-[#FAF8F4] dark:bg-slate-900/40">
+                      <a
+                        href={gHymn.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 text-xs font-bold text-stone-700 dark:text-stone-300 hover:text-amber-800 dark:hover:text-amber-300 transition-colors"
+                      >
+                        <Music className="w-3.5 h-3.5 shrink-0 text-stone-500" />
+                        <span className="underline decoration-stone-400/70 underline-offset-2 truncate">
+                          {gHymn.title}
+                        </span>
+                        <ExternalLink className="w-3 h-3 shrink-0 opacity-70" />
+                      </a>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </section>
       </div>

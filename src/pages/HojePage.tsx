@@ -21,7 +21,7 @@ import { DAILY_AND_WEEKLY_OFFICES } from '../data/officesDailyAndWeekly';
 import { SEASONAL_OFFICES } from '../data/officesSeasonal';
 import { PRAYERS } from '../data/prayers';
 import { PSALM_COLLECTS } from '../data/psalms';
-import { INSTAGRAM_HANDLE_URL, PSALMS_PLAYLIST_URL } from '../lib/hymnLinks';
+import { getDailyHymnBundle, INSTAGRAM_HANDLE_URL, PSALMS_PLAYLIST_URL } from '../lib/hymnLinks';
 import { getDailyLectionaryBundle } from '../lib/lectionaryDetails';
 import { getSuggestedTimeOfDay, SEASON_THEMES } from '../lib/liturgicalCalendar';
 import { DailyLectionaryPanel } from '../components/DailyLectionaryPanel';
@@ -123,6 +123,16 @@ export const HojePage: React.FC = () => {
   const dailyBundle = useMemo(
     () => getDailyLectionaryBundle(liturgicalToday),
     [liturgicalToday]
+  );
+
+  const dailyHymns = useMemo(
+    () =>
+      getDailyHymnBundle(
+        liturgicalToday.date,
+        liturgicalToday.season,
+        liturgicalToday.seasonalOfficeId
+      ),
+    [liturgicalToday.date, liturgicalToday.season, liturgicalToday.seasonalOfficeId]
   );
 
   const primaryOfficeRead = isReadToday(suggestedSeasonalOffice.id);
@@ -229,6 +239,30 @@ export const HojePage: React.FC = () => {
               >
                 <span>Modo leitura</span>
               </button>
+            </div>
+
+            {/* Subtle Daily Hymn Link matching today's liturgical season */}
+            <div className="mt-4 pt-4 border-t border-stone-200/60 dark:border-slate-800/70 flex items-center justify-between gap-3">
+              <a
+                href={dailyHymns.hoje.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group inline-flex items-start sm:items-center gap-2.5 text-xs sm:text-sm text-stone-700 dark:text-stone-300 hover:text-amber-800 dark:hover:text-amber-300 transition-colors"
+              >
+                <Music className={`w-4 h-4 shrink-0 mt-0.5 sm:mt-0 ${seasonTheme.textAccentClass}`} />
+                <span className="leading-snug">
+                  <span className="font-bold text-stone-900 dark:text-stone-100 group-hover:text-amber-800 dark:group-hover:text-amber-300">
+                    Ouvir hino do dia:
+                  </span>{' '}
+                  <span className="underline decoration-stone-400/75 underline-offset-2 font-medium">
+                    {dailyHymns.hoje.title}
+                  </span>{' '}
+                  <span className="text-stone-500 dark:text-stone-400">
+                    ({dailyHymns.hoje.origin})
+                  </span>
+                </span>
+                <ExternalLink className="w-3.5 h-3.5 shrink-0 opacity-70 mt-0.5 sm:mt-0" />
+              </a>
             </div>
 
             {/* Alternative Daily / Weekday Office Options */}
@@ -469,6 +503,27 @@ export const HojePage: React.FC = () => {
                   </p>
                 );
               })()}
+
+              <div className="mt-3 pt-3 border-t border-stone-200/70 dark:border-slate-800/80">
+                <a
+                  href={dailyHymns.lecionario.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-start gap-1.5 text-xs font-bold text-stone-800 dark:text-stone-200 hover:text-amber-800 dark:hover:text-amber-300 transition-colors"
+                >
+                  <Music className={`w-3.5 h-3.5 shrink-0 mt-0.5 ${seasonTheme.textAccentClass}`} />
+                  <span className="leading-snug">
+                    <span>Ouvir hino da semana: </span>
+                    <span className="underline decoration-stone-400/75 underline-offset-2">
+                      {dailyHymns.lecionario.title}
+                    </span>{' '}
+                    <span className="font-normal text-stone-500 dark:text-stone-400">
+                      ({dailyHymns.lecionario.origin})
+                    </span>
+                  </span>
+                  <ExternalLink className="w-3 h-3 shrink-0 mt-0.5 opacity-75" />
+                </a>
+              </div>
 
               <button
                 onClick={() => {

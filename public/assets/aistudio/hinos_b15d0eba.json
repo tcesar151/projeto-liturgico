@@ -1,0 +1,2196 @@
+{
+  "descricao": "Hinos e cânticos para o Ofício Diário Reformado — fonte única para o site. Regra: links com existente_no_site=true JÁ ESTÃO no site e NÃO podem ser removidos, substituídos nem movidos; os demais são para ACRESCENTAR, com rotação por data (mesma data = mesmo hino; dias diferentes = hinos diferentes). Formato de URL: sempre https://www.youtube.com/watch?v=... sem parâmetros list=/start_radio=.",
+  "total": 219,
+  "hinos": [
+    {
+      "titulo": "Veni, Veni Emmanuel (Ó vem, ó vem, Emanuel)",
+      "origem": "Hino do Advento, antífonas Ó, séc. XII",
+      "tempo": "Advento",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=dyh-Vd21LSc",
+      "fonte": "hinos-tradicionais-por-tempo-liturgico.md",
+      "existente_no_site": false,
+      "id": "hino-001"
+    },
+    {
+      "titulo": "Ó vem, Emanuel",
+      "origem": "Hino do Advento (O Come, O Come, Emmanuel)",
+      "tempo": "Advento",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=UnCteiChedQ",
+      "fonte": "hinos-tradicionais-por-tempo-liturgico.md",
+      "existente_no_site": false,
+      "id": "hino-002"
+    },
+    {
+      "titulo": "Sentinela, vai-se a noite — HL 1 (novo — playlist)",
+      "origem": "Hinário Luterano 1; John Bowring, 1825",
+      "tempo": "Advento",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=XUM-42GwQa8",
+      "fonte": "hinos-tradicionais-por-tempo-liturgico.md",
+      "existente_no_site": false,
+      "id": "hino-003"
+    },
+    {
+      "titulo": "Oh! Vinde, Fiéis (Adeste Fideles)",
+      "origem": "Hino de Natal, J. F. Wade, séc. XVIII",
+      "tempo": "Natal",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=p3Lg8iopDp8",
+      "fonte": "hinos-tradicionais-por-tempo-liturgico.md",
+      "existente_no_site": false,
+      "id": "hino-004"
+    },
+    {
+      "titulo": "Hinos de Natal — seleção (Noite de Paz; Oh, Vinde Fiéis HCC 90; Natal — Eis dos anjos a harmonia, Cantor Cristão 27)",
+      "origem": "Coletânea natalina",
+      "tempo": "Natal",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=Utf19Ddopxw",
+      "fonte": "hinos-tradicionais-por-tempo-liturgico.md",
+      "existente_no_site": false,
+      "id": "hino-005"
+    },
+    {
+      "titulo": "O Primeiro Natal (The First Noel)",
+      "origem": "Melodia tradicional inglesa; trad. Ruth See",
+      "tempo": "Natal",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=PFg6QwX9bY0",
+      "fonte": "hinos-tradicionais-por-tempo-liturgico.md",
+      "existente_no_site": false,
+      "id": "hino-006"
+    },
+    {
+      "titulo": "Ó Noite Santa (Cantique de Noël)",
+      "origem": "Adolphe Adam, 1847",
+      "tempo": "Natal",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=JoUAWQZtxoA",
+      "fonte": "hinos-tradicionais-por-tempo-liturgico.md",
+      "existente_no_site": false,
+      "id": "hino-007"
+    },
+    {
+      "titulo": "Hino 10 — Cântico de Natal (\"Em linda noite ao mundo\")",
+      "origem": "Hinário Evangélico / Metodista",
+      "tempo": "Natal",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=YdQmOZaSUJY",
+      "fonte": "hinos-tradicionais-por-tempo-liturgico.md",
+      "existente_no_site": false,
+      "id": "hino-008"
+    },
+    {
+      "titulo": "Nasce Jesus — Hino 239",
+      "origem": "Hinário Novo Cântico (IPB)",
+      "tempo": "Natal",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=xEjIAemVD5M",
+      "fonte": "hinos-tradicionais-por-tempo-liturgico.md",
+      "existente_no_site": false,
+      "id": "hino-009"
+    },
+    {
+      "titulo": "Três reis magos do Oriente a sós (We Three Kings)",
+      "origem": "Hinário Luterano 564; J. H. Hopkins Jr., 1857",
+      "tempo": "Epifania",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=w2336kApoV8",
+      "fonte": "hinos-tradicionais-por-tempo-liturgico.md",
+      "existente_no_site": false,
+      "id": "hino-010"
+    },
+    {
+      "titulo": "Rude Cruz (The Old Rugged Cross) — Hino 266",
+      "origem": "Hinário Novo Cântico (IPB); George Bennard, 1913",
+      "tempo": "Quaresma",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=be3oZlDKhAY",
+      "fonte": "hinos-tradicionais-por-tempo-liturgico.md",
+      "existente_no_site": false,
+      "id": "hino-011"
+    },
+    {
+      "titulo": "Rude Cruz",
+      "origem": "Grande Coral Presbiteriano",
+      "tempo": "Quaresma",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=tCrFRyKQjF4",
+      "fonte": "hinos-tradicionais-por-tempo-liturgico.md",
+      "existente_no_site": false,
+      "id": "hino-012"
+    },
+    {
+      "titulo": "Ao Contemplar a Rude Cruz",
+      "origem": "Coral e Orquestra AGAPE, culto de Santa Ceia",
+      "tempo": "Quaresma",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=aQKmUfFXjUA",
+      "fonte": "hinos-tradicionais-por-tempo-liturgico.md",
+      "existente_no_site": false,
+      "id": "hino-013"
+    },
+    {
+      "titulo": "Isaías 53 — Projeto Sola (novo — playlist)",
+      "origem": "Projeto Sola, EP Vol. 1; sobre o Servo Sofredor",
+      "tempo": null,
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=ADLr9pYHDOw",
+      "fonte": "hinos-tradicionais-por-tempo-liturgico.md",
+      "existente_no_site": false,
+      "id": "hino-014"
+    },
+    {
+      "titulo": "Isaías 53 / Glorificar Cristo, Edificar a Igreja — Projeto Sola (novo — playlist)",
+      "origem": "Projeto Sola, versão para o filme",
+      "tempo": null,
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=7clLRGKd1q0",
+      "fonte": "hinos-tradicionais-por-tempo-liturgico.md",
+      "existente_no_site": false,
+      "id": "hino-015"
+    },
+    {
+      "titulo": "Sonda-me, ó Deus (na coletânea do Grande Coral)",
+      "origem": "Grande Coral Evangélico",
+      "tempo": null,
+      "momento": "Confissão de pecados",
+      "url": "https://www.youtube.com/watch?v=67u54L0RFN0",
+      "fonte": "hinos-tradicionais-por-tempo-liturgico.md",
+      "existente_no_site": false,
+      "id": "hino-016"
+    },
+    {
+      "titulo": "Ressurreição (Da Sepultura Saiu) — Hino 99",
+      "origem": "Cantor Cristão; Robert Lowry",
+      "tempo": "Páscoa",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=aUJ8J6lluBE",
+      "fonte": "hinos-tradicionais-por-tempo-liturgico.md",
+      "existente_no_site": false,
+      "id": "hino-017"
+    },
+    {
+      "titulo": "Cristo já ressuscitou (Ressurgiu) — Hino 101",
+      "origem": "Cantor Cristão; Lyra Davidica, 1708; trad. Henry Maxwell Wright",
+      "tempo": "Páscoa",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=vr5hRM90WwM",
+      "fonte": "hinos-tradicionais-por-tempo-liturgico.md",
+      "existente_no_site": false,
+      "id": "hino-018"
+    },
+    {
+      "titulo": "Cristo já ressuscitou — Hino 114",
+      "origem": "Novo Hinário Adventista; Charles Wesley",
+      "tempo": "Páscoa",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=Jxim-KyuzMw",
+      "fonte": "hinos-tradicionais-por-tempo-liturgico.md",
+      "existente_no_site": false,
+      "id": "hino-019"
+    },
+    {
+      "titulo": "Surrexit Christus Hodie — trajetória do hino de Páscoa",
+      "origem": "Hino latino séc. XIV; Bach (BWV 306); Lyra Davidica",
+      "tempo": "Páscoa",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=Bi1Nx1Zbtlk",
+      "fonte": "hinos-tradicionais-por-tempo-liturgico.md",
+      "existente_no_site": false,
+      "id": "hino-020"
+    },
+    {
+      "titulo": "Vem, Espírito Divino — Hino 65",
+      "origem": "Hinário Evangélico",
+      "tempo": "Pentecostes",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=f99Qfwya_p0",
+      "fonte": "hinos-tradicionais-por-tempo-liturgico.md",
+      "existente_no_site": false,
+      "id": "hino-021"
+    },
+    {
+      "titulo": "Vem, Espírito Divino",
+      "origem": "Coro Masculino IPJG",
+      "tempo": "Pentecostes",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=B-zmEoi91ZY",
+      "fonte": "hinos-tradicionais-por-tempo-liturgico.md",
+      "existente_no_site": false,
+      "id": "hino-022"
+    },
+    {
+      "titulo": "Vem, Espírito Santo — Hino 585",
+      "origem": "Novo Hinário Adventista; Ariney Balthazar de Oliveira",
+      "tempo": "Pentecostes",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=lBRMAtNr-F8",
+      "fonte": "hinos-tradicionais-por-tempo-liturgico.md",
+      "existente_no_site": false,
+      "id": "hino-023"
+    },
+    {
+      "titulo": "Enche-me, Espírito — Vencedores por Cristo (cover) (novo — playlist)",
+      "origem": "Vencedores por Cristo; cover de Isabela Paes",
+      "tempo": "Pentecostes",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=FGEoi_34BKg",
+      "fonte": "hinos-tradicionais-por-tempo-liturgico.md",
+      "existente_no_site": false,
+      "id": "hino-024"
+    },
+    {
+      "titulo": "Castelo Forte — Hino 155",
+      "origem": "Hinário Novo Cântico (IPB); Martinho Lutero, 1527/1529, sobre o Salmo 46",
+      "tempo": "Tempo Comum",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=kktRQy1sDto",
+      "fonte": "hinos-tradicionais-por-tempo-liturgico.md",
+      "existente_no_site": false,
+      "id": "hino-025"
+    },
+    {
+      "titulo": "Castelo Forte",
+      "origem": "Lutero / Vencedores por Cristo",
+      "tempo": "Tempo Comum",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=_c6JQII6OxE",
+      "fonte": "hinos-tradicionais-por-tempo-liturgico.md",
+      "existente_no_site": false,
+      "id": "hino-026"
+    },
+    {
+      "titulo": "Ao Deus Grandioso (Grandioso és Tu) — Hino 26",
+      "origem": "Hinário Novo Cântico (IPB); \"How Great Thou Art\"",
+      "tempo": "Tempo Comum",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=Dv0078UVZg0",
+      "fonte": "hinos-tradicionais-por-tempo-liturgico.md",
+      "existente_no_site": false,
+      "id": "hino-027"
+    },
+    {
+      "titulo": "Santo! Santo! Santo! Deus Onipotente",
+      "origem": "Hinário Luterano 146",
+      "tempo": "Tempo Comum",
+      "momento": "Invocação",
+      "url": "https://www.youtube.com/watch?v=0jA1UQ-Mieo",
+      "fonte": "hinos-tradicionais-por-tempo-liturgico.md",
+      "existente_no_site": false,
+      "id": "hino-028"
+    },
+    {
+      "titulo": "Mais Perto Quero Estar — Hino 187",
+      "origem": "Harpa Cristã; Sarah F. Adams, 1840; Lowell Mason",
+      "tempo": "Tempo Comum",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=ullvWzNXxXk",
+      "fonte": "hinos-tradicionais-por-tempo-liturgico.md",
+      "existente_no_site": false,
+      "id": "hino-029"
+    },
+    {
+      "titulo": "Ouvi o Salvador Dizer — Grande Coral Evangélico (novo — playlist)",
+      "origem": "Grande Coral Evangélico, álbum \"Oh! Que Belos Hinos\" (2004), faixa 06",
+      "tempo": "Tempo Comum",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=n32VDz0f_3I",
+      "fonte": "hinos-tradicionais-por-tempo-liturgico.md",
+      "existente_no_site": false,
+      "id": "hino-030"
+    },
+    {
+      "titulo": "Confiança em Cristo — Grande Coral Evangélico (novo — playlist)",
+      "origem": "Grande Coral Evangélico, álbum \"Oh! Que Belos Hinos\" (2004), faixa 09",
+      "tempo": "Tempo Comum",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=adu0rmCABJU",
+      "fonte": "hinos-tradicionais-por-tempo-liturgico.md",
+      "existente_no_site": false,
+      "id": "hino-031"
+    },
+    {
+      "titulo": "Louvai a Deus — Grande Coral Evangélico (novo — playlist)",
+      "origem": "Grande Coral Evangélico, álbum \"Oh! Que Belos Hinos\" (2004), faixa 15",
+      "tempo": "Tempo Comum",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=FebJHUljOX8",
+      "fonte": "hinos-tradicionais-por-tempo-liturgico.md",
+      "existente_no_site": false,
+      "id": "hino-032"
+    },
+    {
+      "titulo": "Por Nossa Pátria Oramos — Grande Coral Evangélico (novo — playlist)",
+      "origem": "Grande Coral Evangélico, álbum \"Oh! Que Belos Hinos\" (2004), faixa 08",
+      "tempo": "Tempo Comum",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=Ny_rWSzS-SM",
+      "fonte": "hinos-tradicionais-por-tempo-liturgico.md",
+      "existente_no_site": false,
+      "id": "hino-033"
+    },
+    {
+      "titulo": "Hinos da nossa história — Grande Coral Evangélico e Orquestra (novo — playlist)",
+      "origem": "Coletânea do Grande Coral Evangélico",
+      "tempo": "Tempo Comum",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=vHGO3I7ypSw",
+      "fonte": "hinos-tradicionais-por-tempo-liturgico.md",
+      "existente_no_site": false,
+      "id": "hino-034"
+    },
+    {
+      "titulo": "Não a nós, Senhor (Salmo 115)",
+      "origem": "Vencedores por Cristo",
+      "tempo": "Tempo Comum",
+      "momento": "Invocação",
+      "url": "https://www.youtube.com/watch?v=S73xsXPJseA",
+      "fonte": "hinos-tradicionais-por-tempo-liturgico.md",
+      "existente_no_site": false,
+      "id": "hino-035"
+    },
+    {
+      "titulo": "Sonda-me, ó Deus — Hino 67",
+      "origem": "Hinário Novo Cântico (IPB), Salmo 139:23-24",
+      "tempo": "Tempo Comum",
+      "momento": "Confissão de pecados",
+      "url": "https://www.youtube.com/watch?v=6EWv-bKm5z8",
+      "fonte": "hinos-tradicionais-por-tempo-liturgico.md",
+      "existente_no_site": false,
+      "id": "hino-036"
+    },
+    {
+      "titulo": "A Ceia do Senhor — Hino 256",
+      "origem": "Novo Hinário Adventista; Philip P. Bliss",
+      "tempo": "Tempo Comum",
+      "momento": "Santa Ceia",
+      "url": "https://www.youtube.com/watch?v=DEIsgr6rAXU",
+      "fonte": "hinos-tradicionais-por-tempo-liturgico.md",
+      "existente_no_site": false,
+      "id": "hino-037"
+    },
+    {
+      "titulo": "Vinho e Pão",
+      "origem": "Vencedores por Cristo, álbum Louvor X (2003)",
+      "tempo": "Tempo Comum",
+      "momento": "Santa Ceia",
+      "url": "https://www.youtube.com/watch?v=u0maSDIPQG0",
+      "fonte": "hinos-tradicionais-por-tempo-liturgico.md",
+      "existente_no_site": false,
+      "id": "hino-038"
+    },
+    {
+      "titulo": "Hinos de Santa Ceia (álbum)",
+      "origem": "Piano e voz, em parceria com PlayHinos",
+      "tempo": "Tempo Comum",
+      "momento": "Santa Ceia",
+      "url": "https://www.youtube.com/watch?v=gBBl7C9jNjY",
+      "fonte": "hinos-tradicionais-por-tempo-liturgico.md",
+      "existente_no_site": false,
+      "id": "hino-039"
+    },
+    {
+      "titulo": "Quando a Glória",
+      "origem": "Vencedores por Cristo",
+      "tempo": "Tempo Comum",
+      "momento": "Envio e bênção",
+      "url": "https://www.youtube.com/watch?v=3-SPTwnswUI",
+      "fonte": "hinos-tradicionais-por-tempo-liturgico.md",
+      "existente_no_site": false,
+      "id": "hino-040"
+    },
+    {
+      "titulo": "Então se Verá",
+      "origem": "Vencedores por Cristo",
+      "tempo": "Tempo Comum",
+      "momento": "Envio e bênção",
+      "url": "https://www.youtube.com/watch?v=UO8v3U3Xwns",
+      "fonte": "hinos-tradicionais-por-tempo-liturgico.md",
+      "existente_no_site": false,
+      "id": "hino-041"
+    },
+    {
+      "titulo": "Bênção Apostólica — Vencedores por Cristo (novo — playlist)",
+      "origem": "Vencedores por Cristo",
+      "tempo": "Tempo Comum",
+      "momento": "Envio e bênção",
+      "url": "https://www.youtube.com/watch?v=dM-3sBW_Mm4",
+      "fonte": "hinos-tradicionais-por-tempo-liturgico.md",
+      "existente_no_site": false,
+      "id": "hino-042"
+    },
+    {
+      "titulo": "Semente e Fruto",
+      "origem": "Grupo Logos",
+      "tempo": "Tempo Comum",
+      "momento": "devocional",
+      "url": "https://www.youtube.com/watch?v=DrLnLyhZWJ8",
+      "fonte": "hinos-tradicionais-por-tempo-liturgico.md",
+      "existente_no_site": false,
+      "id": "hino-043"
+    },
+    {
+      "titulo": "Teu Perdão",
+      "origem": "Grupo Logos",
+      "tempo": "Tempo Comum",
+      "momento": "devocional",
+      "url": "https://www.youtube.com/watch?v=7cqq42re79o",
+      "fonte": "hinos-tradicionais-por-tempo-liturgico.md",
+      "existente_no_site": false,
+      "id": "hino-044"
+    },
+    {
+      "titulo": "Não Temas",
+      "origem": "Grupo Logos, álbum Um Novo Dia (1983)",
+      "tempo": "Tempo Comum",
+      "momento": "devocional",
+      "url": "https://www.youtube.com/watch?v=yRnAoszdg9Q",
+      "fonte": "hinos-tradicionais-por-tempo-liturgico.md",
+      "existente_no_site": false,
+      "id": "hino-045"
+    },
+    {
+      "titulo": "Alguém como eu",
+      "origem": "Stênio Marcius, álbum Canções à Meia-Noite",
+      "tempo": "Tempo Comum",
+      "momento": "devocional",
+      "url": "https://www.youtube.com/watch?v=Q0aDH-WQp8I",
+      "fonte": "hinos-tradicionais-por-tempo-liturgico.md",
+      "existente_no_site": false,
+      "id": "hino-046"
+    },
+    {
+      "titulo": "Tarde Te Amei",
+      "origem": "Stênio Marcius",
+      "tempo": "Tempo Comum",
+      "momento": "devocional",
+      "url": "https://www.youtube.com/watch?v=ffDeumZkUxU",
+      "fonte": "hinos-tradicionais-por-tempo-liturgico.md",
+      "existente_no_site": false,
+      "id": "hino-047"
+    },
+    {
+      "titulo": "Tu és Soberano",
+      "origem": "Ministério Koinonia, Coral Som do Céu",
+      "tempo": "Tempo Comum",
+      "momento": "devocional",
+      "url": "https://www.youtube.com/watch?v=d--jFnWZgBc",
+      "fonte": "hinos-tradicionais-por-tempo-liturgico.md",
+      "existente_no_site": false,
+      "id": "hino-048"
+    },
+    {
+      "titulo": "Eu Decidi Jesus",
+      "origem": "Koinonia",
+      "tempo": "Tempo Comum",
+      "momento": "devocional",
+      "url": "https://www.youtube.com/watch?v=A4f0LeDs1_0",
+      "fonte": "hinos-tradicionais-por-tempo-liturgico.md",
+      "existente_no_site": false,
+      "id": "hino-049"
+    },
+    {
+      "titulo": "Louvor III / Salmos — álbum completo",
+      "origem": "Vencedores por Cristo",
+      "tempo": "Tempo Comum",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=ujtBS4VXHpM",
+      "fonte": "hinos-tradicionais-por-tempo-liturgico.md",
+      "existente_no_site": false,
+      "id": "hino-050"
+    },
+    {
+      "titulo": "HL 14 - Abri as portas e aclamai",
+      "origem": "https://www.youtube.com/watch?v=KAeZPEtTG4Y",
+      "tempo": "Advento",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=KAeZPEtTG4Y",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-051"
+    },
+    {
+      "titulo": "HL 1 - Sentinela, vai-se a noite",
+      "origem": "https://www.youtube.com/watch?v=Zhx7AzkJqpw",
+      "tempo": "Advento",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=Zhx7AzkJqpw",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-052"
+    },
+    {
+      "titulo": "HL 2 - Um barco carregado",
+      "origem": "https://www.youtube.com/watch?v=Ow0LC-nWvzw",
+      "tempo": "Advento",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=Ow0LC-nWvzw",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-053"
+    },
+    {
+      "titulo": "HL 4 - Vem, depressa, ó Luz das gentes",
+      "origem": "https://www.youtube.com/watch?v=4LUzMPwhcyk",
+      "tempo": "Advento",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=4LUzMPwhcyk",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-054"
+    },
+    {
+      "titulo": "HL 5 - Ó povo redimido",
+      "origem": "https://www.youtube.com/watch?v=Sk9umcrIw78",
+      "tempo": "Advento",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=Sk9umcrIw78",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-055"
+    },
+    {
+      "titulo": "HL 6 - Vem o Salvador glorioso",
+      "origem": "https://www.youtube.com/watch?v=00kij2vq4uw",
+      "tempo": "Advento",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=00kij2vq4uw",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-056"
+    },
+    {
+      "titulo": "HL 7 - Vem, Resgate, eterno Bem",
+      "origem": "https://www.youtube.com/watch?v=EF_TA9GXl84",
+      "tempo": "Advento",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=EF_TA9GXl84",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-057"
+    },
+    {
+      "titulo": "HL 8 - Oh! vinde, em humildade",
+      "origem": "https://www.youtube.com/watch?v=zzQw6TXBHOk",
+      "tempo": "Advento",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=zzQw6TXBHOk",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-058"
+    },
+    {
+      "titulo": "HL 9 - Alerta, agraciados",
+      "origem": "https://www.youtube.com/watch?v=uL2r1zGzPNs",
+      "tempo": "Advento",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=uL2r1zGzPNs",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-059"
+    },
+    {
+      "titulo": "HL 10 - Ó vem, ó vem, Emanuel",
+      "origem": "https://www.youtube.com/watch?v=umXQlp-sj48",
+      "tempo": "Advento",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=umXQlp-sj48",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-060"
+    },
+    {
+      "titulo": "HL 11 - Ide, consolai meu povo",
+      "origem": "https://www.youtube.com/watch?v=9nn_PO086q4",
+      "tempo": "Advento",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=9nn_PO086q4",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-061"
+    },
+    {
+      "titulo": "HL 12 - Rejubila, Filha de Sião",
+      "origem": "https://www.youtube.com/watch?v=ZZvlgiBwfmo",
+      "tempo": "Advento",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=ZZvlgiBwfmo",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-062"
+    },
+    {
+      "titulo": "HL 13 - Como hei de receber-te",
+      "origem": "https://www.youtube.com/watch?v=u7v0uvWNXy8",
+      "tempo": "Advento",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=u7v0uvWNXy8",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-063"
+    },
+    {
+      "titulo": "HL 3 - Ó Salvador, dos altos céus",
+      "origem": "https://www.youtube.com/watch?v=6LmOpO59g9U",
+      "tempo": "Advento",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=6LmOpO59g9U",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-064"
+    },
+    {
+      "titulo": "573 - Pequena vila de Belém \\",
+      "origem": "Melodia 2",
+      "tempo": "Natal",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=iwsIEI3bisE",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-065"
+    },
+    {
+      "titulo": "573 - Pequena vila de Belém \\",
+      "origem": "Melodia 1",
+      "tempo": "Natal",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=KwK6gi0-I1A",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-066"
+    },
+    {
+      "titulo": "572 - Ó santo Deus, ó Pai celeste",
+      "origem": "https://www.youtube.com/watch?v=nMCKOAWaeCA",
+      "tempo": "Natal",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=nMCKOAWaeCA",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-067"
+    },
+    {
+      "titulo": "571 - Aos anjos Deus mandou cantar",
+      "origem": "https://www.youtube.com/watch?v=1iHkpOVxiUM",
+      "tempo": "Natal",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=1iHkpOVxiUM",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-068"
+    },
+    {
+      "titulo": "570 - Alegria aos corações",
+      "origem": "https://www.youtube.com/watch?v=VSQ0OJU8vxI",
+      "tempo": "Natal",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=VSQ0OJU8vxI",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-069"
+    },
+    {
+      "titulo": "569 - Cantemos o cântico de paz",
+      "origem": "https://www.youtube.com/watch?v=KQ8Uz3QViMU",
+      "tempo": "Natal",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=KQ8Uz3QViMU",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-070"
+    },
+    {
+      "titulo": "568 - Como uma estrela a brilhar",
+      "origem": "https://www.youtube.com/watch?v=Jdhp6ll8U3E",
+      "tempo": "Natal",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=Jdhp6ll8U3E",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-071"
+    },
+    {
+      "titulo": "567 - Os pastores, no seu campo",
+      "origem": "https://www.youtube.com/watch?v=AeLDbceHtbs",
+      "tempo": "Natal",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=AeLDbceHtbs",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-072"
+    },
+    {
+      "titulo": "566 - Aonde Deus habita",
+      "origem": "https://www.youtube.com/watch?v=Yyy3QngqtQo",
+      "tempo": "Natal",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=Yyy3QngqtQo",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-073"
+    },
+    {
+      "titulo": "565 - Ó Noite Santa",
+      "origem": "https://www.youtube.com/watch?v=7hZcq8GFoPo",
+      "tempo": "Natal",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=7hZcq8GFoPo",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-074"
+    },
+    {
+      "titulo": "564 - Quando a noite se fechou",
+      "origem": "https://www.youtube.com/watch?v=-9fN6rO7Ffs",
+      "tempo": "Natal",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=-9fN6rO7Ffs",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-075"
+    },
+    {
+      "titulo": "563 - Natal, Natal!",
+      "origem": "https://www.youtube.com/watch?v=wba6oKReBkA",
+      "tempo": "Natal",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=wba6oKReBkA",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-076"
+    },
+    {
+      "titulo": "562 - Oh! noite escura",
+      "origem": "https://www.youtube.com/watch?v=FieHi15ERHQ",
+      "tempo": "Natal",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=FieHi15ERHQ",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-077"
+    },
+    {
+      "titulo": "561 - Noite de Paz",
+      "origem": "https://www.youtube.com/watch?v=ah_bxXvoC_A",
+      "tempo": "Natal",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=ah_bxXvoC_A",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-078"
+    },
+    {
+      "titulo": "560 - Há paz",
+      "origem": "https://www.youtube.com/watch?v=KNIaC084Nb0",
+      "tempo": "Natal",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=KNIaC084Nb0",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-079"
+    },
+    {
+      "titulo": "559 - Nasce Jesus, nasce",
+      "origem": "https://www.youtube.com/watch?v=rhwN7nvWq_o",
+      "tempo": "Natal",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=rhwN7nvWq_o",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-080"
+    },
+    {
+      "titulo": "558 - Ó povo todo, escuta",
+      "origem": "https://www.youtube.com/watch?v=3B038LSK8aA",
+      "tempo": "Natal",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=3B038LSK8aA",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-081"
+    },
+    {
+      "titulo": "557 - Na cidade pequenina",
+      "origem": "https://www.youtube.com/watch?v=SaO_WS7KJ54",
+      "tempo": "Natal",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=SaO_WS7KJ54",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-082"
+    },
+    {
+      "titulo": "556 - Nasceu Jesus",
+      "origem": "https://www.youtube.com/watch?v=pV-xscpmpW8",
+      "tempo": "Natal",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=pV-xscpmpW8",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-083"
+    },
+    {
+      "titulo": "555 - Oh! Vinde, adoremos",
+      "origem": "https://www.youtube.com/watch?v=KtGci7Jz--M",
+      "tempo": "Natal",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=KtGci7Jz--M",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-084"
+    },
+    {
+      "titulo": "554 - Que brilho é este?",
+      "origem": "https://www.youtube.com/watch?v=AwbAmDPvWh0",
+      "tempo": "Natal",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=AwbAmDPvWh0",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-085"
+    },
+    {
+      "titulo": "545 - Ó povo que em Deus crê",
+      "origem": "https://www.youtube.com/watch?v=aFm2cOViGy4",
+      "tempo": "Natal",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=aFm2cOViGy4",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-086"
+    },
+    {
+      "titulo": "544 - Jesus, que a terra te louve",
+      "origem": "https://www.youtube.com/watch?v=Yw5teiOkh5k",
+      "tempo": "Natal",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=Yw5teiOkh5k",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-087"
+    },
+    {
+      "titulo": "548 - O mundo, por Ti amado",
+      "origem": "https://www.youtube.com/watch?v=0zzExNDaBSM",
+      "tempo": "Natal",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=0zzExNDaBSM",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-088"
+    },
+    {
+      "titulo": "553 - Louvai o Senhor",
+      "origem": "https://www.youtube.com/watch?v=FL9NZTTo59s",
+      "tempo": "Natal",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=FL9NZTTo59s",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-089"
+    },
+    {
+      "titulo": "552 - Nasceu Jesus, nasceu!",
+      "origem": "https://www.youtube.com/watch?v=_KLJhT5a7mg",
+      "tempo": "Natal",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=_KLJhT5a7mg",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-090"
+    },
+    {
+      "titulo": "546 - Cantem os corações",
+      "origem": "https://www.youtube.com/watch?v=_jX1neMFDkk",
+      "tempo": "Natal",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=_jX1neMFDkk",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-091"
+    },
+    {
+      "titulo": "551 - Cantemos, corações",
+      "origem": "https://www.youtube.com/watch?v=dUt_zid81Z8",
+      "tempo": "Natal",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=dUt_zid81Z8",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-092"
+    },
+    {
+      "titulo": "549 - Um Menino nos nasceu",
+      "origem": "https://www.youtube.com/watch?v=rsxAoHgPoZg",
+      "tempo": "Natal",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=rsxAoHgPoZg",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-093"
+    },
+    {
+      "titulo": "550 - Vem, povo, a Belém",
+      "origem": "https://www.youtube.com/watch?v=veziuZhX7H0",
+      "tempo": "Natal",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=veziuZhX7H0",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-094"
+    },
+    {
+      "titulo": "547 - Ouvi, pastores, hoje",
+      "origem": "https://www.youtube.com/watch?v=voQWrOZDsSI",
+      "tempo": "Natal",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=voQWrOZDsSI",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-095"
+    },
+    {
+      "titulo": "HL 63 - Ó Rei de toda a glória",
+      "origem": "https://www.youtube.com/watch?v=xYWMlVdA8lE",
+      "tempo": "Epifania",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=xYWMlVdA8lE",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-096"
+    },
+    {
+      "titulo": "HL 64 - Luz do mundo, Jesus Cristo \\",
+      "origem": "Melodia 1",
+      "tempo": "Epifania",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=VOMx4LVKpCo",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-097"
+    },
+    {
+      "titulo": "HL 64 - Luz do mundo, Jesus Cristo \\",
+      "origem": "Melodia 2",
+      "tempo": "Epifania",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=c8l152qw1EA",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-098"
+    },
+    {
+      "titulo": "HL 65 - Levanta-se e reluze \\",
+      "origem": "Melodia 1",
+      "tempo": "Epifania",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=LKTFpsW7AsQ",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-099"
+    },
+    {
+      "titulo": "HL 65 - Levanta-se e reluze \\",
+      "origem": "Melodia 2",
+      "tempo": "Epifania",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=3jkfgXMWpJI",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-100"
+    },
+    {
+      "titulo": "HL 66 - A Estrela-d'alva um novo dia",
+      "origem": "https://www.youtube.com/watch?v=-2ejODg5Qbw",
+      "tempo": "Epifania",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=-2ejODg5Qbw",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-101"
+    },
+    {
+      "titulo": "HL 67 - Radiante, a Estrela-d'alva traz \\",
+      "origem": "Melodia 1",
+      "tempo": "Epifania",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=VYRDHok1U2c",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-102"
+    },
+    {
+      "titulo": "HL 67 - Radiante, a Estrela-d'alva traz \\",
+      "origem": "Melodia 2",
+      "tempo": "Epifania",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=TIJStE54Hag",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-103"
+    },
+    {
+      "titulo": "HL 68 - Não há nome tão sublime",
+      "origem": "https://www.youtube.com/watch?v=LlUkfAl0EME",
+      "tempo": "Epifania",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=LlUkfAl0EME",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-104"
+    },
+    {
+      "titulo": "HL 69 - Como outrora, com prazer",
+      "origem": "https://www.youtube.com/watch?v=FgaTGwWfIy4",
+      "tempo": "Epifania",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=FgaTGwWfIy4",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-105"
+    },
+    {
+      "titulo": "HL 70 - Louvai a Deus de coração",
+      "origem": "https://www.youtube.com/watch?v=4FEaSp6K7vQ",
+      "tempo": "Epifania",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=4FEaSp6K7vQ",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-106"
+    },
+    {
+      "titulo": "HL 71 - Meu coração te oferto",
+      "origem": "https://www.youtube.com/watch?v=5MMtNUAuEsM",
+      "tempo": "Epifania",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=5MMtNUAuEsM",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-107"
+    },
+    {
+      "titulo": "HL 72 - Ó santa Luz de Deus",
+      "origem": "https://www.youtube.com/watch?v=bktVFsuMSTM",
+      "tempo": "Epifania",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=bktVFsuMSTM",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-108"
+    },
+    {
+      "titulo": "HL 73 - De Belém, formosa estrela",
+      "origem": "https://www.youtube.com/watch?v=-Mm1yswGE40",
+      "tempo": "Epifania",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=-Mm1yswGE40",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-109"
+    },
+    {
+      "titulo": "HL 74 - Visão de glória singular",
+      "origem": "https://www.youtube.com/watch?v=eyYE2yx_oTo",
+      "tempo": "Epifania",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=eyYE2yx_oTo",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-110"
+    },
+    {
+      "titulo": "HL 59 - Agradecemos-te, ó Senhor",
+      "origem": "https://www.youtube.com/watch?v=iXLT37GCfFA",
+      "tempo": "Epifania",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=iXLT37GCfFA",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-111"
+    },
+    {
+      "titulo": "HL 60 - Senhor de todos é Jesus",
+      "origem": "https://www.youtube.com/watch?v=ctrFy2NTUSU",
+      "tempo": "Epifania",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=ctrFy2NTUSU",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-112"
+    },
+    {
+      "titulo": "HL 61 - Tem a terra mil encantos",
+      "origem": "https://www.youtube.com/watch?v=GRPQR83bBBo",
+      "tempo": "Epifania",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=GRPQR83bBBo",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-113"
+    },
+    {
+      "titulo": "HL 62 - Com graça e com infindo amor",
+      "origem": "https://www.youtube.com/watch?v=mwPuHIwEOqI",
+      "tempo": "Epifania",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=mwPuHIwEOqI",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-114"
+    },
+    {
+      "titulo": "HL 25 - Será verdade que Jesus",
+      "origem": "https://www.youtube.com/watch?v=XmViypSUQhM",
+      "tempo": "Quaresma",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=XmViypSUQhM",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-115"
+    },
+    {
+      "titulo": "HL 26 - Bom Jesus, tu padeceste",
+      "origem": "https://www.youtube.com/watch?v=FMGZy-Cdzog",
+      "tempo": "Quaresma",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=FMGZy-Cdzog",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-116"
+    },
+    {
+      "titulo": "HL 27 - Pendurado no madeiro",
+      "origem": "https://www.youtube.com/watch?v=Sa3EhgDwnDU",
+      "tempo": "Quaresma",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=Sa3EhgDwnDU",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-117"
+    },
+    {
+      "titulo": "HL 28 - Morri na cruz por ti",
+      "origem": "https://www.youtube.com/watch?v=-sAAGerL8Ic",
+      "tempo": "Quaresma",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=-sAAGerL8Ic",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-118"
+    },
+    {
+      "titulo": "HL 29 - Hosana, hei!",
+      "origem": "https://www.youtube.com/watch?v=tcehXCzoo20",
+      "tempo": "Quaresma",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=tcehXCzoo20",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-119"
+    },
+    {
+      "titulo": "HL 32 - Aos pés da cruz de Jesus",
+      "origem": "https://www.youtube.com/watch?v=B8OsrK-fPIQ",
+      "tempo": "Quaresma",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=B8OsrK-fPIQ",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-120"
+    },
+    {
+      "titulo": "HL 33 - Corre uma fonte divinal",
+      "origem": "https://www.youtube.com/watch?v=Nf8IPLcBBZ0",
+      "tempo": "Quaresma",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=Nf8IPLcBBZ0",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-121"
+    },
+    {
+      "titulo": "HL 34 - Contemplai na cruz pregado",
+      "origem": "https://www.youtube.com/watch?v=oTsrXhJwHmw",
+      "tempo": "Quaresma",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=oTsrXhJwHmw",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-122"
+    },
+    {
+      "titulo": "HL 35 - Você sabe quem morreu?",
+      "origem": "https://www.youtube.com/watch?v=cP388PXrc3k",
+      "tempo": "Quaresma",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=cP388PXrc3k",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-123"
+    },
+    {
+      "titulo": "HL 99 - Vinde, vós, fiéis, cantai",
+      "origem": "https://www.youtube.com/watch?v=vRWyCBvsJRY",
+      "tempo": "Páscoa",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=vRWyCBvsJRY",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-124"
+    },
+    {
+      "titulo": "HL 100 - Linda Páscoa do Senhor!",
+      "origem": "https://www.youtube.com/watch?v=3QhHV_wgJpo",
+      "tempo": "Páscoa",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=3QhHV_wgJpo",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-125"
+    },
+    {
+      "titulo": "HL 101 - Ó coração contente",
+      "origem": "https://www.youtube.com/watch?v=3f11FuZN52Q",
+      "tempo": "Páscoa",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=3f11FuZN52Q",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-126"
+    },
+    {
+      "titulo": "HL 102 - Ressurgiu da morte",
+      "origem": "https://www.youtube.com/watch?v=WHxZcwYwokg",
+      "tempo": "Páscoa",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=WHxZcwYwokg",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-127"
+    },
+    {
+      "titulo": "HL 103 - Meu Jesus ressuscitou!",
+      "origem": "https://www.youtube.com/watch?v=_99kQC8aeTY",
+      "tempo": "Páscoa",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=_99kQC8aeTY",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-128"
+    },
+    {
+      "titulo": "HL 104 - Com alegria e com fervor",
+      "origem": "https://www.youtube.com/watch?v=xOiuxCe2vYM",
+      "tempo": "Páscoa",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=xOiuxCe2vYM",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-129"
+    },
+    {
+      "titulo": "HL 105 - Ó grande Herói, Senhor Jesus",
+      "origem": "https://www.youtube.com/watch?v=cfuK2pym-B4",
+      "tempo": "Páscoa",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=cfuK2pym-B4",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-130"
+    },
+    {
+      "titulo": "HL 106 - Sei que vive o Redentor",
+      "origem": "https://www.youtube.com/watch?v=JYNN3lEp2Qk",
+      "tempo": "Páscoa",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=JYNN3lEp2Qk",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-131"
+    },
+    {
+      "titulo": "HL 107 - Findou-se a luta de Jesus",
+      "origem": "https://www.youtube.com/watch?v=Xg8i2uLbq-0",
+      "tempo": "Páscoa",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=Xg8i2uLbq-0",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-132"
+    },
+    {
+      "titulo": "HL 108 - Anjo em glória aparecendo",
+      "origem": "https://www.youtube.com/watch?v=5h9isAFCUgc",
+      "tempo": "Páscoa",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=5h9isAFCUgc",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-133"
+    },
+    {
+      "titulo": "HL 110 - Alegres, vinde aqui cantar",
+      "origem": "https://www.youtube.com/watch?v=kmWCpJ5o4NQ",
+      "tempo": "Páscoa",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=kmWCpJ5o4NQ",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-134"
+    },
+    {
+      "titulo": "HL 111 - Vitorioso ressurgiu",
+      "origem": "https://www.youtube.com/watch?v=kzGR7Pyw8ZI",
+      "tempo": "Páscoa",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=kzGR7Pyw8ZI",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-135"
+    },
+    {
+      "titulo": "HL 112 - Na luz da madrugada",
+      "origem": "https://www.youtube.com/watch?v=Bi_qZXdYMTU",
+      "tempo": "Páscoa",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=Bi_qZXdYMTU",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-136"
+    },
+    {
+      "titulo": "HL 113 - O Salvador ressuscitou",
+      "origem": "https://www.youtube.com/watch?v=Rt8G6cA0wqU",
+      "tempo": "Páscoa",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=Rt8G6cA0wqU",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-137"
+    },
+    {
+      "titulo": "HL 114 - Cristo já ressurgiu",
+      "origem": "https://www.youtube.com/watch?v=H-b__QATtVE",
+      "tempo": "Páscoa",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=H-b__QATtVE",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-138"
+    },
+    {
+      "titulo": "HL 115 - Louvai ao grande Deus no céu",
+      "origem": "https://www.youtube.com/watch?v=08xLmHx1juY",
+      "tempo": "Páscoa",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=08xLmHx1juY",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-139"
+    },
+    {
+      "titulo": "HL 116 - Aleluia! A ti, Jeová",
+      "origem": "https://www.youtube.com/watch?v=wFzsYcB6Tz8",
+      "tempo": "Páscoa",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=wFzsYcB6Tz8",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-140"
+    },
+    {
+      "titulo": "HL 117 - Ressurgiu Jesus Senhor",
+      "origem": "https://www.youtube.com/watch?v=pQR4swTv8pg",
+      "tempo": "Páscoa",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=pQR4swTv8pg",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-141"
+    },
+    {
+      "titulo": "HL 119 - Cristo, o Senhor, eis ressuscitou",
+      "origem": "https://www.youtube.com/watch?v=Bl_tKjjYpx0",
+      "tempo": "Páscoa",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=Bl_tKjjYpx0",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-142"
+    },
+    {
+      "titulo": "HL 120 - Vinde, ó fiéis, vinde, exultai",
+      "origem": "https://www.youtube.com/watch?v=LHeuD8VOnWM",
+      "tempo": "Páscoa",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=LHeuD8VOnWM",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-143"
+    },
+    {
+      "titulo": "HL 121 - Aleluia! Cristo amado",
+      "origem": "https://www.youtube.com/watch?v=X6uMskjaL5c",
+      "tempo": "Páscoa",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=X6uMskjaL5c",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-144"
+    },
+    {
+      "titulo": "HL 122 - A Cristo coroai",
+      "origem": "https://www.youtube.com/watch?v=U5X20r58af4",
+      "tempo": "Páscoa",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=U5X20r58af4",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-145"
+    },
+    {
+      "titulo": "Hinário Novo Cântico, Hino 280 \"Ascensão\" (Igreja Presbiteriana Peniel; 3:11)",
+      "origem": "https://www.youtube.com/watch?v=kNHpYQUx0bs",
+      "tempo": "Ascensão",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=kNHpYQUx0bs",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-146"
+    },
+    {
+      "titulo": "HL 48 - Santo Espírito, enche a minha vida",
+      "origem": "https://www.youtube.com/watch?v=FIzYTMAOdFQ",
+      "tempo": "Pentecostes",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=FIzYTMAOdFQ",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-147"
+    },
+    {
+      "titulo": "HL 49 - Vem, Espírito divino",
+      "origem": "https://www.youtube.com/watch?v=4vUZmRaCbZ0",
+      "tempo": "Pentecostes",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=4vUZmRaCbZ0",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-148"
+    },
+    {
+      "titulo": "HL 50 - Acende fogo, ó Deus",
+      "origem": "https://www.youtube.com/watch?v=VEmzAjTM6GI",
+      "tempo": "Pentecostes",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=VEmzAjTM6GI",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-149"
+    },
+    {
+      "titulo": "HL 51 - O Espírito de Deus",
+      "origem": "https://www.youtube.com/watch?v=iMnlBGM7R7w",
+      "tempo": "Pentecostes",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=iMnlBGM7R7w",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-150"
+    },
+    {
+      "titulo": "HL 52 - Oh! Vem, Espírito de amor",
+      "origem": "https://www.youtube.com/watch?v=idHH8bm0sYA",
+      "tempo": "Pentecostes",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=idHH8bm0sYA",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-151"
+    },
+    {
+      "titulo": "HL 159 - Estar contigo eu quero",
+      "origem": "https://www.youtube.com/watch?v=BDnqtduE_Sc",
+      "tempo": "Trindade",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=BDnqtduE_Sc",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-152"
+    },
+    {
+      "titulo": "HL 145 - Em unidade és três, ó Deus",
+      "origem": "https://www.youtube.com/watch?v=AhbIrhS80pk",
+      "tempo": "Trindade",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=AhbIrhS80pk",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-153"
+    },
+    {
+      "titulo": "HL 146 - Santo! Santo! Santo!",
+      "origem": "https://www.youtube.com/watch?v=J2IwnrLW0DM",
+      "tempo": "Trindade",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=J2IwnrLW0DM",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-154"
+    },
+    {
+      "titulo": "HL 147 - Grande Deus, Senhor do mundo",
+      "origem": "https://www.youtube.com/watch?v=kjnqBhxNl0s",
+      "tempo": "Trindade",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=kjnqBhxNl0s",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-155"
+    },
+    {
+      "titulo": "HL 148 - Trindade santa e sem igual",
+      "origem": "https://www.youtube.com/watch?v=pZbwH07EfTc",
+      "tempo": "Trindade",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=pZbwH07EfTc",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-156"
+    },
+    {
+      "titulo": "HL 149 - A ti, Senhor, cantar queremos",
+      "origem": "https://www.youtube.com/watch?v=hKiLeyf_mRQ",
+      "tempo": "Trindade",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=hKiLeyf_mRQ",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-157"
+    },
+    {
+      "titulo": "HL 150 - Dai graças ao Senhor",
+      "origem": "https://www.youtube.com/watch?v=zuUZT9A_100",
+      "tempo": "Trindade",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=zuUZT9A_100",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-158"
+    },
+    {
+      "titulo": "HL 151 - Deus, o Todo-poderoso",
+      "origem": "https://www.youtube.com/watch?v=Zr0yhANucF0",
+      "tempo": "Trindade",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=Zr0yhANucF0",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-159"
+    },
+    {
+      "titulo": "HL 152 - Grande Deus, o teu louvor",
+      "origem": "https://www.youtube.com/watch?v=4t9lWcIpO6Y",
+      "tempo": "Trindade",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=4t9lWcIpO6Y",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-160"
+    },
+    {
+      "titulo": "HL 153 - Ó Santíssima Trindade",
+      "origem": "https://www.youtube.com/watch?v=4tp2rjqIL58",
+      "tempo": "Trindade",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=4tp2rjqIL58",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-161"
+    },
+    {
+      "titulo": "HL 154 - Santo és tu, Senhor!",
+      "origem": "https://www.youtube.com/watch?v=MPQ9EMruPJI",
+      "tempo": "Trindade",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=MPQ9EMruPJI",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-162"
+    },
+    {
+      "titulo": "HL 155 - Vem, ó Todo-Poderoso",
+      "origem": "https://www.youtube.com/watch?v=5TVsX9bz_g4",
+      "tempo": "Trindade",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=5TVsX9bz_g4",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-163"
+    },
+    {
+      "titulo": "HL 156 - Ao trono majestoso",
+      "origem": "https://www.youtube.com/watch?v=RKatyKUmAOU",
+      "tempo": "Trindade",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=RKatyKUmAOU",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-164"
+    },
+    {
+      "titulo": "HL 157 - Oh! vem, eterno Deus",
+      "origem": "https://www.youtube.com/watch?v=TYjia17vyBQ",
+      "tempo": "Trindade",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=TYjia17vyBQ",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-165"
+    },
+    {
+      "titulo": "HL 158 - Santíssima Trindade",
+      "origem": "https://www.youtube.com/watch?v=P9UUUIY2NTg",
+      "tempo": "Trindade",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=P9UUUIY2NTg",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-166"
+    },
+    {
+      "titulo": "HL 160 - Eterno Criador",
+      "origem": "https://www.youtube.com/watch?v=kTvOk778C2s",
+      "tempo": "Trindade",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=kTvOk778C2s",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-167"
+    },
+    {
+      "titulo": "HL 161 - Amado Pai Celeste",
+      "origem": "https://www.youtube.com/watch?v=FeiKbtWLmpA",
+      "tempo": "Trindade",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=FeiKbtWLmpA",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-168"
+    },
+    {
+      "titulo": "HL 354 - Fiel Senhor, bondoso Deus \\",
+      "origem": "Melodia 2",
+      "tempo": "Tempo Comum",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=TgZFjCQYJ7w",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-169"
+    },
+    {
+      "titulo": "HL 364 - Vem a Cristo, vem agora",
+      "origem": "https://www.youtube.com/watch?v=7VxnGJsy2Mc",
+      "tempo": "Tempo Comum",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=7VxnGJsy2Mc",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-170"
+    },
+    {
+      "titulo": "HL 363 - Tem compaixão de mim, Senhor",
+      "origem": "https://www.youtube.com/watch?v=NQM-z5OK0kM",
+      "tempo": "Tempo Comum",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=NQM-z5OK0kM",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-171"
+    },
+    {
+      "titulo": "HL 361 - Dirijo a ti, meu grande Rei",
+      "origem": "https://www.youtube.com/watch?v=7jR8tiqx1pk",
+      "tempo": "Tempo Comum",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=7jR8tiqx1pk",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-172"
+    },
+    {
+      "titulo": "HL 360 - Para onde fugirei",
+      "origem": "https://www.youtube.com/watch?v=jqKgl8PgvfA",
+      "tempo": "Tempo Comum",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=jqKgl8PgvfA",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-173"
+    },
+    {
+      "titulo": "HL 359 - Do fundo abismo clamo",
+      "origem": "https://www.youtube.com/watch?v=ltpsTsir630",
+      "tempo": "Tempo Comum",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=ltpsTsir630",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-174"
+    },
+    {
+      "titulo": "HL 358 - A ti, Senhor, eu clamo",
+      "origem": "https://www.youtube.com/watch?v=57f9aevd8RY",
+      "tempo": "Tempo Comum",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=57f9aevd8RY",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-175"
+    },
+    {
+      "titulo": "HL 357 - Pai celeste, aos teus amados",
+      "origem": "https://www.youtube.com/watch?v=kNpWkrcGikU",
+      "tempo": "Tempo Comum",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=kNpWkrcGikU",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-176"
+    },
+    {
+      "titulo": "HL 356 - Pobre homem, cheio de pecado",
+      "origem": "https://www.youtube.com/watch?v=lzwoQbVvGrw",
+      "tempo": "Tempo Comum",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=lzwoQbVvGrw",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-177"
+    },
+    {
+      "titulo": "HL 355 - Cristo aceita o pecador",
+      "origem": "https://www.youtube.com/watch?v=qZKtHRkstGI",
+      "tempo": "Tempo Comum",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=qZKtHRkstGI",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-178"
+    },
+    {
+      "titulo": "HL 351 - Eu busco sem cessar",
+      "origem": "https://www.youtube.com/watch?v=BJWyztY_sd0",
+      "tempo": "Tempo Comum",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=BJWyztY_sd0",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-179"
+    },
+    {
+      "titulo": "HL 350 - Refúgio dás ao pecador",
+      "origem": "https://www.youtube.com/watch?v=FHoyRNJSyMU",
+      "tempo": "Tempo Comum",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=FHoyRNJSyMU",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-180"
+    },
+    {
+      "titulo": "HL 349 - Das profundezas clamo, ó Deus",
+      "origem": "https://www.youtube.com/watch?v=dwOJOczGGCg",
+      "tempo": "Tempo Comum",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=dwOJOczGGCg",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-181"
+    },
+    {
+      "titulo": "HL 348 - De pecados carregado",
+      "origem": "https://www.youtube.com/watch?v=iO4iuoa9J-A",
+      "tempo": "Tempo Comum",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=iO4iuoa9J-A",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-182"
+    },
+    {
+      "titulo": "HL 347 - Tal como estou, tão pecador",
+      "origem": "https://www.youtube.com/watch?v=wJdAMktFWLs",
+      "tempo": "Tempo Comum",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=wJdAMktFWLs",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-183"
+    },
+    {
+      "titulo": "HL 346 - De ti, Senhor, careço",
+      "origem": "https://www.youtube.com/watch?v=bTH6ShJyLC4",
+      "tempo": "Tempo Comum",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=bTH6ShJyLC4",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-184"
+    },
+    {
+      "titulo": "HL 345 - Abismado em meu pecado",
+      "origem": "https://www.youtube.com/watch?v=PdtxzQjzZDA",
+      "tempo": "Tempo Comum",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=PdtxzQjzZDA",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-185"
+    },
+    {
+      "titulo": "HL 344 - Meu coração, ó Deus, torna puro",
+      "origem": "https://www.youtube.com/watch?v=BXFVZ7xwR6A",
+      "tempo": "Tempo Comum",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=BXFVZ7xwR6A",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-186"
+    },
+    {
+      "titulo": "HL 343 - Rendemos graças, ó Senhor",
+      "origem": "https://www.youtube.com/watch?v=S20GN57chBA",
+      "tempo": "Tempo Comum",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=S20GN57chBA",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-187"
+    },
+    {
+      "titulo": "HL 342 - Estrela da alva, Cristo Jesus",
+      "origem": "https://www.youtube.com/watch?v=0T_Pd_ZJ1PU",
+      "tempo": "Tempo Comum",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=0T_Pd_ZJ1PU",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-188"
+    },
+    {
+      "titulo": "HL 354 - Fiel Senhor, bondoso Deus \\",
+      "origem": "Melodia 1",
+      "tempo": "Tempo Comum",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=wCEdjtX2DMM",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-189"
+    },
+    {
+      "titulo": "HL 353 - Ó meu Senhor, que grande dor",
+      "origem": "https://www.youtube.com/watch?v=78c1fGDKmv8",
+      "tempo": "Tempo Comum",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=78c1fGDKmv8",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-190"
+    },
+    {
+      "titulo": "HL 352 - Senhor Jesus, eu busco a ti",
+      "origem": "https://www.youtube.com/watch?v=l4sN74vJbqg",
+      "tempo": "Tempo Comum",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=l4sN74vJbqg",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-191"
+    },
+    {
+      "titulo": "HL 412 - A minha fé, Senhor",
+      "origem": "https://www.youtube.com/watch?v=z7vVX_loKmI",
+      "tempo": "Tempo Comum",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=z7vVX_loKmI",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-192"
+    },
+    {
+      "titulo": "HL 442 - Por amor do mediador",
+      "origem": "https://www.youtube.com/watch?v=DP7HidV4Ndw",
+      "tempo": "Tempo Comum",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=DP7HidV4Ndw",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-193"
+    },
+    {
+      "titulo": "HL 514 - Reino encantador",
+      "origem": "https://www.youtube.com/watch?v=uw92NYpsOhQ",
+      "tempo": "Tempo Comum",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=uw92NYpsOhQ",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-194"
+    },
+    {
+      "titulo": "HL 515 - Tão pequenino, neste chão",
+      "origem": "https://www.youtube.com/watch?v=FaYSzf_LQUU",
+      "tempo": "Tempo Comum",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=FaYSzf_LQUU",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-195"
+    },
+    {
+      "titulo": "HL 516 - Nosso irmão adormecido",
+      "origem": "https://www.youtube.com/watch?v=A74hbhUX-l8",
+      "tempo": "Tempo Comum",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=A74hbhUX-l8",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-196"
+    },
+    {
+      "titulo": "HL 517 - Meu Deus, bem sei que a morte",
+      "origem": "https://www.youtube.com/watch?v=G_GqzRIfh3E",
+      "tempo": "Tempo Comum",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=G_GqzRIfh3E",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-197"
+    },
+    {
+      "titulo": "HL 518 - Este mundo deixaremos",
+      "origem": "https://www.youtube.com/watch?v=ZkpIDpQVxiU",
+      "tempo": "Tempo Comum",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=ZkpIDpQVxiU",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-198"
+    },
+    {
+      "titulo": "HL 519 - Não sei minha hora derradeira",
+      "origem": "https://www.youtube.com/watch?v=hRFrvZh9UTM",
+      "tempo": "Tempo Comum",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=hRFrvZh9UTM",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-199"
+    },
+    {
+      "titulo": "HL 520 - O meu viver é Cristo",
+      "origem": "https://www.youtube.com/watch?v=3ty2RlUbogk",
+      "tempo": "Tempo Comum",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=3ty2RlUbogk",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-200"
+    },
+    {
+      "titulo": "HL 521 - Por que estarei aflito?",
+      "origem": "https://www.youtube.com/watch?v=MF5exx0aaoQ",
+      "tempo": "Tempo Comum",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=MF5exx0aaoQ",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-201"
+    },
+    {
+      "titulo": "HL 522 - Em Cristo irei adormecer",
+      "origem": "https://www.youtube.com/watch?v=W2mR5UVomBw",
+      "tempo": "Tempo Comum",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=W2mR5UVomBw",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-202"
+    },
+    {
+      "titulo": "HL 523 - Dormindo no Senhor",
+      "origem": "https://www.youtube.com/watch?v=5v91y0HmUCM",
+      "tempo": "Tempo Comum",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=5v91y0HmUCM",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-203"
+    },
+    {
+      "titulo": "HL 524 - Desabrochei qual linda flor",
+      "origem": "https://www.youtube.com/watch?v=rcM_0j2Vf1c",
+      "tempo": "Tempo Comum",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=rcM_0j2Vf1c",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-204"
+    },
+    {
+      "titulo": "HL 525 - No dia em que meu fim vier",
+      "origem": "https://www.youtube.com/watch?v=QS3hvMrb-kg",
+      "tempo": "Tempo Comum",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=QS3hvMrb-kg",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-205"
+    },
+    {
+      "titulo": "HL 526 - Sei que vive o Redentor",
+      "origem": "https://www.youtube.com/watch?v=lRMpw8iyQpA",
+      "tempo": "Tempo Comum",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=lRMpw8iyQpA",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-206"
+    },
+    {
+      "titulo": "HL 527 - Adeus! assim eu clamo",
+      "origem": "https://www.youtube.com/watch?v=h4Wbrux7YOY",
+      "tempo": "Tempo Comum",
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=h4Wbrux7YOY",
+      "fonte": "hinos-por-epoca-hinario-luterano.md",
+      "existente_no_site": false,
+      "id": "hino-207"
+    },
+    {
+      "titulo": "NC 1 - Doxologia",
+      "origem": "Hinário Novo Cântico 1",
+      "tempo": null,
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=NTnY0e46FHA",
+      "fonte": "inventário do site (AI Studio, 05/12/2026)",
+      "existente_no_site": true,
+      "id": "hino-208"
+    },
+    {
+      "titulo": "NC 5 - Trindade",
+      "origem": "Hinário Novo Cântico 5",
+      "tempo": null,
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=TH38wHhUsDo",
+      "fonte": "inventário do site (AI Studio, 05/12/2026)",
+      "existente_no_site": true,
+      "id": "hino-209"
+    },
+    {
+      "titulo": "NC 6",
+      "origem": "Hinário Novo Cântico 6",
+      "tempo": null,
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=BbAhwGGK8mM",
+      "fonte": "inventário do site (AI Studio, 05/12/2026)",
+      "existente_no_site": true,
+      "id": "hino-210"
+    },
+    {
+      "titulo": "NC 12 - Santo! Santo! Santo!",
+      "origem": "Hinário Novo Cântico 12",
+      "tempo": null,
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=QK4GZCrceFo",
+      "fonte": "inventário do site (AI Studio, 05/12/2026)",
+      "existente_no_site": true,
+      "id": "hino-211"
+    },
+    {
+      "titulo": "NC 44",
+      "origem": "Hinário Novo Cântico 44",
+      "tempo": null,
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=5pvCWv-qL8g",
+      "fonte": "inventário do site (AI Studio, 05/12/2026)",
+      "existente_no_site": true,
+      "id": "hino-212"
+    },
+    {
+      "titulo": "NC 148 - Perdão e Graça",
+      "origem": "Hinário Novo Cântico 148",
+      "tempo": null,
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=BT6ZvRBALj8",
+      "fonte": "inventário do site (AI Studio, 05/12/2026)",
+      "existente_no_site": true,
+      "id": "hino-213"
+    },
+    {
+      "titulo": "NC 274",
+      "origem": "Hinário Novo Cântico 274",
+      "tempo": null,
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=3pJ4XCo69ZE",
+      "fonte": "inventário do site (AI Studio, 05/12/2026)",
+      "existente_no_site": true,
+      "id": "hino-214"
+    },
+    {
+      "titulo": "Cântico Logo de manhã (ofício da manhã)",
+      "origem": "Cântico fixo do ofício",
+      "tempo": null,
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=FUKb4YGfnK4",
+      "fonte": "inventário do site (AI Studio, 05/12/2026)",
+      "existente_no_site": true,
+      "id": "hino-215"
+    },
+    {
+      "titulo": "Cântico do Meio-Dia",
+      "origem": "Cântico fixo do ofício",
+      "tempo": null,
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=2f8dIVm9JJs",
+      "fonte": "inventário do site (AI Studio, 05/12/2026)",
+      "existente_no_site": true,
+      "id": "hino-216"
+    },
+    {
+      "titulo": "Hino Oração da noite (ofício da noite)",
+      "origem": "Hino fixo do ofício",
+      "tempo": null,
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=VusUugQ5lyU",
+      "fonte": "inventário do site (AI Studio, 05/12/2026)",
+      "existente_no_site": true,
+      "id": "hino-217"
+    },
+    {
+      "titulo": "Kyrie Eleison (IECLB)",
+      "origem": "Kyrie",
+      "tempo": null,
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=n_60ylYF-p0",
+      "fonte": "inventário do site (AI Studio, 05/12/2026)",
+      "existente_no_site": true,
+      "id": "hino-218"
+    },
+    {
+      "titulo": "Em Amor por Mim - Santa Ceia",
+      "origem": "Cântico da Ceia",
+      "tempo": null,
+      "momento": null,
+      "url": "https://www.youtube.com/watch?v=gIq17i0Y8J8",
+      "fonte": "inventário do site (AI Studio, 05/12/2026)",
+      "existente_no_site": true,
+      "id": "hino-219"
+    }
+  ]
+}

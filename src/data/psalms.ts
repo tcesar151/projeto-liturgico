@@ -31,7 +31,7 @@ export const PSALM_THEMES: PsalmTheme[] = [
   },
   {
     "theme": "PROVIDÊNCIA DE DEUS",
-    "psalms": "23, 121; 33; 34; 37; 26 e 124; 89: 1- 19; 139; 145; 146; 147"
+    "psalms": "23, 121; 33; 34; 37; 26 e 124; 89:1-19; 139; 145; 146; 147"
   },
   {
     "theme": "MISERICÓRDIA DE DEUS",
@@ -55,11 +55,11 @@ export const PSALM_THEMES: PsalmTheme[] = [
   },
   {
     "theme": "AÇÃO DE GRAÇAS",
-    "psalms": "30, 67; 65; 92, 100; 98, 111; 103; 107; 116;134, 138; 145; 147; 148, 150"
+    "psalms": "30, 67; 65; 92, 100; 98, 111; 103; 107; 116; 134, 138; 145; 147; 148, 150"
   },
   {
     "theme": "ORAÇÃO",
-    "psalms": "4,5; 17; 20, 28; 31; 54, 61; 84; 86; 102; 141:1-4 e 142"
+    "psalms": "4, 5; 17; 20, 28; 31; 54, 61; 84; 86; 102; 141:1-4 e 142"
   },
   {
     "theme": "CONFIANÇA EM DEUS",
@@ -1009,7 +1009,7 @@ export const PSALM_COLLECTS: PsalmCollect[] = [
   {
     "psalm": 93,
     "title": "Oração baseada no Salmo 93",
-    "collect": "Deus onipotente, tua glória é incompreensível, tua majestade, infinita e teu poder, incomparável. Funda-nos na certeza de tuas promessas, para que, aconteça o que acontecer, permaneçamos firmes na fé. e vivamos com integridade na tua igreja, adquirida pelo sangue de Jesus Cristo. Amém."
+    "collect": "Deus onipotente, tua glória é incompreensível, tua majestade, infinita e teu poder, incomparável. Funda-nos na certeza de tuas promessas, para que, aconteça o que acontecer, permaneçamos firmes na fé e vivamos com integridade na tua igreja, adquirida pelo sangue de Jesus Cristo. Amém."
   },
   {
     "psalm": 94,
@@ -1049,7 +1049,7 @@ export const PSALM_COLLECTS: PsalmCollect[] = [
   {
     "psalm": 101,
     "title": "Oração baseada no Salmo 101",
-    "collect": "Deus poderoso, pelo teu poder nos criaste e pela tua bondade nos chamaste para ser teu povo. Aceita a oferta de nossa adoração, para que todos os povos e nações entrem em teus átrios, louvando-te em canção, por Jesus Cristo, nosso Senhor. Amém."
+    "collect": "Deus de misericórdia e justiça, que sondas os corações e amas a retidão, dá-nos graça para andar no caminho da integridade com coração sincero em nossa casa e diante dos homens. Afasta os nossos olhos de toda vaidade e maldade, para que sirvamos com fidelidade aos fiéis da terra e glorifiquemos o teu santo nome, por Jesus Cristo, nosso Senhor. Amém."
   },
   {
     "psalm": 102,
@@ -1074,7 +1074,7 @@ export const PSALM_COLLECTS: PsalmCollect[] = [
   {
     "psalm": 106,
     "title": "Oração baseada no Salmo 106",
-    "collect": "Deus misericordioso, lembrando teu pacto, perdoaste com graça. aqueles que se rebelaram contra ti e arrependidos se renderam. Concede que, onde o pecado abundou, a tua graça se manifeste ainda mais, por Jesus Cristo, nosso Senhor. Amém."
+    "collect": "Deus misericordioso, lembrando teu pacto, perdoaste com graça aqueles que se rebelaram contra ti e arrependidos se renderam. Concede que, onde o pecado abundou, a tua graça se manifeste ainda mais, por Jesus Cristo, nosso Senhor. Amém."
   },
   {
     "psalm": 107,
@@ -1289,7 +1289,7 @@ export const PSALM_COLLECTS: PsalmCollect[] = [
   {
     "psalm": 149,
     "title": "Oração baseada no Salmo 149",
-    "collect": "Deus, nosso Criador, coroas os humildes com honra e exaltas os fiéis que se reúnem em teu nome. Porque nos concedeste a vida, alegramo-nos diante de ti com alegria e te lou vamos com cânticos sem fim, por Jesus Cristo, nosso Senhor. Amém."
+    "collect": "Deus, nosso Criador, coroas os humildes com honra e exaltas os fiéis que se reúnem em teu nome. Porque nos concedeste a vida, alegramo-nos diante de ti com alegria e te louvamos com cânticos sem fim, por Jesus Cristo, nosso Senhor. Amém."
   },
   {
     "psalm": 150,

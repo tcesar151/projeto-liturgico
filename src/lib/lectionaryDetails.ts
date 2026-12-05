@@ -265,7 +265,7 @@ function parseTopBlockFields(
   // 4. Readings (Ano A/B/C or Generic)
   const extractYearLineFrom = (source: string, letter: 'A' | 'B' | 'C'): string => {
     const re = new RegExp(
-      `(?:^|\\n|\\s)[•\\s]*Ano\\s+${letter}\\b(?!\\s*,\\s*[BC]\\b)(?:\\s*:\\s*|\\s+(?=[1-3]?[A-ZÀ-Ú]))([^\\n]+?)(?=\\s*(?:[•\\s]*Ano\\s+[ABC]\\b|\\(?Pergunta(?:\\s+\\d+)?\\s+d[eo]\\s+(?:Breve\\s+)?Catecismo|\\(?CATECISMO|\\(?Breve\\s+Catecismo|CONFISSÃO|Segunda\\s+Confissão|TRINTA\\s+E\\s+NOVE|CÂNONES|Cânones|DECLARAÇÃO\\s+DA\\s+FRATERNIDADE|\\n|$))`,
+      `(?:^|\\n|\\s)[•\\s]*Ano\\s+${letter}\\b(?!\\s*,\\s*[BC]\\b)(?:\\s*:\\s*|\\s+(?=(?:[1-3]\\s*)?[A-ZÀ-Ú]))([^\\n]+?)(?=\\s*(?:[•\\s]*Ano\\s+[ABC]\\b|\\(?Pergunta(?:\\s+\\d+)?\\s+d[eo]\\s+(?:Breve\\s+)?Catecismo|\\(?CATECISMO|\\(?Breve\\s+Catecismo|CONFISSÃO|Segunda\\s+Confissão|TRINTA\\s+E\\s+NOVE|CÂNONES|Cânones|DECLARAÇÃO\\s+DA\\s+FRATERNIDADE|\\n|$))`,
       'i'
     );
     const m = source.match(re);
@@ -333,10 +333,10 @@ function parseTopBlockFields(
     );
   };
 
-  if (entryFallback && !anoA && !anoB && !anoC && !genericReadings) {
-    if (entryFallback.anoA) anoA = stripTrailingDocHeader(entryFallback.anoA);
-    if (entryFallback.anoB) anoB = stripTrailingDocHeader(entryFallback.anoB);
-    if (entryFallback.anoC) anoC = stripTrailingDocHeader(entryFallback.anoC);
+  if (entryFallback && !genericReadings) {
+    if (!anoA && entryFallback.anoA) anoA = stripTrailingDocHeader(entryFallback.anoA);
+    if (!anoB && entryFallback.anoB) anoB = stripTrailingDocHeader(entryFallback.anoB);
+    if (!anoC && entryFallback.anoC) anoC = stripTrailingDocHeader(entryFallback.anoC);
   }
 
   return {

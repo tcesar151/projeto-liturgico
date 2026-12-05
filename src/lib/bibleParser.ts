@@ -301,25 +301,28 @@ const NUMBERED_BOOK_TAIL =
   '(?:Samuel|Reis|Cr[oô]nicas|Cor[ií]ntios|Tessalonicenses|Tim[oó]teo|Pedro|Jo[aã]o|Sm|Rs|Cr|Co|Ts|Tm|Pe|Jo|Cor|Ped|Tim|Tess|Tes)\\b';
 
 const CHAPTER_NUM_EXPR =
-  `(?:[123](?!\\d|\\s+${NUMBERED_BOOK_TAIL})|[4-9](?!\\d)|[1-9]\\d{1,2}(?!\\d))`;
+  `(?:[123](?!\\d|\\s*${NUMBERED_BOOK_TAIL})|[4-9](?!\\d)|[1-9]\\d{1,2}(?!\\d))`;
+
+const VERSE_HEAD_NUM_EXPR =
+  `(?:[123](?!\\d|[ºª]|\\s+${NUMBERED_BOOK_TAIL}|\\s*(?:Sm|Rs|Cr|Co|Ts|Tm|Pe|Jo)\\b)|[4-9](?!\\d|[ºª])|[1-9]\\d{1,2}(?!\\d|[ºª]))`;
 
 const VERSE_RANGE_EXPR =
-  `(?:\\d+[ab]?(?!\\d)(?:\\s*[-–—]\\s*(?:\\d+[:.])?\\d+[ab]?(?!\\d))?|\\[\\d+(?:[-–—]\\d+)?\\])`;
+  `(?:${VERSE_HEAD_NUM_EXPR}[abc]?(?:\\s*[-–—]\\s*(?:\\d+[:.])?${VERSE_HEAD_NUM_EXPR}[abc]?)?|\\[\\d+(?:[-–—]\\d+)?\\])`;
 
 const PAREN_VERSE_SPEC =
   `\\(\\s*v\\.?\\s*\\d{1,3}(?:\\s*[-–—]\\s*\\d{1,3})?(?:\\s*,\\s*\\d{1,3}(?:\\s*[-–—]\\s*\\d{1,3})?)*\\s*\\)`;
 
 const BIBLE_CITATION_RE = new RegExp(
-  `(?<![\\p{L}\\d])(${BOOK_ALTERNATION})(?:\\.\\s*|\\s+)(${CHAPTER_NUM_EXPR})(?:\\s*${PAREN_VERSE_SPEC}|(?:\\s*[:.]\\s*(?:${VERSE_RANGE_EXPR}(?:\\s*,\\s*${VERSE_RANGE_EXPR})*))?(?:\\s*[-–—]\\s*(?:\\d{1,3}\\s*[:.]\\s*)?\\d{1,3}[ab]?(?!\\d)(?:\\s*\\[\\d+[-–—]\\d+\\])?)?)`,
+  `(?<![\\p{L}\\d])(${BOOK_ALTERNATION})(?:\\.\\s*|\\s+)(${CHAPTER_NUM_EXPR})(?:\\s*${PAREN_VERSE_SPEC}|(?:\\s*[:.]\\s*(?:${VERSE_RANGE_EXPR}(?:\\s*,\\s*(?!\\d+\\s*[:.]\\s*\\d)${VERSE_RANGE_EXPR})*))?(?:\\s*[-–—]\\s*(?:\\d{1,3}\\s*[:.]\\s*)?${VERSE_HEAD_NUM_EXPR}[abc]?(?:\\s*\\[\\d+[-–—]\\d+\\])?)?)`,
   'gu'
 );
 
 // Matches trailing comma-separated or semicolon-separated chapter/chapter:verse items in the same book
 const TRAILING_COMMA_ITEM_RE =
-  /^(\s*,\s*)(\d{1,3}(?:\s*\(\s*v\.?\s*\d{1,3}(?:\s*[-–—]\s*\d{1,3})?\s*\)|\s*[:.]\s*\d{1,3}[ab]?(?:\s*[-–—]\s*(?:\d{1,3}[:.])?\d{1,3}[ab]?)?)?(?:\s*[-–—]\s*\d{1,3}[ab]?)?)/;
+  /^(\s*,\s*)(\d{1,3}(?:\s*\(\s*v\.?\s*\d{1,3}(?:\s*[-–—]\s*\d{1,3})?\s*\)|\s*[:.]\s*\d{1,3}[abc]?(?:\s*[-–—]\s*(?:\d{1,3}[:.])?\d{1,3}[abc]?)?)?(?:\s*[-–—]\s*\d{1,3}[abc]?)?)/;
 
 const TRAILING_SEMI_ITEM_RE =
-  /^(\s*;\s*)(\d{1,3}\s*[:.]\s*\d{1,3}[ab]?(?:\s*[-–—]\s*(?:\d{1,3}[:.])?\d{1,3}[ab]?)?(?:\s*,\s*\d{1,3}[ab]?(?:\s*[-–—]\s*\d{1,3}[ab]?)?)*)/;
+  /^(\s*;\s*)(\d{1,3}\s*[:.]\s*\d{1,3}[abc]?(?:\s*[-–—]\s*(?:\d{1,3}[:.])?\d{1,3}[abc]?)?(?:\s*,\s*\d{1,3}[abc]?(?:\s*[-–—]\s*\d{1,3}[abc]?)?)*)/;
 
 export type BibleTextSegment =
   | { type: 'text'; text: string }
@@ -387,7 +390,7 @@ export function parseCitationBody(
   if (bookDef.singleChapter && !/^\d{1,3}\s*[:.]/.test(cleaned)) {
     const parts = cleaned.split(',').map((s) => s.trim()).filter(Boolean);
     for (const part of parts) {
-      const rm = part.match(/^(\d{1,3}[ab]?)(?:\s*[-–—]\s*(\d{1,3}[ab]?))?$/i);
+      const rm = part.match(/^(\d{1,3}[abc]?)(?:\s*[-–—]\s*(\d{1,3}[abc]?))?$/i);
       if (rm) {
         const sv = stripVerseSuffixNum(rm[1]);
         const ev = rm[2] ? stripVerseSuffixNum(rm[2]) : sv;
@@ -412,7 +415,7 @@ export function parseCitationBody(
 
   // Cross-chapter verse span like "52:13-53:12" or "1:1-2:3" or "19.16-20.17"
   const crossMatch = cleaned.match(
-    /^(\d{1,3})\s*[:.]\s*(\d{1,3}[ab]?)\s*[-–—]\s*(\d{1,3})\s*[:.]\s*(\d{1,3}[ab]?)(?:\s*,(.*))?$/i
+    /^(\d{1,3})\s*[:.]\s*(\d{1,3}[abc]?)\s*[-–—]\s*(\d{1,3})\s*[:.]\s*(\d{1,3}[abc]?)(?:\s*,(.*))?$/i
   );
   if (crossMatch) {
     const startCh = bookDef.singleChapter ? 1 : Number(crossMatch[1]);
@@ -449,7 +452,7 @@ export function parseCitationBody(
     let maxCh = ch;
 
     for (const part of parts) {
-      const subCross = part.match(/^(\d{1,3}[ab]?)\s*[-–—]\s*(\d{1,3})\s*[:.]\s*(\d{1,3}[ab]?)$/i);
+      const subCross = part.match(/^(\d{1,3}[abc]?)\s*[-–—]\s*(\d{1,3})\s*[:.]\s*(\d{1,3}[abc]?)$/i);
       if (subCross) {
         const sv = stripVerseSuffixNum(subCross[1]);
         const ec = Number(subCross[2]);
@@ -465,7 +468,7 @@ export function parseCitationBody(
         continue;
       }
 
-      const rm = part.match(/^(\d{1,3}[ab]?)(?:\s*[-–—]\s*(\d{1,3}[ab]?))?$/i);
+      const rm = part.match(/^(\d{1,3}[abc]?)(?:\s*[-–—]\s*(\d{1,3}[abc]?))?$/i);
       if (rm) {
         const sv = stripVerseSuffixNum(rm[1]);
         const ev = rm[2] ? stripVerseSuffixNum(rm[2]) : sv;
@@ -541,7 +544,7 @@ export function tokenizeBibleReferences(input: string): BibleTextSegment[] {
     const isPluralPsalms = bookDef.code === 'PSA' && /^S(?:almos|ls)\b/i.test(rawBook);
     if (isPluralPsalms) {
       const pluralPsalmSplit = mainText.match(
-        /^((?:Salmos|Sls)\s+\d{1,3}\s*[:.]\s*\d{1,3}[ab]?\s*[-–—]\s*\d{1,3}[ab]?)((?:\s*,\s*\d{1,3})+)$/i
+        /^((?:Salmos|Sls)\s+\d{1,3}\s*[:.]\s*\d{1,3}[abc]?\s*[-–—]\s*\d{1,3}[abc]?)((?:\s*,\s*\d{1,3})+)$/i
       );
       if (pluralPsalmSplit) {
         mainText = pluralPsalmSplit[1];
@@ -549,7 +552,7 @@ export function tokenizeBibleReferences(input: string): BibleTextSegment[] {
       }
     }
 
-    const bookEndIdx = mainText.indexOf(match[2]);
+    const bookEndIdx = mainText.indexOf(match[2], match[1].length);
     const numericBody = mainText.slice(bookEndIdx).trim();
     const parsedMain = parseCitationBody(bookDef, mainText, numericBody);
 
@@ -602,7 +605,7 @@ export function tokenizeBibleReferences(input: string): BibleTextSegment[] {
 
         const afterItemStart = rest.slice(sep.length);
         const startsNumberedBook =
-          /^(?:[123][ºª]?\s+(?:Samuel|Reis|Crônicas|Cronicas|Coríntios|Corintios|Tessalonicenses|Timóteo|Timoteo|Pedro|João|Joao|Sm|Rs|Cr|Co|Ts|Tm|Pe|Jo|Cor|Ped|Tim|Tess|Tes))\b/.test(
+          /^(?:[123][ºª]?\s*(?:Samuel|Reis|Crônicas|Cronicas|Coríntios|Corintios|Tessalonicenses|Timóteo|Timoteo|Pedro|João|Joao|Sm|Rs|Cr|Co|Ts|Tm|Pe|Jo|Cor|Ped|Tim|Tess|Tes))\b/i.test(
             afterItemStart
           );
         if (startsNumberedBook) break;

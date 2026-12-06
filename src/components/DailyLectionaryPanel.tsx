@@ -6,9 +6,11 @@ import { resolveReadingListFromText } from '../lib/bibleRepository';
 import { PSALMS_PLAYLIST_URL } from '../lib/hymnLinks';
 import { DailyOfficeLectionaryBundle } from '../lib/lectionaryDetails';
 import { getSuggestedTimeOfDay, LiturgicalDayInfo, SEASON_THEMES } from '../lib/liturgicalCalendar';
+import { resolveSungPsalmsFromReferenceText } from '../lib/sungPsalmLinks';
 import { BiblicalReadingCard } from './BiblicalReadingCard';
 import { LiturgicalText } from './LiturgicalMark';
 import { LiturgicalSymbolIcon } from './LiturgicalSymbols';
+import { PsalmCollectCard } from './PsalmCollectCard';
 
 interface DailyLectionaryPanelProps {
   dayInfo: LiturgicalDayInfo;
@@ -23,6 +25,49 @@ interface DailyLectionaryPanelProps {
    */
   variant?: 'office' | 'hoje' | 'embedded';
 }
+
+const SungPsalmInlineLinks: React.FC<{
+  referenceText: string;
+  lectionaryContextId?: string;
+}> = ({ referenceText, lectionaryContextId }) => {
+  const sungItems = useMemo(
+    () => resolveSungPsalmsFromReferenceText(referenceText, lectionaryContextId),
+    [referenceText, lectionaryContextId]
+  );
+  if (sungItems.length === 0) return null;
+
+  return (
+    <div className="flex flex-wrap gap-2">
+      {sungItems.map(({ psalm, substituteNote }) => (
+        <a
+          key={psalm.id}
+          href={psalm.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-start sm:items-center gap-1.5 text-xs font-bold text-stone-800 dark:text-stone-200 hover:text-amber-800 dark:hover:text-amber-300 transition-colors"
+        >
+          <Music className="w-3.5 h-3.5 shrink-0 mt-0.5 sm:mt-0 text-stone-500 dark:text-stone-400" />
+          <span className="leading-snug">
+            <span>Ouvir salmo: </span>
+            <span className="underline decoration-stone-400/75 underline-offset-2">
+              Sl {psalm.psalm}
+              {psalm.stanza ? `.${psalm.stanza}` : ''} — {psalm.title}
+            </span>{' '}
+            <span className="font-normal text-stone-500 dark:text-stone-400">
+              ({psalm.origin})
+            </span>
+            {substituteNote && (
+              <span className="font-normal text-stone-500 dark:text-stone-400">
+                {' '}· {substituteNote}
+              </span>
+            )}
+          </span>
+          <ExternalLink className="w-3 h-3 shrink-0 mt-0.5 sm:mt-0 opacity-75" />
+        </a>
+      ))}
+    </div>
+  );
+};
 
 const PsalmReadingWithCollect: React.FC<{
   slotLabel: string;
@@ -44,22 +89,19 @@ const PsalmReadingWithCollect: React.FC<{
             readingMode={readingMode}
           />
 
+          <SungPsalmInlineLinks referenceText={reading.referenceText} />
+
           {/* Coleta do Salmo immediately following the Psalm reading + mandatory response */}
           {reading.psalmCollects &&
             reading.psalmCollects.map((col) => (
-              <div
+              <PsalmCollectCard
                 key={`collect-${reading.id}-${col.psalm}`}
-                className="rounded-xl border border-stone-200/75 dark:border-slate-800/80 bg-[#F7F4EC]/75 dark:bg-slate-900/55 p-4 space-y-1.5"
-              >
-                <h4 className="text-xs sm:text-sm font-bold text-stone-950 dark:text-stone-50">
-                  {col.title}
-                </h4>
-                <LiturgicalText
-                  content={col.collect}
-                  fontSize={fontSize}
-                  readingMode={readingMode}
-                />
-              </div>
+                psalm={col.psalm}
+                collectText={col.collect}
+                fontSize={fontSize}
+                readingMode={readingMode}
+                showPsalmNumber={reading.psalmCollects!.length > 1}
+              />
             ))}
         </div>
       ))}
@@ -75,7 +117,7 @@ export const DailyLectionaryPanel: React.FC<DailyLectionaryPanelProps> = ({
   activeTimeOfDay,
   variant = 'office',
 }) => {
-  const { bibleDataset, bibleLoading, customPsalmCollects } = useAppState();
+  const { bibleDataset, bibleLoading } = useAppState();
   const [showSecondaryReadings, setShowSecondaryReadings] = useState(false);
 
   const seasonTheme = SEASON_THEMES[dayInfo.colorId];
@@ -89,10 +131,9 @@ export const DailyLectionaryPanel: React.FC<DailyLectionaryPanelProps> = ({
         bibleDataset,
         bundle.primaryReadings,
         'lecionario',
-        'Leitura do Lecionário',
-        customPsalmCollects
+        'Leitura do Lecionário'
       ),
-    [bibleDataset, bundle.primaryReadings, customPsalmCollects]
+    [bibleDataset, bundle.primaryReadings]
   );
 
   const secondaryResolved = useMemo(
@@ -102,11 +143,10 @@ export const DailyLectionaryPanel: React.FC<DailyLectionaryPanelProps> = ({
             bibleDataset,
             bundle.secondaryReadings,
             'lecionario',
-            bundle.secondaryReadingsLabel || 'Ciclo Alternativo',
-            customPsalmCollects
+            bundle.secondaryReadingsLabel || 'Ciclo Alternativo'
           )
         : [],
-    [bibleDataset, bundle.secondaryReadings, bundle.secondaryReadingsLabel, customPsalmCollects]
+    [bibleDataset, bundle.secondaryReadings, bundle.secondaryReadingsLabel]
   );
 
   const morningPsalmReadings = useMemo(
@@ -115,10 +155,9 @@ export const DailyLectionaryPanel: React.FC<DailyLectionaryPanelProps> = ({
         bibleDataset,
         bundle.psalmMorning,
         'salmo',
-        'Leitura do Salmo',
-        customPsalmCollects
+        'Leitura do Salmo'
       ),
-    [bibleDataset, bundle.psalmMorning, customPsalmCollects]
+    [bibleDataset, bundle.psalmMorning]
   );
 
   const eveningPsalmReadings = useMemo(
@@ -127,10 +166,9 @@ export const DailyLectionaryPanel: React.FC<DailyLectionaryPanelProps> = ({
         bibleDataset,
         bundle.psalmEvening,
         'salmo',
-        'Leitura do Salmo',
-        customPsalmCollects
+        'Leitura do Salmo'
       ),
-    [bibleDataset, bundle.psalmEvening, customPsalmCollects]
+    [bibleDataset, bundle.psalmEvening]
   );
 
   const wrapperClass = isEmbedded
@@ -225,13 +263,31 @@ export const DailyLectionaryPanel: React.FC<DailyLectionaryPanelProps> = ({
         {primaryResolved.length > 0 ? (
           <div className="space-y-3">
             {primaryResolved.map((reading, idx) => (
-              <BiblicalReadingCard
-                key={reading.id}
-                reading={reading}
-                defaultExpanded={idx === 0}
-                loading={bibleLoading}
-                readingMode={readingMode}
-              />
+              <div key={reading.id} className="space-y-2.5">
+                <BiblicalReadingCard
+                  reading={reading}
+                  defaultExpanded={idx === 0}
+                  loading={bibleLoading}
+                  readingMode={readingMode}
+                />
+                {reading.psalmNumbers && reading.psalmNumbers.length > 0 && (
+                  <SungPsalmInlineLinks
+                    referenceText={reading.referenceText}
+                    lectionaryContextId={bundle.entry.id}
+                  />
+                )}
+                {reading.psalmCollects &&
+                  reading.psalmCollects.map((col) => (
+                    <PsalmCollectCard
+                      key={`lect-collect-${reading.id}-${col.psalm}`}
+                      psalm={col.psalm}
+                      collectText={col.collect}
+                      fontSize={fontSize}
+                      readingMode={readingMode}
+                      showPsalmNumber
+                    />
+                  ))}
+              </div>
             ))}
           </div>
         ) : (
@@ -259,13 +315,31 @@ export const DailyLectionaryPanel: React.FC<DailyLectionaryPanelProps> = ({
             {showSecondaryReadings && (
               <div className="space-y-3">
                 {secondaryResolved.map((reading) => (
-                  <BiblicalReadingCard
-                    key={reading.id}
-                    reading={reading}
-                    defaultExpanded={false}
-                    loading={bibleLoading}
-                    readingMode={readingMode}
-                  />
+                  <div key={reading.id} className="space-y-2.5">
+                    <BiblicalReadingCard
+                      reading={reading}
+                      defaultExpanded={false}
+                      loading={bibleLoading}
+                      readingMode={readingMode}
+                    />
+                    {reading.psalmNumbers && reading.psalmNumbers.length > 0 && (
+                      <SungPsalmInlineLinks
+                        referenceText={reading.referenceText}
+                        lectionaryContextId={bundle.entry.id}
+                      />
+                    )}
+                    {reading.psalmCollects &&
+                      reading.psalmCollects.map((col) => (
+                        <PsalmCollectCard
+                          key={`lect-sec-collect-${reading.id}-${col.psalm}`}
+                          psalm={col.psalm}
+                          collectText={col.collect}
+                          fontSize={fontSize}
+                          readingMode={readingMode}
+                          showPsalmNumber
+                        />
+                      ))}
+                  </div>
                 ))}
               </div>
             )}

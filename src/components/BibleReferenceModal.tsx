@@ -3,7 +3,7 @@ import { BookOpen, X } from 'lucide-react';
 import { useAppState } from '../context/AppStateContext';
 import { resolveReadingListFromText } from '../lib/bibleRepository';
 import { BiblicalReadingCard } from './BiblicalReadingCard';
-import { LiturgicalText } from './LiturgicalMark';
+import { PsalmCollectCard } from './PsalmCollectCard';
 
 export const BibleReferenceModal: React.FC = () => {
   const {
@@ -11,7 +11,6 @@ export const BibleReferenceModal: React.FC = () => {
     closeBibleReference,
     bibleDataset,
     bibleLoading,
-    customPsalmCollects,
     fontSize,
   } = useAppState();
 
@@ -32,10 +31,9 @@ export const BibleReferenceModal: React.FC = () => {
       bibleDataset,
       activeBibleReference,
       'inline',
-      'Leitura Bíblica',
-      customPsalmCollects
+      'Leitura Bíblica'
     );
-  }, [activeBibleReference, bibleDataset, customPsalmCollects]);
+  }, [activeBibleReference, bibleDataset]);
 
   if (!activeBibleReference) return null;
 
@@ -81,15 +79,13 @@ export const BibleReferenceModal: React.FC = () => {
 
               {reading.psalmCollects &&
                 reading.psalmCollects.map((col) => (
-                  <div
+                  <PsalmCollectCard
                     key={col.psalm}
-                    className="rounded-xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-4 space-y-2"
-                  >
-                    <h3 className="text-sm font-bold text-stone-950 dark:text-stone-50">
-                      {col.title}
-                    </h3>
-                    <LiturgicalText content={col.collect} fontSize={fontSize} />
-                  </div>
+                    psalm={col.psalm}
+                    collectText={col.collect}
+                    fontSize={fontSize}
+                    showPsalmNumber
+                  />
                 ))}
             </div>
           ))}

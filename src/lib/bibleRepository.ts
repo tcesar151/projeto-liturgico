@@ -84,18 +84,9 @@ export function resolveBiblicalReference(
 }
 
 export function getPsalmCollectsByNumbers(
-  psalmNumbers: number[],
-  customCollects?: Record<number, string>
+  psalmNumbers: number[]
 ): { psalm: number; title: string; collect: string }[] {
   return psalmNumbers.map((psalm) => {
-    const custom = customCollects?.[psalm]?.trim();
-    if (custom) {
-      return {
-        psalm,
-        title: `Coleta do Salmo ${psalm}`,
-        collect: custom,
-      };
-    }
     const registered = PSALM_COLLECTS.find((c) => c.psalm === psalm);
     if (registered && registered.collect.trim().length > 0) {
       return {
@@ -119,7 +110,6 @@ export function buildBiblicalReading(params: {
   referenceText: string;
   dataset: LocalBibleDataset | null;
   references?: BiblicalReference[];
-  customPsalmCollects?: Record<number, string>;
 }): BiblicalReading {
   const refs = params.references ?? parseBibleReferences(params.referenceText);
   const firstCode = refs[0]?.bookCode || '';
@@ -134,9 +124,7 @@ export function buildBiblicalReading(params: {
   const available = verses.length > 0;
   const psalmNumbers = extractPsalmNumbersFromReferences(refs);
   const psalmCollects =
-    psalmNumbers.length > 0
-      ? getPsalmCollectsByNumbers(psalmNumbers, params.customPsalmCollects)
-      : undefined;
+    psalmNumbers.length > 0 ? getPsalmCollectsByNumbers(psalmNumbers) : undefined;
 
   return {
     id: params.id,
@@ -157,8 +145,7 @@ export function resolveReadingListFromText(
   dataset: LocalBibleDataset | null,
   text: string,
   kind: BiblicalReadingKind,
-  labelPrefix: string,
-  customPsalmCollects?: Record<number, string>
+  labelPrefix: string
 ): BiblicalReading[] {
   if (!text.trim()) return [];
 
@@ -173,7 +160,6 @@ export function resolveReadingListFromText(
         referenceText: text.trim(),
         dataset,
         references: [],
-        customPsalmCollects,
       }),
     ];
   }
@@ -187,7 +173,6 @@ export function resolveReadingListFromText(
       referenceText: ref.raw,
       dataset,
       references: [ref],
-      customPsalmCollects,
     })
   );
 }

@@ -3,23 +3,24 @@ import {
   ArrowLeft,
   Check,
   Copy,
-  Edit3,
   ExternalLink,
   Heart,
   Music,
-  RotateCcw,
   Search,
   Share2,
   X,
 } from 'lucide-react';
 import { BiblicalReadingCard } from '../components/BiblicalReadingCard';
-import { BibleRefText, LiturgicalText } from '../components/LiturgicalMark';
+import { BibleRefText } from '../components/LiturgicalMark';
+import { PsalmCollectCard } from '../components/PsalmCollectCard';
 import { useAppState } from '../context/AppStateContext';
 import {
   PSALM_COLLECTS,
   PSALM_HYMNS,
   PSALM_READING_PLAN,
   PSALM_THEMES,
+  SUNG_PSALM_119_STANZAS,
+  SUNG_PSALM_BY_NUMBER,
 } from '../data/psalms';
 import { buildBiblicalReading } from '../lib/bibleRepository';
 import { PSALMS_PLAYLIST_URL } from '../lib/hymnLinks';
@@ -46,35 +47,28 @@ export const SalmosPage: React.FC = () => {
     fontSize,
     bibleDataset,
     bibleLoading,
-    customPsalmCollects,
-    setCustomPsalmCollect,
   } = useAppState();
 
   const [tab, setTab] = useState<PsalmsTab>('plano');
   const [planMonth, setPlanMonth] = useState<1 | 2>(liturgicalToday.psalmPlanMonth);
   const [searchQuery, setSearchQuery] = useState('');
-  const [editingCollect, setEditingCollect] = useState(false);
-  const [collectDraft, setCollectDraft] = useState('');
 
   const activeCollect = useMemo(() => {
     if (!selectedPsalm) return null;
     const base = PSALM_COLLECTS.find((c) => c.psalm === selectedPsalm);
-    const custom = customPsalmCollects[selectedPsalm]?.trim();
-    if (!base && !custom) {
+    if (!base) {
       return {
         psalm: selectedPsalm,
         title: `Coleta do Salmo ${selectedPsalm}`,
         collect: 'Coleta não cadastrada',
-        isCustom: false,
       };
     }
     return {
       psalm: selectedPsalm,
-      title: base?.title || `Coleta do Salmo ${selectedPsalm}`,
-      collect: custom || base?.collect || 'Coleta não cadastrada',
-      isCustom: Boolean(custom),
+      title: base.title || `Coleta do Salmo ${selectedPsalm}`,
+      collect: base.collect,
     };
-  }, [selectedPsalm, customPsalmCollects]);
+  }, [selectedPsalm]);
 
   const activePsalmReading = useMemo(() => {
     if (!selectedPsalm) return null;
@@ -84,9 +78,8 @@ export const SalmosPage: React.FC = () => {
       label: 'Leitura do Salmo',
       referenceText: `Salmo ${selectedPsalm}`,
       dataset: bibleDataset,
-      customPsalmCollects,
     });
-  }, [selectedPsalm, bibleDataset, customPsalmCollects]);
+  }, [selectedPsalm, bibleDataset]);
 
   const relatedThemes = useMemo(() => {
     if (!selectedPsalm) return [];
@@ -212,67 +205,62 @@ export const SalmosPage: React.FC = () => {
           />
         )}
 
-        {/* Coleta do Salmo immediately after the Psalm text */}
-        <section className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-6 sm:p-7 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-sm uppercase tracking-[0.14em] text-stone-700 dark:text-stone-300 font-bold">
-              Coleta do Salmo (Oração baseada no Salmo {activeCollect.psalm})
-            </h2>
-            <div className="flex items-center gap-2">
-              {activeCollect.isCustom && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setCustomPsalmCollect(activeCollect.psalm, '');
-                    setEditingCollect(false);
-                  }}
-                  className="min-h-[34px] px-2.5 rounded-lg border border-stone-200 dark:border-slate-700 text-xs font-bold text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-slate-800 inline-flex items-center gap-1"
-                >
-                  <RotateCcw className="w-3.5 h-3.5" />
-                  <span>Restaurar padrão</span>
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={() => {
-                  setCollectDraft(
-                    activeCollect.collect === 'Coleta não cadastrada' ? '' : activeCollect.collect
-                  );
-                  setEditingCollect((v) => !v);
-                }}
-                className="min-h-[34px] px-2.5 rounded-lg border border-stone-200 dark:border-slate-700 text-xs font-bold text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-slate-800 inline-flex items-center gap-1"
-              >
-                <Edit3 className="w-3.5 h-3.5" />
-                <span>{editingCollect ? 'Cancelar' : 'Editar coleta'}</span>
-              </button>
-            </div>
-          </div>
-
-          {editingCollect ? (
-            <div className="space-y-3">
-              <textarea
-                value={collectDraft}
-                onChange={(e) => setCollectDraft(e.target.value)}
-                rows={5}
-                placeholder="Digite ou cole a coleta para este Salmo..."
-                className="w-full rounded-xl border border-stone-200 dark:border-slate-700 bg-[#FBF9F5] dark:bg-slate-900 p-3.5 text-sm text-stone-900 dark:text-stone-100 focus:outline-none focus:border-stone-500"
-              />
-              <div className="flex justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setCustomPsalmCollect(activeCollect.psalm, collectDraft);
-                    setEditingCollect(false);
-                  }}
-                  className="min-h-[40px] px-4 rounded-xl bg-stone-900 text-stone-50 dark:bg-stone-100 dark:text-stone-900 text-xs sm:text-sm font-bold"
-                >
-                  Salvar coleta
-                </button>
+        {/* Salmo cantado da playlist (quando disponível) */}
+        {(() => {
+          const sungList =
+            activeCollect.psalm === 119
+              ? SUNG_PSALM_119_STANZAS
+              : SUNG_PSALM_BY_NUMBER[activeCollect.psalm]
+              ? [SUNG_PSALM_BY_NUMBER[activeCollect.psalm]]
+              : [];
+          if (sungList.length === 0) return null;
+          return (
+            <section
+              aria-label="Salmo cantado"
+              className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-[#F7F4EC]/75 dark:bg-[#111A27] p-4 sm:p-5 space-y-2.5"
+            >
+              <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.12em] font-bold text-stone-500 dark:text-stone-400">
+                <Music className="w-3.5 h-3.5 shrink-0" />
+                <span>Ouvir salmo cantado</span>
               </div>
-            </div>
-          ) : (
-            <LiturgicalText content={activeCollect.collect} fontSize={fontSize} serifProse />
-          )}
+              <div className="space-y-2">
+                {sungList.map((sung) => (
+                  <a
+                    key={sung.id}
+                    href={sung.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group flex flex-wrap items-center justify-between gap-2 rounded-xl border border-stone-200/80 dark:border-slate-700 bg-white dark:bg-slate-900/60 hover:border-stone-400 px-3.5 py-2.5 text-xs sm:text-sm transition-colors"
+                  >
+                    <span className="text-stone-800 dark:text-stone-200 leading-snug">
+                      <span className="font-bold text-stone-950 dark:text-stone-50">
+                        Sl {sung.psalm}
+                        {sung.stanza ? `.${sung.stanza}` : ''} — {sung.title}
+                      </span>{' '}
+                      <span className="text-stone-500 dark:text-stone-400">({sung.origin})</span>
+                    </span>
+                    <span className="inline-flex items-center gap-1 font-bold text-stone-900 dark:text-stone-100 group-hover:text-amber-800 dark:group-hover:text-amber-300 shrink-0">
+                      <span className="underline decoration-stone-400/75 underline-offset-2">
+                        Ouvir no YouTube
+                      </span>
+                      <ExternalLink className="w-3.5 h-3.5 shrink-0 opacity-75" />
+                    </span>
+                  </a>
+                ))}
+              </div>
+            </section>
+          );
+        })()}
+
+        {/* Coleta do Salmo immediately after the Psalm text (somente leitura) */}
+        <section className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-6 sm:p-7">
+          <PsalmCollectCard
+            psalm={activeCollect.psalm}
+            collectText={activeCollect.collect}
+            fontSize={fontSize}
+            variant="plain"
+            serifProse
+          />
         </section>
 
         {/* Related Novo Cântico hymns if any */}
@@ -298,7 +286,6 @@ export const SalmosPage: React.FC = () => {
           <button
             disabled={activeCollect.psalm <= 1}
             onClick={() => {
-              setEditingCollect(false);
               setSelectedPsalm(activeCollect.psalm - 1);
             }}
             className="min-h-[44px] px-4 rounded-xl border border-stone-200 dark:border-slate-800 text-sm font-medium disabled:opacity-35 hover:bg-stone-100 dark:hover:bg-slate-800"
@@ -308,7 +295,6 @@ export const SalmosPage: React.FC = () => {
           <button
             disabled={activeCollect.psalm >= 150}
             onClick={() => {
-              setEditingCollect(false);
               setSelectedPsalm(activeCollect.psalm + 1);
             }}
             className="min-h-[44px] px-4 rounded-xl border border-stone-200 dark:border-slate-800 text-sm font-medium disabled:opacity-35 hover:bg-stone-100 dark:hover:bg-slate-800"

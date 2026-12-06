@@ -29,7 +29,6 @@ interface PersistedState {
   readByDate: Record<string, string[]>;
   reminderEnabled: boolean;
   reminderTime: string;
-  customPsalmCollects: Record<number, string>;
 }
 
 const DEFAULT_PERSISTED: PersistedState = {
@@ -41,7 +40,6 @@ const DEFAULT_PERSISTED: PersistedState = {
   readByDate: {},
   reminderEnabled: false,
   reminderTime: '07:00',
-  customPsalmCollects: {},
 };
 
 const STORAGE_KEY = 'oficio_diario_reformado_v1';
@@ -90,8 +88,6 @@ interface AppContextValue {
   activeBibleReference: string | null;
   openBibleReference: (referenceText: string) => void;
   closeBibleReference: () => void;
-  customPsalmCollects: Record<number, string>;
-  setCustomPsalmCollect: (psalm: number, collectText: string) => void;
 }
 
 const AppStateContext = createContext<AppContextValue | null>(null);
@@ -154,7 +150,11 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
-        return { ...DEFAULT_PERSISTED, ...JSON.parse(raw) };
+        const parsed = JSON.parse(raw) as Record<string, unknown>;
+        if (parsed && typeof parsed === 'object' && 'customPsalmCollects' in parsed) {
+          delete parsed.customPsalmCollects;
+        }
+        return { ...DEFAULT_PERSISTED, ...(parsed as Partial<PersistedState>) };
       }
     } catch {
       // ignore storage errors
@@ -325,26 +325,6 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     setActiveBibleReference(null);
   }, []);
 
-  const setCustomPsalmCollect = useCallback(
-    (psalm: number, collectText: string) => {
-      const trimmed = collectText.trim();
-      setPersisted((prev) => {
-        const next = { ...(prev.customPsalmCollects || {}) };
-        if (trimmed) {
-          next[psalm] = trimmed;
-        } else {
-          delete next[psalm];
-        }
-        return {
-          ...prev,
-          customPsalmCollects: next,
-        };
-      });
-      showToast(trimmed ? `Coleta do Salmo ${psalm} salva` : `Coleta do Salmo ${psalm} restaurada`);
-    },
-    [showToast]
-  );
-
   const toggleFavoritePrayer = useCallback(
     (id: string) => {
       setPersisted((prev) => {
@@ -510,8 +490,6 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     activeBibleReference,
     openBibleReference,
     closeBibleReference,
-    customPsalmCollects: persisted.customPsalmCollects || {},
-    setCustomPsalmCollect,
   };
 
   return <AppStateContext.Provider value={value}>{children}</AppStateContext.Provider>;

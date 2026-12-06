@@ -25,7 +25,9 @@ import { LiturgicalCalendarView } from '../components/LiturgicalCalendarView';
 import { LiturgicalGuideView } from '../components/LiturgicalGuideView';
 import { BibleRefText, LiturgicalText } from '../components/LiturgicalMark';
 import { LiturgicalSymbolIcon } from '../components/LiturgicalSymbols';
+import { PsalmCollectCard } from '../components/PsalmCollectCard';
 import { FontSizeOption, MaisSection, ThemePreference, useAppState } from '../context/AppStateContext';
+import { extractPsalmNumbersFromReferences, parseBibleReferences } from '../lib/bibleParser';
 import { CONFESSIONAL_DOCUMENT_GROUPS } from '../lib/confessionalLinks';
 import {
   getLectionaryEntryHymn,
@@ -35,6 +37,12 @@ import {
 import { getLectionarySubDays, ParsedWeekdayReading } from '../lib/lectionaryDetails';
 import { computeBibleSunday, getLiturgicalInfo } from '../lib/liturgicalCalendar';
 import { parseLiturgySections } from '../lib/liturgyFormatter';
+import {
+  getLectionarySundaySungPsalm,
+  getLiturgyMomentSuggestedPsalm,
+  getThematicGuideSuggestedPsalms,
+  resolveSungPsalmsFromReferenceText,
+} from '../lib/sungPsalmLinks';
 import { CREEDS } from '../data/creeds';
 import { DEVOTIONAL_GUIDES } from '../data/devotionalGuides';
 import { LECTIONARY_ENTRIES } from '../data/lectionary';
@@ -52,6 +60,70 @@ const LITURGY_CATEGORY_LABELS: Record<LiturgyModel['category'], string> = {
   ocasioes: 'Matrimônio & Ocasiões',
   pastoral: 'Cuidado Pastoral & Fúnebre',
   orientacoes: 'Orientações & Referências',
+};
+
+const LectionaryPsalmExtras: React.FC<{
+  referenceText: string;
+  blockId: string;
+  fontSize: FontSizeOption;
+  sungPrefix?: string;
+}> = ({ referenceText, blockId, fontSize, sungPrefix = 'Ouvir salmo' }) => {
+  const psalmNumbers = useMemo(
+    () => extractPsalmNumbersFromReferences(parseBibleReferences(referenceText)),
+    [referenceText]
+  );
+  const sungPsalms = useMemo(
+    () => resolveSungPsalmsFromReferenceText(referenceText, blockId),
+    [referenceText, blockId]
+  );
+
+  if (psalmNumbers.length === 0 && sungPsalms.length === 0) return null;
+
+  return (
+    <div className="mt-2.5 space-y-2.5">
+      {sungPsalms.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          {sungPsalms.map(({ psalm, substituteNote }) => (
+            <a
+              key={psalm.id}
+              href={psalm.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-start sm:items-center gap-1.5 text-xs font-bold text-stone-800 dark:text-stone-200 hover:text-amber-800 dark:hover:text-amber-300 transition-colors"
+            >
+              <Music className="w-3.5 h-3.5 shrink-0 mt-0.5 sm:mt-0 text-stone-500 dark:text-stone-400" />
+              <span className="leading-snug">
+                <span>{sungPrefix}: </span>
+                <span className="underline decoration-stone-400/75 underline-offset-2">
+                  Sl {psalm.psalm}
+                  {psalm.stanza ? `.${psalm.stanza}` : ''} — {psalm.title}
+                </span>{' '}
+                <span className="font-normal text-stone-500 dark:text-stone-400">
+                  ({psalm.origin})
+                </span>
+                {substituteNote && (
+                  <span className="font-normal text-stone-500 dark:text-stone-400">
+                    {' '}· {substituteNote}
+                  </span>
+                )}
+              </span>
+              <ExternalLink className="w-3 h-3 shrink-0 mt-0.5 sm:mt-0 opacity-75" />
+            </a>
+          ))}
+        </div>
+      )}
+
+      {psalmNumbers.map((pNum) => (
+        <PsalmCollectCard
+          key={`lect-extra-${blockId}-${pNum}`}
+          psalm={pNum}
+          fontSize={fontSize}
+          showPsalmNumber
+          variant="compact"
+        />
+      ))}
+    </div>
+  );
 };
 
 export const MaisPage: React.FC = () => {
@@ -451,6 +523,12 @@ export const MaisPage: React.FC = () => {
                 sec.content,
                 cardCounter
               );
+              const suggestedPsalm = getLiturgyMomentSuggestedPsalm(
+                activeLit.id,
+                sec.title,
+                sec.content,
+                cardCounter
+              );
 
               return (
                 <section
@@ -474,28 +552,59 @@ export const MaisPage: React.FC = () => {
 
                   {sec.content && <LiturgicalText content={sec.content} fontSize={fontSize} />}
 
-                  {suggestedHymn && (
-                    <div className="pt-3 border-t border-stone-200/60 dark:border-slate-800/75 flex flex-wrap items-center justify-between gap-2">
-                      <a
-                        href={suggestedHymn.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="group inline-flex items-start sm:items-center gap-2 text-xs sm:text-sm text-stone-700 dark:text-stone-300 hover:text-amber-800 dark:hover:text-amber-300 transition-colors"
-                      >
-                        <Music className="w-3.5 h-3.5 shrink-0 mt-0.5 sm:mt-0 text-stone-500 dark:text-stone-400 group-hover:text-amber-700 dark:group-hover:text-amber-300" />
-                        <span className="leading-snug">
-                          <span className="font-bold text-stone-900 dark:text-stone-100">
-                            Hino sugerido:
-                          </span>{' '}
-                          <span className="underline decoration-stone-400/75 underline-offset-2 font-medium">
-                            {suggestedHymn.title}
-                          </span>{' '}
-                          <span className="text-stone-500 dark:text-stone-400">
-                            ({suggestedHymn.origin})
-                          </span>
-                        </span>
-                        <ExternalLink className="w-3 h-3 shrink-0 opacity-75 mt-0.5 sm:mt-0" />
-                      </a>
+                  {(suggestedHymn || suggestedPsalm) && (
+                    <div className="pt-3 border-t border-stone-200/60 dark:border-slate-800/75 space-y-2">
+                      {suggestedHymn && (
+                        <div>
+                          <a
+                            href={suggestedHymn.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="group inline-flex items-start sm:items-center gap-2 text-xs sm:text-sm text-stone-700 dark:text-stone-300 hover:text-amber-800 dark:hover:text-amber-300 transition-colors"
+                          >
+                            <Music className="w-3.5 h-3.5 shrink-0 mt-0.5 sm:mt-0 text-stone-500 dark:text-stone-400 group-hover:text-amber-700 dark:group-hover:text-amber-300" />
+                            <span className="leading-snug">
+                              <span className="font-bold text-stone-900 dark:text-stone-100">
+                                Hino sugerido:
+                              </span>{' '}
+                              <span className="underline decoration-stone-400/75 underline-offset-2 font-medium">
+                                {suggestedHymn.title}
+                              </span>{' '}
+                              <span className="text-stone-500 dark:text-stone-400">
+                                ({suggestedHymn.origin})
+                              </span>
+                            </span>
+                            <ExternalLink className="w-3 h-3 shrink-0 opacity-75 mt-0.5 sm:mt-0" />
+                          </a>
+                        </div>
+                      )}
+
+                      {suggestedPsalm && (
+                        <div>
+                          <a
+                            href={suggestedPsalm.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="group inline-flex items-start sm:items-center gap-2 text-xs sm:text-sm text-stone-700 dark:text-stone-300 hover:text-amber-800 dark:hover:text-amber-300 transition-colors"
+                          >
+                            <Music className="w-3.5 h-3.5 shrink-0 mt-0.5 sm:mt-0 text-stone-500 dark:text-stone-400 group-hover:text-amber-700 dark:group-hover:text-amber-300" />
+                            <span className="leading-snug">
+                              <span className="font-bold text-stone-900 dark:text-stone-100">
+                                Salmo sugerido:
+                              </span>{' '}
+                              <span className="underline decoration-stone-400/75 underline-offset-2 font-medium">
+                                Sl {suggestedPsalm.psalm}
+                                {suggestedPsalm.stanza ? `.${suggestedPsalm.stanza}` : ''} —{' '}
+                                {suggestedPsalm.title}
+                              </span>{' '}
+                              <span className="text-stone-500 dark:text-stone-400">
+                                ({suggestedPsalm.origin})
+                              </span>
+                            </span>
+                            <ExternalLink className="w-3 h-3 shrink-0 opacity-75 mt-0.5 sm:mt-0" />
+                          </a>
+                        </div>
+                      )}
                     </div>
                   )}
                 </section>
@@ -674,6 +783,10 @@ export const MaisPage: React.FC = () => {
                     liturgicalToday.lectionaryId,
                     liturgicalToday.seasonalOfficeId
                   );
+                  const lectSundaySungPsalm = getLectionarySundaySungPsalm(
+                    activeLect.id,
+                    liturgicalToday.liturgicalYear
+                  );
                   return (
                     <div className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-5 sm:p-7 space-y-3">
                       <div className="text-xs uppercase tracking-wider text-stone-500 dark:text-stone-400 font-bold">
@@ -716,6 +829,41 @@ export const MaisPage: React.FC = () => {
                           <ExternalLink className="w-3.5 h-3.5 shrink-0 opacity-75" />
                         </a>
                       </div>
+
+                      {lectSundaySungPsalm && (
+                        <div className="pt-3 border-t border-stone-200/70 dark:border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                          <div className="min-w-0 space-y-0.5">
+                            <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.12em] font-bold text-stone-500 dark:text-stone-400">
+                              <Music className="w-3.5 h-3.5 shrink-0" />
+                              <span>
+                                Salmo cantado do domingo (Ano {liturgicalToday.liturgicalYear})
+                              </span>
+                            </div>
+                            <p className="text-sm font-bold text-stone-900 dark:text-stone-100 leading-snug">
+                              Sl {lectSundaySungPsalm.psalm.psalm}
+                              {lectSundaySungPsalm.psalm.stanza
+                                ? `.${lectSundaySungPsalm.psalm.stanza}`
+                                : ''}{' '}
+                              — {lectSundaySungPsalm.psalm.title}
+                            </p>
+                            <p className="text-xs text-stone-500 dark:text-stone-400">
+                              {lectSundaySungPsalm.psalm.origin}
+                              {lectSundaySungPsalm.substituteNote
+                                ? ` · ${lectSundaySungPsalm.substituteNote}`
+                                : ''}
+                            </p>
+                          </div>
+                          <a
+                            href={lectSundaySungPsalm.psalm.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="min-h-[40px] px-3.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-[#F7F4EC] dark:bg-slate-900/60 hover:border-stone-400 text-xs sm:text-sm font-bold text-stone-900 dark:text-stone-100 inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+                          >
+                            <span>Ouvir salmo do domingo</span>
+                            <ExternalLink className="w-3.5 h-3.5 shrink-0 opacity-75" />
+                          </a>
+                        </div>
+                      )}
                     </div>
                   );
                 })()}
@@ -769,26 +917,50 @@ export const MaisPage: React.FC = () => {
                           <div className="space-y-2.5 text-sm sm:text-base leading-relaxed text-stone-800 dark:text-stone-200">
                             {d.anoA && (
                               <div className="rounded-lg bg-white/85 dark:bg-slate-900/60 border border-stone-200/60 dark:border-slate-800/70 px-3.5 py-2.5">
-                                <span className="font-bold text-stone-950 dark:text-stone-50 mr-1.5">
-                                  Ano A:
-                                </span>
-                                <BibleRefText text={d.anoA} />
+                                <div>
+                                  <span className="font-bold text-stone-950 dark:text-stone-50 mr-1.5">
+                                    Ano A:
+                                  </span>
+                                  <BibleRefText text={d.anoA} />
+                                </div>
+                                <LectionaryPsalmExtras
+                                  referenceText={d.anoA}
+                                  blockId={block.id}
+                                  fontSize={fontSize}
+                                  sungPrefix="Ouvir salmo do domingo"
+                                />
                               </div>
                             )}
                             {d.anoB && (
                               <div className="rounded-lg bg-white/85 dark:bg-slate-900/60 border border-stone-200/60 dark:border-slate-800/70 px-3.5 py-2.5">
-                                <span className="font-bold text-stone-950 dark:text-stone-50 mr-1.5">
-                                  Ano B:
-                                </span>
-                                <BibleRefText text={d.anoB} />
+                                <div>
+                                  <span className="font-bold text-stone-950 dark:text-stone-50 mr-1.5">
+                                    Ano B:
+                                  </span>
+                                  <BibleRefText text={d.anoB} />
+                                </div>
+                                <LectionaryPsalmExtras
+                                  referenceText={d.anoB}
+                                  blockId={block.id}
+                                  fontSize={fontSize}
+                                  sungPrefix="Ouvir salmo do domingo"
+                                />
                               </div>
                             )}
                             {d.anoC && (
                               <div className="rounded-lg bg-white/85 dark:bg-slate-900/60 border border-stone-200/60 dark:border-slate-800/70 px-3.5 py-2.5">
-                                <span className="font-bold text-stone-950 dark:text-stone-50 mr-1.5">
-                                  Ano C:
-                                </span>
-                                <BibleRefText text={d.anoC} />
+                                <div>
+                                  <span className="font-bold text-stone-950 dark:text-stone-50 mr-1.5">
+                                    Ano C:
+                                  </span>
+                                  <BibleRefText text={d.anoC} />
+                                </div>
+                                <LectionaryPsalmExtras
+                                  referenceText={d.anoC}
+                                  blockId={block.id}
+                                  fontSize={fontSize}
+                                  sungPrefix="Ouvir salmo do domingo"
+                                />
                               </div>
                             )}
                             {d.genericReadings && !d.anoA && !d.anoB && !d.anoC && (
@@ -798,6 +970,12 @@ export const MaisPage: React.FC = () => {
                                     <BibleRefText text={line} />
                                   </div>
                                 ))}
+                                <LectionaryPsalmExtras
+                                  referenceText={d.genericReadings}
+                                  blockId={block.id}
+                                  fontSize={fontSize}
+                                  sungPrefix="Ouvir salmo do domingo"
+                                />
                               </div>
                             )}
                           </div>
@@ -854,19 +1032,35 @@ export const MaisPage: React.FC = () => {
                                 <div className="grid grid-cols-1 gap-2">
                                   {wd.ano1 && (
                                     <div className="rounded-lg bg-white dark:bg-slate-900/75 border border-stone-200/70 dark:border-slate-800 px-3 py-2 text-xs sm:text-sm leading-relaxed text-stone-800 dark:text-stone-200">
-                                      <span className="inline-block text-[11px] uppercase tracking-wider font-bold text-stone-950 dark:text-stone-50 mr-2">
-                                        Ano 1:
-                                      </span>
-                                      <BibleRefText text={wd.ano1} />
+                                      <div>
+                                        <span className="inline-block text-[11px] uppercase tracking-wider font-bold text-stone-950 dark:text-stone-50 mr-2">
+                                          Ano 1:
+                                        </span>
+                                        <BibleRefText text={wd.ano1} />
+                                      </div>
+                                      <LectionaryPsalmExtras
+                                        referenceText={wd.ano1}
+                                        blockId={`${block.id}-${wd.weekdayId}-1`}
+                                        fontSize={fontSize}
+                                        sungPrefix="Ouvir salmo"
+                                      />
                                     </div>
                                   )}
 
                                   {wd.ano2 && (
                                     <div className="rounded-lg bg-white dark:bg-slate-900/75 border border-stone-200/70 dark:border-slate-800 px-3 py-2 text-xs sm:text-sm leading-relaxed text-stone-800 dark:text-stone-200">
-                                      <span className="inline-block text-[11px] uppercase tracking-wider font-bold text-stone-950 dark:text-stone-50 mr-2">
-                                        Ano 2:
-                                      </span>
-                                      <BibleRefText text={wd.ano2} />
+                                      <div>
+                                        <span className="inline-block text-[11px] uppercase tracking-wider font-bold text-stone-950 dark:text-stone-50 mr-2">
+                                          Ano 2:
+                                        </span>
+                                        <BibleRefText text={wd.ano2} />
+                                      </div>
+                                      <LectionaryPsalmExtras
+                                        referenceText={wd.ano2}
+                                        blockId={`${block.id}-${wd.weekdayId}-2`}
+                                        fontSize={fontSize}
+                                        sungPrefix="Ouvir salmo"
+                                      />
                                     </div>
                                   )}
                                 </div>
@@ -924,6 +1118,10 @@ export const MaisPage: React.FC = () => {
         activeGuide.category === 'leituras_tematicas'
           ? getThematicGuideHymn(activeGuide.id)
           : null;
+      const guideSungPsalms =
+        activeGuide.category === 'leituras_tematicas'
+          ? getThematicGuideSuggestedPsalms(activeGuide.content)
+          : [];
 
       return (
         <div className="space-y-6 pb-8 max-w-2xl">
@@ -969,6 +1167,46 @@ export const MaisPage: React.FC = () => {
                 <span>Ouvir hino</span>
                 <ExternalLink className="w-3.5 h-3.5 shrink-0 opacity-75" />
               </a>
+            </section>
+          )}
+
+          {guideSungPsalms.length > 0 && (
+            <section
+              aria-label="Salmos cantados sugeridos para este momento"
+              className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-[#F7F4EC]/75 dark:bg-[#111A27] p-4 sm:p-5 space-y-2.5"
+            >
+              <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.12em] font-bold text-stone-500 dark:text-stone-400">
+                <Music className="w-3.5 h-3.5 shrink-0" />
+                <span>
+                  {guideSungPsalms.length > 1
+                    ? 'Salmos cantados sugeridos para este momento'
+                    : 'Salmo cantado sugerido para este momento'}
+                </span>
+              </div>
+              <div className="space-y-2">
+                {guideSungPsalms.map((p) => (
+                  <div key={p.id}>
+                    <a
+                      href={p.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-start sm:items-center gap-1.5 text-xs sm:text-sm font-bold text-stone-800 dark:text-stone-200 hover:text-amber-800 dark:hover:text-amber-300 transition-colors"
+                    >
+                      <Music className="w-3.5 h-3.5 shrink-0 mt-0.5 sm:mt-0 text-stone-500 dark:text-stone-400" />
+                      <span className="leading-snug">
+                        <span className="underline decoration-stone-400/75 underline-offset-2">
+                          Sl {p.psalm}
+                          {p.stanza ? `.${p.stanza}` : ''} — {p.title}
+                        </span>{' '}
+                        <span className="font-normal text-stone-500 dark:text-stone-400">
+                          ({p.origin})
+                        </span>
+                      </span>
+                      <ExternalLink className="w-3.5 h-3.5 shrink-0 mt-0.5 sm:mt-0 opacity-75" />
+                    </a>
+                  </div>
+                ))}
+              </div>
             </section>
           )}
         </div>
@@ -1047,6 +1285,8 @@ export const MaisPage: React.FC = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {thematicReadings.map((g) => {
               const gHymn = getThematicGuideHymn(g.id);
+              const gPsalms = getThematicGuideSuggestedPsalms(g.content);
+              const gPrimaryPsalm = gPsalms[0];
               return (
                 <div
                   key={g.id}
@@ -1061,20 +1301,42 @@ export const MaisPage: React.FC = () => {
                     </h3>
                     <p className="text-xs text-stone-500 dark:text-stone-400 line-clamp-2">{g.content}</p>
                   </button>
-                  {gHymn && (
-                    <div className="px-4 py-2.5 border-t border-stone-100 dark:border-slate-800/75 bg-[#FAF8F4] dark:bg-slate-900/40">
-                      <a
-                        href={gHymn.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 text-xs font-bold text-stone-700 dark:text-stone-300 hover:text-amber-800 dark:hover:text-amber-300 transition-colors"
-                      >
-                        <Music className="w-3.5 h-3.5 shrink-0 text-stone-500" />
-                        <span className="underline decoration-stone-400/70 underline-offset-2 truncate">
-                          {gHymn.title}
-                        </span>
-                        <ExternalLink className="w-3 h-3 shrink-0 opacity-70" />
-                      </a>
+                  {(gHymn || gPrimaryPsalm) && (
+                    <div className="px-4 py-2.5 border-t border-stone-100 dark:border-slate-800/75 bg-[#FAF8F4] dark:bg-slate-900/40 space-y-1.5">
+                      {gHymn && (
+                        <div>
+                          <a
+                            href={gHymn.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 text-xs font-bold text-stone-700 dark:text-stone-300 hover:text-amber-800 dark:hover:text-amber-300 transition-colors"
+                          >
+                            <Music className="w-3.5 h-3.5 shrink-0 text-stone-500" />
+                            <span className="underline decoration-stone-400/70 underline-offset-2 truncate">
+                              {gHymn.title}
+                            </span>
+                            <ExternalLink className="w-3 h-3 shrink-0 opacity-70" />
+                          </a>
+                        </div>
+                      )}
+                      {gPrimaryPsalm && (
+                        <div>
+                          <a
+                            href={gPrimaryPsalm.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 text-xs font-bold text-stone-700 dark:text-stone-300 hover:text-amber-800 dark:hover:text-amber-300 transition-colors"
+                          >
+                            <Music className="w-3.5 h-3.5 shrink-0 text-stone-500" />
+                            <span className="underline decoration-stone-400/70 underline-offset-2 truncate">
+                              Sl {gPrimaryPsalm.psalm}
+                              {gPrimaryPsalm.stanza ? `.${gPrimaryPsalm.stanza}` : ''} —{' '}
+                              {gPrimaryPsalm.title} ({gPrimaryPsalm.origin})
+                            </span>
+                            <ExternalLink className="w-3 h-3 shrink-0 opacity-70" />
+                          </a>
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>

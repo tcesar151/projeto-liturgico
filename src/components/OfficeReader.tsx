@@ -21,6 +21,7 @@ import { getHymnForOffice, getOfficeFixedHymn, PSALMS_PLAYLIST_URL } from '../li
 import { getLectionaryBundleForOffice } from '../lib/lectionaryDetails';
 import { getSuggestedTimeOfDay, SEASON_THEMES } from '../lib/liturgicalCalendar';
 import { buildStructuredOfficeFlow } from '../lib/liturgicalFlow';
+import { getSungPsalmForOffice } from '../lib/sungPsalmLinks';
 import { DailyLectionaryPanel } from './DailyLectionaryPanel';
 import { BibleRefText, LiturgicalText } from './LiturgicalMark';
 import { getOfficeSymbol, LiturgicalSymbolIcon } from './LiturgicalSymbols';
@@ -44,7 +45,6 @@ export const OfficeReader: React.FC<{
     shareText,
     liturgicalToday,
     bibleDataset,
-    customPsalmCollects,
   } = useAppState();
 
   const [showSuplicaSantidade, setShowSuplicaSantidade] = useState(false);
@@ -81,14 +81,25 @@ export const OfficeReader: React.FC<{
     ]
   );
 
+  const dailyOfficeSungPsalm = useMemo(
+    () =>
+      getSungPsalmForOffice(
+        office.id,
+        office.group,
+        office.season,
+        liturgicalToday,
+        activeTimeOfDay
+      ),
+    [office.id, office.group, office.season, liturgicalToday, activeTimeOfDay]
+  );
+
   const structuredFlow = useMemo(
     () =>
       buildStructuredOfficeFlow(office, {
         bundle: officeBundle,
         bibleDataset,
-        customPsalmCollects,
       }),
-    [office, officeBundle, bibleDataset, customPsalmCollects]
+    [office, officeBundle, bibleDataset]
   );
 
   const headerSymbol = useMemo(
@@ -110,6 +121,14 @@ export const OfficeReader: React.FC<{
       parts.push(`HINO DO DIA: ${dailyOfficeHymn.title} — ${dailyOfficeHymn.origin} (${dailyOfficeHymn.url})`);
       parts.push('');
     }
+    if (dailyOfficeSungPsalm) {
+      parts.push(
+        `SALMO CANTADO DESTE OFÍCIO: Sl ${dailyOfficeSungPsalm.psalm}${
+          dailyOfficeSungPsalm.stanza ? `.${dailyOfficeSungPsalm.stanza}` : ''
+        } — ${dailyOfficeSungPsalm.title} (${dailyOfficeSungPsalm.origin}) (${dailyOfficeSungPsalm.url})`
+      );
+      parts.push('');
+    }
 
     for (const step of structuredFlow.steps) {
       parts.push(`${String(step.stepNumber).padStart(2, '0')}. ${step.title.toUpperCase()}`);
@@ -124,7 +143,7 @@ export const OfficeReader: React.FC<{
             }
             if (reading.psalmCollects) {
               for (const col of reading.psalmCollects) {
-                parts.push(`${col.title}: ${col.collect}`);
+                parts.push(`Coleta (Salmo ${col.psalm}): ${col.collect}`);
               }
             }
             parts.push('');
@@ -151,7 +170,7 @@ export const OfficeReader: React.FC<{
       parts.push('');
     }
     return parts.join('\n');
-  }, [office, fixedHymn, dailyOfficeHymn, structuredFlow, officeBundle]);
+  }, [office, fixedHymn, dailyOfficeHymn, dailyOfficeSungPsalm, structuredFlow, officeBundle]);
 
   const adjustFont = (delta: number) => {
     const idx = FONT_STEPS.indexOf(fontSize);
@@ -359,6 +378,46 @@ export const OfficeReader: React.FC<{
             className="min-h-[40px] px-3.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900/60 hover:border-stone-400 text-xs sm:text-sm font-bold text-stone-900 dark:text-stone-100 inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
           >
             <span>Ouvir hino do dia</span>
+            <ExternalLink className="w-3.5 h-3.5 shrink-0 opacity-75" />
+          </a>
+        </section>
+      )}
+
+      {/* Daily/LOC Sung Psalm Link ("Ouvir salmo deste ofício") */}
+      {dailyOfficeSungPsalm && (
+        <section
+          aria-label="Salmo cantado sugerido para este ofício"
+          className="max-w-2xl rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-[#F7F4EC]/75 dark:bg-[#111A27] px-4 py-3.5 sm:px-5 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+        >
+          <div className="min-w-0 space-y-0.5">
+            <div className={`flex items-center gap-2 text-[11px] uppercase tracking-[0.12em] font-bold ${seasonTheme.textAccentClass}`}>
+              <Music className="w-3.5 h-3.5 shrink-0" />
+              <span>
+                {office.group === 'estacao'
+                  ? 'Salmo Cantado do Tempo Litúrgico'
+                  : activeTimeOfDay === 'manha'
+                  ? 'Salmo Cantado da Manhã (LOC)'
+                  : activeTimeOfDay === 'meio-dia'
+                  ? 'Salmo Cantado do Meio-Dia (LOC)'
+                  : 'Salmo Cantado da Noite (LOC)'}
+              </span>
+            </div>
+            <p className="text-sm font-bold text-stone-950 dark:text-stone-50 leading-snug">
+              Sl {dailyOfficeSungPsalm.psalm}
+              {dailyOfficeSungPsalm.stanza ? `.${dailyOfficeSungPsalm.stanza}` : ''} —{' '}
+              {dailyOfficeSungPsalm.title}
+            </p>
+            <p className="text-xs text-stone-600 dark:text-stone-400">
+              {dailyOfficeSungPsalm.origin}
+            </p>
+          </div>
+          <a
+            href={dailyOfficeSungPsalm.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="min-h-[40px] px-3.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900/60 hover:border-stone-400 text-xs sm:text-sm font-bold text-stone-900 dark:text-stone-100 inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+          >
+            <span>Ouvir salmo deste ofício</span>
             <ExternalLink className="w-3.5 h-3.5 shrink-0 opacity-75" />
           </a>
         </section>

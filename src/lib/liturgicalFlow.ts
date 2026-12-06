@@ -420,8 +420,7 @@ function normalizeLectioText(raw: string): string {
 
 export function resolveOfficeReadings(
   bundle: DailyOfficeLectionaryBundle | null,
-  dataset: LocalBibleDataset | null,
-  customPsalmCollects?: Record<number, string>
+  dataset: LocalBibleDataset | null
 ): BiblicalReading[] {
   if (!bundle) return [];
   const lectReadings = bundle.primaryReadings
@@ -429,23 +428,20 @@ export function resolveOfficeReadings(
         dataset,
         bundle.primaryReadings,
         'lecionario',
-        'Leitura do Lecionário',
-        customPsalmCollects
+        'Leitura do Lecionário'
       )
     : [];
   const morningPsalms = resolveReadingListFromText(
     dataset,
     bundle.psalmMorning,
     'salmo',
-    'Leitura do Salmo (Manhã)',
-    customPsalmCollects
+    'Leitura do Salmo (Manhã)'
   );
   const eveningPsalms = resolveReadingListFromText(
     dataset,
     bundle.psalmEvening,
     'salmo',
-    'Leitura do Salmo (Noite)',
-    customPsalmCollects
+    'Leitura do Salmo (Noite)'
   );
   return [...lectReadings, ...morningPsalms, ...eveningPsalms];
 }
@@ -547,13 +543,11 @@ export function buildStructuredOfficeFlow(
   options?: {
     bundle?: DailyOfficeLectionaryBundle | null;
     bibleDataset?: LocalBibleDataset | null;
-    customPsalmCollects?: Record<number, string>;
   }
 ): StructuredLiturgicalOffice {
   const readings = resolveOfficeReadings(
     options?.bundle ?? null,
-    options?.bibleDataset ?? null,
-    options?.customPsalmCollects
+    options?.bibleDataset ?? null
   );
 
   if (office.group === 'familia') {

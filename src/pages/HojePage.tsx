@@ -20,13 +20,19 @@ import { LECTIONARY_ENTRIES } from '../data/lectionary';
 import { DAILY_AND_WEEKLY_OFFICES } from '../data/officesDailyAndWeekly';
 import { SEASONAL_OFFICES } from '../data/officesSeasonal';
 import { PRAYERS } from '../data/prayers';
-import { PSALM_COLLECTS } from '../data/psalms';
+import { extractPsalmNumbersFromReferences, parseBibleReferences } from '../lib/bibleParser';
 import { getDailyHymnBundle, INSTAGRAM_HANDLE_URL, PSALMS_PLAYLIST_URL } from '../lib/hymnLinks';
 import { getDailyLectionaryBundle } from '../lib/lectionaryDetails';
 import { getSuggestedTimeOfDay, SEASON_THEMES } from '../lib/liturgicalCalendar';
+import {
+  getDailySungPsalmBundle,
+  getLectionarySundaySungPsalm,
+  resolveSungPsalmsFromReferenceText,
+} from '../lib/sungPsalmLinks';
 import { DailyLectionaryPanel } from '../components/DailyLectionaryPanel';
 import { BibleRefText, ColorSwatchDot } from '../components/LiturgicalMark';
 import { getSeasonSymbol, LiturgicalSymbolIcon } from '../components/LiturgicalSymbols';
+import { PsalmCollectCard } from '../components/PsalmCollectCard';
 
 export const HojePage: React.FC = () => {
   const {
@@ -39,7 +45,6 @@ export const HojePage: React.FC = () => {
     isReadToday,
     toggleReadToday,
     fontSize,
-    customPsalmCollects,
   } = useAppState();
 
   const seasonTheme = SEASON_THEMES[liturgicalToday.colorId];
@@ -85,25 +90,15 @@ export const HojePage: React.FC = () => {
     return m ? Number(m[0]) : 1;
   }, [dailyPsalmSlot]);
 
-  const psalmCollect = useMemo(() => {
-    const custom = customPsalmCollects[firstPsalmNumber]?.trim();
-    const base = PSALM_COLLECTS.find((c) => c.psalm === firstPsalmNumber);
-    if (custom) {
-      return {
-        psalm: firstPsalmNumber,
-        title: base?.title || `Coleta do Salmo ${firstPsalmNumber}`,
-        collect: custom,
-      };
-    }
-    if (base && base.collect.trim().length > 0) {
-      return base;
-    }
-    return {
-      psalm: firstPsalmNumber,
-      title: `Coleta do Salmo ${firstPsalmNumber}`,
-      collect: 'Coleta não cadastrada',
-    };
-  }, [firstPsalmNumber, customPsalmCollects]);
+  const dailyPsalmNumbers = useMemo(() => {
+    const nums = extractPsalmNumbersFromReferences(parseBibleReferences(dailyPsalmSlot));
+    return nums.length > 0 ? nums : [firstPsalmNumber];
+  }, [dailyPsalmSlot, firstPsalmNumber]);
+
+  const dailyPlanSungPsalms = useMemo(
+    () => resolveSungPsalmsFromReferenceText(dailyPsalmSlot),
+    [dailyPsalmSlot]
+  );
 
   // Today's daily prayer (#1-14 corresponds to Sunday..Saturday Morning/Evening)
   const todayDailyPrayer = useMemo(() => {
@@ -133,6 +128,11 @@ export const HojePage: React.FC = () => {
         liturgicalToday.seasonalOfficeId
       ),
     [liturgicalToday.date, liturgicalToday.season, liturgicalToday.seasonalOfficeId]
+  );
+
+  const dailySungPsalms = useMemo(
+    () => getDailySungPsalmBundle(liturgicalToday),
+    [liturgicalToday]
   );
 
   const primaryOfficeRead = isReadToday(suggestedSeasonalOffice.id);
@@ -241,28 +241,64 @@ export const HojePage: React.FC = () => {
               </button>
             </div>
 
-            {/* Subtle Daily Hymn Link matching today's liturgical season */}
-            <div className="mt-4 pt-4 border-t border-stone-200/60 dark:border-slate-800/70 flex items-center justify-between gap-3">
-              <a
-                href={dailyHymns.hoje.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group inline-flex items-start sm:items-center gap-2.5 text-xs sm:text-sm text-stone-700 dark:text-stone-300 hover:text-amber-800 dark:hover:text-amber-300 transition-colors"
-              >
-                <Music className={`w-4 h-4 shrink-0 mt-0.5 sm:mt-0 ${seasonTheme.textAccentClass}`} />
-                <span className="leading-snug">
-                  <span className="font-bold text-stone-900 dark:text-stone-100 group-hover:text-amber-800 dark:group-hover:text-amber-300">
-                    Ouvir hino do dia:
-                  </span>{' '}
-                  <span className="underline decoration-stone-400/75 underline-offset-2 font-medium">
-                    {dailyHymns.hoje.title}
-                  </span>{' '}
-                  <span className="text-stone-500 dark:text-stone-400">
-                    ({dailyHymns.hoje.origin})
+            {/* Subtle Daily Hymn & Sung Psalm Links matching today's liturgical season */}
+            <div className="mt-4 pt-4 border-t border-stone-200/60 dark:border-slate-800/70 space-y-2.5">
+              <div className="flex items-center justify-between gap-3">
+                <a
+                  href={dailyHymns.hoje.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group inline-flex items-start sm:items-center gap-2.5 text-xs sm:text-sm text-stone-700 dark:text-stone-300 hover:text-amber-800 dark:hover:text-amber-300 transition-colors"
+                >
+                  <Music className={`w-4 h-4 shrink-0 mt-0.5 sm:mt-0 ${seasonTheme.textAccentClass}`} />
+                  <span className="leading-snug">
+                    <span className="font-bold text-stone-900 dark:text-stone-100 group-hover:text-amber-800 dark:group-hover:text-amber-300">
+                      Ouvir hino do dia:
+                    </span>{' '}
+                    <span className="underline decoration-stone-400/75 underline-offset-2 font-medium">
+                      {dailyHymns.hoje.title}
+                    </span>{' '}
+                    <span className="text-stone-500 dark:text-stone-400">
+                      ({dailyHymns.hoje.origin})
+                    </span>
                   </span>
-                </span>
-                <ExternalLink className="w-3.5 h-3.5 shrink-0 opacity-70 mt-0.5 sm:mt-0" />
-              </a>
+                  <ExternalLink className="w-3.5 h-3.5 shrink-0 opacity-70 mt-0.5 sm:mt-0" />
+                </a>
+              </div>
+
+              {dailySungPsalms.hoje && (
+                <div className="flex items-center justify-between gap-3">
+                  <a
+                    href={dailySungPsalms.hoje.psalm.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group inline-flex items-start sm:items-center gap-2.5 text-xs sm:text-sm text-stone-700 dark:text-stone-300 hover:text-amber-800 dark:hover:text-amber-300 transition-colors"
+                  >
+                    <Music className={`w-4 h-4 shrink-0 mt-0.5 sm:mt-0 ${seasonTheme.textAccentClass}`} />
+                    <span className="leading-snug">
+                      <span className="font-bold text-stone-900 dark:text-stone-100 group-hover:text-amber-800 dark:group-hover:text-amber-300">
+                        Ouvir salmo do dia:
+                      </span>{' '}
+                      <span className="underline decoration-stone-400/75 underline-offset-2 font-medium">
+                        Sl {dailySungPsalms.hoje.psalm.psalm}
+                        {dailySungPsalms.hoje.psalm.stanza
+                          ? `.${dailySungPsalms.hoje.psalm.stanza}`
+                          : ''}{' '}
+                        — {dailySungPsalms.hoje.psalm.title}
+                      </span>{' '}
+                      <span className="text-stone-500 dark:text-stone-400">
+                        ({dailySungPsalms.hoje.psalm.origin})
+                      </span>
+                      {dailySungPsalms.hoje.substituteNote && (
+                        <span className="text-stone-500 dark:text-stone-400">
+                          {' '}· {dailySungPsalms.hoje.substituteNote}
+                        </span>
+                      )}
+                    </span>
+                    <ExternalLink className="w-3.5 h-3.5 shrink-0 opacity-70 mt-0.5 sm:mt-0" />
+                  </a>
+                </div>
+              )}
             </div>
 
             {/* Alternative Daily / Weekday Office Options */}
@@ -432,7 +468,7 @@ export const HojePage: React.FC = () => {
               <BibleRefText text={liturgicalToday.psalmPlanDay.evening} />
             </p>
 
-            <div className="mt-3">
+            <div className="mt-3 space-y-2">
               <a
                 href={PSALMS_PLAYLIST_URL}
                 target="_blank"
@@ -443,16 +479,47 @@ export const HojePage: React.FC = () => {
                 <span>Aprenda a cantar os salmos</span>
                 <ExternalLink className="w-3 h-3 shrink-0 opacity-75" />
               </a>
+
+              {dailyPlanSungPsalms.length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                  {dailyPlanSungPsalms.map(({ psalm }) => (
+                    <a
+                      key={psalm.id}
+                      href={psalm.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-start sm:items-center gap-1.5 text-xs font-bold text-stone-800 dark:text-stone-200 hover:text-amber-800 dark:hover:text-amber-300 transition-colors"
+                    >
+                      <Music className="w-3.5 h-3.5 shrink-0 mt-0.5 sm:mt-0 text-stone-500 dark:text-stone-400" />
+                      <span className="leading-snug">
+                        <span>Ouvir salmo: </span>
+                        <span className="underline decoration-stone-400/75 underline-offset-2">
+                          Sl {psalm.psalm}
+                          {psalm.stanza ? `.${psalm.stanza}` : ''} — {psalm.title}
+                        </span>{' '}
+                        <span className="font-normal text-stone-500 dark:text-stone-400">
+                          ({psalm.origin})
+                        </span>
+                      </span>
+                      <ExternalLink className="w-3 h-3 shrink-0 mt-0.5 sm:mt-0 opacity-75" />
+                    </a>
+                  ))}
+                </div>
+              )}
             </div>
 
-            {/* Coleta baseada no Salmo */}
-            <div className="mt-4 pt-4 border-t border-stone-200/70 dark:border-slate-800/80">
-              <p className="text-xs font-bold text-stone-700 dark:text-stone-300 mb-2">
-                {psalmCollect.title}
-              </p>
-              <p className="font-serif text-sm sm:text-[15px] leading-relaxed text-stone-700 dark:text-stone-300 italic">
-                <BibleRefText text={psalmCollect.collect} />
-              </p>
+            {/* Coleta baseada no Salmo (somente leitura) */}
+            <div className="mt-4 pt-4 border-t border-stone-200/70 dark:border-slate-800/80 space-y-3">
+              {dailyPsalmNumbers.map((pNum) => (
+                <PsalmCollectCard
+                  key={`hoje-psalm-collect-${pNum}`}
+                  psalm={pNum}
+                  fontSize={fontSize}
+                  showPsalmNumber={dailyPsalmNumbers.length > 1}
+                  variant="plain"
+                  serifProse
+                />
+              ))}
             </div>
 
             <button
@@ -495,35 +562,91 @@ export const HojePage: React.FC = () => {
                     ? dailyBundle.details.anoB || dailyBundle.details.genericReadings
                     : dailyBundle.details.anoC || dailyBundle.details.genericReadings
                   : '';
-                if (!sunText) return null;
+                const sundaySungPsalm = getLectionarySundaySungPsalm(
+                  liturgicalToday.lectionaryId,
+                  liturgicalToday.liturgicalYear,
+                  sunText
+                );
+                const sundayPsalmNumbers = sunText
+                  ? extractPsalmNumbersFromReferences(parseBibleReferences(sunText))
+                  : [];
+
                 return (
-                  <p className="mt-3 text-xs sm:text-sm text-stone-700 dark:text-stone-300 leading-relaxed">
-                    <span className="font-bold">Leituras Dominicais: </span>
-                    <BibleRefText text={sunText} />
-                  </p>
+                  <>
+                    {sunText && (
+                      <div className="mt-3 space-y-3">
+                        <p className="text-xs sm:text-sm text-stone-700 dark:text-stone-300 leading-relaxed">
+                          <span className="font-bold">Leituras Dominicais: </span>
+                          <BibleRefText text={sunText} />
+                        </p>
+
+                        {sundayPsalmNumbers.map((pNum) => (
+                          <PsalmCollectCard
+                            key={`hoje-sun-collect-${pNum}`}
+                            psalm={pNum}
+                            fontSize={fontSize}
+                            showPsalmNumber
+                            variant="compact"
+                          />
+                        ))}
+                      </div>
+                    )}
+
+                    <div className="mt-3 pt-3 border-t border-stone-200/70 dark:border-slate-800/80 space-y-2">
+                      <a
+                        href={dailyHymns.lecionario.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-start gap-1.5 text-xs font-bold text-stone-800 dark:text-stone-200 hover:text-amber-800 dark:hover:text-amber-300 transition-colors"
+                      >
+                        <Music className={`w-3.5 h-3.5 shrink-0 mt-0.5 ${seasonTheme.textAccentClass}`} />
+                        <span className="leading-snug">
+                          <span>Ouvir hino da semana: </span>
+                          <span className="underline decoration-stone-400/75 underline-offset-2">
+                            {dailyHymns.lecionario.title}
+                          </span>{' '}
+                          <span className="font-normal text-stone-500 dark:text-stone-400">
+                            ({dailyHymns.lecionario.origin})
+                          </span>
+                        </span>
+                        <ExternalLink className="w-3 h-3 shrink-0 mt-0.5 opacity-75" />
+                      </a>
+
+                      {sundaySungPsalm && (
+                        <div>
+                          <a
+                            href={sundaySungPsalm.psalm.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-start gap-1.5 text-xs font-bold text-stone-800 dark:text-stone-200 hover:text-amber-800 dark:hover:text-amber-300 transition-colors"
+                          >
+                            <Music className={`w-3.5 h-3.5 shrink-0 mt-0.5 ${seasonTheme.textAccentClass}`} />
+                            <span className="leading-snug">
+                              <span>Ouvir salmo do domingo: </span>
+                              <span className="underline decoration-stone-400/75 underline-offset-2">
+                                Sl {sundaySungPsalm.psalm.psalm}
+                                {sundaySungPsalm.psalm.stanza
+                                  ? `.${sundaySungPsalm.psalm.stanza}`
+                                  : ''}{' '}
+                                — {sundaySungPsalm.psalm.title}
+                              </span>{' '}
+                              <span className="font-normal text-stone-500 dark:text-stone-400">
+                                ({sundaySungPsalm.psalm.origin})
+                              </span>
+                              {sundaySungPsalm.substituteNote && (
+                                <span className="font-normal text-stone-500 dark:text-stone-400">
+                                  {' '}· {sundaySungPsalm.substituteNote}
+                                </span>
+                              )}
+                            </span>
+                            <ExternalLink className="w-3 h-3 shrink-0 mt-0.5 opacity-75" />
+                          </a>
+                        </div>
+                      )}
+                    </div>
+                  </>
                 );
               })()}
-
-              <div className="mt-3 pt-3 border-t border-stone-200/70 dark:border-slate-800/80">
-                <a
-                  href={dailyHymns.lecionario.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-start gap-1.5 text-xs font-bold text-stone-800 dark:text-stone-200 hover:text-amber-800 dark:hover:text-amber-300 transition-colors"
-                >
-                  <Music className={`w-3.5 h-3.5 shrink-0 mt-0.5 ${seasonTheme.textAccentClass}`} />
-                  <span className="leading-snug">
-                    <span>Ouvir hino da semana: </span>
-                    <span className="underline decoration-stone-400/75 underline-offset-2">
-                      {dailyHymns.lecionario.title}
-                    </span>{' '}
-                    <span className="font-normal text-stone-500 dark:text-stone-400">
-                      ({dailyHymns.lecionario.origin})
-                    </span>
-                  </span>
-                  <ExternalLink className="w-3 h-3 shrink-0 mt-0.5 opacity-75" />
-                </a>
-              </div>
 
               <button
                 onClick={() => {

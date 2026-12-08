@@ -433,14 +433,38 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     [showToast]
   );
 
+  // Fase 4c: fallback clássico quando `navigator.clipboard.writeText`
+  // falha (contexto não seguro, PWA). Só mostra "Não foi possível copiar
+  // automaticamente" se ambos os métodos falharem; o rótulo de sucesso
+  // não muda.
   const copyText = useCallback(
     async (text: string, label = 'Texto copiado para a área de transferência') => {
       try {
         await navigator.clipboard.writeText(text);
         showToast(label);
+        return;
       } catch {
-        showToast('Não foi possível copiar automaticamente');
+        // cai para o fallback com textarea
       }
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '0';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (ok) {
+          showToast(label);
+          return;
+        }
+      } catch {
+        // cai para a mensagem de falha
+      }
+      showToast('Não foi possível copiar automaticamente');
     },
     [showToast]
   );

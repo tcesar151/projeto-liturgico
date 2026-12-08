@@ -18,10 +18,11 @@ import { CREEDS } from '../data/creeds';
 import { Office } from '../data/types';
 import { POST_READING_LITURGICAL_RESPONSE } from '../lib/bibleRepository';
 import { SUPLICA_POR_SANTIDADE } from '../lib/confessionalLinks';
-import { getHymnForOffice, getOfficeFixedHymn, PSALMS_PLAYLIST_URL } from '../lib/hymnLinks';
+import { getHymnForOffice, getOfficeFixedHymn } from '../lib/hymnLinks';
 import { getLectionaryBundleForOffice } from '../lib/lectionaryDetails';
 import { getSuggestedTimeOfDay, SEASON_THEMES } from '../lib/liturgicalCalendar';
 import { buildStructuredOfficeFlow } from '../lib/liturgicalFlow';
+import { buildOfficePlainText } from '../lib/plainText';
 import { getSungPsalmForOffice } from '../lib/sungPsalmLinks';
 import { DailyLectionaryPanel } from './DailyLectionaryPanel';
 import { BibleRefText, LiturgicalText } from './LiturgicalMark';
@@ -47,6 +48,7 @@ export const OfficeReader: React.FC<{
     shareText,
     liturgicalToday,
     bibleDataset,
+    bibleLoading,
     setActiveTab,
     setMaisSection,
   } = useAppState();
@@ -124,70 +126,41 @@ export const OfficeReader: React.FC<{
     [office, liturgicalToday]
   );
 
-  const fullPlainText = useMemo(() => {
-    const parts = [office.title];
-    if (office.subtitle) parts.push(office.subtitle);
-    if (office.liturgicalColor) parts.push(`Cor litúrgica: ${office.liturgicalColor}`);
-    parts.push('');
-
-    if (fixedHymn) {
-      parts.push(`${fixedHymn.sectionTitle.toUpperCase()}: ${fixedHymn.linkLabel} (${fixedHymn.url})`);
-      parts.push('');
-    }
-    if (dailyOfficeHymn) {
-      parts.push(`HINO DO DIA: ${dailyOfficeHymn.title} — ${dailyOfficeHymn.origin} (${dailyOfficeHymn.url})`);
-      parts.push('');
-    }
-    if (dailyOfficeSungPsalm) {
-      parts.push(
-        `SALMO CANTADO DESTE OFÍCIO: Sl ${dailyOfficeSungPsalm.psalm}${
-          dailyOfficeSungPsalm.stanza ? `.${dailyOfficeSungPsalm.stanza}` : ''
-        } — ${dailyOfficeSungPsalm.title} (${dailyOfficeSungPsalm.origin}) (${dailyOfficeSungPsalm.url})`
-      );
-      parts.push('');
-    }
-
-    for (const step of structuredFlow.steps) {
-      parts.push(`${String(step.stepNumber).padStart(2, '0')}. ${step.title.toUpperCase()}`);
-      if (step.key === 'palavra' && officeBundle) {
-        if (officeBundle.coleta) parts.push(`Coleta:\n${officeBundle.coleta}\n`);
-        if (structuredFlow.readings.length > 0) {
-          for (const reading of structuredFlow.readings) {
-            parts.push(`${reading.label}: ${reading.referenceText}`);
-            if (reading.available && reading.verses.length > 0) {
-              parts.push(reading.verses.map((v) => `${v.verse} ${v.text}`).join(' '));
-              parts.push(POST_READING_LITURGICAL_RESPONSE);
-            }
-            if (reading.psalmCollects) {
-              for (const col of reading.psalmCollects) {
-                parts.push(`Coleta (Salmo ${col.psalm}): ${col.collect}`);
-              }
-            }
-            parts.push('');
-          }
-        } else {
-          if (officeBundle.primaryReadings) {
-            parts.push(`Leituras do Lecionário (${officeBundle.readingsLabel}): ${officeBundle.primaryReadings}`);
-          }
-          parts.push(
-            `Leitura do Salmo: Manhã: ${officeBundle.psalmMorning} · Noite: ${officeBundle.psalmEvening} (${PSALMS_PLAYLIST_URL})`
-          );
-        }
-        if (officeBundle.catechism) parts.push(`Catecismo:\n${officeBundle.catechism}`);
-        if (officeBundle.confession) parts.push(`Documento Confessional:\n${officeBundle.confession}`);
-        if (officeBundle.responsiveReading) {
-          parts.push(`Leitura Responsiva:\n${officeBundle.responsiveReading}`);
-        }
-      } else {
-        parts.push(step.content);
-        if (step.key === 'confissao' && !structuredFlow.hasEmbeddedDecalogue) {
-          parts.push('', SUPLICA_POR_SANTIDADE.plainText());
-        }
-      }
-      parts.push('');
-    }
-    return parts.join('\n');
-  }, [office, fixedHymn, dailyOfficeHymn, dailyOfficeSungPsalm, structuredFlow, officeBundle]);
+  // Texto simples do ofício para "Copiar" / "Compartilhar": espelha a tela
+  // na mesma ordem (ver `src/lib/plainText.ts` — Fase 4c). Antes era montado
+  // aqui à mão e perdia rubricas, o Credo Apostólico opcional, as leituras
+  // secundárias, os links "Ouvir salmo", a Súplica por Santidade quando o
+  // Decálogo já estava embutido e o bloco "Leituras Bíblicas" dos ofícios
+  // de família (que vive em `step.rubric`).
+  const fullPlainText = useMemo(
+    () =>
+      buildOfficePlainText({
+        office,
+        structuredFlow,
+        officeBundle,
+        dayInfo: liturgicalToday,
+        fixedHymn,
+        dailyOfficeHymn,
+        dailyOfficeSungPsalm,
+        bibleDataset,
+        activeTimeOfDay,
+        credoApostolicoContent: credoApostolico ? credoApostolico.content : null,
+        ofereceCredoApostolico,
+      }),
+    [
+      office,
+      structuredFlow,
+      officeBundle,
+      liturgicalToday,
+      fixedHymn,
+      dailyOfficeHymn,
+      dailyOfficeSungPsalm,
+      bibleDataset,
+      activeTimeOfDay,
+      credoApostolico,
+      ofereceCredoApostolico,
+    ]
+  );
 
   // Texto para narração: só o texto litúrgico/bíblico, na ordem do ofício.
   // Sem links de hino/cântico (são URLs do YouTube, não texto para ouvir).
@@ -341,17 +314,22 @@ export const OfficeReader: React.FC<{
             <span>{isFav ? 'Salvo' : 'Favoritar'}</span>
           </button>
 
+          {/* Fase 4c: enquanto a Bíblia local ainda está a carregar, as
+              leituras viriam sem texto — o botão fica desativado para não
+              produzir uma cópia parcial em silêncio. */}
           <button
             onClick={() => copyText(fullPlainText, 'Ofício copiado com formatação limpa')}
-            className="min-h-[44px] px-3.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900/50 text-xs sm:text-sm font-bold text-stone-700 dark:text-stone-300 hover:border-stone-400 flex items-center gap-2 whitespace-nowrap"
+            disabled={bibleLoading}
+            className="min-h-[44px] px-3.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900/50 text-xs sm:text-sm font-bold text-stone-700 dark:text-stone-300 hover:border-stone-400 disabled:opacity-50 flex items-center gap-2 whitespace-nowrap"
           >
             <Copy className="w-4 h-4" />
-            <span>Copiar</span>
+            <span>{bibleLoading ? 'Carregando Bíblia…' : 'Copiar'}</span>
           </button>
 
           <button
             onClick={() => shareText(office.title, fullPlainText)}
-            className="min-h-[44px] px-3.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900/50 text-xs sm:text-sm font-bold text-stone-700 dark:text-stone-300 hover:border-stone-400 flex items-center gap-2 whitespace-nowrap"
+            disabled={bibleLoading}
+            className="min-h-[44px] px-3.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900/50 text-xs sm:text-sm font-bold text-stone-700 dark:text-stone-300 hover:border-stone-400 disabled:opacity-50 flex items-center gap-2 whitespace-nowrap"
           >
             <Share2 className="w-4 h-4" />
             <span>Compartilhar</span>

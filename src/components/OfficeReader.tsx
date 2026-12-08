@@ -47,6 +47,8 @@ export const OfficeReader: React.FC<{
     shareText,
     liturgicalToday,
     bibleDataset,
+    setActiveTab,
+    setMaisSection,
   } = useAppState();
 
   const [showSuplicaSantidade, setShowSuplicaSantidade] = useState(false);
@@ -650,6 +652,20 @@ export const OfficeReader: React.FC<{
                       )}
                     </div>
                   )}
+
+                {/* Fase 4 — outros documentos confessionais (offline) */}
+                {step.key === 'credo' && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveTab('mais');
+                      setMaisSection('credos');
+                    }}
+                    className="text-xs font-bold text-stone-700 dark:text-stone-300 underline decoration-stone-400/75 underline-offset-2 hover:text-amber-800 dark:hover:text-amber-300 text-left"
+                  >
+                    Ver outros documentos confessionais (texto integral, offline)
+                  </button>
+                )}
               </div>
             )}
           </section>

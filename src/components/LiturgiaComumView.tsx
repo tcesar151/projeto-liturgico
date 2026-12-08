@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight, Copy, ExternalLink, Music } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ExternalLink, Music } from 'lucide-react';
 import { useAppState } from '../context/AppStateContext';
 import { CREEDS } from '../data/creeds';
 import { getConfessionalDoc } from '../data/confessionalDocs';
@@ -15,9 +15,11 @@ import {
 import { getLiturgicalInfo } from '../lib/liturgicalCalendar';
 import { parseLiturgySections } from '../lib/liturgyFormatter';
 import { buildLiturgiaComumPlainText } from '../lib/plainText';
+import { buildExportFilename } from '../lib/exportText';
 import { OFERTORIO_HINOS_HNC, OFERTORIO_REFERENCIAS } from '../data/liturgiaComum';
 import { BibleRefText, LiturgicalText } from './LiturgicalMark';
 import { DailyLectionaryPanel } from './DailyLectionaryPanel';
+import { ExportTextActions } from './ExportTextActions';
 
 const MESES = [
   'janeiro',
@@ -111,7 +113,7 @@ const SugestaoHino: React.FC<{ texto: string; rotulo: string }> = ({
 export const LiturgiaComumView: React.FC<{ initialDate?: Date }> = ({
   initialDate,
 }) => {
-  const { fontSize, setActiveTab, setMaisSection, setConfessionalDocTarget, copyText } =
+  const { fontSize, setActiveTab, setMaisSection, setConfessionalDocTarget } =
     useAppState();
   const [offsetSemanas, setOffsetSemanas] = useState(0);
 
@@ -288,13 +290,19 @@ export const LiturgiaComumView: React.FC<{ initialDate?: Date }> = ({
             <span>Próximo domingo</span>
             <ChevronRight className="w-3.5 h-3.5" />
           </button>
-          <button
-            onClick={() => copyText(liturgiaPlainText, 'Liturgia copiada')}
-            className="min-h-[44px] px-3.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900/50 text-xs sm:text-sm font-bold text-stone-700 dark:text-stone-300 hover:border-stone-400 flex items-center gap-2 whitespace-nowrap"
-          >
-            <Copy className="w-4 h-4" />
-            <span>Copiar liturgia</span>
-          </button>
+        </div>
+        {/* Fase 4d: "Copiar liturgia" mantém-se (Fase 4c); uma liturgia
+            completa também é longa e a cópia única pode ser cortada no
+            Android — "Baixar (.txt)", "Compartilhar" (com ficheiro) e
+            "Copiar em partes" dão saídas sem depender só da área de
+            transferência. */}
+        <div className="pt-1">
+          <ExportTextActions
+            text={liturgiaPlainText}
+            filename={buildExportFilename('liturgia-comum', res.data)}
+            title={`${domingo.titulo} — ${dataFormatada}`}
+            copyLabel="Copiar liturgia"
+          />
         </div>
       </header>
 

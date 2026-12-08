@@ -5,13 +5,11 @@ import {
   Check,
   ChevronDown,
   ChevronUp,
-  Copy,
   ExternalLink,
   Eye,
   EyeOff,
   Heart,
   Music,
-  Share2,
 } from 'lucide-react';
 import { FontSizeOption, useAppState } from '../context/AppStateContext';
 import { CREEDS } from '../data/creeds';
@@ -23,8 +21,10 @@ import { getLectionaryBundleForOffice } from '../lib/lectionaryDetails';
 import { getSuggestedTimeOfDay, SEASON_THEMES } from '../lib/liturgicalCalendar';
 import { buildStructuredOfficeFlow } from '../lib/liturgicalFlow';
 import { buildOfficePlainText } from '../lib/plainText';
+import { buildExportFilename } from '../lib/exportText';
 import { getSungPsalmForOffice } from '../lib/sungPsalmLinks';
 import { DailyLectionaryPanel } from './DailyLectionaryPanel';
+import { ExportTextActions } from './ExportTextActions';
 import { BibleRefText, LiturgicalText } from './LiturgicalMark';
 import { AudioControls } from './AudioControls';
 import { getOfficeSymbol, LiturgicalSymbolIcon } from './LiturgicalSymbols';
@@ -44,8 +44,6 @@ export const OfficeReader: React.FC<{
     toggleFavoriteOffice,
     isReadToday,
     toggleReadToday,
-    copyText,
-    shareText,
     liturgicalToday,
     bibleDataset,
     bibleLoading,
@@ -314,26 +312,24 @@ export const OfficeReader: React.FC<{
             <span>{isFav ? 'Salvo' : 'Favoritar'}</span>
           </button>
 
-          {/* Fase 4c: enquanto a Bíblia local ainda está a carregar, as
-              leituras viriam sem texto — o botão fica desativado para não
-              produzir uma cópia parcial em silêncio. */}
-          <button
-            onClick={() => copyText(fullPlainText, 'Ofício copiado com formatação limpa')}
+          {/* Fase 4d: "Copiar" mantém-se (Fase 4c), mas um ofício completo
+              passa dos 30.000 caracteres e a cópia única é cortada no
+              Android (limite do gestor de área de transferência do
+              teclado). "Baixar (.txt)", "Compartilhar" (com ficheiro) e
+              "Copiar em partes" dão saídas sem depender só da área de
+              transferência. Enquanto a Bíblia local ainda está a carregar,
+              as leituras viriam sem texto — os botões ficam desativados
+              para não produzir uma exportação parcial em silêncio. */}
+          <ExportTextActions
+            text={fullPlainText}
+            filename={buildExportFilename(
+              'oficio',
+              liturgicalToday.date,
+              activeTimeOfDay
+            )}
+            title={office.title}
             disabled={bibleLoading}
-            className="min-h-[44px] px-3.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900/50 text-xs sm:text-sm font-bold text-stone-700 dark:text-stone-300 hover:border-stone-400 disabled:opacity-50 flex items-center gap-2 whitespace-nowrap"
-          >
-            <Copy className="w-4 h-4" />
-            <span>{bibleLoading ? 'Carregando Bíblia…' : 'Copiar'}</span>
-          </button>
-
-          <button
-            onClick={() => shareText(office.title, fullPlainText)}
-            disabled={bibleLoading}
-            className="min-h-[44px] px-3.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900/50 text-xs sm:text-sm font-bold text-stone-700 dark:text-stone-300 hover:border-stone-400 disabled:opacity-50 flex items-center gap-2 whitespace-nowrap"
-          >
-            <Share2 className="w-4 h-4" />
-            <span>Compartilhar</span>
-          </button>
+          />
 
           {(office.timeOfDay === 'manha' || office.timeOfDay === 'noite') && (
             <AudioControls text={officeSpeechText} label="Ouvir" />

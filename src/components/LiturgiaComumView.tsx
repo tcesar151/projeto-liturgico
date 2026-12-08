@@ -1,0 +1,493 @@
+import React, { useMemo, useState } from 'react';
+import { ChevronLeft, ChevronRight, ExternalLink, Music } from 'lucide-react';
+import { useAppState } from '../context/AppStateContext';
+import { CREEDS } from '../data/creeds';
+import { LITURGY_MODELS } from '../data/liturgies';
+import { getDailyLectionaryBundle } from '../lib/lectionaryDetails';
+import {
+  getColetaIluminacao,
+  getEnsinoBiblicoDoMes,
+  proximoDomingo,
+  resolverLinkHino,
+  resolverLiturgiaComum,
+} from '../lib/liturgiaComum';
+import { getLiturgicalInfo } from '../lib/liturgicalCalendar';
+import { parseLiturgySections } from '../lib/liturgyFormatter';
+import { OFERTORIO_HINOS_HNC, OFERTORIO_REFERENCIAS } from '../data/liturgiaComum';
+import { BibleRefText, LiturgicalText } from './LiturgicalMark';
+
+const MESES = [
+  'janeiro',
+  'fevereiro',
+  'março',
+  'abril',
+  'maio',
+  'junho',
+  'julho',
+  'agosto',
+  'setembro',
+  'outubro',
+  'novembro',
+  'dezembro',
+];
+
+function addDays(d: Date, days: number): Date {
+  const res = new Date(d);
+  res.setDate(res.getDate() + days);
+  return res;
+}
+
+const Rubrica: React.FC<{ children: string }> = ({ children }) => (
+  <LiturgicalText content={`[*${children}*]`} fontSize="md" />
+);
+
+const Secao: React.FC<{
+  numero: string;
+  titulo: string;
+  children: React.ReactNode;
+}> = ({ numero, titulo, children }) => (
+  <section className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-5 sm:p-6 space-y-3.5">
+    <header className="flex items-baseline gap-2.5 pb-3 border-b border-stone-200/65 dark:border-slate-800/75">
+      <span className="text-xs font-mono tabular-nums font-bold text-stone-400 dark:text-stone-500 shrink-0">
+        {numero}
+      </span>
+      <h2 className="text-base sm:text-lg font-bold text-stone-950 dark:text-stone-50 tracking-tight">
+        {titulo}
+      </h2>
+    </header>
+    {children}
+  </section>
+);
+
+const SugestaoHino: React.FC<{ texto: string; rotulo: string }> = ({
+  texto,
+  rotulo,
+}) => {
+  const link = resolverLinkHino(texto);
+  return (
+    <div className="space-y-1.5">
+      <div className="text-sm text-stone-800 dark:text-stone-200">
+        <span className="font-bold">{rotulo}: </span>
+        {texto}
+      </div>
+      {link ? (
+        <a
+          href={link.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1.5 text-xs font-bold text-stone-700 dark:text-stone-300 hover:text-amber-800 dark:hover:text-amber-300 transition-colors"
+        >
+          <Music className="w-3.5 h-3.5 shrink-0 text-stone-500 dark:text-stone-400" />
+          <span className="underline decoration-stone-400/75 underline-offset-2">
+            Ouvir NC {link.numero}
+          </span>
+          <span className="font-normal text-stone-500 dark:text-stone-400">
+            (um dos hinos sugeridos)
+          </span>
+          <ExternalLink className="w-3 h-3 shrink-0 opacity-75" />
+        </a>
+      ) : (
+        <div className="text-xs text-stone-500 dark:text-stone-400">
+          sem link verificado
+        </div>
+      )}
+    </div>
+  );
+};
+
+/**
+ * Liturgia Comum Presbiteriana do domingo — ordem exata da Fase 2 v4,
+ * a partir do Guia Litúrgico Reformado. Nunca página vazia: sempre mostra
+ * a liturgia do domingo (atual ou o domingo navegado).
+ */
+export const LiturgiaComumView: React.FC = () => {
+  const { fontSize } = useAppState();
+  const [offsetSemanas, setOffsetSemanas] = useState(0);
+
+  const dataDomingo = useMemo(
+    () => addDays(proximoDomingo(), offsetSemanas * 7),
+    [offsetSemanas]
+  );
+  const res = useMemo(() => resolverLiturgiaComum(dataDomingo), [dataDomingo]);
+  const { domingo } = res;
+
+  const bundleLecionario = useMemo(
+    () => getDailyLectionaryBundle(getLiturgicalInfo(res.data)),
+    [res.data]
+  );
+  const coletaIluminacao = useMemo(
+    () => getColetaIluminacao(res.data),
+    [res.data]
+  );
+  const ensinoMes = useMemo(
+    () => getEnsinoBiblicoDoMes(res.ensinoMes),
+    [res.ensinoMes]
+  );
+
+  const ceia44 = useMemo(
+    () => LITURGY_MODELS.find((l) => l.id === 'ceia-44') || null,
+    []
+  );
+  const secoesCeia44 = useMemo(
+    () => (ceia44 ? parseLiturgySections(ceia44.content, ceia44.title) : []),
+    [ceia44]
+  );
+  const paiNosso = useMemo(
+    () => CREEDS.find((c) => c.id === 'pai-nosso') || null,
+    []
+  );
+
+  const leiturasManha = domingo.leituras.manha[res.ano];
+  const leiturasNoite = domingo.leituras.noite[res.ano];
+  const hinos = domingo.hinos.filter((h) => !h.startsWith('Cântico:'));
+  const canticos = domingo.hinos.filter((h) => h.startsWith('Cântico:'));
+
+  const dataFormatada = res.data.toLocaleDateString('pt-BR', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+
+  return (
+    <div className="space-y-6 pb-10 max-w-2xl">
+      <header className="space-y-2">
+        <div className="text-xs uppercase tracking-[0.14em] text-stone-500 dark:text-stone-400 font-bold">
+          Liturgia Comum Presbiteriana
+        </div>
+        <h1 className="font-serif text-2xl sm:text-3xl font-bold text-stone-950 dark:text-stone-50 tracking-tight">
+          {domingo.titulo}
+        </h1>
+        {domingo.subtitulo && (
+          <p className="text-sm font-bold text-stone-600 dark:text-stone-400">
+            {domingo.subtitulo}
+          </p>
+        )}
+        <p className="text-sm text-stone-600 dark:text-stone-400 capitalize">
+          {dataFormatada} · {res.tempoNome} · {res.tituloSemana} · Ano{' '}
+          {res.ano}
+        </p>
+        <div className="pt-1 flex flex-wrap gap-2">
+          <button
+            onClick={() => setOffsetSemanas((o) => o - 1)}
+            className="min-h-[42px] px-3.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900/50 text-xs font-bold text-stone-700 dark:text-stone-200 flex items-center gap-1.5 hover:border-stone-400"
+          >
+            <ChevronLeft className="w-3.5 h-3.5" />
+            <span>Domingo anterior</span>
+          </button>
+          <button
+            onClick={() => setOffsetSemanas(0)}
+            disabled={offsetSemanas === 0}
+            className="min-h-[42px] px-3.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900/50 text-xs font-bold text-stone-700 dark:text-stone-200 flex items-center gap-1.5 hover:border-stone-400 disabled:opacity-50"
+          >
+            <span>Domingo atual</span>
+          </button>
+          <button
+            onClick={() => setOffsetSemanas((o) => o + 1)}
+            className="min-h-[42px] px-3.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900/50 text-xs font-bold text-stone-700 dark:text-stone-200 flex items-center gap-1.5 hover:border-stone-400"
+          >
+            <span>Próximo domingo</span>
+            <ChevronRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      </header>
+
+      {res.fallback && res.fallbackNota && (
+        <div className="rounded-2xl border border-amber-600/30 dark:border-amber-700/40 bg-amber-500/10 dark:bg-amber-950/40 p-4 text-sm text-stone-700 dark:text-stone-300">
+          {res.fallbackNota}
+        </div>
+      )}
+
+      <div className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-[#F7F4EC]/80 dark:bg-slate-900/55 px-4 py-3 text-sm font-bold italic text-stone-700 dark:text-stone-300">
+        [Essa liturgia pode ser adaptada a realidade da igreja local.]
+      </div>
+
+      <Secao numero="01" titulo="Acolhida">
+        {domingo.acolhida ? (
+          <LiturgicalText content={domingo.acolhida} fontSize={fontSize} />
+        ) : (
+          <p className="text-sm text-stone-500 dark:text-stone-400">
+            Sem acolhida registrada no Guia para este domingo.
+          </p>
+        )}
+      </Secao>
+
+      <Rubrica>Oração de invocação</Rubrica>
+
+      <Secao numero="02" titulo="O que celebramos">
+        {domingo.explicacao ? (
+          <LiturgicalText content={domingo.explicacao} fontSize={fontSize} />
+        ) : (
+          <p className="text-sm text-stone-500 dark:text-stone-400">
+            Sem explicação registrada no Guia para este domingo.
+          </p>
+        )}
+      </Secao>
+
+      <Secao numero="03" titulo={`Leituras bíblicas — Ano ${res.ano}`}>
+        <div className="space-y-4">
+          <div>
+            <h3 className="text-sm font-bold text-stone-900 dark:text-stone-100 mb-1.5">
+              Manhã
+            </h3>
+            {leiturasManha.length > 0 ? (
+              <ul className="space-y-1.5">
+                {leiturasManha.map((ref) => (
+                  <li
+                    key={`m-${ref}`}
+                    className="text-sm text-stone-800 dark:text-stone-200"
+                  >
+                    <BibleRefText text={ref} />
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-stone-500 dark:text-stone-400">
+                Sem leitura da manhã indicada no Guia para o Ano {res.ano}.
+              </p>
+            )}
+          </div>
+          <div>
+            <h3 className="text-sm font-bold text-stone-900 dark:text-stone-100 mb-1.5">
+              Noite
+            </h3>
+            {leiturasNoite.length > 0 ? (
+              <ul className="space-y-1.5">
+                {leiturasNoite.map((ref) => (
+                  <li
+                    key={`n-${ref}`}
+                    className="text-sm text-stone-800 dark:text-stone-200"
+                  >
+                    <BibleRefText text={ref} />
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-stone-500 dark:text-stone-400">
+                Sem leitura da noite indicada no Guia para o Ano {res.ano}.
+              </p>
+            )}
+          </div>
+          <p className="text-xs text-stone-500 dark:text-stone-400">
+            Toque na referência para ler o texto integral na Bíblia local.
+          </p>
+        </div>
+      </Secao>
+
+      {bundleLecionario && (
+        <details className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-5 sm:p-6">
+          <summary className="text-sm font-bold text-stone-700 dark:text-stone-300 cursor-pointer">
+            Ver leituras do Lecionário para este domingo (2ª opção)
+          </summary>
+          <div className="pt-4 space-y-3">
+            <div className="text-sm text-stone-800 dark:text-stone-200">
+              <BibleRefText text={bundleLecionario.primaryReadings} />
+            </div>
+            {bundleLecionario.secondaryReadings && (
+              <div className="text-sm text-stone-800 dark:text-stone-200">
+                <span className="font-bold">
+                  {bundleLecionario.secondaryReadingsLabel || 'Leituras'}{' '}
+                </span>
+                <BibleRefText text={bundleLecionario.secondaryReadings} />
+              </div>
+            )}
+            {bundleLecionario.coleta && (
+              <div>
+                <h3 className="text-sm font-bold text-stone-900 dark:text-stone-100 mb-1">
+                  Coleta
+                </h3>
+                <LiturgicalText
+                  content={bundleLecionario.coleta}
+                  fontSize={fontSize}
+                />
+              </div>
+            )}
+          </div>
+        </details>
+      )}
+
+      <Secao numero="04" titulo="Catecismo litúrgico">
+        <p className="text-sm text-stone-800 dark:text-stone-200">
+          <span className="font-bold">
+            Pergunta {domingo.catecismo.numero}:{' '}
+          </span>
+          {domingo.catecismo.pergunta}
+        </p>
+        <LiturgicalText
+          content={`Resposta: ${domingo.catecismo.resposta}`}
+          fontSize={fontSize}
+        />
+      </Secao>
+
+      <Secao numero="05" titulo="Hino e cântico">
+        {domingo.hinos.length === 0 ? (
+          <p className="text-sm text-stone-500 dark:text-stone-400">
+            Sem indicação de hino ou cântico no Guia para este domingo.
+          </p>
+        ) : (
+          <div className="space-y-4">
+            {hinos.map((h) => (
+              <SugestaoHino key={h} texto={h} rotulo="Hino sugerido" />
+            ))}
+            {canticos.map((c) => (
+              <SugestaoHino key={c} texto={c} rotulo="Cântico" />
+            ))}
+          </div>
+        )}
+      </Secao>
+
+      {ensinoMes && (
+        <details className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-5 sm:p-6">
+          <summary className="text-sm font-bold text-stone-700 dark:text-stone-300 cursor-pointer">
+            Ensino bíblico — sugestões para {MESES[res.ensinoMes - 1]}
+          </summary>
+          <div className="pt-4 text-sm text-stone-800 dark:text-stone-200 whitespace-pre-line leading-relaxed">
+            {ensinoMes}
+          </div>
+        </details>
+      )}
+
+      <Secao numero="06" titulo="Confissão de pecados">
+        <div className="text-sm text-stone-800 dark:text-stone-200">
+          <BibleRefText
+            text={`${res.confissaoPerdao.confissao.fragmento} (${res.confissaoPerdao.confissao.referencia})`}
+          />
+        </div>
+        <LiturgicalText
+          content={res.confissaoPerdao.confissao.texto}
+          fontSize={fontSize}
+        />
+        <p className="text-xs text-stone-500 dark:text-stone-400">
+          cf. {res.confissaoPerdao.confissao.referencia} — Guia, Contricção e
+          Arrependimento.
+        </p>
+      </Secao>
+
+      <Secao numero="07" titulo="Declaração de perdão">
+        <div className="text-sm text-stone-800 dark:text-stone-200">
+          <BibleRefText
+            text={`${res.confissaoPerdao.perdao.texto} (${res.confissaoPerdao.perdao.referencia})`}
+          />
+        </div>
+      </Secao>
+
+      <Secao numero="08" titulo="Gratidão">
+        <div className="text-sm text-stone-800 dark:text-stone-200">
+          <BibleRefText
+            text={`${res.versiculoGratidao.texto} (${res.versiculoGratidao.referencia})`}
+          />
+        </div>
+      </Secao>
+
+      <Secao numero="09" titulo="Coleta de iluminação">
+        {coletaIluminacao ? (
+          <>
+            <LiturgicalText content={coletaIluminacao} fontSize={fontSize} />
+            <p className="text-xs text-stone-500 dark:text-stone-400">
+              Coleta do Lecionário Reformado para este domingo.
+            </p>
+          </>
+        ) : (
+          <p className="text-sm text-stone-500 dark:text-stone-400">
+            Sem coleta de iluminação no Lecionário para este domingo.
+          </p>
+        )}
+      </Secao>
+
+      <Rubrica>
+        Momento de ensino bíblico: divisão de classes na escola dominical ou
+        sermão no culto solene
+      </Rubrica>
+
+      <Secao numero="10" titulo="Ofertório">
+        <Rubrica>
+          Momento de ofertório, com cântico relacionado ao sermão
+        </Rubrica>
+        <div className="text-sm text-stone-800 dark:text-stone-200">
+          <BibleRefText
+            text={`${res.versiculoOfertorio.texto} (${res.versiculoOfertorio.referencia})`}
+          />
+        </div>
+        <div className="text-sm text-stone-800 dark:text-stone-200">
+          <span className="font-bold">Hinos do HNC relacionados: </span>
+          {OFERTORIO_HINOS_HNC.join(', ')}
+          <span className="text-xs text-stone-500 dark:text-stone-400">
+            {' '}
+            — sem link verificado
+          </span>
+        </div>
+        <div className="text-sm text-stone-800 dark:text-stone-200">
+          <span className="font-bold">Referências para o ofertório: </span>
+          <BibleRefText text={OFERTORIO_REFERENCIAS.join('; ')} />
+        </div>
+      </Secao>
+
+      <Secao numero="11" titulo="Afirmação de fé">
+        <h3 className="text-sm font-bold text-stone-900 dark:text-stone-100">
+          {domingo.afirmacaoTitulo}
+        </h3>
+        <LiturgicalText
+          content={domingo.afirmacaoTexto}
+          fontSize={fontSize}
+        />
+      </Secao>
+
+      <Rubrica>
+        Oração pastoral: intercessão pelas necessidades da igreja, pelos
+        enfermos, pela cidade, pelo país, pelos ministros e pela Igreja
+        perseguida
+      </Rubrica>
+
+      <Secao numero="12" titulo="Pai Nosso">
+        {paiNosso ? (
+          <LiturgicalText content={paiNosso.content} fontSize={fontSize} />
+        ) : (
+          <p className="text-sm text-stone-500 dark:text-stone-400">
+            Pai Nosso que estás nos céus, santificado seja o teu nome. Venha o
+            teu reino, seja feita a tua vontade, assim na terra como no céu.
+          </p>
+        )}
+      </Secao>
+
+      {ceia44 && (
+        <details className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-5 sm:p-6">
+          <summary className="text-sm font-bold text-stone-700 dark:text-stone-300 cursor-pointer">
+            Leitura Litúrgica 44 — Santa Ceia do Senhor
+          </summary>
+          <div className="pt-4 space-y-4">
+            {secoesCeia44.map((sec) =>
+              sec.isGroupHeader ? (
+                <h3
+                  key={sec.id}
+                  className="text-sm uppercase tracking-[0.12em] font-bold text-stone-700 dark:text-stone-300 pt-2"
+                >
+                  {sec.title}
+                </h3>
+              ) : (
+                <div key={sec.id} className="space-y-2">
+                  <h3 className="text-base font-bold text-stone-950 dark:text-stone-50">
+                    {sec.title}
+                  </h3>
+                  {sec.content && (
+                    <LiturgicalText content={sec.content} fontSize={fontSize} />
+                  )}
+                </div>
+              )
+            )}
+          </div>
+        </details>
+      )}
+
+      <Secao numero="13" titulo="Envio">
+        <LiturgicalText content={domingo.envio} fontSize={fontSize} />
+      </Secao>
+
+      <p className="text-xs text-stone-500 dark:text-stone-400">
+        Fonte: Guia Litúrgico Reformado — Liturgia Comum Presbiteriana (Guia
+        p. {domingo.paginaPdf}). Leituras, catecismo, hinos, confissão,
+        perdão e ofertório seguem o Guia; a coleta de iluminação é a do
+        Lecionário Reformado do app para este domingo.
+      </p>
+    </div>
+  );
+};

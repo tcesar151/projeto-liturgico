@@ -5,8 +5,8 @@ import { CREEDS } from '../data/creeds';
 import { LITURGY_MODELS } from '../data/liturgies';
 import { getDailyLectionaryBundle } from '../lib/lectionaryDetails';
 import {
-  getColetaIluminacao,
   getEnsinoBiblicoDoMes,
+  getOracaoIluminacao,
   proximoDomingo,
   resolverLinkHino,
   resolverLiturgiaComum,
@@ -15,6 +15,7 @@ import { getLiturgicalInfo } from '../lib/liturgicalCalendar';
 import { parseLiturgySections } from '../lib/liturgyFormatter';
 import { OFERTORIO_HINOS_HNC, OFERTORIO_REFERENCIAS } from '../data/liturgiaComum';
 import { BibleRefText, LiturgicalText } from './LiturgicalMark';
+import { DailyLectionaryPanel } from './DailyLectionaryPanel';
 
 const MESES = [
   'janeiro',
@@ -111,13 +112,19 @@ export const LiturgiaComumView: React.FC = () => {
   const res = useMemo(() => resolverLiturgiaComum(dataDomingo), [dataDomingo]);
   const { domingo } = res;
 
-  const bundleLecionario = useMemo(
-    () => getDailyLectionaryBundle(getLiturgicalInfo(res.data)),
+  const dayInfo = useMemo(
+    () => getLiturgicalInfo(res.data),
     [res.data]
   );
-  const coletaIluminacao = useMemo(
-    () => getColetaIluminacao(res.data),
-    [res.data]
+  const bundleLecionario = useMemo(
+    () => getDailyLectionaryBundle(dayInfo),
+    [dayInfo]
+  );
+  // Oração por iluminação: uma das 15 coletas do Guia (pp. 885–888), em
+  // rotação por semanas desde o Advento — nunca a coleta do lecionário.
+  const oracaoIluminacao = useMemo(
+    () => getOracaoIluminacao(res.semanasDesdeAdvento),
+    [res.semanasDesdeAdvento]
   );
   const ensinoMes = useMemo(
     () => getEnsinoBiblicoDoMes(res.ensinoMes),
@@ -136,6 +143,27 @@ export const LiturgiaComumView: React.FC = () => {
     () => CREEDS.find((c) => c.id === 'pai-nosso') || null,
     []
   );
+  const dezMandamentos = useMemo(
+    () => CREEDS.find((c) => c.id === 'dez-mandamentos') || null,
+    []
+  );
+  const credoApostolico = useMemo(
+    () => CREEDS.find((c) => c.id === 'apostolico') || null,
+    []
+  );
+
+  // A afirmação de fé traz Heidelberg e Breve Catecismo de Westminster
+  // colados num só texto; separa os dois blocos para formatar cada um.
+  const MARCADOR_BREVE =
+    'AFIRMAÇÃO DE FÉ- BREVE CATECISMO DE WESTMINSTER:';
+  const [afirmacaoHeidelberg, afirmacaoBreve] = useMemo(() => {
+    const idx = domingo.afirmacaoTexto.indexOf(MARCADOR_BREVE);
+    if (idx < 0) return [domingo.afirmacaoTexto, null] as const;
+    return [
+      domingo.afirmacaoTexto.slice(0, idx).trim(),
+      domingo.afirmacaoTexto.slice(idx + MARCADOR_BREVE.length).trim(),
+    ] as const;
+  }, [domingo.afirmacaoTexto]);
 
   const leiturasManha = domingo.leituras.manha[res.ano];
   const leiturasNoite = domingo.leituras.noite[res.ano];
@@ -279,29 +307,13 @@ export const LiturgiaComumView: React.FC = () => {
           <summary className="text-sm font-bold text-stone-700 dark:text-stone-300 cursor-pointer">
             Ver leituras do Lecionário para este domingo (2ª opção)
           </summary>
-          <div className="pt-4 space-y-3">
-            <div className="text-sm text-stone-800 dark:text-stone-200">
-              <BibleRefText text={bundleLecionario.primaryReadings} />
-            </div>
-            {bundleLecionario.secondaryReadings && (
-              <div className="text-sm text-stone-800 dark:text-stone-200">
-                <span className="font-bold">
-                  {bundleLecionario.secondaryReadingsLabel || 'Leituras'}{' '}
-                </span>
-                <BibleRefText text={bundleLecionario.secondaryReadings} />
-              </div>
-            )}
-            {bundleLecionario.coleta && (
-              <div>
-                <h3 className="text-sm font-bold text-stone-900 dark:text-stone-100 mb-1">
-                  Coleta
-                </h3>
-                <LiturgicalText
-                  content={bundleLecionario.coleta}
-                  fontSize={fontSize}
-                />
-              </div>
-            )}
+          <div className="pt-4">
+            <DailyLectionaryPanel
+              dayInfo={dayInfo}
+              bundle={bundleLecionario}
+              fontSize={fontSize}
+              variant="embedded"
+            />
           </div>
         </details>
       )}
@@ -319,7 +331,7 @@ export const LiturgiaComumView: React.FC = () => {
         />
       </Secao>
 
-      <Secao numero="05" titulo="Hino e cântico">
+      <Secao numero="05" titulo="Hinos e cânticos sugeridos">
         {domingo.hinos.length === 0 ? (
           <p className="text-sm text-stone-500 dark:text-stone-400">
             Sem indicação de hino ou cântico no Guia para este domingo.
@@ -341,8 +353,8 @@ export const LiturgiaComumView: React.FC = () => {
           <summary className="text-sm font-bold text-stone-700 dark:text-stone-300 cursor-pointer">
             Ensino bíblico — sugestões para {MESES[res.ensinoMes - 1]}
           </summary>
-          <div className="pt-4 text-sm text-stone-800 dark:text-stone-200 whitespace-pre-line leading-relaxed">
-            {ensinoMes}
+          <div className="pt-4">
+            <LiturgicalText content={ensinoMes} fontSize={fontSize} />
           </div>
         </details>
       )}
@@ -357,6 +369,22 @@ export const LiturgiaComumView: React.FC = () => {
           content={res.confissaoPerdao.confissao.texto}
           fontSize={fontSize}
         />
+        <Rubrica>
+          hinos do novo cântico de confissão de pecados - 66 a 75
+        </Rubrica>
+        {dezMandamentos && (
+          <details className="rounded-xl border border-stone-200/80 dark:border-slate-800 bg-stone-50 dark:bg-slate-900/50 p-4">
+            <summary className="text-sm font-bold text-stone-700 dark:text-stone-300 cursor-pointer">
+              Ler os 10 Mandamentos (Êxodo 20.3–17)
+            </summary>
+            <div className="pt-3">
+              <LiturgicalText
+                content={dezMandamentos.content}
+                fontSize={fontSize}
+              />
+            </div>
+          </details>
+        )}
         <p className="text-xs text-stone-500 dark:text-stone-400">
           cf. {res.confissaoPerdao.confissao.referencia} — Guia, Contricção e
           Arrependimento.
@@ -364,7 +392,7 @@ export const LiturgiaComumView: React.FC = () => {
       </Secao>
 
       <Secao numero="07" titulo="Declaração de perdão">
-        <div className="text-sm text-stone-800 dark:text-stone-200">
+        <div className="text-base leading-relaxed text-stone-800 dark:text-stone-200">
           <BibleRefText
             text={`${res.confissaoPerdao.perdao.texto} (${res.confissaoPerdao.perdao.referencia})`}
           />
@@ -372,26 +400,24 @@ export const LiturgiaComumView: React.FC = () => {
       </Secao>
 
       <Secao numero="08" titulo="Gratidão">
-        <div className="text-sm text-stone-800 dark:text-stone-200">
+        <div className="text-base leading-relaxed text-stone-800 dark:text-stone-200">
           <BibleRefText
             text={`${res.versiculoGratidao.texto} (${res.versiculoGratidao.referencia})`}
           />
         </div>
       </Secao>
 
-      <Secao numero="09" titulo="Coleta de iluminação">
-        {coletaIluminacao ? (
-          <>
-            <LiturgicalText content={coletaIluminacao} fontSize={fontSize} />
-            <p className="text-xs text-stone-500 dark:text-stone-400">
-              Coleta do Lecionário Reformado para este domingo.
-            </p>
-          </>
-        ) : (
-          <p className="text-sm text-stone-500 dark:text-stone-400">
-            Sem coleta de iluminação no Lecionário para este domingo.
-          </p>
-        )}
+      <Secao numero="09" titulo="Oração por iluminação">
+        <LiturgicalText content={oracaoIluminacao.texto} fontSize={fontSize} />
+        <p className="text-xs text-stone-500 dark:text-stone-400">
+          Coleta por iluminação do Guia (pp. 885–888), em rotação — varia a
+          cada domingo.
+          {oracaoIluminacao.referencia && (
+            <>
+              {' '}Ref.: <BibleRefText text={oracaoIluminacao.referencia} />
+            </>
+          )}
+        </p>
       </Secao>
 
       <Rubrica>
@@ -426,10 +452,30 @@ export const LiturgiaComumView: React.FC = () => {
         <h3 className="text-sm font-bold text-stone-900 dark:text-stone-100">
           {domingo.afirmacaoTitulo}
         </h3>
-        <LiturgicalText
-          content={domingo.afirmacaoTexto}
-          fontSize={fontSize}
-        />
+        {afirmacaoHeidelberg && (
+          <LiturgicalText content={afirmacaoHeidelberg} fontSize={fontSize} />
+        )}
+        {afirmacaoBreve && (
+          <>
+            <h4 className="text-sm font-bold uppercase tracking-[0.1em] text-stone-700 dark:text-stone-300 pt-2">
+              Breve Catecismo de Westminster
+            </h4>
+            <LiturgicalText content={afirmacaoBreve} fontSize={fontSize} />
+          </>
+        )}
+        {credoApostolico && (
+          <details className="rounded-xl border border-stone-200/80 dark:border-slate-800 bg-stone-50 dark:bg-slate-900/50 p-4">
+            <summary className="text-sm font-bold text-stone-700 dark:text-stone-300 cursor-pointer">
+              Recitar o Credo Apostólico
+            </summary>
+            <div className="pt-3">
+              <LiturgicalText
+                content={credoApostolico.content}
+                fontSize={fontSize}
+              />
+            </div>
+          </details>
+        )}
       </Secao>
 
       <Rubrica>
@@ -485,8 +531,8 @@ export const LiturgiaComumView: React.FC = () => {
       <p className="text-xs text-stone-500 dark:text-stone-400">
         Fonte: Guia Litúrgico Reformado — Liturgia Comum Presbiteriana (Guia
         p. {domingo.paginaPdf}). Leituras, catecismo, hinos, confissão,
-        perdão e ofertório seguem o Guia; a coleta de iluminação é a do
-        Lecionário Reformado do app para este domingo.
+        perdão e ofertório seguem o Guia; a oração por iluminação é uma das
+        15 coletas do Guia (pp. 885–888), em rotação.
       </p>
     </div>
   );

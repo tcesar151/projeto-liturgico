@@ -41,6 +41,12 @@ export const DEVOTIONAL_GUIDES: DevotionalGuideItem[] = [
     "id": "leitura-tema-3",
     "title": "Ansiedade",
     "category": "leituras_tematicas",
+    "musicLinks": [
+      {
+        "title": "Jorge Camargo — Somos um: Tudo passa (canção inspirada em texto de Santa Teresa de Ávila)",
+        "url": "https://youtu.be/JVErUFsjOCc?is=Qm7KbciNhxPlpJuW"
+      }
+    ],
     "content": "Lance sobre Deus toda preocupação e descanse em Sua providência.\n\nAntigo Testamento:\n• Salmo 37:1–9 — Confie no Senhor e espere pacientemente por Ele.\n• Salmo 55:22 — Entregue suas preocupações ao Senhor e Ele o sustentará.\n• Salmo 94:19 — O consolo de Deus alegra o coração em meio à ansiedade.\n• Isaías 26:3–4 — A mente firme no Senhor encontra perfeita paz.\n• Jeremias 17:7–8 — Quem confia no Senhor é como árvore junto às águas.\n\nNovo Testamento:\n• Mateus 6:25–34 — Jesus ensina a não se preocupar com o amanhã.\n• João 14:27 — Cristo oferece uma paz que o mundo não pode dar.\n• Filipenses 4:6–7 — A oração substitui a ansiedade por paz.\n• 1 Pedro 5:7 — Lance sobre Deus toda ansiedade, pois Ele cuida de você."
   },
   {

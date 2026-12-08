@@ -1,13 +1,7 @@
 // Fase 4 — Harmonia Temática das Confissões Reformadas.
 //
-// Estrutura inspirada na "Harmonia das Confissões Reformadas"
-// (Beeke & Ferguson), que harmoniza Belga, Heidelberg, Segunda Helvética,
-// Escocesa, Trinta e Nove Artigos, Westminster e Cânones de Dort por
-// assunto. ATENÇÃO: o livro é uma obra moderna protegida (© 2006 Editora
-// Cultura Cristã, original © 1999) e NÃO foi transcrito aqui — nem os seus
-// comentários nem a sua introdução. Os trechos abaixo são citações curtas
-// dos textos confessionais antigos (séculos XVI–XVII) extraídos dos PDFs
-// enviados pelo Tiago (Compêndio Confessional e 39 Artigos), com a fonte
+// Cada tópico reúne trechos curtos de várias confissões, catecismos e
+// credos reformados (séculos XVI–XVII) sobre o mesmo tema, com a fonte
 // identificada em cada trecho. Cada trecho tem docId/sectionId para abrir
 // o texto integral offline em Mais › Afirmações de Fé & Credos.
 
@@ -64,6 +58,20 @@ export const HARMONIA_TOPICOS: HarmoniaTopic[] = [
         quote:
           'Cremos e confessamos que as Escrituras Canônicas dos santos profetas e apóstolos de ambos os Testamentos são a verdadeira Palavra de Deus, e têm suficiente autoridade de si mesmas e não dos homens.',
       },
+      {
+        docId: 'genebra',
+        sectionId: 'genebra-s1',
+        ref: 'Confissão de Genebra, art. I',
+        quote:
+          'desejamos seguir somente a Escritura, sem misturar a ela nenhuma outra coisa que possa ser fabricada pela interpretação dos homens à parte da Palavra de Deus; e não pretendemos receber nenhuma outra doutrina para o nosso governo espiritual senão aquela que nos é ensinada pela mesma Palavra, sem acréscimo ou redução',
+      },
+      {
+        docId: 'catecismo-maior',
+        sectionId: 'catecismo-maior-s3',
+        ref: 'Catecismo Maior de Westminster, pergunta 3',
+        quote:
+          'As Escrituras Sagradas, o Velho e o Novo Testamento, são a Palavra de Deus, a única regra de fé e prática.',
+      },
     ],
   },
   {
@@ -92,6 +100,27 @@ export const HARMONIA_TOPICOS: HarmoniaTopic[] = [
         ref: 'Trinta e Nove Artigos, art. I',
         quote:
           'Há um único Deus, vivo e verdadeiro, eterno, sem corpo, indivisível, não sujeito a paixões, de infinito poder, sabedoria e bondade; Criador e Sustentador de todas as coisas visíveis e invisíveis. E na unidade desta Divindade há três Pessoas, da mesma substância, poder e eternidade: o Pai, o Filho e o Espírito Santo.',
+      },
+      {
+        docId: 'tetrapolitana',
+        sectionId: 'tetrapolitana-s3',
+        ref: 'Confissão Tetrapolitana, cap. II',
+        quote:
+          'Entre estas está o que a Igreja de Cristo até agora acreditou a respeito da Santa Trindade, a saber, que Deus Pai, Filho e Espírito Santo é um em substância, e não admite outra distinção que não seja a de pessoas.',
+      },
+      {
+        docId: 'guanabara',
+        sectionId: 'guanabara-s2',
+        ref: 'Confissão da Guanabara, art. I',
+        quote:
+          'Cremos em um só Deus, imortal, invisível, criador do céu e da terra, e de todas as coisas, tanto visíveis como invisíveis, o qual é distinto em três pessoas: o Pai, o Filho e o Santo Espírito, que não constituem senão uma mesma substância em essência eterna e uma mesma vontade',
+      },
+      {
+        docId: 'breve-catecismo',
+        sectionId: 'breve-catecismo-s6',
+        ref: 'Breve Catecismo de Westminster, pergunta 6',
+        quote:
+          'Há três pessoas na Divindade: o Pai, o Filho e o Espírito Santo, e estas três são um Deus, da mesma substância, iguais em poder e glória.',
       },
     ],
   },
@@ -122,6 +151,34 @@ export const HARMONIA_TOPICOS: HarmoniaTopic[] = [
         quote:
           'Aprouve a Deus em seu eterno propósito, escolher e ordenar o Senhor Jesus, seu Filho Unigênito, para ser o Mediador entre Deus e o homem, o Profeta, Sacerdote e Rei, o Cabeça e Salvador de sua Igreja.',
       },
+      {
+        docId: 'galicana',
+        sectionId: 'galicana-s14',
+        ref: 'Confissão Galicana, art. 14',
+        quote:
+          'Nós cremos que Jesus Cristo, sendo a Sabedoria de Deus e o seu eterno Filho, revestiu-se de nossa carne a fim de ser Deus e homem numa mesma pessoa e, na verdade, um homem como nós, capaz de sofrer no seu corpo e na sua alma, não diferente de nós senão no facto de ter sido isento de qualquer mácula.',
+      },
+      {
+        docId: 'comp-calcedonia',
+        sectionId: 'comp-calcedonia-s1',
+        ref: 'Credo de Calcedónia (451)',
+        quote:
+          'Nosso senhor Jesus Cristo, perfeito em sua divindade e perfeito em sua humanidade, verdadeiro Deus e verdadeiro homem',
+      },
+      {
+        docId: 'catecismo-maior',
+        sectionId: 'catecismo-maior-s36',
+        ref: 'Catecismo Maior de Westminster, pergunta 36',
+        quote:
+          'O único Mediador do pacto da graça é o Senhor Jesus Cristo, que, sendo o eterno Filho de Deus, da mesma substância e igual ao Pai, no cumprimento do tempo fêz-se homem, e assim foi e continua a ser Deus e homem em duas naturezas perfeitas e distintas e uma só pessoa para sempre.',
+      },
+      {
+        docId: 'guanabara',
+        sectionId: 'guanabara-s3',
+        ref: 'Confissão da Guanabara, art. II',
+        quote:
+          'Adorando nosso Senhor Jesus Cristo, não separamos uma natureza da outra, confessando as duas naturezas, a saber, divina e humana nele inseparáveis.',
+      },
     ],
   },
   {
@@ -150,6 +207,27 @@ export const HARMONIA_TOPICOS: HarmoniaTopic[] = [
         ref: 'Catecismo de Heidelberg, pergunta 60 (Domingo 23)',
         quote:
           'Somente por verdadeira fé em Jesus Cristo. Mesmo que minha consciência me acuse de ter pecado gravemente contra todos os mandamentos de Deus, e de não ter guardado nenhum deles, e de ser ainda inclinado a todo mal, todavia Deus me dá, sem nenhum mérito meu, por pura graça, a perfeita satisfação, a justiça e a santidade de Cristo.',
+      },
+      {
+        docId: 'tetrapolitana',
+        sectionId: 'tetrapolitana-s4',
+        ref: 'Confissão Tetrapolitana, cap. III',
+        quote:
+          'nossos pregadores ensinaram que toda esta justificação deve ser atribuída ao beneplácito de Deus e ao mérito de Cristo, e ser recebida somente pela fé.',
+      },
+      {
+        docId: 'galicana',
+        sectionId: 'galicana-s20',
+        ref: 'Confissão Galicana, art. 20',
+        quote:
+          'Nós cremos que participamos da justiça de Jesus Cristo, porque as promessas de vida que nos são dadas nEle, estão adaptadas à nossa vida e sentimos o seu efeito quando as aceitamos',
+      },
+      {
+        docId: 'catecismo-maior',
+        sectionId: 'catecismo-maior-s70',
+        ref: 'Catecismo Maior de Westminster, pergunta 70',
+        quote:
+          'Justificação é um ato da livre graça de Deus para com os pecadores, no qual Ele os perdoa, aceita e considera justas as suas pessoas diante dEle, não por qualquer coisa neles operada, nem por eles feita mas unicamente pela perfeita obediência e plena satisfação de Cristo, a eles imputadas por Deus e recebidas só pela fé.',
       },
     ],
   },
@@ -180,6 +258,27 @@ export const HARMONIA_TOPICOS: HarmoniaTopic[] = [
         quote:
           'A predestinação para a Vida é o eterno propósito de Deus, pelo qual (antes de lançados os fundamentos do mundo) tem constantemente decretado por seu conselho a nós oculto, livrar da maldição e condenação os que elegeu em Cristo dentre o gênero humano, e conduzi-los por Cristo à salvação eterna.',
       },
+      {
+        docId: 'galicana',
+        sectionId: 'galicana-s12',
+        ref: 'Confissão Galicana, art. 12',
+        quote:
+          'Nós cremos que desta corrupção e condenação geral, na qual todos os homens estão mergulhados, Deus tira os que, em seu conselho eterno e imutável, Ele elegeu pela sua bondade e misericórdia em nosso Senhor Jesus Cristo, sem considerar suas obras',
+      },
+      {
+        docId: 'escocesa',
+        sectionId: 'escocesa-s8',
+        ref: 'Confissão Escocesa, cap. 8',
+        quote:
+          'O mesmo eterno Deus e Pai, que somente pela graça nos escolheu em seu Filho, Jesus Cristo, antes que fossem lançados os fundamentos do mundo',
+      },
+      {
+        docId: 'catecismo-maior',
+        sectionId: 'catecismo-maior-s12',
+        ref: 'Catecismo Maior de Westminster, pergunta 12',
+        quote:
+          'Os decretos de Deus são os atos sábios, livres e santos do conselho da sua vontade, pelos quais, desde toda a eternidade, Ele, para a sua própria glória, imutavelmente predestinou tudo o que acontece',
+      },
     ],
   },
   {
@@ -208,6 +307,27 @@ export const HARMONIA_TOPICOS: HarmoniaTopic[] = [
         ref: 'Confissão de Fé de Westminster, cap. XXV, art. I',
         quote:
           'A Igreja Católica ou Universal, que é invisível, consta do número total dos eleitos que já foram, dos que agora são e dos que ainda serão reunidos em um só corpo sob Cristo, seu cabeça.',
+      },
+      {
+        docId: 'genebra',
+        sectionId: 'genebra-s18',
+        ref: 'Confissão de Genebra, art. XVIII',
+        quote:
+          'entendemos que a marca própria para discernir retamente a Igreja de Jesus Cristo é que Seu santo evangelho seja ali pura e fielmente pregado, proclamado, ouvido e guardado, e que Seus sacramentos sejam retamente administrados',
+      },
+      {
+        docId: 'galicana',
+        sectionId: 'galicana-s26',
+        ref: 'Confissão Galicana, art. 26',
+        quote:
+          'Nós cremos, portanto, que ninguém deve separar-se e contentar-se consigo mesmo, mas que todos os fiéis, juntos, devem guardar e manter a unidade da Igreja, submetendo-se ao ensinamento comum e ao jugo de Jesus Cristo',
+      },
+      {
+        docId: 'catecismo-maior',
+        sectionId: 'catecismo-maior-s62',
+        ref: 'Catecismo Maior de Westminster, pergunta 62',
+        quote:
+          'A Igreja visível é uma sociedade composta de todos quantos, em todos os tempos e lugares do mundo, professam a verdadeira religião, juntamente com seus filhos.',
       },
     ],
   },
@@ -245,6 +365,34 @@ export const HARMONIA_TOPICOS: HarmoniaTopic[] = [
         quote:
           'Os sacramentos são santos sinais e selos do pacto da graça, imediatamente instituídos por Deus para representar Cristo e os seus benefícios e confirmar o nosso interesse nele.',
       },
+      {
+        docId: 'tetrapolitana',
+        sectionId: 'tetrapolitana-s17',
+        ref: 'Confissão Tetrapolitana, cap. XVI',
+        quote:
+          'Por esta razão, ele também lhes deu símbolos sagrados, os quais chamamos de sacramentos. Entre estes, o Batismo e a Ceia do Senhor são os principais.',
+      },
+      {
+        docId: 'galicana',
+        sectionId: 'galicana-s34',
+        ref: 'Confissão Galicana, art. 34',
+        quote:
+          'Nós cremos que os Sacramentos foram acrescentados à Palavra para nos confirmar mais amplamente, a fim de nos servir de garantia e de prova da graça de Deus, de sorte que por causa de nossa fraqueza e ignorância, eles possam aliviar-nos e ajudar a nossa fé.',
+      },
+      {
+        docId: 'guanabara',
+        sectionId: 'guanabara-s10',
+        ref: 'Confissão da Guanabara, art. IX',
+        quote:
+          'Cremos que o batismo é sacramento de penitência, e como uma entrada na igreja de Deus, para sermos incorporados em Jesus Cristo. Representa-nos a remissão de nossos pecados passados e futuros, a qual é adquirida plenamente, só pela morte de nosso Senhor Jesus.',
+      },
+      {
+        docId: 'breve-catecismo',
+        sectionId: 'breve-catecismo-s92',
+        ref: 'Breve Catecismo de Westminster, pergunta 92',
+        quote:
+          'Um sacramento é uma santa ordenança, instituída por Cristo, na qual, por sinais sensíveis, Cristo e as bênçãos do novo pacto são representadas, seladas e aplicadas aos crentes.',
+      },
     ],
   },
   {
@@ -266,6 +414,27 @@ export const HARMONIA_TOPICOS: HarmoniaTopic[] = [
         ref: 'Breve Catecismo de Westminster, pergunta 98',
         quote:
           'A Oração é um santo oferecimento dos nossos desejos a Deus, por coisas conformes com a sua vontade, em nome de Cristo, com a confissão dos nossos pecados, e um agradecido reconhecimento das suas misericórdias.',
+      },
+      {
+        docId: 'genebra',
+        sectionId: 'genebra-s12',
+        ref: 'Confissão de Genebra, art. XII',
+        quote:
+          'também confessamos que devemos invocá-Lo em todas as nossas necessidades em nome de Jesus Cristo, que é o nosso Mediador e Advogado, por quem temos acesso a Ele.',
+      },
+      {
+        docId: 'galicana',
+        sectionId: 'galicana-s19',
+        ref: 'Confissão Galicana, art. 19',
+        quote:
+          'Nós cremos que é por esse meio que temos a liberdade e o privilégio de invocar a Deus, com plena confiança, e que Ele se mostrará como nosso Pai.',
+      },
+      {
+        docId: 'catecismo-maior',
+        sectionId: 'catecismo-maior-s178',
+        ref: 'Catecismo Maior de Westminster, pergunta 178',
+        quote:
+          'Oração é um oferecimento de nossos desejos a Deus, em nome de Cristo e com o auxílio de seu Espírito, e com a confissão de nossos pecados e um grato reconhecimento de suas misericórdias.',
       },
     ],
   },
@@ -296,6 +465,20 @@ export const HARMONIA_TOPICOS: HarmoniaTopic[] = [
         quote:
           'Deus falou todas estas palavras: "Eu sou o SENHOR teu Deus, que te tirei da terra do Egito, da casa da servidão."',
       },
+      {
+        docId: 'genebra',
+        sectionId: 'genebra-s3',
+        ref: 'Confissão de Genebra, art. III',
+        quote:
+          'confessamos que toda a nossa vida deve ser regulada pelos mandamentos de Sua santa lei, na qual está contida toda a perfeição da justiça, e que não devemos ter outra regra de vida boa e justa, nem inventar outras boas obras para Lhe agradar, senão aquelas que estão contidas no que se segue',
+      },
+      {
+        docId: 'catecismo-maior',
+        sectionId: 'catecismo-maior-s91',
+        ref: 'Catecismo Maior de Westminster, pergunta 91',
+        quote:
+          'O dever que Deus requer do homem é obediência à sua vontade revelada.',
+      },
     ],
   },
   {
@@ -325,6 +508,207 @@ export const HARMONIA_TOPICOS: HarmoniaTopic[] = [
         quote:
           'Cristo verdadeiramente ressurgiu dos mortos e tomou de novo o seu corpo, com carne, ossos e tudo o mais pertencente à perfeição da natureza humana; com o que subiu ao Céu, e lá está assentado, até que volte a julgar todos os homens, no último dia.',
       },
+      {
+        docId: 'comp-apostolico',
+        sectionId: 'comp-apostolico-s1',
+        ref: 'Credo Apostólico',
+        quote:
+          'ressuscitou ao terceiro dia; subiu aos céus; está sentado à direita de Deus Pai Todo-Poderoso; donde há de vir a julgar os vivos e os mortos.',
+      },
+      {
+        docId: 'catecismo-maior',
+        sectionId: 'catecismo-maior-s87',
+        ref: 'Catecismo Maior de Westminster, pergunta 87',
+        quote:
+          'Devemos crer que no último dia haverá uma ressurreição geral dos mortos, dos justos e dos injustos; então os que se acharem vivos serão mudados em um momento, e os mesmos corpos dos mortos, que têm jazido na sepultura, estando então novamente unidos às suas almas para sempre, serão ressuscitados pelo poder de Cristo.',
+      },
+      {
+        docId: 'breve-catecismo',
+        sectionId: 'breve-catecismo-s38',
+        ref: 'Breve Catecismo de Westminster, pergunta 38',
+        quote:
+          'Na ressurreição, os fieis, sendo ressuscitados em glória, serão publicamente reconhecidos e absolvidos no dia de juízo, e tornados perfeitamente felizes no pleno gozo de Deus por toda a eternidade.',
+      },
     ],
   },
+  {
+    id: 'criacao-providencia',
+    title: 'A Criação e a Providência',
+    intro:
+      'Deus criou todas as coisas do nada e continua a sustentá-las e governá-las pela sua providência — nada acontece por acaso.',
+    excerpts: [
+      {
+        docId: 'belga',
+        sectionId: 'belga-s12',
+        ref: 'Confissão Belga, art. 12',
+        quote:
+          'Cremos que o Pai, por seu Verbo - quer dizer: por seu Filho -, criou, do nada, o céu, a terra e todas as criaturas, quando bem Lhe aprouve.',
+      },
+      {
+        docId: 'galicana',
+        sectionId: 'galicana-s8',
+        ref: 'Confissão Galicana, art. 8',
+        quote:
+          'Nós cremos não somente que Deus criou todas as coisas, mas que ele as governa e as conduz, dispondo tudo o que acontece no mundo e dirigindo tudo segundo sua vontade.',
+      },
+      {
+        docId: 'heidelberg',
+        sectionId: 'heidelberg-s27',
+        ref: 'Catecismo de Heidelberg, pergunta 27 (Domingo 10)',
+        quote:
+          'É a força Todo-Poderoso e presente, com que Deus, pela sua mão, sustenta e governa o céu, a terra e todas as criaturas.',
+      },
+      {
+        docId: 'catecismo-maior',
+        sectionId: 'catecismo-maior-s15',
+        ref: 'Catecismo Maior de Westminster, pergunta 15',
+        quote:
+          'A obra da criação é aquela pela qual Deus, pela palavra do seu poder, fez do nada o mundo, e tudo quanto nele há, para si no espaço de seis dias, e tudo muito bom.',
+      },
+      {
+        docId: 'breve-catecismo',
+        sectionId: 'breve-catecismo-s11',
+        ref: 'Breve Catecismo de Westminster, pergunta 11',
+        quote:
+          'As obras da providência de Deus são a sua maneira muito santa, sábia e poderosa de preservar e governar todas as suas criaturas, e todas as ações delas.',
+      },
+    ],
+  },
+  {
+    id: 'pecado-queda',
+    title: 'O pecado e a queda do homem',
+    intro:
+      'O homem foi criado bom, mas caiu pela desobediência de Adão; a sua natureza ficou corrompida e toda a sua descendência, sujeita ao pecado e à morte.',
+    excerpts: [
+      {
+        docId: 'genebra',
+        sectionId: 'genebra-s4',
+        ref: 'Confissão de Genebra, art. IV',
+        quote:
+          'Reconhecemos que o homem em seu estado natural é inteiramente cego, nas trevas do entendimento, e cheio de corrupção e perversidade de coração, a tal ponto que por si mesmo não tem nenhum poder para ser capaz de compreender o verdadeiro conhecimento de Deus',
+      },
+      {
+        docId: 'galicana',
+        sectionId: 'galicana-s10',
+        ref: 'Confissão Galicana, art. 10',
+        quote:
+          'Nós cremos que toda a descendência de Adão está infectada pelo contágio do pecado original, o qual é um mal hereditário e não somente uma imitação, como ensinam os pelagianos, os quais têm seus erros por nós reprovados.',
+      },
+      {
+        docId: 'escocesa',
+        sectionId: 'escocesa-s3',
+        ref: 'Confissão Escocesa, cap. 3',
+        quote:
+          'Por essa transgressão, geralmente conhecida como pecado original, a imagem de Deus foi totalmente deformada no homem, e ele e seus filhos se tornaram, por natureza, inimigos de Deus, escravos de Satanás e servos do pecado',
+      },
+      {
+        docId: 'heidelberg',
+        sectionId: 'heidelberg-s7',
+        ref: 'Catecismo de Heidelberg, pergunta 7 (Domingo 3)',
+        quote:
+          'Da queda e desobediência de nossos primeiros pais, Adão e Eva, no paraíso. Ali, nossa natureza tornou-se tão envenenada, que todos nós somos concebidos e nascidos em pecado.',
+      },
+      {
+        docId: 'catecismo-maior',
+        sectionId: 'catecismo-maior-s24',
+        ref: 'Catecismo Maior de Westminster, pergunta 24',
+        quote:
+          'Pecado é qualquer falta de conformidade com a lei de Deus, ou a transgressão de qualquer lei por Ele dada como regra, à criatura racional.',
+      },
+      {
+        docId: 'dort',
+        sectionId: 'dort-s3',
+        ref: 'Cânones de Dort, Cabeça III e IV, art. 1',
+        quote:
+          'Mas, desviando-se de Deus sob instigação do diabo e pela sua própria livre vontade, ele se privou destes dons excelentes. Em lugar disso trouxe sobre si cegueira, trevas terríveis, leviano e perverso juízo em seu entendimento; malícia, rebeldia e dureza em sua vontade e seu coração; também impureza em todos os seus afetos.',
+      },
+    ],
+  },
+  {
+    id: 'fe-arrependimento',
+    title: 'A fé salvadora e o arrependimento',
+    intro:
+      'A fé é dom de Deus, operado pelo Espírito Santo por meio da Palavra: o crente recebe a Cristo e, arrependido, volta-se para Deus.',
+    excerpts: [
+      {
+        docId: 'genebra',
+        sectionId: 'genebra-s11',
+        ref: 'Confissão de Genebra, art. XI',
+        quote:
+          'Confessamos que a entrada que temos para tão grandes tesouros e para tão grandes riquezas da bondade de Deus, que nos é prodigalizada, é pela fé; pois, com firme confiança e certeza de coração, cremos nas promessas do evangelho e recebemos a Jesus Cristo como Ele nos é oferecido pelo Pai e nos é descrito pela Palavra de Deus.',
+      },
+      {
+        docId: 'heidelberg',
+        sectionId: 'heidelberg-s21',
+        ref: 'Catecismo de Heidelberg, pergunta 21 (Domingo 7)',
+        quote:
+          'A verdadeira fé é o conhecimento e a certeza de que é verdade tudo o que Deus nos revelou em sua Palavra. É também a plena confiança de que Deus concedeu, por pura graça, não só a outros, mas também a mim, a remissão dos pecados, a justiça eterna e a salvação, somente pelos méritos de Cristo.',
+      },
+      {
+        docId: 'westminster-cfw',
+        sectionId: 'westminster-cfw-s14',
+        ref: 'Confissão de Fé de Westminster, cap. XIV, art. I',
+        quote:
+          'A graça da fé, pela qual os eleitos são habilitados a crer para a salvação das suas almas, é a obra que o Espírito de Cristo faz nos corações deles, e é ordinariamente operada pelo ministério da palavra',
+      },
+      {
+        docId: 'westminster-cfw',
+        sectionId: 'westminster-cfw-s15',
+        ref: 'Confissão de Fé de Westminster, cap. XV, art. II',
+        quote:
+          'Movido pelo reconhecimento e sentimento, não só do perigo, mas também da impureza e odiosidade do pecado como contrários à santa natureza e justa lei de Deus; apreendendo a misericórdia divina manifestada em Cristo aos que são penitentes, o pecador pelo arrependimento, de tal maneira sente e aborrece os seus pecados, que, deixando-os, se volta para Deus, tencionando e procurando andar com ele em todos os caminhos dos seus mandamentos.',
+      },
+      {
+        docId: 'breve-catecismo',
+        sectionId: 'breve-catecismo-s86',
+        ref: 'Breve Catecismo de Westminster, pergunta 86',
+        quote:
+          'Fé em Jesus Cristo é uma graça salvadora, pela qual o recebemos e confiamos só nEle para a salvação, como Ele nos é oferecido.',
+      },
+    ],
+  },
+  {
+    id: 'perseveranca',
+    title: 'A perseverança dos santos e a certeza da salvação',
+    intro:
+      'Os que Deus chamou eficazmente são guardados por Ele até ao fim: não podem cair total e finalmente do estado da graça.',
+    excerpts: [
+      {
+        docId: 'dort',
+        sectionId: 'dort-s4',
+        ref: 'Cânones de Dort, Cabeça V, art. 1',
+        quote:
+          'Aqueles que, de acordo com o seu propósito, Deus chama à comunhão do seu Filho, nosso Senhor Jesus Cristo, e regenera pelo seu Santo Espírito, Ele certamente os livra do domínio e da escravidão do pecado.',
+      },
+      {
+        docId: 'westminster-cfw',
+        sectionId: 'westminster-cfw-s17',
+        ref: 'Confissão de Fé de Westminster, cap. XVII, art. I',
+        quote:
+          'Os que Deus aceitou em seu Bem-amado, os que ele chamou eficazmente e santificou pelo seu Espírito, não podem decair do estado da graça, nem total, nem finalmente; mas, com toda a certeza hão de perseverar nesse estado até o fim e serão eternamente salvos.',
+      },
+      {
+        docId: 'catecismo-maior',
+        sectionId: 'catecismo-maior-s79',
+        ref: 'Catecismo Maior de Westminster, pergunta 79',
+        quote:
+          'Os crentes verdadeiros, em razão do amor imutável de Deus e do seu decreto e pacto de lhes dar a perseverança, da união inseparável entre eles e Cristo, da contínua intercessão de Cristo por eles e do Espírito e semente de Deus permanecendo neles, nunca poderão total e finalmente cair do estado de graça, mas são conservados pelo poder de Deus, mediante a fé para a salvação.',
+      },
+      {
+        docId: 'breve-catecismo',
+        sectionId: 'breve-catecismo-s36',
+        ref: 'Breve Catecismo de Westminster, pergunta 36',
+        quote:
+          'As bênçãos que nesta vida acompanham a justificação, adoção e santificação, ou delas procedem, são: certeza do amor de Deus, paz de consciência, gozo no Espírito Santo, aumento de graça, e perseverança nela até ao fim.',
+      },
+      {
+        docId: 'heidelberg',
+        sectionId: 'heidelberg-s1',
+        ref: 'Catecismo de Heidelberg, pergunta 1 (Domingo 1)',
+        quote:
+          'Com seu precioso sangue Ele pagou por todos os meus pecados e me libertou de todo o domínio do diabo. Agora Ele me protege de tal maneira que, sem a vontade do meu Pai do céu, não perderei nem um fio de cabelo.',
+      },
+    ],
+  },
+
 ];

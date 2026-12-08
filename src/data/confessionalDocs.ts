@@ -1,10 +1,6 @@
 // Fase 4 — Documentos confessionais históricos, disponíveis OFFLINE.
-// Textos extraídos dos PDFs enviados pelo Tiago (Compêndio Confessional e
-// 39 Artigos da Religião). Textos antigos (séculos XVI–XVII); as traduções
-// em português são as dos PDFs enviados. Não inclui a "Harmonia das
-// Confissões Reformadas" (Beeke & Ferguson, © 2006 Editora Cultura Cristã,
-// obra moderna protegida): dela usa-se apenas a estrutura de tópicos, com
-// trechos dos textos antigos — ver src/data/harmoniaTematica.ts.
+// Textos antigos (séculos XVI–XVII), em português, do Compêndio
+// Confessional e dos 39 Artigos da Religião.
 // Os dois Sufrágios do Sínodo de Dordrecht não foram importados (juízos
 // históricos do Sínodo, não confissões). A Compilação Temática de
 // Westminster não foi importada separadamente: o seu conteúdo já está

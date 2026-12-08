@@ -1,10 +1,6 @@
 // Fase 4 — Documentos confessionais históricos, disponíveis OFFLINE.
-// Textos extraídos dos PDFs enviados pelo Tiago (Compêndio Confessional e
-// 39 Artigos da Religião). Textos antigos (séculos XVI–XVII); as traduções
-// em português são as dos PDFs enviados. Não inclui a "Harmonia das
-// Confissões Reformadas" (Beeke & Ferguson, © 2006 Editora Cultura Cristã,
-// obra moderna protegida): dela usa-se apenas a estrutura de tópicos, com
-// trechos dos textos antigos — ver src/data/harmoniaTematica.ts.
+// Textos antigos (séculos XVI–XVII), em português, do Compêndio
+// Confessional e dos 39 Artigos da Religião.
 // Os dois Sufrágios do Sínodo de Dordrecht não foram importados (juízos
 // históricos do Sínodo, não confissões). A Compilação Temática de
 // Westminster não foi importada separadamente: o seu conteúdo já está
@@ -34,7 +30,7 @@ export const CONFESSIONAL_DOCS_C: ConfessionalDoc[] = [
     title: "Trinta e Nove Artigos da Religião",
     subtitle: "Igreja Anglicana — versão americana (1801), a partir dos Artigos de 1571",
     category: "confissao",
-    source: "39 Artigos da Religião (PDF enviado por Tiago)",
+    source: "39 Artigos da Religião",
     note: "No PDF de origem o artigo IV (Da Ressurreição de Cristo) vem rotulado por engano como 'V.' (há dois 'V.' e nenhum 'IV.'); aqui os artigos seguem a ordem I–XXXIX.",
     sections: [
     { id: "artigos-39-s1", title: "Artigo I — DA FÉ NA SANTÍSSIMA TRINDADE", text: "Há um único Deus, vivo e verdadeiro, eterno, sem corpo, indivisível, não sujeito à paixões, de infinito poder, sabedoria e bondade; Criador e Sustentador de todas as coisas visíveis e invisíveis. E na unidade desta Divindade há três Pessoas, da mesma substância, poder e eternidade: o Pai, o Filho e o Espírito Santo." },

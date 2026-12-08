@@ -31,6 +31,7 @@ import {
 } from '../lib/sungPsalmLinks';
 import { DailyLectionaryPanel } from '../components/DailyLectionaryPanel';
 import { BibleRefText, ColorSwatchDot } from '../components/LiturgicalMark';
+import { SupportProject } from '../components/SupportProject';
 import { getSeasonSymbol, LiturgicalSymbolIcon } from '../components/LiturgicalSymbols';
 import { PsalmCollectCard } from '../components/PsalmCollectCard';
 
@@ -690,6 +691,9 @@ export const HojePage: React.FC = () => {
           <ExternalLink className="w-3.5 h-3.5 opacity-75" />
         </a>
       </aside>
+
+      {/* Apoio ao projeto — logo abaixo do banner do Instagram */}
+      <SupportProject />
     </div>
   );
 };

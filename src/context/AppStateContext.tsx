@@ -11,6 +11,7 @@ export type MaisSection =
   | 'menu'
   | 'credos'
   | 'liturgias'
+  | 'liturgia-comum'
   | 'lecionario'
   | 'calendario'
   | 'entendendo-calendario'
@@ -97,6 +98,7 @@ const VALID_MAIS_SECTIONS = new Set<MaisSection>([
   'menu',
   'credos',
   'liturgias',
+  'liturgia-comum',
   'lecionario',
   'calendario',
   'entendendo-calendario',

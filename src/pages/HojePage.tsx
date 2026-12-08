@@ -427,6 +427,24 @@ export const HojePage: React.FC = () => {
                   </span>
                 </div>
               </button>
+
+              <button
+                onClick={() => {
+                  setActiveTab('mais');
+                  setMaisSection('liturgia-comum');
+                }}
+                className="min-h-[84px] p-4 rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] hover:border-stone-300 dark:hover:border-slate-700 text-left transition-colors flex flex-col justify-between"
+              >
+                <BookOpen className={`w-5 h-5 ${seasonTheme.textAccentClass}`} />
+                <div>
+                  <span className="block text-sm font-bold text-stone-900 dark:text-stone-100">
+                    Liturgia Comum Presbiteriana
+                  </span>
+                  <span className="block text-[11px] font-bold text-stone-500 dark:text-stone-400">
+                    A liturgia deste domingo
+                  </span>
+                </div>
+              </button>
             </div>
           </div>
         </section>

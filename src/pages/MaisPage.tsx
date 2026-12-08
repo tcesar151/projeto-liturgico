@@ -22,6 +22,7 @@ import {
   Users,
 } from 'lucide-react';
 import { LiturgicalCalendarView } from '../components/LiturgicalCalendarView';
+import { LiturgiaComumView } from '../components/LiturgiaComumView';
 import { LiturgicalGuideView } from '../components/LiturgicalGuideView';
 import { BibleRefText, LiturgicalText } from '../components/LiturgicalMark';
 import { LiturgicalSymbolIcon } from '../components/LiturgicalSymbols';
@@ -212,6 +213,12 @@ export const MaisPage: React.FC = () => {
         title: 'Modelos de Liturgia',
         desc: 'Culto Solene, EBD, Batismo, Santa Ceia, Matrimônio, Ordenação e pastoral',
         icon: FileText,
+      },
+      {
+        id: 'liturgia-comum',
+        title: 'Liturgia Comum Presbiteriana',
+        desc: 'A liturgia deste domingo, do Guia Litúrgico Reformado, com leituras, catecismo e hinos',
+        icon: BookOpenText,
       },
       {
         id: 'lecionario',
@@ -448,6 +455,19 @@ export const MaisPage: React.FC = () => {
   }
 
   // --- LITURGIAS ---
+  // --- LITURGIA COMUM PRESBITERIANA ---
+  if (maisSection === 'liturgia-comum') {
+    return (
+      <div className="space-y-6 pb-8">
+        {renderBackHeader(
+          'Liturgia Comum Presbiteriana',
+          'A liturgia deste domingo, do Guia Litúrgico Reformado — leituras, catecismo, hinos, confissão e envio.'
+        )}
+        <LiturgiaComumView />
+      </div>
+    );
+  }
+
   if (maisSection === 'liturgias') {
     const activeLit = selectedLiturgyId ? LITURGY_MODELS.find((l) => l.id === selectedLiturgyId) : null;
     if (activeLit) {
@@ -1481,6 +1501,24 @@ export const MaisPage: React.FC = () => {
             </div>
           );
         })}
+
+        <a
+          href="https://bio.uiclap.com/Reformado.tradicional"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] hover:border-stone-400 dark:hover:border-slate-600 p-5 sm:p-6 flex items-center justify-between gap-4 transition-colors"
+        >
+          <div className="min-w-0">
+            <div className="font-serif text-base sm:text-lg font-bold text-stone-950 dark:text-stone-50">
+              Adquirir os livros
+            </div>
+            <p className="text-xs sm:text-sm text-stone-500 dark:text-stone-400 mt-0.5">
+              Guia Litúrgico Reformado, Ofício Diário Reformado e Planner
+              Escritura e Vida — todos os livros do projeto.
+            </p>
+          </div>
+          <ExternalLink className="w-4 h-4 text-stone-400 shrink-0" />
+        </a>
       </div>
     );
   }

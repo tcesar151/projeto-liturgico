@@ -24,6 +24,7 @@ import { buildStructuredOfficeFlow } from '../lib/liturgicalFlow';
 import { getSungPsalmForOffice } from '../lib/sungPsalmLinks';
 import { DailyLectionaryPanel } from './DailyLectionaryPanel';
 import { BibleRefText, LiturgicalText } from './LiturgicalMark';
+import { AudioControls } from './AudioControls';
 import { getOfficeSymbol, LiturgicalSymbolIcon } from './LiturgicalSymbols';
 
 const FONT_STEPS: FontSizeOption[] = ['sm', 'md', 'lg', 'xl'];
@@ -172,6 +173,37 @@ export const OfficeReader: React.FC<{
     return parts.join('\n');
   }, [office, fixedHymn, dailyOfficeHymn, dailyOfficeSungPsalm, structuredFlow, officeBundle]);
 
+  // Texto para narração: só o texto litúrgico/bíblico, na ordem do ofício.
+  // Sem links de hino/cântico (são URLs do YouTube, não texto para ouvir).
+  const officeSpeechText = useMemo(() => {
+    const parts = [office.title];
+    if (office.subtitle) parts.push(office.subtitle);
+    for (const step of structuredFlow.steps) {
+      parts.push(`${step.title}.`);
+      if (step.key === 'palavra' && officeBundle) {
+        if (officeBundle.coleta) parts.push(officeBundle.coleta);
+        if (structuredFlow.readings.length > 0) {
+          for (const reading of structuredFlow.readings) {
+            parts.push(`${reading.label}: ${reading.referenceText}`);
+            if (reading.available && reading.verses.length > 0) {
+              parts.push(reading.verses.map((v) => `${v.verse} ${v.text}`).join(' '));
+              parts.push(POST_READING_LITURGICAL_RESPONSE);
+            }
+          }
+        }
+        if (officeBundle.catechism) parts.push(officeBundle.catechism);
+        if (officeBundle.confession) parts.push(officeBundle.confession);
+        if (officeBundle.responsiveReading) parts.push(officeBundle.responsiveReading);
+      } else {
+        parts.push(step.content);
+        if (step.key === 'confissao' && !structuredFlow.hasEmbeddedDecalogue) {
+          parts.push(SUPLICA_POR_SANTIDADE.plainText());
+        }
+      }
+    }
+    return parts.join('\n');
+  }, [office, structuredFlow, officeBundle]);
+
   const adjustFont = (delta: number) => {
     const idx = FONT_STEPS.indexOf(fontSize);
     const next = Math.min(FONT_STEPS.length - 1, Math.max(0, idx + delta));
@@ -308,6 +340,10 @@ export const OfficeReader: React.FC<{
             <Share2 className="w-4 h-4" />
             <span>Compartilhar</span>
           </button>
+
+          {(office.timeOfDay === 'manha' || office.timeOfDay === 'noite') && (
+            <AudioControls text={officeSpeechText} label="Ouvir" />
+          )}
         </div>
 
         {/* Canonical 8-Step Jump Strip */}

@@ -457,9 +457,9 @@ export const MaisPage: React.FC = () => {
               Confissões, Catecismos e Credos — Texto Integral
             </h2>
             <p className="text-sm text-stone-600 dark:text-stone-400">
-              Textos históricos dos séculos XVI–XVII, extraídos dos documentos
-              enviados, disponíveis offline no app — toque num documento para
-              ler por capítulo, artigo ou pergunta.
+              Textos históricos dos séculos XVI–XVII, disponíveis offline no
+              app — toque num documento para ler por capítulo, artigo ou
+              pergunta.
             </p>
           </div>
 
@@ -587,12 +587,10 @@ export const MaisPage: React.FC = () => {
         )}
 
         <p className="text-sm text-stone-600 dark:text-stone-400 max-w-2xl">
-          Cada tópico reúne trechos de várias confissões e catecismos sobre o
-          mesmo tema. Os trechos são citações curtas dos textos antigos
-          (séculos XVI–XVII), disponíveis offline no app — toque em “Ler o
-          texto integral” para abrir o documento completo. O livro “Harmonia
-          das Confissões Reformadas” (Beeke &amp; Ferguson) não foi
-          transcrito: dele usa-se apenas a estrutura por assuntos.
+          Cada tópico reúne trechos de várias confissões, catecismos e credos
+          sobre o mesmo tema. Os trechos são citações curtas dos textos
+          antigos (séculos XVI–XVII), disponíveis offline no app — toque em
+          “Ler o texto integral” para abrir o documento completo.
         </p>
 
         <div className="space-y-5">

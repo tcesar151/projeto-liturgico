@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight, ExternalLink, Music } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Copy, ExternalLink, Music } from 'lucide-react';
 import { useAppState } from '../context/AppStateContext';
 import { CREEDS } from '../data/creeds';
 import { getConfessionalDoc } from '../data/confessionalDocs';
@@ -14,6 +14,7 @@ import {
 } from '../lib/liturgiaComum';
 import { getLiturgicalInfo } from '../lib/liturgicalCalendar';
 import { parseLiturgySections } from '../lib/liturgyFormatter';
+import { buildLiturgiaComumPlainText } from '../lib/plainText';
 import { OFERTORIO_HINOS_HNC, OFERTORIO_REFERENCIAS } from '../data/liturgiaComum';
 import { BibleRefText, LiturgicalText } from './LiturgicalMark';
 import { DailyLectionaryPanel } from './DailyLectionaryPanel';
@@ -110,7 +111,7 @@ const SugestaoHino: React.FC<{ texto: string; rotulo: string }> = ({
 export const LiturgiaComumView: React.FC<{ initialDate?: Date }> = ({
   initialDate,
 }) => {
-  const { fontSize, setActiveTab, setMaisSection, setConfessionalDocTarget } =
+  const { fontSize, setActiveTab, setMaisSection, setConfessionalDocTarget, copyText } =
     useAppState();
   const [offsetSemanas, setOffsetSemanas] = useState(0);
 
@@ -214,6 +215,39 @@ export const LiturgiaComumView: React.FC<{ initialDate?: Date }> = ({
   const brevePrimeiraPergunta =
     domingo.brevePerguntas.length > 0 ? domingo.brevePerguntas[0] : null;
 
+  // Fase 4c — texto simples da liturgia completa, na ordem exata da tela,
+  // para o botão "Copiar liturgia" (ver `src/lib/plainText.ts`).
+  const liturgiaPlainText = useMemo(
+    () =>
+      buildLiturgiaComumPlainText({
+        resolucao: res,
+        dataFormatada,
+        bundleLecionario,
+        oracaoIluminacao,
+        ensinoMes,
+        mesEnsinoNome: MESES[res.ensinoMes - 1],
+        secoesCeia44,
+        paiNossoContent: paiNosso ? paiNosso.content : null,
+        dezMandamentosContent: dezMandamentos ? dezMandamentos.content : null,
+        credoApostolicoContent: credoApostolico ? credoApostolico.content : null,
+        afirmacaoHeidelberg,
+        afirmacaoBreve,
+      }),
+    [
+      res,
+      dataFormatada,
+      bundleLecionario,
+      oracaoIluminacao,
+      ensinoMes,
+      secoesCeia44,
+      paiNosso,
+      dezMandamentos,
+      credoApostolico,
+      afirmacaoHeidelberg,
+      afirmacaoBreve,
+    ]
+  );
+
   return (
     <div className="space-y-6 pb-10 max-w-2xl">
       <header className="space-y-2">
@@ -253,6 +287,13 @@ export const LiturgiaComumView: React.FC<{ initialDate?: Date }> = ({
           >
             <span>Próximo domingo</span>
             <ChevronRight className="w-3.5 h-3.5" />
+          </button>
+          <button
+            onClick={() => copyText(liturgiaPlainText, 'Liturgia copiada')}
+            className="min-h-[44px] px-3.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900/50 text-xs sm:text-sm font-bold text-stone-700 dark:text-stone-300 hover:border-stone-400 flex items-center gap-2 whitespace-nowrap"
+          >
+            <Copy className="w-4 h-4" />
+            <span>Copiar liturgia</span>
           </button>
         </div>
       </header>

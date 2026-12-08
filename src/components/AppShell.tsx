@@ -16,6 +16,7 @@ import { NavTab, useAppState } from '../context/AppStateContext';
 import { SEASON_THEMES } from '../lib/liturgicalCalendar';
 import { ColorSwatchDot } from './LiturgicalMark';
 import { getSeasonSymbol, LiturgicalSymbolIcon } from './LiturgicalSymbols';
+import { PwaBanner } from './PwaBanner';
 
 const NAV_ITEMS: { id: NavTab; label: string; icon: React.FC<{ className?: string }> }[] = [
   { id: 'hoje', label: 'Hoje', icon: Home },
@@ -227,6 +228,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
             readingMode ? 'max-w-2xl px-5 sm:px-8 pt-6' : 'max-w-6xl px-4 sm:px-6 lg:px-10 pt-5 lg:pt-8'
           }`}
         >
+          <PwaBanner />
           {children}
         </div>
       </main>

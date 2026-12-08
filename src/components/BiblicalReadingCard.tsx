@@ -4,6 +4,7 @@ import { FontSizeOption, useAppState } from '../context/AppStateContext';
 import { BiblicalReading, ResolvedBibleVerse } from '../data/types';
 import { BIBLE_NOT_FOUND_MESSAGE, POST_READING_LITURGICAL_RESPONSE } from '../lib/bibleRepository';
 import { getProseTextClass } from './LiturgicalMark';
+import { AudioControls } from './AudioControls';
 
 const FONT_STEPS: FontSizeOption[] = ['sm', 'md', 'lg', 'xl'];
 
@@ -51,6 +52,17 @@ export const BiblicalReadingCard: React.FC<BiblicalReadingCardProps> = ({
     const next = Math.min(FONT_STEPS.length - 1, Math.max(0, idx + delta));
     setFontSize(FONT_STEPS[next]);
   };
+
+  const speechText = useMemo(() => {
+    if (!reading.available || reading.verses.length === 0) return '';
+    const body = groupedChapters
+      .map((g) => {
+        const prefix = groupedChapters.length > 1 ? `${g.bookName} ${g.chapter}\n` : '';
+        return `${prefix}${g.verses.map((v) => `${v.verse} ${v.text}`).join(' ')}`;
+      })
+      .join('\n\n');
+    return `${heading}\n${reading.referenceText}\n\n${body}\n\n${POST_READING_LITURGICAL_RESPONSE}`;
+  }, [reading, groupedChapters, heading]);
 
   const handleCopy = () => {
     if (!reading.available) return;
@@ -137,6 +149,10 @@ export const BiblicalReadingCard: React.FC<BiblicalReadingCardProps> = ({
                   <Copy className="w-3.5 h-3.5" />
                   <span>Copiar</span>
                 </button>
+              )}
+
+              {reading.available && reading.verses.length > 0 && (
+                <AudioControls text={speechText} label="Ouvir leitura" />
               )}
             </div>
           </div>

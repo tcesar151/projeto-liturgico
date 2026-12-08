@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { AppShell } from './components/AppShell';
 import { BibleReferenceModal } from './components/BibleReferenceModal';
@@ -14,9 +14,15 @@ import { MaisPage } from './pages/MaisPage';
 import { OficiosPage } from './pages/OficiosPage';
 import { OracoesPage } from './pages/OracoesPage';
 import { SalmosPage } from './pages/SalmosPage';
+import { stopAllSpeech } from './lib/speech';
 
 const MainView: React.FC = () => {
   const { activeTab } = useAppState();
+
+  // Ao trocar de aba, qualquer narração em andamento para.
+  useEffect(() => {
+    stopAllSpeech();
+  }, [activeTab]);
 
   return (
     <AppShell>

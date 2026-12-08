@@ -12,6 +12,7 @@ export type MaisSection =
   | 'credos'
   | 'liturgias'
   | 'liturgia-comum'
+  | 'harmonia-confissoes'
   | 'lecionario'
   | 'calendario'
   | 'entendendo-calendario'
@@ -20,6 +21,13 @@ export type MaisSection =
   | 'favoritos'
   | 'sobre'
   | 'configuracoes';
+
+/** Alvo de navegação profunda para um documento confessional offline
+ * (Fase 4): a secção de Credos abre esse documento/secção. */
+export interface ConfessionalDocTarget {
+  docId: string;
+  sectionId: string;
+}
 
 interface PersistedState {
   theme: ThemePreference;
@@ -59,6 +67,8 @@ interface AppContextValue {
   setSelectedPsalm: (p: number | null) => void;
   selectedPrayerId: string | null;
   setSelectedPrayerId: (id: string | null) => void;
+  confessionalDocTarget: ConfessionalDocTarget | null;
+  setConfessionalDocTarget: (t: ConfessionalDocTarget | null) => void;
   searchOpen: boolean;
   setSearchOpen: (v: boolean) => void;
   liturgicalToday: LiturgicalDayInfo;
@@ -99,6 +109,7 @@ const VALID_MAIS_SECTIONS = new Set<MaisSection>([
   'credos',
   'liturgias',
   'liturgia-comum',
+  'harmonia-confissoes',
   'lecionario',
   'calendario',
   'entendendo-calendario',
@@ -171,6 +182,8 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [readingMode, setReadingMode] = useState(false);
   const [selectedPsalm, setSelectedPsalm] = useState<number | null>(null);
   const [selectedPrayerId, setSelectedPrayerId] = useState<string | null>(null);
+  const [confessionalDocTarget, setConfessionalDocTarget] =
+    useState<ConfessionalDocTarget | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [bibleDataset, setBibleDataset] = useState<LocalBibleDataset | null>(null);
@@ -462,6 +475,8 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     setSelectedPsalm,
     selectedPrayerId,
     setSelectedPrayerId,
+    confessionalDocTarget,
+    setConfessionalDocTarget,
     searchOpen,
     setSearchOpen,
     liturgicalToday,

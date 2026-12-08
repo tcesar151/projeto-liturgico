@@ -6,6 +6,7 @@ import { getDailyLectionaryBundle } from '../lib/lectionaryDetails';
 import { getLiturgicalInfo, SEASON_THEMES } from '../lib/liturgicalCalendar';
 import { BibleRefText, ColorSwatchDot } from './LiturgicalMark';
 import { getSeasonSymbol, LiturgicalSymbolIcon } from './LiturgicalSymbols';
+import { LiturgiaComumView } from './LiturgiaComumView';
 
 const MONTHS_PT = [
   'Janeiro',
@@ -322,6 +323,41 @@ export const LiturgicalCalendarView: React.FC = () => {
           )}
         </div>
       </div>
+
+      {/* Fase 4 — Liturgia Comum Presbiteriana do domingo clicado.
+          Só aparece quando o dia selecionado é domingo; reutiliza a vista
+          e os dados da Liturgia Comum (não duplica as 55 liturgias). O
+          lecionário do dia continua a ser mostrado no painel acima, sem
+          alterações. */}
+      {selectedDailyBundle?.isSunday && (
+        <details
+          open
+          className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-4 sm:p-6"
+        >
+          <summary className="cursor-pointer list-none">
+            <span className="flex items-center justify-between gap-3">
+              <span>
+                <span className="block text-xs uppercase tracking-[0.14em] text-stone-500 dark:text-stone-400 font-bold">
+                  Liturgia Comum Presbiteriana
+                </span>
+                <span className="block font-serif text-lg sm:text-xl font-bold text-stone-950 dark:text-stone-50 mt-0.5">
+                  Liturgia deste domingo — {selectedInfo.weekTitle}
+                </span>
+                <span className="block text-xs text-stone-500 dark:text-stone-400 mt-1">
+                  Do Guia Litúrgico Reformado · toque para recolher ou expandir
+                </span>
+              </span>
+              <ChevronRight className="w-4 h-4 text-stone-400 shrink-0 rotate-90" />
+            </span>
+          </summary>
+          <div className="pt-5">
+            <LiturgiaComumView
+              key={selectedInfo.isoDate}
+              initialDate={selectedDate}
+            />
+          </div>
+        </details>
+      )}
       {void setSelectedPsalm}
     </div>
   );

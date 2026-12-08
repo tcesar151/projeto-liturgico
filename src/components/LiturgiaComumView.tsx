@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, ExternalLink, Music } from 'lucide-react';
 import { useAppState } from '../context/AppStateContext';
 import { CREEDS } from '../data/creeds';
+import { getConfessionalDoc } from '../data/confessionalDocs';
 import { LITURGY_MODELS } from '../data/liturgies';
 import { getDailyLectionaryBundle } from '../lib/lectionaryDetails';
 import {
@@ -100,14 +101,27 @@ const SugestaoHino: React.FC<{ texto: string; rotulo: string }> = ({
  * Liturgia Comum Presbiteriana do domingo — ordem exata da Fase 2 v4,
  * a partir do Guia Litúrgico Reformado. Nunca página vazia: sempre mostra
  * a liturgia do domingo (atual ou o domingo navegado).
+ *
+ * Fase 4: aceita `initialDate` — quando o calendário chama a vista para um
+ * domingo clicado, a liturgia mostrada é a desse domingo (a navegação
+ * anterior/atual/próximo continua a partir dele). Sem `initialDate`,
+ * comporta-se como antes (domingo atual).
  */
-export const LiturgiaComumView: React.FC = () => {
-  const { fontSize } = useAppState();
+export const LiturgiaComumView: React.FC<{ initialDate?: Date }> = ({
+  initialDate,
+}) => {
+  const { fontSize, setActiveTab, setMaisSection, setConfessionalDocTarget } =
+    useAppState();
   const [offsetSemanas, setOffsetSemanas] = useState(0);
 
+  // Domingo de base: o domingo clicado no calendário, ou o domingo atual.
+  const baseDomingo = useMemo(
+    () => proximoDomingo(initialDate ?? new Date()),
+    [initialDate]
+  );
   const dataDomingo = useMemo(
-    () => addDays(proximoDomingo(), offsetSemanas * 7),
-    [offsetSemanas]
+    () => addDays(baseDomingo, offsetSemanas * 7),
+    [baseDomingo, offsetSemanas]
   );
   const res = useMemo(() => resolverLiturgiaComum(dataDomingo), [dataDomingo]);
   const { domingo } = res;
@@ -176,6 +190,29 @@ export const LiturgiaComumView: React.FC = () => {
     month: 'long',
     year: 'numeric',
   });
+
+  // Fase 4 — abrir um documento confessional offline (Mais › Credos) num
+  // documento/secção específicos, a partir da afirmação de fé.
+  const abrirDocumentoConfessional = (docId: string, sectionId: string) => {
+    setConfessionalDocTarget({ docId, sectionId });
+    setActiveTab('mais');
+    setMaisSection('credos');
+  };
+
+  // Primeira pergunta do Domingo de Heidelberg deste domingo (o texto
+  // integral offline está em Mais › Credos › Catecismo de Heidelberg).
+  const heidelbergPrimeiraPergunta = useMemo(() => {
+    if (domingo.heidelbergDomingo == null) return null;
+    const doc = getConfessionalDoc('heidelberg');
+    return (
+      doc?.sections.find((s) =>
+        s.title.includes(`Domingo ${domingo.heidelbergDomingo}`)
+      ) || null
+    );
+  }, [domingo.heidelbergDomingo]);
+
+  const brevePrimeiraPergunta =
+    domingo.brevePerguntas.length > 0 ? domingo.brevePerguntas[0] : null;
 
   return (
     <div className="space-y-6 pb-10 max-w-2xl">
@@ -455,6 +492,20 @@ export const LiturgiaComumView: React.FC = () => {
         {afirmacaoHeidelberg && (
           <LiturgicalText content={afirmacaoHeidelberg} fontSize={fontSize} />
         )}
+        {heidelbergPrimeiraPergunta && domingo.heidelbergDomingo != null && (
+          <button
+            onClick={() =>
+              abrirDocumentoConfessional(
+                'heidelberg',
+                heidelbergPrimeiraPergunta.id
+              )
+            }
+            className="text-xs font-bold text-stone-700 dark:text-stone-300 underline decoration-stone-400/75 underline-offset-2 hover:text-amber-800 dark:hover:text-amber-300 text-left"
+          >
+            Ler o Domingo {domingo.heidelbergDomingo} de Heidelberg — texto
+            integral (offline)
+          </button>
+        )}
         {afirmacaoBreve && (
           <>
             <h4 className="text-sm font-bold uppercase tracking-[0.1em] text-stone-700 dark:text-stone-300 pt-2">
@@ -463,6 +514,29 @@ export const LiturgiaComumView: React.FC = () => {
             <LiturgicalText content={afirmacaoBreve} fontSize={fontSize} />
           </>
         )}
+        {brevePrimeiraPergunta != null && (
+          <button
+            onClick={() =>
+              abrirDocumentoConfessional(
+                'breve-catecismo',
+                `breve-catecismo-s${brevePrimeiraPergunta}`
+              )
+            }
+            className="text-xs font-bold text-stone-700 dark:text-stone-300 underline decoration-stone-400/75 underline-offset-2 hover:text-amber-800 dark:hover:text-amber-300 text-left"
+          >
+            Ler as perguntas {domingo.brevePerguntas.join(', ')} do Breve
+            Catecismo — texto integral (offline)
+          </button>
+        )}
+        <button
+          onClick={() => {
+            setActiveTab('mais');
+            setMaisSection('credos');
+          }}
+          className="text-xs font-bold text-stone-700 dark:text-stone-300 underline decoration-stone-400/75 underline-offset-2 hover:text-amber-800 dark:hover:text-amber-300 text-left"
+        >
+          Ver todos os documentos confessionais (offline)
+        </button>
         {credoApostolico && (
           <details className="rounded-xl border border-stone-200/80 dark:border-slate-800 bg-stone-50 dark:bg-slate-900/50 p-4">
             <summary className="text-sm font-bold text-stone-700 dark:text-stone-300 cursor-pointer">

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   Bell,
@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { LiturgicalCalendarView } from '../components/LiturgicalCalendarView';
 import { LiturgiaComumView } from '../components/LiturgiaComumView';
+import { ConfessionalDocReader } from '../components/ConfessionalDocReader';
 import { LiturgicalGuideView } from '../components/LiturgicalGuideView';
 import { BibleRefText, LiturgicalText } from '../components/LiturgicalMark';
 import { LiturgicalSymbolIcon } from '../components/LiturgicalSymbols';
@@ -45,6 +46,8 @@ import {
   resolveSungPsalmsFromReferenceText,
 } from '../lib/sungPsalmLinks';
 import { CREEDS } from '../data/creeds';
+import { CONFESSIONAL_DOCS } from '../data/confessionalDocs';
+import { HARMONIA_TOPICOS } from '../data/harmoniaTematica';
 import { DEVOTIONAL_GUIDES } from '../data/devotionalGuides';
 import { LECTIONARY_ENTRIES } from '../data/lectionary';
 import { LITURGY_MODELS } from '../data/liturgies';
@@ -149,10 +152,34 @@ export const MaisPage: React.FC = () => {
     setSelectedPsalm,
     todayReadItems,
     liturgicalToday,
+    confessionalDocTarget,
+    setConfessionalDocTarget,
   } = useAppState();
 
   const [creedCat, setCreedCat] = useState<string>('all');
   const [selectedCreedId, setSelectedCreedId] = useState<string | null>(null);
+  // Fase 4 — documento confessional offline selecionado (Mais › Credos).
+  const [selectedDocId, setSelectedDocId] = useState<string | null>(null);
+  const [selectedDocSectionId, setSelectedDocSectionId] = useState<string | null>(null);
+
+  // Fase 4 — navegação profunda: a Liturgia Comum ou a Harmonia Temática
+  // pedem para abrir um documento/secção específicos.
+  useEffect(() => {
+    if (!confessionalDocTarget) return;
+    setSelectedCreedId(null);
+    setSelectedDocId(confessionalDocTarget.docId);
+    setSelectedDocSectionId(confessionalDocTarget.sectionId);
+    setMaisSection('credos');
+    setConfessionalDocTarget(null);
+  }, [confessionalDocTarget, setConfessionalDocTarget, setMaisSection]);
+
+  // Fase 4 — abrir um documento confessional offline a partir da Harmonia.
+  const abrirDocumentoConfessional = (docId: string, sectionId: string) => {
+    setSelectedCreedId(null);
+    setSelectedDocId(docId);
+    setSelectedDocSectionId(sectionId);
+    setMaisSection('credos');
+  };
   const [liturgyCat, setLiturgyCat] = useState<string>('all');
   const [selectedLiturgyId, setSelectedLiturgyId] = useState<string | null>(null);
   const [lectSeason, setLectSeason] = useState<SeasonId | 'all'>(liturgicalToday.season);
@@ -178,6 +205,8 @@ export const MaisPage: React.FC = () => {
       <button
         onClick={() => {
           setSelectedCreedId(null);
+          setSelectedDocId(null);
+          setSelectedDocSectionId(null);
           setSelectedLiturgyId(null);
           setSelectedGuideId(null);
           setMaisSection('menu');
@@ -219,6 +248,12 @@ export const MaisPage: React.FC = () => {
         title: 'Liturgia Comum Presbiteriana',
         desc: 'A liturgia deste domingo, do Guia Litúrgico Reformado, com leituras, catecismo e hinos',
         icon: BookOpenText,
+      },
+      {
+        id: 'harmonia-confissoes',
+        title: 'Harmonia Temática das Confissões Reformadas',
+        desc: 'Os mesmos temas da fé em várias confissões: Escritura, Deus, Cristo, justificação, Igreja, sacramentos…',
+        icon: BookMarked,
       },
       {
         id: 'lecionario',
@@ -311,6 +346,22 @@ export const MaisPage: React.FC = () => {
 
   // --- CREDOS ---
   if (maisSection === 'credos') {
+    // Fase 4 — documento confessional offline (texto integral).
+    if (selectedDocId) {
+      return (
+        <div className="space-y-6 pb-8">
+          <ConfessionalDocReader
+            key={`${selectedDocId}-${selectedDocSectionId || ''}`}
+            docId={selectedDocId}
+            initialSectionId={selectedDocSectionId}
+            onBack={() => {
+              setSelectedDocId(null);
+              setSelectedDocSectionId(null);
+            }}
+          />
+        </div>
+      );
+    }
     const activeCreed = selectedCreedId ? CREEDS.find((c) => c.id === selectedCreedId) : null;
     if (activeCreed) {
       return (
@@ -395,6 +446,64 @@ export const MaisPage: React.FC = () => {
           ))}
         </div>
 
+        {/* Fase 4 — Documentos Confessionais (texto integral, offline) */}
+        <section className="pt-4 border-t border-stone-200/80 dark:border-slate-800/80 space-y-4">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2 text-xs uppercase tracking-[0.14em] text-stone-500 dark:text-stone-400 font-bold">
+              <LiturgicalSymbolIcon symbol="cruz-celta" className="w-4 h-4 shrink-0" />
+              <span>Documentos Confessionais (offline)</span>
+            </div>
+            <h2 className="text-xl sm:text-2xl font-bold text-stone-950 dark:text-stone-50">
+              Confissões, Catecismos e Credos — Texto Integral
+            </h2>
+            <p className="text-sm text-stone-600 dark:text-stone-400">
+              Textos históricos dos séculos XVI–XVII, extraídos dos documentos
+              enviados, disponíveis offline no app — toque num documento para
+              ler por capítulo, artigo ou pergunta.
+            </p>
+          </div>
+
+          {(
+            [
+              ['credo', 'Credos'],
+              ['confissao', 'Confissões'],
+              ['catecismo', 'Catecismos'],
+              ['sinodo', 'Sínodo de Dordrecht'],
+            ] as const
+          ).map(([cat, label]) => {
+            const docs = CONFESSIONAL_DOCS.filter((d) => d.category === cat);
+            if (docs.length === 0) return null;
+            return (
+              <div key={cat} className="space-y-2.5">
+                <h3 className="text-sm font-bold uppercase tracking-[0.1em] text-stone-700 dark:text-stone-300 pt-2">
+                  {label}
+                </h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                  {docs.map((d) => (
+                    <button
+                      key={d.id}
+                      onClick={() => {
+                        setSelectedDocId(d.id);
+                        setSelectedDocSectionId(null);
+                      }}
+                      className="p-5 rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] hover:border-stone-400 text-left space-y-2 transition-colors"
+                    >
+                      <h4 className="text-base font-bold text-stone-950 dark:text-stone-50">
+                        {d.title}
+                      </h4>
+                      <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400">
+                        {d.subtitle} · {d.sections.length}{' '}
+                        {d.sections.length === 1 ? 'secção' : 'secções'} ·
+                        offline
+                      </p>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </section>
+
         {/* External Confessional Documents in Portuguese */}
         <section className="pt-4 border-t border-stone-200/80 dark:border-slate-800/80 space-y-4">
           <div className="space-y-1">
@@ -464,6 +573,71 @@ export const MaisPage: React.FC = () => {
           'A liturgia deste domingo, do Guia Litúrgico Reformado — leituras, catecismo, hinos, confissão e envio.'
         )}
         <LiturgiaComumView />
+      </div>
+    );
+  }
+
+  // --- HARMONIA TEMÁTICA DAS CONFISSÕES REFORMADAS (Fase 4) ---
+  if (maisSection === 'harmonia-confissoes') {
+    return (
+      <div className="space-y-6 pb-8">
+        {renderBackHeader(
+          'Harmonia Temática das Confissões Reformadas',
+          'Os mesmos temas da fé, em várias confissões reformadas — com a referência exata de cada trecho.'
+        )}
+
+        <p className="text-sm text-stone-600 dark:text-stone-400 max-w-2xl">
+          Cada tópico reúne trechos de várias confissões e catecismos sobre o
+          mesmo tema. Os trechos são citações curtas dos textos antigos
+          (séculos XVI–XVII), disponíveis offline no app — toque em “Ler o
+          texto integral” para abrir o documento completo. O livro “Harmonia
+          das Confissões Reformadas” (Beeke &amp; Ferguson) não foi
+          transcrito: dele usa-se apenas a estrutura por assuntos.
+        </p>
+
+        <div className="space-y-5">
+          {HARMONIA_TOPICOS.map((topico) => (
+            <section
+              key={topico.id}
+              className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-5 sm:p-6 space-y-4"
+            >
+              <div>
+                <h2 className="font-serif text-lg sm:text-xl font-bold text-stone-950 dark:text-stone-50">
+                  {topico.title}
+                </h2>
+                <p className="text-sm text-stone-600 dark:text-stone-400 mt-1">
+                  {topico.intro}
+                </p>
+              </div>
+
+              <div className="space-y-4">
+                {topico.excerpts.map((ex) => (
+                  <div
+                    key={`${ex.docId}-${ex.sectionId}`}
+                    className="rounded-xl border border-stone-200/70 dark:border-slate-800/70 bg-stone-50 dark:bg-slate-900/50 p-4 space-y-2"
+                  >
+                    <p className="font-serif text-sm sm:text-base text-stone-800 dark:text-stone-200 leading-relaxed">
+                      “{ex.quote}”
+                    </p>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-xs font-bold text-stone-500 dark:text-stone-400">
+                        {ex.ref}
+                      </span>
+                      <button
+                        onClick={() =>
+                          abrirDocumentoConfessional(ex.docId, ex.sectionId)
+                        }
+                        className="text-xs font-bold text-stone-700 dark:text-stone-300 underline decoration-stone-400/75 underline-offset-2 hover:text-amber-800 dark:hover:text-amber-300"
+                      >
+                        Ler o texto integral
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          ))}
+        </div>
       </div>
     );
   }

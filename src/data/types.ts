@@ -96,6 +96,8 @@ export interface DevotionalGuideItem {
   title: string;
   category: 'sobre' | 'culto_familiar' | 'pratica' | 'leituras_tematicas';
   content: string;
+  /** Músicas sugeridas para o momento (links verificados; não substitui o hino mapeado). */
+  musicLinks?: { title: string; url: string }[];
 }
 
 export interface VerseRangeSpec {

@@ -16,6 +16,7 @@ import {
 import { NOVO_CANTICO_URLS } from './hymnLinks';
 import { getDailyLectionaryBundle } from './lectionaryDetails';
 import {
+  COLETAS_ILUMINACAO,
   ENSINO_BIBLICO_MENSAL,
   LITURGIA_COMUM,
   LiturgiaComumDomingo,
@@ -251,7 +252,27 @@ export function proximoDomingo(dataInput: Date = new Date()): Date {
 }
 
 export function getEnsinoBiblicoDoMes(mes: number): string {
-  return ENSINO_BIBLICO_MENSAL.find((e) => e.mes === mes)?.texto ?? '';
+  const texto = ENSINO_BIBLICO_MENSAL.find((e) => e.mes === mes)?.texto ?? '';
+  // Remove linhas soltas "REFORMADA"/"ESCRITURAS": fragmentos do cabeçalho
+  // do Guia que ficaram no texto extraído do PDF, fora do conteúdo.
+  return texto
+    .split('\n')
+    .filter((l) => l.trim() !== 'REFORMADA' && l.trim() !== 'ESCRITURAS')
+    .join('\n');
+}
+
+/**
+ * Oração por iluminação da Liturgia Comum: uma das 15 coletas do Guia
+ * (pp. 885–888), em rotação determinística por semanas desde o Advento —
+ * nunca é a coleta do lecionário e nunca se repete no domingo seguinte.
+ */
+export function getOracaoIluminacao(
+  semanasDesdeAdvento: number
+): { texto: string; referencia: string } {
+  const n = COLETAS_ILUMINACAO.length;
+  return COLETAS_ILUMINACAO[
+    ((semanasDesdeAdvento % n) + n) % n
+  ];
 }
 
 export function getColetaIluminacao(data: Date): string | null {

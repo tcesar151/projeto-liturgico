@@ -14,6 +14,7 @@ import {
   Share2,
 } from 'lucide-react';
 import { FontSizeOption, useAppState } from '../context/AppStateContext';
+import { CREEDS } from '../data/creeds';
 import { Office } from '../data/types';
 import { POST_READING_LITURGICAL_RESPONSE } from '../lib/bibleRepository';
 import { SUPLICA_POR_SANTIDADE } from '../lib/confessionalLinks';
@@ -49,6 +50,19 @@ export const OfficeReader: React.FC<{
   } = useAppState();
 
   const [showSuplicaSantidade, setShowSuplicaSantidade] = useState(false);
+  const [showCredoApostolico, setShowCredoApostolico] = useState(false);
+
+  // O ofício do pequeno grupo e o do culto familiar já trazem o Credo
+  // Apostólico integral no próprio texto; nos demais, oferece-se a opção
+  // de recitá-lo no passo da afirmação de fé.
+  const credoApostolico = useMemo(
+    () => CREEDS.find((c) => c.id === 'apostolico') || null,
+    []
+  );
+  const ofereceCredoApostolico =
+    credoApostolico !== null &&
+    office.id !== 'oficio-pequenos-grupos' &&
+    office.id !== 'oficio-culto-familiar';
 
   const isFav = favoriteOffices.includes(office.id);
   const readDone = isReadToday(office.id);
@@ -593,6 +607,49 @@ export const OfficeReader: React.FC<{
                     )}
                   </div>
                 )}
+
+                {/* Afirmação de fé: opção de recitar o Credo Apostólico */}
+                {step.key === 'credo' &&
+                  ofereceCredoApostolico &&
+                  !step.content.includes('Creio em Deus Pai, Todo-poderoso') && (
+                    <div className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-[#F7F4EC]/80 dark:bg-[#111A27] overflow-hidden">
+                      <button
+                        type="button"
+                        onClick={() => setShowCredoApostolico((v) => !v)}
+                        aria-expanded={showCredoApostolico}
+                        className="w-full min-h-[52px] px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-stone-200/35 dark:hover:bg-slate-800/40 transition-colors"
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <span className={`${seasonTheme.textAccentClass} shrink-0`}>
+                            <LiturgicalSymbolIcon symbol="cruz-celta" className="w-5 h-5" />
+                          </span>
+                          <div className="min-w-0">
+                            <span className="block text-sm sm:text-base font-bold text-stone-950 dark:text-stone-50">
+                              Opção: recitar o Credo Apostólico
+                            </span>
+                            <span className="block text-xs text-stone-500 dark:text-stone-400">
+                              Afirmação de fé — Credo Apostólico, texto integral
+                            </span>
+                          </div>
+                        </div>
+                        {showCredoApostolico ? (
+                          <ChevronUp className="w-4 h-4 text-stone-500 shrink-0" />
+                        ) : (
+                          <ChevronDown className="w-4 h-4 text-stone-500 shrink-0" />
+                        )}
+                      </button>
+
+                      {showCredoApostolico && (
+                        <div className="px-4 sm:px-6 pb-6 pt-3 border-t border-stone-200/70 dark:border-slate-800/80">
+                          <LiturgicalText
+                            content={credoApostolico.content}
+                            fontSize={fontSize}
+                            readingMode={readingMode}
+                          />
+                        </div>
+                      )}
+                    </div>
+                  )}
               </div>
             )}
           </section>

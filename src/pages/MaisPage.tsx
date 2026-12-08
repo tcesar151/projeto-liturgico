@@ -1190,6 +1190,34 @@ export const MaisPage: React.FC = () => {
             </section>
           )}
 
+          {activeGuide.musicLinks && activeGuide.musicLinks.length > 0 && (
+            <section
+              aria-label="Música sugerida para este momento"
+              className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-[#F7F4EC]/75 dark:bg-[#111A27] p-4 sm:p-5 space-y-2.5"
+            >
+              <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.12em] font-bold text-stone-500 dark:text-stone-400">
+                <Music className="w-3.5 h-3.5 shrink-0" />
+                <span>Música sugerida para este momento</span>
+              </div>
+              {activeGuide.musicLinks.map((m) => (
+                <div key={m.url} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <p className="text-sm font-bold text-stone-950 dark:text-stone-50 leading-snug min-w-0">
+                    {m.title}
+                  </p>
+                  <a
+                    href={m.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="min-h-[40px] px-3.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900/60 hover:border-stone-400 text-xs sm:text-sm font-bold text-stone-900 dark:text-stone-100 inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+                  >
+                    <span>Ouvir música</span>
+                    <ExternalLink className="w-3.5 h-3.5 shrink-0 opacity-75" />
+                  </a>
+                </div>
+              ))}
+            </section>
+          )}
+
           {guideSungPsalms.length > 0 && (
             <section
               aria-label="Salmos cantados sugeridos para este momento"
@@ -1321,7 +1349,7 @@ export const MaisPage: React.FC = () => {
                     </h3>
                     <p className="text-xs text-stone-500 dark:text-stone-400 line-clamp-2">{g.content}</p>
                   </button>
-                  {(gHymn || gPrimaryPsalm) && (
+                  {(gHymn || gPrimaryPsalm || (g.musicLinks && g.musicLinks.length > 0)) && (
                     <div className="px-4 py-2.5 border-t border-stone-100 dark:border-slate-800/75 bg-[#FAF8F4] dark:bg-slate-900/40 space-y-1.5">
                       {gHymn && (
                         <div>
@@ -1357,6 +1385,22 @@ export const MaisPage: React.FC = () => {
                           </a>
                         </div>
                       )}
+                      {g.musicLinks?.map((m) => (
+                        <div key={m.url}>
+                          <a
+                            href={m.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 text-xs font-bold text-stone-700 dark:text-stone-300 hover:text-amber-800 dark:hover:text-amber-300 transition-colors"
+                          >
+                            <Music className="w-3.5 h-3.5 shrink-0 text-stone-500" />
+                            <span className="underline decoration-stone-400/70 underline-offset-2 truncate">
+                              {m.title}
+                            </span>
+                            <ExternalLink className="w-3 h-3 shrink-0 opacity-70" />
+                          </a>
+                        </div>
+                      ))}
                     </div>
                   )}
                 </div>

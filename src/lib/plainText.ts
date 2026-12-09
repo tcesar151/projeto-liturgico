@@ -13,7 +13,7 @@
 import { BiblicalReading, LocalBibleDataset, Office } from '../data/types';
 import { POST_READING_LITURGICAL_RESPONSE, resolveReadingListFromText } from './bibleRepository';
 import { SUPLICA_POR_SANTIDADE } from './confessionalLinks';
-import { CuratedHymn, OfficeFixedHymn, PSALMS_PLAYLIST_URL } from './hymnLinks';
+import { CuratedHymn, OfficeFixedHymn, OfficeMomentHymn, PSALMS_PLAYLIST_URL } from './hymnLinks';
 import { DailyOfficeLectionaryBundle } from './lectionaryDetails';
 import { LiturgicalDayInfo } from './liturgicalCalendar';
 import { StructuredLiturgicalOffice } from './liturgicalFlow';
@@ -106,6 +106,13 @@ export interface OfficePlainTextInput {
   credoApostolicoContent: string | null;
   /** Verdadeiro quando a tela oferece o cartão "recitar o Credo Apostólico". */
   ofereceCredoApostolico: boolean;
+  /** Hino fixo da Fase 5 depois da afirmação de fé (manhã/noite), ou null. */
+  hymnAfterAffirmation?: OfficeMomentHymn | null;
+  /** Hino fixo da Fase 5 depois do Pai Nosso (manhã/noite), ou null. */
+  hymnAfterPaiNosso?: OfficeMomentHymn | null;
+  /** Leitura cronológica da Fase 5 (dia + referência), quando o ofício
+   * está no modo cronológico; a cópia espelha a tela e usa essa leitura. */
+  leituraCronologica?: { dia: number; leitura: string } | null;
 }
 
 /**
@@ -132,11 +139,19 @@ export function buildOfficePlainText(input: OfficePlainTextInput): string {
     activeTimeOfDay,
     credoApostolicoContent,
     ofereceCredoApostolico,
+    hymnAfterAffirmation,
+    hymnAfterPaiNosso,
+    leituraCronologica,
   } = input;
 
   const parts: string[] = [office.title];
   if (office.subtitle) parts.push(office.subtitle);
   if (office.liturgicalColor) parts.push(`Cor litúrgica: ${office.liturgicalColor}`);
+  if (leituraCronologica) {
+    parts.push(
+      `Leitura cronológica — Dia ${leituraCronologica.dia}: ${leituraCronologica.leitura} (Planner Escritura e Vida, lectio continua)`
+    );
+  }
   parts.push('');
 
   if (fixedHymn) {
@@ -260,6 +275,20 @@ export function buildOfficePlainText(input: OfficePlainTextInput): string {
       ) {
         parts.push('', 'Opção: recitar o Credo Apostólico');
         parts.push(cleanLiturgicalMarkup(credoApostolicoContent));
+      }
+
+      // Fase 5 — hino fixo depois da afirmação de fé e depois do Pai Nosso.
+      if (step.key === 'credo' && hymnAfterAffirmation) {
+        parts.push(
+          '',
+          `${hymnAfterAffirmation.sectionTitle.toUpperCase()}: ${hymnAfterAffirmation.linkLabel} (${hymnAfterAffirmation.url})`
+        );
+      }
+      if (step.key === 'pai-nosso' && hymnAfterPaiNosso) {
+        parts.push(
+          '',
+          `${hymnAfterPaiNosso.sectionTitle.toUpperCase()}: ${hymnAfterPaiNosso.linkLabel} (${hymnAfterPaiNosso.url})`
+        );
       }
     }
     parts.push('');

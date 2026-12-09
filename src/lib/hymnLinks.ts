@@ -28,6 +28,66 @@ export const EM_AMOR_POR_MIM_URL =
 export const PSALMS_PLAYLIST_URL =
   'https://www.youtube.com/playlist?list=PLn_QDQeLguWEqIvqNKkZTyPPvjnW14gqM';
 
+// ---------------------------------------------------------------------------
+// Hinos fixos da Fase 5 (links verificados no YouTube em 2026-12-09):
+// depois da afirmação de fé e depois do Pai Nosso, por hora do ofício.
+// Um link privado (Pentecostes, NgtlC6u-C5E) foi EXCLUÍDO e não entra
+// aqui nem na rotação — ver PR da Fase 5.
+// ---------------------------------------------------------------------------
+
+export interface OfficeMomentHymn {
+  sectionTitle: string;
+  linkLabel: string;
+  description: string;
+  url: string;
+}
+
+const MOMENT_HYMNS_AFTER_AFFIRMATION: Record<'manha' | 'noite', OfficeMomentHymn> = {
+  manha: {
+    sectionTitle: 'Cântico após a Afirmação de Fé',
+    linkLabel: 'Ouvir “Credo Niceno”',
+    description: 'Cântico após a afirmação de fé do ofício da manhã.',
+    url: 'https://www.youtube.com/watch?v=xDFnXRrOwYk',
+  },
+  noite: {
+    sectionTitle: 'Cântico após a Afirmação de Fé',
+    linkLabel: 'Ouvir “Credo Apostólico”',
+    description: 'Cântico após a afirmação de fé do ofício da noite.',
+    url: 'https://www.youtube.com/watch?v=Z7XUvYQaQKs',
+  },
+};
+
+const MOMENT_HYMNS_AFTER_PAI_NOSSO: Record<'manha' | 'noite', OfficeMomentHymn> = {
+  manha: {
+    sectionTitle: 'Cântico após o Pai Nosso',
+    linkLabel: 'Ouvir “Pai Nosso Sertanejo”',
+    description: 'Cântico após o Pai Nosso do ofício da manhã.',
+    url: 'https://www.youtube.com/watch?v=oqTY60wPGqI',
+  },
+  noite: {
+    sectionTitle: 'Cântico após o Pai Nosso',
+    linkLabel: 'Ouvir “Pai Nosso” (Grande Coral Evangélico)',
+    description: 'Cântico após o Pai Nosso do ofício da noite.',
+    url: 'https://www.youtube.com/watch?v=ALQN0FzCi6Y',
+  },
+};
+
+/** Hino/cântico fixo depois da afirmação de fé (só manhã e noite). */
+export function getHymnAfterAffirmation(
+  timeOfDay: 'manha' | 'meio-dia' | 'noite'
+): OfficeMomentHymn | null {
+  if (timeOfDay === 'meio-dia') return null;
+  return MOMENT_HYMNS_AFTER_AFFIRMATION[timeOfDay];
+}
+
+/** Hino/cântico fixo depois do Pai Nosso (só manhã e noite). */
+export function getHymnAfterPaiNosso(
+  timeOfDay: 'manha' | 'meio-dia' | 'noite'
+): OfficeMomentHymn | null {
+  if (timeOfDay === 'meio-dia') return null;
+  return MOMENT_HYMNS_AFTER_PAI_NOSSO[timeOfDay];
+}
+
 export const INSTAGRAM_HANDLE_URL = 'https://www.instagram.com/reformado.tradicional/';
 
 export interface OfficeFixedHymn {

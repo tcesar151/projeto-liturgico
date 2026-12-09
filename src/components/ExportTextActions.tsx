@@ -5,6 +5,7 @@ import {
   ChevronUp,
   Copy,
   Download,
+  FileText,
   Share2,
 } from 'lucide-react';
 import { useAppState } from '../context/AppStateContext';
@@ -12,6 +13,7 @@ import {
   downloadTextFile,
   formatCharCount,
   MAX_CLIPBOARD_CHUNK_CHARS,
+  openPrintWindow,
   shareTextWithFile,
   splitTextIntoParts,
 } from '../lib/exportText';
@@ -68,6 +70,16 @@ export const ExportTextActions: React.FC<{
     }
   };
 
+  // Fase 5 — "Salvar como PDF": abre o texto completo numa janela de
+  // impressão (sem servidor); no diálogo, escolher "Salvar como PDF".
+  const handleSavePdf = () => {
+    if (openPrintWindow(title, text)) {
+      showToast('Na janela de impressão, escolha "Salvar como PDF"');
+    } else {
+      showToast('O navegador bloqueou a janela — use "Baixar (.txt)"');
+    }
+  };
+
   const handleShare = async () => {
     const result = await shareTextWithFile({ title, text, filename });
     if (result === 'shared-file') showToast('Compartilhado com o arquivo .txt');
@@ -114,6 +126,16 @@ export const ExportTextActions: React.FC<{
         >
           <Share2 className="w-4 h-4" />
           <span>Compartilhar</span>
+        </button>
+
+        <button
+          onClick={handleSavePdf}
+          disabled={disabled}
+          className={BTN_CLASS}
+          aria-label={`Salvar ${copyLabel.toLowerCase()} como PDF`}
+        >
+          <FileText className="w-4 h-4" />
+          <span>Salvar como PDF</span>
         </button>
 
         {parts.length > 1 && (

@@ -3171,6 +3171,1345 @@ export const CURATED_HYMNS: CuratedHymn[] = [
       "consolo"
     ],
     "funeralOnly": true
+  },
+  {
+    "id": "hino-208",
+    "videoId": "dwjapUSJvt8",
+    "title": "hino 226 a historia de cristo",
+    "origin": "HINOS PRESBITERIANOS — Advento",
+    "url": "https://www.youtube.com/watch?v=dwjapUSJvt8",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["advento"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-209",
+    "videoId": "n09lRyF-2sc",
+    "title": "hino 227 a velha historia",
+    "origin": "HINOS PRESBITERIANOS — Advento",
+    "url": "https://www.youtube.com/watch?v=n09lRyF-2sc",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["advento"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-210",
+    "videoId": "XWNgV_-XJaI",
+    "title": "hino 228 de Deus o ungido",
+    "origin": "HINOS PRESBITERIANOS — Advento",
+    "url": "https://www.youtube.com/watch?v=XWNgV_-XJaI",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["advento"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-211",
+    "videoId": "GwXtjoPwBqU",
+    "title": "229 boas novas",
+    "origin": "HINOS PRESBITERIANOS — Advento",
+    "url": "https://www.youtube.com/watch?v=GwXtjoPwBqU",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["advento"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-212",
+    "videoId": "XZ-4-5PwknY",
+    "title": "hino 230 adoraçao",
+    "origin": "HINOS PRESBITERIANOS — Natal",
+    "url": "https://www.youtube.com/watch?v=XZ-4-5PwknY",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["natal"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-213",
+    "videoId": "b50KogLT37w",
+    "title": "hino 231 o primeiro natal",
+    "origin": "HINOS PRESBITERIANOS — Natal",
+    "url": "https://www.youtube.com/watch?v=b50KogLT37w",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["natal"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-214",
+    "videoId": "6dm7Skz4XuY",
+    "title": "hino 232 pquena vila de belem",
+    "origin": "HINOS PRESBITERIANOS — Natal",
+    "url": "https://www.youtube.com/watch?v=6dm7Skz4XuY",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["natal"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-215",
+    "videoId": "7aBOPENpicU",
+    "title": "hino 233 os pastores no campo",
+    "origin": "HINOS PRESBITERIANOS — Natal",
+    "url": "https://www.youtube.com/watch?v=7aBOPENpicU",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["natal"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-216",
+    "videoId": "XNwYVA_NiWE",
+    "title": "hino 234 um pequeno a repousar",
+    "origin": "HINOS PRESBITERIANOS — Natal",
+    "url": "https://www.youtube.com/watch?v=XNwYVA_NiWE",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["natal"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-217",
+    "videoId": "xMDQQzD1ino",
+    "title": "hino 235 o anjo da paz",
+    "origin": "HINOS PRESBITERIANOS — Natal",
+    "url": "https://www.youtube.com/watch?v=xMDQQzD1ino",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["natal"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-218",
+    "videoId": "Tv4oCOcdel4",
+    "title": "hino 236 em linda noite",
+    "origin": "HINOS PRESBITERIANOS — Natal",
+    "url": "https://www.youtube.com/watch?v=Tv4oCOcdel4",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["natal"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-219",
+    "videoId": "DAE9HE6-HjU",
+    "title": "hino 237 jesus nasceu",
+    "origin": "HINOS PRESBITERIANOS — Natal",
+    "url": "https://www.youtube.com/watch?v=DAE9HE6-HjU",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["natal"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-220",
+    "videoId": "EPkZLuFLCXE",
+    "title": "hino 238 novas de amor",
+    "origin": "HINOS PRESBITERIANOS — Natal",
+    "url": "https://www.youtube.com/watch?v=EPkZLuFLCXE",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["natal"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-221",
+    "videoId": "bU5yKR6gBFA",
+    "title": "hino 239 nasce jesus",
+    "origin": "HINOS PRESBITERIANOS — Natal",
+    "url": "https://www.youtube.com/watch?v=bU5yKR6gBFA",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["natal"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-222",
+    "videoId": "TdyCoZejSkU",
+    "title": "hino 240 louvor angelical",
+    "origin": "HINOS PRESBITERIANOS — Natal",
+    "url": "https://www.youtube.com/watch?v=TdyCoZejSkU",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["natal"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-223",
+    "videoId": "AhljnKj47Eg",
+    "title": "hino 241 o nascimento de jesus",
+    "origin": "HINOS PRESBITERIANOS — Natal",
+    "url": "https://www.youtube.com/watch?v=AhljnKj47Eg",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["natal"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-224",
+    "videoId": "uVRMDcYcLN8",
+    "title": "hino 242 os anjos e o natal",
+    "origin": "HINOS PRESBITERIANOS — Natal",
+    "url": "https://www.youtube.com/watch?v=uVRMDcYcLN8",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["natal"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-225",
+    "videoId": "ra2EIdK64NM",
+    "title": "hino 243 noite de paz",
+    "origin": "HINOS PRESBITERIANOS — Natal",
+    "url": "https://www.youtube.com/watch?v=ra2EIdK64NM",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["natal"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-226",
+    "videoId": "ZDgjgAdZLAo",
+    "title": "hino 244 mensagem aos pastores",
+    "origin": "HINOS PRESBITERIANOS — Natal",
+    "url": "https://www.youtube.com/watch?v=ZDgjgAdZLAo",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["natal"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-227",
+    "videoId": "cPKjTDGU9lM",
+    "title": "hino 245 homens sabios e de bem",
+    "origin": "HINOS PRESBITERIANOS — Natal",
+    "url": "https://www.youtube.com/watch?v=cPKjTDGU9lM",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["natal"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-228",
+    "videoId": "wynszSZF9IM",
+    "title": "hino 246 jesus o messias",
+    "origin": "HINOS PRESBITERIANOS — Natal",
+    "url": "https://www.youtube.com/watch?v=wynszSZF9IM",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["natal"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-229",
+    "videoId": "n810LtPEdkU",
+    "title": "hino 247 estrela cintilante",
+    "origin": "HINOS PRESBITERIANOS — Natal",
+    "url": "https://www.youtube.com/watch?v=n810LtPEdkU",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["natal"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-230",
+    "videoId": "b29GHm4NeVY",
+    "title": "hino 248 no humilde presepio",
+    "origin": "HINOS PRESBITERIANOS — Natal",
+    "url": "https://www.youtube.com/watch?v=b29GHm4NeVY",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["natal"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-231",
+    "videoId": "OBF3OFtDwHg",
+    "title": "hino 249 na manjedoura",
+    "origin": "HINOS PRESBITERIANOS — Natal",
+    "url": "https://www.youtube.com/watch?v=OBF3OFtDwHg",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["natal"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-232",
+    "videoId": "EBBUyEKynl8",
+    "title": "hino 252 pao da vida pao dos ceus",
+    "origin": "HINOS PRESBITERIANOS — Quinta-feira Santa",
+    "url": "https://www.youtube.com/watch?v=EBBUyEKynl8",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["semana_santa"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-233",
+    "videoId": "qBFRfhtwLMk",
+    "title": "hino 253 luz do mundo JESUS CRISTO",
+    "origin": "HINOS PRESBITERIANOS — Epifania",
+    "url": "https://www.youtube.com/watch?v=qBFRfhtwLMk",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["epifania"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-234",
+    "videoId": "4B4ZTOZLQj8",
+    "title": "hino 257 hosana!hosana!hosana1",
+    "origin": "HINOS PRESBITERIANOS — Ramos",
+    "url": "https://www.youtube.com/watch?v=4B4ZTOZLQj8",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["semana_santa"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-235",
+    "videoId": "6guscvU3SJA",
+    "title": "hino 258 caminha em majestade e vai",
+    "origin": "HINOS PRESBITERIANOS — Ramos",
+    "url": "https://www.youtube.com/watch?v=6guscvU3SJA",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["semana_santa"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-236",
+    "videoId": "lhMpJ2pDRJE",
+    "title": "hino 259 a ti hosana e gloria",
+    "origin": "HINOS PRESBITERIANOS — Ramos",
+    "url": "https://www.youtube.com/watch?v=lhMpJ2pDRJE",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["semana_santa"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-237",
+    "videoId": "PjB34DPu5PA",
+    "title": "hino 260 amor,que por amor desceste",
+    "origin": "HINOS PRESBITERIANOS — Semana Santa",
+    "url": "https://www.youtube.com/watch?v=PjB34DPu5PA",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["semana_santa"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-238",
+    "videoId": "525gEEGkyWw",
+    "title": "hino 261 mui longe o monte verde esta",
+    "origin": "HINOS PRESBITERIANOS — Semana Santa",
+    "url": "https://www.youtube.com/watch?v=525gEEGkyWw",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["semana_santa"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-239",
+    "videoId": "ZeN6Gi2iFSw",
+    "title": "hino 262 ao contemplar a tua cruz",
+    "origin": "HINOS PRESBITERIANOS — Semana Santa",
+    "url": "https://www.youtube.com/watch?v=ZeN6Gi2iFSw",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["semana_santa"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-240",
+    "videoId": "q54DSOKfZVQ",
+    "title": "hino 263 na cruz de jesus cristo",
+    "origin": "HINOS PRESBITERIANOS — Semana Santa",
+    "url": "https://www.youtube.com/watch?v=q54DSOKfZVQ",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["semana_santa"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-241",
+    "videoId": "gaBX25mDJjc",
+    "title": "hino 264 oh!fronte ensanguentada",
+    "origin": "HINOS PRESBITERIANOS — Semana Santa",
+    "url": "https://www.youtube.com/watch?v=gaBX25mDJjc",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["semana_santa"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-242",
+    "videoId": "MFVqLNFRoC0",
+    "title": "hino 265 que agonia dolorosa",
+    "origin": "HINOS PRESBITERIANOS — Semana Santa",
+    "url": "https://www.youtube.com/watch?v=MFVqLNFRoC0",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["semana_santa"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-243",
+    "videoId": "ElN8U5MsI9M",
+    "title": "hino 266 rude cruz se eregiu",
+    "origin": "HINOS PRESBITERIANOS — Semana Santa",
+    "url": "https://www.youtube.com/watch?v=ElN8U5MsI9M",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["semana_santa"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-244",
+    "videoId": "BFDdI9sRbX8",
+    "title": "hino 267 oh!que precioso sangue",
+    "origin": "HINOS PRESBITERIANOS — Semana Santa",
+    "url": "https://www.youtube.com/watch?v=BFDdI9sRbX8",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["semana_santa"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-245",
+    "videoId": "ylu8FXGb2CY",
+    "title": "hino 268 pendurado no madeiro",
+    "origin": "HINOS PRESBITERIANOS — Semana Santa",
+    "url": "https://www.youtube.com/watch?v=ylu8FXGb2CY",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["semana_santa"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-246",
+    "videoId": "eFpKMP-WPB0",
+    "title": "hino 269 seja bendito o cordeiro",
+    "origin": "HINOS PRESBITERIANOS — Semana Santa",
+    "url": "https://www.youtube.com/watch?v=eFpKMP-WPB0",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["semana_santa"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-247",
+    "videoId": "VpOry56bxe0",
+    "title": "hino 270 morri na cruz por ti",
+    "origin": "HINOS PRESBITERIANOS — Semana Santa",
+    "url": "https://www.youtube.com/watch?v=VpOry56bxe0",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["semana_santa"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-248",
+    "videoId": "Qaf8LlcDJt0",
+    "title": "hino 271 aleluias!aleluia!aleluia! o filhos",
+    "origin": "HINOS PRESBITERIANOS — Páscoa",
+    "url": "https://www.youtube.com/watch?v=Qaf8LlcDJt0",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["pascoa"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-249",
+    "videoId": "uExpzF-dO0c",
+    "title": "hino 272 cristo ja ressucitou ! aleluia",
+    "origin": "HINOS PRESBITERIANOS — Páscoa",
+    "url": "https://www.youtube.com/watch?v=uExpzF-dO0c",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["pascoa"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-250",
+    "videoId": "k5oZMihXwxU",
+    "title": "hino 273 hj nos lembramos da ressurreiçao",
+    "origin": "HINOS PRESBITERIANOS — Páscoa",
+    "url": "https://www.youtube.com/watch?v=k5oZMihXwxU",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["pascoa"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-251",
+    "videoId": "mlzU4_TsqrM",
+    "title": "hino 274 eis morto o salvador",
+    "origin": "HINOS PRESBITERIANOS — Páscoa",
+    "url": "https://www.youtube.com/watch?v=mlzU4_TsqrM",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["pascoa"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-252",
+    "videoId": "4qVsVzcf9A4",
+    "title": "hino 275 cristo venceu",
+    "origin": "HINOS PRESBITERIANOS — Páscoa",
+    "url": "https://www.youtube.com/watch?v=4qVsVzcf9A4",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["pascoa"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-253",
+    "videoId": "81yYWJ1lJUQ",
+    "title": "hino 276 vinde vos fieis cantai",
+    "origin": "HINOS PRESBITERIANOS — Páscoa",
+    "url": "https://www.youtube.com/watch?v=81yYWJ1lJUQ",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["pascoa"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-254",
+    "videoId": "CusrD9HNsRM",
+    "title": "hino 277 cristo vive! ressucitou de entre os mortos",
+    "origin": "HINOS PRESBITERIANOS — Páscoa",
+    "url": "https://www.youtube.com/watch?v=CusrD9HNsRM",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["pascoa"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-255",
+    "videoId": "3OPB0BMuNWs",
+    "title": "hino 278 aleluiA!ALELUIA!aleluia ! findou",
+    "origin": "HINOS PRESBITERIANOS — Páscoa",
+    "url": "https://www.youtube.com/watch?v=3OPB0BMuNWs",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["pascoa"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-256",
+    "videoId": "lYmo1ub2flU",
+    "title": "hino 279 o dia triunfal raiou",
+    "origin": "HINOS PRESBITERIANOS — Páscoa",
+    "url": "https://www.youtube.com/watch?v=lYmo1ub2flU",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["pascoa"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-257",
+    "videoId": "jlbUK1Q1NvA",
+    "title": "hino 280 subsiste ao ceu ,triunfador",
+    "origin": "HINOS PRESBITERIANOS — Ascensão",
+    "url": "https://www.youtube.com/watch?v=jlbUK1Q1NvA",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["ascensao"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-258",
+    "videoId": "U4icVZm5zoc",
+    "title": "hino 281 aleluia ! TRIUNFANTE PARA O CEU JESUS SUBIU",
+    "origin": "HINOS PRESBITERIANOS — Ascensão",
+    "url": "https://www.youtube.com/watch?v=U4icVZm5zoc",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["ascensao"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-259",
+    "videoId": "Vz0ZydD3lzQ",
+    "title": "hino 282 disse jesus ide por todo o mundo",
+    "origin": "HINOS PRESBITERIANOS — Tempo Comum (primeira lista)",
+    "url": "https://www.youtube.com/watch?v=Vz0ZydD3lzQ",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["comum"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-260",
+    "videoId": "JCa8ZL33QLo",
+    "title": "hino 283 avançai! avançai! derramai essa luz",
+    "origin": "HINOS PRESBITERIANOS — Tempo Comum (primeira lista)",
+    "url": "https://www.youtube.com/watch?v=JCa8ZL33QLo",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["comum"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-261",
+    "videoId": "6v_Rfv3jBlI",
+    "title": "hino 284 nem sempre sera para onde eu quiser",
+    "origin": "HINOS PRESBITERIANOS — Tempo Comum (primeira lista)",
+    "url": "https://www.youtube.com/watch?v=6v_Rfv3jBlI",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["comum"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-262",
+    "videoId": "Gu0tWJIHaFE",
+    "title": "hino 285 do vasto mato grosso",
+    "origin": "HINOS PRESBITERIANOS — Tempo Comum (primeira lista)",
+    "url": "https://www.youtube.com/watch?v=Gu0tWJIHaFE",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["comum"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-263",
+    "videoId": "My2NdwzZYvM",
+    "title": "hino 286 ceifeiros somos nos fieis",
+    "origin": "HINOS PRESBITERIANOS — Tempo Comum (primeira lista)",
+    "url": "https://www.youtube.com/watch?v=My2NdwzZYvM",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["comum"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-264",
+    "videoId": "HdUubK1EEbo",
+    "title": "hino 287 e tempo!e tempo!o mestre esta chamando ja",
+    "origin": "HINOS PRESBITERIANOS — Tempo Comum (primeira lista)",
+    "url": "https://www.youtube.com/watch?v=HdUubK1EEbo",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["comum"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-265",
+    "videoId": "PN3IhD7gQcs",
+    "title": "hino 288 sou forasteiro aqui",
+    "origin": "HINOS PRESBITERIANOS — Tempo Comum (primeira lista)",
+    "url": "https://www.youtube.com/watch?v=PN3IhD7gQcs",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["comum"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-266",
+    "videoId": "OiUjfK0yEsg",
+    "title": "hino 289 eis os milhoes que em trevas tao medonhas",
+    "origin": "HINOS PRESBITERIANOS — Tempo Comum (primeira lista)",
+    "url": "https://www.youtube.com/watch?v=OiUjfK0yEsg",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["comum"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-267",
+    "videoId": "LnxLdoY4e6U",
+    "title": "hino 290 jesus ja vem o grande salvador",
+    "origin": "HINOS PRESBITERIANOS — Cristo Rei do Universo",
+    "url": "https://www.youtube.com/watch?v=LnxLdoY4e6U",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["comum"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-268",
+    "videoId": "CoCHgctqM8g",
+    "title": "hino 291 entre nuvens multicores",
+    "origin": "HINOS PRESBITERIANOS — Cristo Rei do Universo",
+    "url": "https://www.youtube.com/watch?v=CoCHgctqM8g",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["comum"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-269",
+    "videoId": "DaJzSRNk0o8",
+    "title": "hino 292 como foi para o ceu",
+    "origin": "HINOS PRESBITERIANOS — Cristo Rei do Universo",
+    "url": "https://www.youtube.com/watch?v=DaJzSRNk0o8",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["comum"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-270",
+    "videoId": "azA0_lwmrDA",
+    "title": "hino 293 vinde,o cristaos,regozijai",
+    "origin": "HINOS PRESBITERIANOS — Cristo Rei do Universo",
+    "url": "https://www.youtube.com/watch?v=azA0_lwmrDA",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["comum"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-271",
+    "videoId": "ltp_jDFgiqg",
+    "title": "hino 294 breve o senhor,em esplendor",
+    "origin": "HINOS PRESBITERIANOS — Cristo Rei do Universo",
+    "url": "https://www.youtube.com/watch?v=ltp_jDFgiqg",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["comum"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-272",
+    "videoId": "XRMWijc4QF4",
+    "title": "hino 295 sobre nuvem fulgurante",
+    "origin": "HINOS PRESBITERIANOS — Cristo Rei do Universo",
+    "url": "https://www.youtube.com/watch?v=XRMWijc4QF4",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["comum"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-273",
+    "videoId": "lYDgim-DSSk",
+    "title": "hino 296 cristo em breve do ceu vira",
+    "origin": "HINOS PRESBITERIANOS — Cristo Rei do Universo",
+    "url": "https://www.youtube.com/watch?v=lYDgim-DSSk",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["comum"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-274",
+    "videoId": "uvl7RFg4aYo",
+    "title": "hino 297 quando la do ceu descendo",
+    "origin": "HINOS PRESBITERIANOS — Cristo Rei do Universo",
+    "url": "https://www.youtube.com/watch?v=uvl7RFg4aYo",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["comum"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-275",
+    "videoId": "RVZi_oxuIEs",
+    "title": "hino 298 da igreja o fundamento",
+    "origin": "HINOS PRESBITERIANOS — Tempo Comum (segunda lista)",
+    "url": "https://www.youtube.com/watch?v=RVZi_oxuIEs",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["comum"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-276",
+    "videoId": "t_tULnluuYw",
+    "title": "hino 299 fortalece a tua igreja",
+    "origin": "HINOS PRESBITERIANOS — Tempo Comum (segunda lista)",
+    "url": "https://www.youtube.com/watch?v=t_tULnluuYw",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["comum"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-277",
+    "videoId": "wx_X_V6daro",
+    "title": "hino 300 hino para resgatar a igreja",
+    "origin": "HINOS PRESBITERIANOS — Tempo Comum (segunda lista)",
+    "url": "https://www.youtube.com/watch?v=wx_X_V6daro",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["comum"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-278",
+    "videoId": "SibS7yu1hdU",
+    "title": "hino 301 igreja do senhor proclama com fervor",
+    "origin": "HINOS PRESBITERIANOS — Tempo Comum (segunda lista)",
+    "url": "https://www.youtube.com/watch?v=SibS7yu1hdU",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["comum"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-279",
+    "videoId": "ty9diu0YJeg",
+    "title": "hino 302 povoam as cidades",
+    "origin": "HINOS PRESBITERIANOS — Tempo Comum (segunda lista)",
+    "url": "https://www.youtube.com/watch?v=ty9diu0YJeg",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["comum"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-280",
+    "videoId": "jmjt15ZhsNU",
+    "title": "hino 303 um pendao real vos entregou o rei",
+    "origin": "HINOS PRESBITERIANOS — Tempo Comum (segunda lista)",
+    "url": "https://www.youtube.com/watch?v=jmjt15ZhsNU",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["comum"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-281",
+    "videoId": "3kj22P7gtIE",
+    "title": "hino 304 a voz do evangelho",
+    "origin": "HINOS PRESBITERIANOS — Tempo Comum (segunda lista)",
+    "url": "https://www.youtube.com/watch?v=3kj22P7gtIE",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["comum"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-282",
+    "videoId": "DVYkwXjjjp0",
+    "title": "hino 305 quem ouvir as novas devem proclamar",
+    "origin": "HINOS PRESBITERIANOS — Tempo Comum (segunda lista)",
+    "url": "https://www.youtube.com/watch?v=DVYkwXjjjp0",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["comum"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-283",
+    "videoId": "Cr92SfR7Plg",
+    "title": "hino 306 erguei vos cristaos",
+    "origin": "HINOS PRESBITERIANOS — Tempo Comum (segunda lista)",
+    "url": "https://www.youtube.com/watch?v=Cr92SfR7Plg",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["comum"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-284",
+    "videoId": "dWEDt9PXCFI",
+    "title": "hino 307 erga se o estandarte",
+    "origin": "HINOS PRESBITERIANOS — Tempo Comum (segunda lista)",
+    "url": "https://www.youtube.com/watch?v=dWEDt9PXCFI",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["comum"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-285",
+    "videoId": "W_DuEYbH9Gk",
+    "title": "hino 308 nas tormentas dessa vida",
+    "origin": "HINOS PRESBITERIANOS — Tempo Comum (segunda lista)",
+    "url": "https://www.youtube.com/watch?v=W_DuEYbH9Gk",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["comum"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-286",
+    "videoId": "tVvSPRX20Q8",
+    "title": "hino 309 proclamai que jesus cristo e senhor e rei",
+    "origin": "HINOS PRESBITERIANOS — Tempo Comum (segunda lista)",
+    "url": "https://www.youtube.com/watch?v=tVvSPRX20Q8",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["comum"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-287",
+    "videoId": "WT8nWdEoNKw",
+    "title": "hino 310 de deus o eterna igreja",
+    "origin": "HINOS PRESBITERIANOS — Tempo Comum (segunda lista)",
+    "url": "https://www.youtube.com/watch?v=WT8nWdEoNKw",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["comum"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-288",
+    "videoId": "sfTwmoJJM8w",
+    "title": "hino 311 avante o crentes 1 musica",
+    "origin": "HINOS PRESBITERIANOS — Tempo Comum (segunda lista)",
+    "url": "https://www.youtube.com/watch?v=sfTwmoJJM8w",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["comum"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-289",
+    "videoId": "8gRJ9KXvHeQ",
+    "title": "hino 311 avante o crente 2 musica",
+    "origin": "HINOS PRESBITERIANOS — Tempo Comum (segunda lista)",
+    "url": "https://www.youtube.com/watch?v=8gRJ9KXvHeQ",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["comum"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-290",
+    "videoId": "qXFHM0YXiTs",
+    "title": "hino 312 ha trabalho certo para ti cristao",
+    "origin": "HINOS PRESBITERIANOS — Tempo Comum (segunda lista)",
+    "url": "https://www.youtube.com/watch?v=qXFHM0YXiTs",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["comum"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-291",
+    "videoId": "-xO18h6NQAQ",
+    "title": "hino 313 quem de cristo ao lado agora quer andar",
+    "origin": "HINOS PRESBITERIANOS — Tempo Comum (segunda lista)",
+    "url": "https://www.youtube.com/watch?v=-xO18h6NQAQ",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["comum"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-292",
+    "videoId": "1nt07bVOn6s",
+    "title": "hino 314 ouve! a voz divina clama",
+    "origin": "HINOS PRESBITERIANOS — Tempo Comum (segunda lista)",
+    "url": "https://www.youtube.com/watch?v=1nt07bVOn6s",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["comum"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-293",
+    "videoId": "smImHIsPKQM",
+    "title": "hino 315 vamos nos trabalhar,somos servos de DEUS",
+    "origin": "HINOS PRESBITERIANOS — Tempo Comum (segunda lista)",
+    "url": "https://www.youtube.com/watch?v=smImHIsPKQM",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["comum"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-294",
+    "videoId": "3D9OOxveh0k",
+    "title": "hino 316 os seus intentos cumpre DEUS",
+    "origin": "HINOS PRESBITERIANOS — Tempo Comum (segunda lista)",
+    "url": "https://www.youtube.com/watch?v=3D9OOxveh0k",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["comum"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-295",
+    "videoId": "29fAAtVZTxU",
+    "title": "hino 317 eia,crentes destemidos",
+    "origin": "HINOS PRESBITERIANOS — Tempo Comum (segunda lista)",
+    "url": "https://www.youtube.com/watch?v=29fAAtVZTxU",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["comum"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-296",
+    "videoId": "4Ns3vdft65I",
+    "title": "hino 318 ceifeiros da seara santa",
+    "origin": "HINOS PRESBITERIANOS — Tempo Comum (segunda lista)",
+    "url": "https://www.youtube.com/watch?v=4Ns3vdft65I",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["comum"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-297",
+    "videoId": "hLFQx0cx5VE",
+    "title": "hino 319 eis marchamos para aquele bom pais",
+    "origin": "HINOS PRESBITERIANOS — Tempo Comum (segunda lista)",
+    "url": "https://www.youtube.com/watch?v=hLFQx0cx5VE",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["comum"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-298",
+    "videoId": "jFiiR0UTK-Y",
+    "title": "hino 320 nao somente ao se fazer trabalho singular",
+    "origin": "HINOS PRESBITERIANOS — Tempo Comum (segunda lista)",
+    "url": "https://www.youtube.com/watch?v=jFiiR0UTK-Y",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["comum"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-299",
+    "videoId": "HhMkv37w-to",
+    "title": "hino 321 maos ao trabalho jovens",
+    "origin": "HINOS PRESBITERIANOS — Tempo Comum (segunda lista)",
+    "url": "https://www.youtube.com/watch?v=HhMkv37w-to",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["comum"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-300",
+    "videoId": "YGlh_s6WeeA",
+    "title": "hino 336 eu perdido pecador",
+    "origin": "HINOS PRESBITERIANOS — Tempo Comum (segunda lista)",
+    "url": "https://www.youtube.com/watch?v=YGlh_s6WeeA",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["comum"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-301",
+    "videoId": "oFm8UUMLFXA",
+    "title": "hino 349 hoje e o dia do senhor",
+    "origin": "HINOS PRESBITERIANOS — Nas manhãs de domingo",
+    "url": "https://www.youtube.com/watch?v=oFm8UUMLFXA",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["comum"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-302",
+    "videoId": "arBqTDO9tbI",
+    "title": "hino 373 rompe a aurora! vai",
+    "origin": "HINOS PRESBITERIANOS — Todo Ano Novo",
+    "url": "https://www.youtube.com/watch?v=arBqTDO9tbI",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["natal", "comum"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-303",
+    "videoId": "-ZiPClh-Zcw",
+    "title": "hino 376 divino salvador",
+    "origin": "HINOS PRESBITERIANOS — 7 de setembro",
+    "url": "https://www.youtube.com/watch?v=-ZiPClh-Zcw",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["comum"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-304",
+    "videoId": "BObeabdpIaY",
+    "title": "hino 378 por nossa patria oramos",
+    "origin": "HINOS PRESBITERIANOS — 7 de setembro",
+    "url": "https://www.youtube.com/watch?v=BObeabdpIaY",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["comum"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-305",
+    "videoId": "ht1-Wh5rSx8",
+    "title": "hino 81 suplica ao espirito santo",
+    "origin": "HINOS PRESBITERIANOS — Pentecostes",
+    "url": "https://www.youtube.com/watch?v=ht1-Wh5rSx8",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["pentecostes"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-306",
+    "videoId": "qXhgsDT3ChU",
+    "title": "hino 82 divino preceptor",
+    "origin": "HINOS PRESBITERIANOS — Pentecostes",
+    "url": "https://www.youtube.com/watch?v=qXhgsDT3ChU",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["pentecostes"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-307",
+    "videoId": "waVkFrTgVJY",
+    "title": "hino 83 divino instruidor",
+    "origin": "HINOS PRESBITERIANOS — Pentecostes",
+    "url": "https://www.youtube.com/watch?v=waVkFrTgVJY",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["pentecostes"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-308",
+    "videoId": "PbUaOXiJU3g",
+    "title": "hino 84 santo espirito",
+    "origin": "HINOS PRESBITERIANOS — Pentecostes",
+    "url": "https://www.youtube.com/watch?v=PbUaOXiJU3g",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["pentecostes"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-309",
+    "videoId": "JDOF2bUm0yI",
+    "title": "hino 86 espirirto do eterno DEUS",
+    "origin": "HINOS PRESBITERIANOS — Pentecostes",
+    "url": "https://www.youtube.com/watch?v=JDOF2bUm0yI",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["pentecostes"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
+  },
+  {
+    "id": "hino-310",
+    "videoId": "YbMXWWtCths",
+    "title": "hino 91 a fes dos antigos",
+    "origin": "HINOS PRESBITERIANOS — Todos os Santos",
+    "url": "https://www.youtube.com/watch?v=YbMXWWtCths",
+    "fonte": "hinos-novos-2026-12-09.md (Fase 5)",
+    "seasons": ["comum"],
+    "moments": [
+      "louvor",
+      "palavra"
+    ]
   }
 ];
 

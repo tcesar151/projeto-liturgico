@@ -1,7 +1,17 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut as firebaseSignOut } from 'firebase/auth';
+import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { LocalBibleDataset } from '../data/types';
 import { loadLocalBible } from '../lib/bibleRepository';
+import { FIREBASE_CONFIGURED, getFirebaseAuth, getFirebaseDb } from '../lib/firebase';
 import { formatIsoDate, getLiturgicalInfo, LiturgicalDayInfo, SEASON_THEMES } from '../lib/liturgicalCalendar';
+
+/** Conta logada (Firebase/Google, opcional) — Fase 5. */
+export interface AccountInfo {
+  uid: string;
+  name: string | null;
+  email: string | null;
+}
 
 export type NavTab = 'hoje' | 'oficios' | 'oracoes' | 'salmos' | 'mais';
 export type ThemePreference = 'light' | 'dark' | 'auto';
@@ -20,7 +30,9 @@ export type MaisSection =
   | 'guias'
   | 'favoritos'
   | 'sobre'
-  | 'configuracoes';
+  | 'configuracoes'
+  | 'catecismo-reformado'
+  | 'produtividade';
 
 /** Alvo de navegação profunda para um documento confessional offline
  * (Fase 4): a secção de Credos abre esse documento/secção. */
@@ -99,6 +111,12 @@ interface AppContextValue {
   activeBibleReference: string | null;
   openBibleReference: (referenceText: string) => void;
   closeBibleReference: () => void;
+  /** Conta logada (null = sem login; o app funciona igual sem ela). */
+  account: AccountInfo | null;
+  /** Verdadeiro quando a configuração do Firebase foi fornecida. */
+  firebaseConfigured: boolean;
+  signInWithGoogle: () => Promise<void>;
+  signOut: () => Promise<void>;
 }
 
 const AppStateContext = createContext<AppContextValue | null>(null);
@@ -118,6 +136,8 @@ const VALID_MAIS_SECTIONS = new Set<MaisSection>([
   'favoritos',
   'sobre',
   'configuracoes',
+  'catecismo-reformado',
+  'produtividade',
 ]);
 
 function readRouteFromHash(): {
@@ -190,6 +210,92 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [bibleLoading, setBibleLoading] = useState<boolean>(true);
   const [bibleError, setBibleError] = useState<string | null>(null);
   const [activeBibleReference, setActiveBibleReference] = useState<string | null>(null);
+
+  // Fase 5 — login opcional (Firebase/Google). Sem configuração, fica
+  // sempre null e o app funciona só com o armazenamento local.
+  const [account, setAccount] = useState<AccountInfo | null>(null);
+  const cloudLoadedUid = useRef<string | null>(null);
+
+  // Observa a sessão do Firebase e, ao entrar, mescla o progresso salvo
+  // na nuvem com o local (união: nada se perde dos dois lados).
+  useEffect(() => {
+    const auth = getFirebaseAuth();
+    if (!auth) return;
+    return onAuthStateChanged(auth, (user) => {
+      if (!user) {
+        setAccount(null);
+        cloudLoadedUid.current = null;
+        return;
+      }
+      setAccount({ uid: user.uid, name: user.displayName, email: user.email });
+      if (cloudLoadedUid.current === user.uid) return;
+      const db = getFirebaseDb();
+      if (!db) {
+        cloudLoadedUid.current = user.uid;
+        return;
+      }
+      getDoc(doc(db, 'usuarios', user.uid, 'progresso', 'atual'))
+        .then((snap) => {
+          const data = snap.data() as Partial<PersistedState> | undefined;
+          if (!data) return;
+          setPersisted((prev) => {
+            const mergedReadByDate: Record<string, string[]> = { ...prev.readByDate };
+            for (const [date, items] of Object.entries(data.readByDate || {})) {
+              mergedReadByDate[date] = Array.from(
+                new Set([...(mergedReadByDate[date] || []), ...(items || [])])
+              );
+            }
+            return {
+              ...prev,
+              readByDate: mergedReadByDate,
+              favoritePrayers: Array.from(new Set([...prev.favoritePrayers, ...(data.favoritePrayers || [])])),
+              favoriteOffices: Array.from(new Set([...prev.favoriteOffices, ...(data.favoriteOffices || [])])),
+              favoritePsalms: Array.from(new Set([...prev.favoritePsalms, ...(data.favoritePsalms || [])])),
+            };
+          });
+        })
+        .catch(() => {
+          // Sem internet ou sem permissão: segue só com o local.
+        })
+        .finally(() => {
+          cloudLoadedUid.current = user.uid;
+        });
+    });
+  }, []);
+
+  // Quando logado, grava o progresso na nuvem (com atraso, para não
+  // escrever a cada toque). Falha de rede nunca bloqueia o uso local.
+  useEffect(() => {
+    if (!account || cloudLoadedUid.current !== account.uid) return;
+    const db = getFirebaseDb();
+    if (!db) return;
+    const t = window.setTimeout(() => {
+      setDoc(
+        doc(db, 'usuarios', account.uid, 'progresso', 'atual'),
+        {
+          readByDate: persisted.readByDate,
+          favoritePrayers: persisted.favoritePrayers,
+          favoriteOffices: persisted.favoriteOffices,
+          favoritePsalms: persisted.favoritePsalms,
+          updatedAt: new Date().toISOString(),
+        },
+        { merge: true }
+      ).catch(() => {});
+    }, 2000);
+    return () => window.clearTimeout(t);
+  }, [account, persisted]);
+
+  const signInWithGoogle = useCallback(async () => {
+    const auth = getFirebaseAuth();
+    if (!auth) throw new Error('Firebase não configurado');
+    await signInWithPopup(auth, new GoogleAuthProvider());
+  }, []);
+
+  const signOut = useCallback(async () => {
+    const auth = getFirebaseAuth();
+    if (!auth) return;
+    await firebaseSignOut(auth);
+  }, []);
   const [systemPrefersDark, setSystemPrefersDark] = useState<boolean>(() => {
     if (typeof window !== 'undefined' && window.matchMedia) {
       return window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -531,6 +637,10 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     activeBibleReference,
     openBibleReference,
     closeBibleReference,
+    account,
+    firebaseConfigured: FIREBASE_CONFIGURED,
+    signInWithGoogle,
+    signOut,
   };
 
   return <AppStateContext.Provider value={value}>{children}</AppStateContext.Provider>;

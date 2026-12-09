@@ -16,7 +16,12 @@ import { CREEDS } from '../data/creeds';
 import { Office } from '../data/types';
 import { POST_READING_LITURGICAL_RESPONSE } from '../lib/bibleRepository';
 import { SUPLICA_POR_SANTIDADE } from '../lib/confessionalLinks';
-import { getHymnForOffice, getOfficeFixedHymn } from '../lib/hymnLinks';
+import {
+  getHymnAfterAffirmation,
+  getHymnAfterPaiNosso,
+  getHymnForOffice,
+  getOfficeFixedHymn,
+} from '../lib/hymnLinks';
 import { getLectionaryBundleForOffice } from '../lib/lectionaryDetails';
 import { getSuggestedTimeOfDay, SEASON_THEMES } from '../lib/liturgicalCalendar';
 import { buildStructuredOfficeFlow } from '../lib/liturgicalFlow';
@@ -34,7 +39,11 @@ const FONT_STEPS: FontSizeOption[] = ['sm', 'md', 'lg', 'xl'];
 export const OfficeReader: React.FC<{
   office: Office;
   onBack: () => void;
-}> = ({ office, onBack }) => {
+  /** Fase 5 — modo cronológico: quando presente, as leituras bíblicas do
+   * ofício seguem o plano cronológico do Planner (lectio continua) em
+   * vez do lecionário; o resto do ofício não muda. */
+  leituraCronologica?: { dia: number; leitura: string } | null;
+}> = ({ office, onBack, leituraCronologica = null }) => {
   const {
     readingMode,
     setReadingMode,
@@ -71,12 +80,34 @@ export const OfficeReader: React.FC<{
   const seasonTheme = SEASON_THEMES[liturgicalToday.colorId];
   const activeTimeOfDay = office.timeOfDay || getSuggestedTimeOfDay();
 
-  const officeBundle = useMemo(
-    () => getLectionaryBundleForOffice(office, liturgicalToday),
-    [office, liturgicalToday]
-  );
+  // Fase 5 — modo cronológico: só as leituras primárias mudam (o
+  // painel do lecionário passa a mostrar a leitura cronológica do dia;
+  // coleta, salmos, catecismo, documento confessional e leitura
+  // responsiva continuam os do dia, como no ofício normal).
+  const officeBundle = useMemo(() => {
+    const base = getLectionaryBundleForOffice(office, liturgicalToday);
+    if (!leituraCronologica || !base) return base;
+    return {
+      ...base,
+      contextTitle: `Leitura cronológica — Dia ${leituraCronologica.dia} (Planner Escritura e Vida)`,
+      readingsLabel: 'Leitura cronológica',
+      primaryReadings: leituraCronologica.leitura,
+      secondaryReadings: undefined,
+      secondaryReadingsLabel: undefined,
+    };
+  }, [office, liturgicalToday, leituraCronologica]);
 
   const fixedHymn = useMemo(() => getOfficeFixedHymn(office.id), [office.id]);
+
+  // Fase 5 — hinos fixos depois da afirmação de fé e do Pai Nosso.
+  const hymnAfterAffirmation = useMemo(
+    () => getHymnAfterAffirmation(activeTimeOfDay),
+    [activeTimeOfDay]
+  );
+  const hymnAfterPaiNosso = useMemo(
+    () => getHymnAfterPaiNosso(activeTimeOfDay),
+    [activeTimeOfDay]
+  );
 
   const dailyOfficeHymn = useMemo(
     () =>
@@ -144,6 +175,9 @@ export const OfficeReader: React.FC<{
         activeTimeOfDay,
         credoApostolicoContent: credoApostolico ? credoApostolico.content : null,
         ofereceCredoApostolico,
+        hymnAfterAffirmation,
+        hymnAfterPaiNosso,
+        leituraCronologica,
       }),
     [
       office,
@@ -157,6 +191,9 @@ export const OfficeReader: React.FC<{
       activeTimeOfDay,
       credoApostolico,
       ofereceCredoApostolico,
+      hymnAfterAffirmation,
+      hymnAfterPaiNosso,
+      leituraCronologica,
     ]
   );
 
@@ -335,6 +372,16 @@ export const OfficeReader: React.FC<{
             <AudioControls text={officeSpeechText} label="Ouvir" />
           )}
         </div>
+
+        {/* Fase 5 — modo cronológico: aviso claro de que as leituras
+            seguem o plano do Planner, não o lecionário do dia. */}
+        {leituraCronologica && (
+          <div className="mt-5 rounded-2xl border border-amber-600/30 dark:border-amber-700/40 bg-amber-500/10 dark:bg-amber-950/40 px-4 py-3 text-sm text-stone-700 dark:text-stone-300">
+            <span className="font-bold">Ofício com leitura cronológica — Dia {leituraCronologica.dia}: </span>
+            {leituraCronologica.leitura}. Lectio continua do Planner Escritura e Vida, em vez das
+            leituras do lecionário.
+          </div>
+        )}
 
         {/* Canonical 8-Step Jump Strip */}
         <div className="mt-5 pt-4 border-t border-stone-200/60 dark:border-slate-800/60 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
@@ -641,6 +688,60 @@ export const OfficeReader: React.FC<{
                   </button>
                 )}
               </div>
+            )}
+
+            {/* Fase 5 — hino fixo depois da afirmação de fé */}
+            {step.key === 'credo' && hymnAfterAffirmation && (
+              <section
+                aria-label={hymnAfterAffirmation.sectionTitle}
+                className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+              >
+                <div className="space-y-1">
+                  <div className={`flex items-center gap-2 text-xs uppercase tracking-[0.12em] font-bold ${seasonTheme.textAccentClass}`}>
+                    <Music className="w-4 h-4 shrink-0" />
+                    <span>{hymnAfterAffirmation.sectionTitle}</span>
+                  </div>
+                  <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400">
+                    {hymnAfterAffirmation.description}
+                  </p>
+                </div>
+                <a
+                  href={hymnAfterAffirmation.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="min-h-[44px] px-4 rounded-xl bg-stone-900 hover:bg-stone-800 dark:bg-stone-100 dark:hover:bg-white text-stone-50 dark:text-stone-900 text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 transition-colors"
+                >
+                  <span>{hymnAfterAffirmation.linkLabel}</span>
+                  <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                </a>
+              </section>
+            )}
+
+            {/* Fase 5 — hino fixo depois do Pai Nosso */}
+            {step.key === 'pai-nosso' && hymnAfterPaiNosso && (
+              <section
+                aria-label={hymnAfterPaiNosso.sectionTitle}
+                className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+              >
+                <div className="space-y-1">
+                  <div className={`flex items-center gap-2 text-xs uppercase tracking-[0.12em] font-bold ${seasonTheme.textAccentClass}`}>
+                    <Music className="w-4 h-4 shrink-0" />
+                    <span>{hymnAfterPaiNosso.sectionTitle}</span>
+                  </div>
+                  <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400">
+                    {hymnAfterPaiNosso.description}
+                  </p>
+                </div>
+                <a
+                  href={hymnAfterPaiNosso.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="min-h-[44px] px-4 rounded-xl bg-stone-900 hover:bg-stone-800 dark:bg-stone-100 dark:hover:bg-white text-stone-50 dark:text-stone-900 text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 transition-colors"
+                >
+                  <span>{hymnAfterPaiNosso.linkLabel}</span>
+                  <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                </a>
+              </section>
             )}
           </section>
         ))}

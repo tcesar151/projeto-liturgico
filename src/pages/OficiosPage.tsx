@@ -6,10 +6,11 @@ import { getOfficeSymbol, LiturgicalSymbolIcon } from '../components/LiturgicalS
 import { useAppState } from '../context/AppStateContext';
 import { DAILY_AND_WEEKLY_OFFICES } from '../data/officesDailyAndWeekly';
 import { SEASONAL_OFFICES } from '../data/officesSeasonal';
+import { getDiaCronologico, getLeituraCronologica } from '../data/leituraCronologica';
 import { Office, SeasonId } from '../data/types';
 import { SEASON_THEMES } from '../lib/liturgicalCalendar';
 
-type OfficeTab = 'diarios' | 'semana' | 'estacao' | 'favoritos';
+type OfficeTab = 'diarios' | 'semana' | 'estacao' | 'favoritos' | 'cronologico';
 
 const SEASON_FILTERS: { id: SeasonId | 'all'; label: string }[] = [
   { id: 'all', label: 'Todas as Estações' },
@@ -45,6 +46,17 @@ export const OficiosPage: React.FC = () => {
   const [tab, setTab] = useState<OfficeTab>('diarios');
   const [seasonFilter, setSeasonFilter] = useState<SeasonId | 'all'>(liturgicalToday.season);
 
+  // Fase 5 — ofícios com leitura cronológica (Planner Escritura e Vida):
+  // dia do plano (1–365; hoje = dia do ano) e ofício aberto nesse modo.
+  const [cronologicoDia, setCronologicoDia] = useState<number>(() =>
+    getDiaCronologico(new Date())
+  );
+  const [cronologicoOfficeId, setCronologicoOfficeId] = useState<string | null>(null);
+  const leituraCronologica = useMemo(
+    () => getLeituraCronologica(cronologicoDia),
+    [cronologicoDia]
+  );
+
   const allOffices: Office[] = useMemo(
     () => [...DAILY_AND_WEEKLY_OFFICES, ...SEASONAL_OFFICES],
     []
@@ -74,6 +86,21 @@ export const OficiosPage: React.FC = () => {
     () => allOffices.filter((o) => favoriteOffices.includes(o.id)),
     [allOffices, favoriteOffices]
   );
+
+  const cronologicoOffice = useMemo(
+    () => (cronologicoOfficeId ? allOffices.find((o) => o.id === cronologicoOfficeId) || null : null),
+    [allOffices, cronologicoOfficeId]
+  );
+
+  if (cronologicoOffice && leituraCronologica) {
+    return (
+      <OfficeReader
+        office={cronologicoOffice}
+        onBack={() => setCronologicoOfficeId(null)}
+        leituraCronologica={leituraCronologica}
+      />
+    );
+  }
 
   if (activeOffice) {
     return <OfficeReader office={activeOffice} onBack={closeOffice} />;
@@ -181,6 +208,7 @@ export const OficiosPage: React.FC = () => {
             ['diarios', 'Diários & Família'],
             ['semana', 'Dia da Semana'],
             ['estacao', 'Estações Litúrgicas'],
+            ['cronologico', 'Leitura Cronológica'],
             ['favoritos', `Meus Ofícios (${favoriteOffices.length})`],
           ] as [OfficeTab, string][]
         ).map(([id, label]) => (
@@ -282,6 +310,96 @@ export const OficiosPage: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {filteredSeasonal.map(renderOfficeCard)}
           </div>
+        </div>
+      )}
+
+      {/* Tab: Leitura Cronológica (Fase 5) */}
+      {tab === 'cronologico' && (
+        <div className="space-y-6">
+          <section className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-4 sm:p-5 space-y-3">
+            <h2 className="font-serif text-xl font-bold text-stone-900 dark:text-stone-100">
+              Ofícios com leitura cronológica
+            </h2>
+            <p className="text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
+              A mesma estrutura do ofício, mas as leituras bíblicas seguem o plano anual do
+              Planner Escritura e Vida — a Bíblia toda em um ano, por ordem dos eventos
+              (lectio continua), em vez das leituras do lecionário. Ao finalizar Gênesis,
+              inicia Jó, antes de Êxodo; salmos e profetas entram no contexto histórico
+              correspondente.
+            </p>
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              <button
+                onClick={() => setCronologicoDia((d) => Math.max(1, d - 1))}
+                disabled={cronologicoDia <= 1}
+                className="min-h-[44px] px-3.5 rounded-xl border border-stone-200 dark:border-slate-700 text-sm font-bold disabled:opacity-40"
+              >
+                ← Dia anterior
+              </button>
+              <label className="flex items-center gap-2 text-sm font-bold text-stone-700 dark:text-stone-300">
+                Dia
+                <input
+                  type="number"
+                  min={1}
+                  max={365}
+                  value={cronologicoDia}
+                  onChange={(e) => {
+                    const v = Number(e.target.value);
+                    if (Number.isFinite(v)) setCronologicoDia(Math.min(365, Math.max(1, v)));
+                  }}
+                  className="w-20 min-h-[44px] px-3 rounded-xl border border-stone-200 dark:border-slate-700 bg-[#FBF9F5] dark:bg-slate-900 text-sm tabular-nums text-center"
+                />
+                de 365
+              </label>
+              <button
+                onClick={() => setCronologicoDia((d) => Math.min(365, d + 1))}
+                disabled={cronologicoDia >= 365}
+                className="min-h-[44px] px-3.5 rounded-xl border border-stone-200 dark:border-slate-700 text-sm font-bold disabled:opacity-40"
+              >
+                Próximo dia →
+              </button>
+              <button
+                onClick={() => setCronologicoDia(getDiaCronologico(new Date()))}
+                className="min-h-[44px] px-3.5 rounded-xl bg-stone-900 text-stone-50 dark:bg-stone-100 dark:text-stone-900 text-sm font-bold"
+              >
+                Hoje (dia {getDiaCronologico(new Date())})
+              </button>
+            </div>
+            {leituraCronologica && (
+              <p className="text-sm font-bold text-stone-900 dark:text-stone-100">
+                Dia {leituraCronologica.dia}: {leituraCronologica.leitura}
+              </p>
+            )}
+          </section>
+
+          <section className="space-y-3">
+            <h2 className="font-serif text-xl font-bold text-stone-900 dark:text-stone-100">
+              Escolha o ofício
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {[
+                { id: 'oficio-manha-completo', label: 'Ofício da Manhã' },
+                { id: 'oficio-meio-dia', label: 'Ofício do Meio-Dia' },
+                { id: 'oficio-noite-completo', label: 'Ofício da Noite' },
+              ].map(({ id, label }) => {
+                const office = allOffices.find((o) => o.id === id);
+                if (!office) return null;
+                return (
+                  <button
+                    key={id}
+                    onClick={() => setCronologicoOfficeId(id)}
+                    className="p-5 rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] hover:border-stone-400 text-left space-y-1"
+                  >
+                    <span className="block font-serif text-lg font-bold text-stone-950 dark:text-stone-50">
+                      {label}
+                    </span>
+                    <span className="block text-xs text-stone-500 dark:text-stone-400">
+                      {office.title} — Dia {cronologicoDia}: {leituraCronologica?.leitura}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
         </div>
       )}
 

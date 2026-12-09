@@ -85,6 +85,49 @@ export function splitTextIntoParts(
 }
 
 /**
+ * Nome de ficheiro para o .pdf exportado, ex.:
+ * `oficio-2026-12-09-manha.pdf`, `liturgia-comum-2026-12-14.pdf`.
+ */
+export function buildPdfFilename(
+  prefix: string,
+  date: Date,
+  suffix?: string
+): string {
+  return `${prefix}-${formatIsoDate(date)}${suffix ? `-${suffix}` : ''}.pdf`;
+}
+
+/**
+ * "Salvar como PDF" (Fase 5), sem servidor e sem dependência nova:
+ * abre uma janela só com o texto completo já montado por
+ * `src/lib/plainText.ts` e chama `window.print()` — no diálogo de
+ * impressão o utilizador escolhe "Salvar como PDF". Devolve `false`
+ * se o navegador bloquear a janela (popup bloqueado): nesse caso o
+ * chamador mostra o aviso e sugere "Baixar (.txt)".
+ */
+export function openPrintWindow(title: string, text: string): boolean {
+  try {
+    const win = window.open('', '_blank');
+    if (!win) return false;
+    const escaped = text
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+    const titleEscaped = title.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    win.document.write(
+      `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>${titleEscaped}</title>` +
+        '<style>body{font-family:Georgia,serif;font-size:12pt;line-height:1.6;color:#111;margin:2cm;white-space:pre-wrap}h1{font-size:16pt;margin-bottom:0.5em}</style>' +
+        `</head><body><h1>${titleEscaped}</h1>${escaped}</body></html>`
+    );
+    win.document.close();
+    win.focus();
+    win.print();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Nome de ficheiro para o .txt exportado, ex.:
  * `oficio-2026-12-09-manha.txt`, `liturgia-comum-2026-12-14.txt`.
  */

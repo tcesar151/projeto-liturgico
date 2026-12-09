@@ -24,6 +24,8 @@ import {
 import { LiturgicalCalendarView } from '../components/LiturgicalCalendarView';
 import { LiturgiaComumView } from '../components/LiturgiaComumView';
 import { ConfessionalDocReader } from '../components/ConfessionalDocReader';
+import { FirebaseLoginButton } from '../components/FirebaseLoginButton';
+import { ProdutividadeView } from '../components/ProdutividadeView';
 import { LiturgicalGuideView } from '../components/LiturgicalGuideView';
 import { BibleRefText, LiturgicalText } from '../components/LiturgicalMark';
 import { LiturgicalSymbolIcon } from '../components/LiturgicalSymbols';
@@ -48,6 +50,15 @@ import {
 import { CREEDS } from '../data/creeds';
 import { CONFESSIONAL_DOCS } from '../data/confessionalDocs';
 import { HARMONIA_TOPICOS } from '../data/harmoniaTematica';
+import {
+  CATECISMO_CONCLUSAO,
+  CATECISMO_NOTA_EXPLICATIVA,
+  CATECISMO_REFERENCIAS_BIBLIOGRAFICAS,
+  CATECISMO_SUBTITULO,
+  CATECISMO_TITULO,
+  CATECISMO_TOTAL_PERGUNTAS,
+  PEQUENO_CATECISMO,
+} from '../data/pequenoCatecismo';
 import { DEVOTIONAL_GUIDES } from '../data/devotionalGuides';
 import { LECTIONARY_ENTRIES } from '../data/lectionary';
 import { LITURGY_MODELS } from '../data/liturgies';
@@ -254,6 +265,18 @@ export const MaisPage: React.FC = () => {
         title: 'Harmonia Temática das Confissões Reformadas',
         desc: 'Os mesmos temas da fé em várias confissões: Escritura, Deus, Cristo, justificação, Igreja, sacramentos…',
         icon: BookMarked,
+      },
+      {
+        id: 'catecismo-reformado',
+        title: 'Pequeno Catecismo Reformado',
+        desc: `Resumo da fé cristã em ${CATECISMO_TOTAL_PERGUNTAS} perguntas (Criação, Queda, Redenção e Consumação), do Planner Escritura e Vida`,
+        icon: BookOpenText,
+      },
+      {
+        id: 'produtividade',
+        title: 'Produtividade & Oração',
+        desc: 'Planejamento da semana, hábitos, pessoas e motivos de oração, resolução espiritual e plano de evangelização pessoal',
+        icon: Heart,
       },
       {
         id: 'lecionario',
@@ -1585,6 +1608,84 @@ export const MaisPage: React.FC = () => {
   }
 
   // --- FAVORITOS ---
+  // --- PEQUENO CATECISMO REFORMADO (Fase 5) ---
+  if (maisSection === 'catecismo-reformado') {
+    return (
+      <div className="space-y-6 pb-8 max-w-2xl">
+        {renderBackHeader(CATECISMO_TITULO, CATECISMO_SUBTITULO)}
+
+        <div className="rounded-2xl border border-amber-600/30 dark:border-amber-700/40 bg-amber-500/10 dark:bg-amber-950/40 p-4 sm:p-5 space-y-2">
+          <h2 className="font-serif text-base font-bold text-stone-900 dark:text-stone-100">
+            Nota explicativa
+          </h2>
+          {CATECISMO_NOTA_EXPLICATIVA.map((par, i) => (
+            <p key={i} className="text-sm text-stone-700 dark:text-stone-300 leading-relaxed">
+              {par}
+            </p>
+          ))}
+        </div>
+
+        {PEQUENO_CATECISMO.map((parte) => (
+          <section key={parte.titulo} className="space-y-4">
+            <h2 className="font-serif text-xl font-bold text-stone-900 dark:text-stone-100 border-b border-stone-200/70 dark:border-slate-800/70 pb-2">
+              {parte.titulo}
+            </h2>
+            {parte.perguntas.map((q) => (
+              <article
+                key={q.numero}
+                className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-4 sm:p-5 space-y-2"
+              >
+                <h3 className="text-base font-bold text-stone-950 dark:text-stone-50">
+                  {q.numero}. {q.pergunta}
+                </h3>
+                <p className="text-sm text-stone-700 dark:text-stone-300 leading-relaxed">{q.resposta}</p>
+                {q.referencias && (
+                  <p className="text-xs text-stone-500 dark:text-stone-400">
+                    Referências bíblicas: {q.referencias}
+                  </p>
+                )}
+              </article>
+            ))}
+          </section>
+        ))}
+
+        <section className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-[#F7F4EC]/80 dark:bg-[#111A27] p-4 sm:p-5 space-y-2">
+          <h2 className="font-serif text-lg font-bold text-stone-900 dark:text-stone-100">Conclusão</h2>
+          <p className="text-sm text-stone-700 dark:text-stone-300 leading-relaxed">{CATECISMO_CONCLUSAO}</p>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="font-serif text-lg font-bold text-stone-900 dark:text-stone-100">
+            Referências bibliográficas
+          </h2>
+          <ul className="space-y-1">
+            {CATECISMO_REFERENCIAS_BIBLIOGRAFICAS.map((r, i) => (
+              <li key={i} className="text-xs text-stone-500 dark:text-stone-400 leading-relaxed">
+                • {r}
+              </li>
+            ))}
+          </ul>
+          <p className="text-xs text-stone-500 dark:text-stone-400 pt-2">
+            Fonte: Planner Escritura e Vida 2027 (Tiago Cesar), p. 225–235.
+          </p>
+        </section>
+      </div>
+    );
+  }
+
+  // --- PRODUTIVIDADE & ORAÇÃO (Fase 5) ---
+  if (maisSection === 'produtividade') {
+    return (
+      <div className="space-y-6 pb-8">
+        {renderBackHeader(
+          'Produtividade & Oração',
+          'Planejar a semana, orar pelos outros e viver resoluções espirituais concretas.'
+        )}
+        <ProdutividadeView />
+      </div>
+    );
+  }
+
   if (maisSection === 'favoritos') {
     const favOffs = allOffices.filter((o) => favoriteOffices.includes(o.id));
     const favPrs = allPrayers.filter((p) => favoritePrayers.includes(p.id));
@@ -1802,6 +1903,15 @@ export const MaisPage: React.FC = () => {
             </button>
           ))}
         </div>
+      </section>
+
+      {/* Conta & login opcional (Fase 5) */}
+      <section className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-5 space-y-3">
+        <div className="flex items-center gap-2 text-sm font-bold text-stone-900 dark:text-stone-100">
+          <Users className="w-4 h-4" />
+          <span>Conta (opcional)</span>
+        </div>
+        <FirebaseLoginButton />
       </section>
 
       {/* Daily Prayer Reminder */}

@@ -1641,7 +1641,8 @@ export const MaisPage: React.FC = () => {
                 <p className="text-sm text-stone-700 dark:text-stone-300 leading-relaxed">{q.resposta}</p>
                 {q.referencias && (
                   <p className="text-xs text-stone-500 dark:text-stone-400">
-                    Referências bíblicas: {q.referencias}
+                    Referências bíblicas:{' '}
+                    <BibleRefText text={q.referencias} />
                   </p>
                 )}
               </article>

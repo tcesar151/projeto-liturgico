@@ -13,6 +13,7 @@ import { HojePage } from './pages/HojePage';
 import { MaisPage } from './pages/MaisPage';
 import { OficiosPage } from './pages/OficiosPage';
 import { OracoesPage } from './pages/OracoesPage';
+import { ProdutividadePage } from './pages/ProdutividadePage';
 import { SalmosPage } from './pages/SalmosPage';
 import { stopAllSpeech } from './lib/speech';
 
@@ -36,6 +37,7 @@ const MainView: React.FC = () => {
         >
           {activeTab === 'hoje' && <HojePage />}
           {activeTab === 'oficios' && <OficiosPage />}
+          {activeTab === 'produtividade' && <ProdutividadePage />}
           {activeTab === 'oracoes' && <OracoesPage />}
           {activeTab === 'salmos' && <SalmosPage />}
           {activeTab === 'mais' && <MaisPage />}

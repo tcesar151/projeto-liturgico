@@ -13,7 +13,7 @@ export interface AccountInfo {
   email: string | null;
 }
 
-export type NavTab = 'hoje' | 'oficios' | 'oracoes' | 'salmos' | 'mais';
+export type NavTab = 'hoje' | 'oficios' | 'produtividade' | 'oracoes' | 'salmos' | 'mais';
 export type ThemePreference = 'light' | 'dark' | 'auto';
 export type FontSizeOption = 'sm' | 'md' | 'lg' | 'xl';
 
@@ -121,7 +121,7 @@ interface AppContextValue {
 
 const AppStateContext = createContext<AppContextValue | null>(null);
 
-const VALID_TABS = new Set<NavTab>(['hoje', 'oficios', 'oracoes', 'salmos', 'mais']);
+const VALID_TABS = new Set<NavTab>(['hoje', 'oficios', 'produtividade', 'oracoes', 'salmos', 'mais']);
 const VALID_MAIS_SECTIONS = new Set<MaisSection>([
   'menu',
   'credos',

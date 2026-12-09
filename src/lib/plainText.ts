@@ -170,6 +170,15 @@ export function buildOfficePlainText(input: OfficePlainTextInput): string {
     );
     parts.push('');
   }
+  // Fase 5b: links do ofício (ex. "Cante o catecismo com os seus
+  // filhos" no culto familiar) — a cópia espelha a tela.
+  if (office.musicLinks && office.musicLinks.length > 0) {
+    parts.push('CANTE O CATECISMO COM OS SEUS FILHOS:');
+    for (const m of office.musicLinks) {
+      parts.push(`- ${m.title} (${m.url})`);
+    }
+    parts.push('');
+  }
 
   for (const step of structuredFlow.steps) {
     parts.push(`${String(step.stepNumber).padStart(2, '0')}. ${step.title.toUpperCase()}`);

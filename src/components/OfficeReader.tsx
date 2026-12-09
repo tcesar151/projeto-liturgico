@@ -30,6 +30,7 @@ import { buildExportFilename } from '../lib/exportText';
 import { getSungPsalmForOffice } from '../lib/sungPsalmLinks';
 import { DailyLectionaryPanel } from './DailyLectionaryPanel';
 import { ExportTextActions } from './ExportTextActions';
+import { LoginHint } from './LoginHint';
 import { BibleRefText, LiturgicalText } from './LiturgicalMark';
 import { AudioControls } from './AudioControls';
 import { getOfficeSymbol, LiturgicalSymbolIcon } from './LiturgicalSymbols';
@@ -373,6 +374,12 @@ export const OfficeReader: React.FC<{
           )}
         </div>
 
+        {/* Fase 5b: aviso discreto de login, junto de "Já li hoje" — só
+            aparece quando a pessoa não está logada. */}
+        <div className="mt-3">
+          <LoginHint />
+        </div>
+
         {/* Fase 5 — modo cronológico: aviso claro de que as leituras
             seguem o plano do Planner, não o lecionário do dia. */}
         {leituraCronologica && (
@@ -493,6 +500,39 @@ export const OfficeReader: React.FC<{
             <span>Ouvir salmo deste ofício</span>
             <ExternalLink className="w-3.5 h-3.5 shrink-0 opacity-75" />
           </a>
+        </section>
+      )}
+
+      {/* Fase 5b: links do ofício ("Cante o catecismo com os seus
+          filhos" no culto familiar) — junto dos outros links de
+          hino/salmo, sem remover nenhum deles. */}
+      {office.musicLinks && office.musicLinks.length > 0 && (
+        <section
+          aria-label="Cante o catecismo com os seus filhos"
+          className="max-w-2xl rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-[#F7F4EC]/75 dark:bg-[#111A27] p-4 sm:p-5 space-y-2.5"
+        >
+          <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.12em] font-bold text-stone-500 dark:text-stone-400">
+            <Music className="w-3.5 h-3.5 shrink-0" />
+            <span>Cante o catecismo com os seus filhos</span>
+          </div>
+          <div className="space-y-2">
+            {office.musicLinks.map((m) => (
+              <div key={m.url} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <p className="text-sm font-bold text-stone-950 dark:text-stone-50 leading-snug min-w-0">
+                  {m.title}
+                </p>
+                <a
+                  href={m.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="min-h-[40px] px-3.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900/60 hover:border-stone-400 text-xs sm:text-sm font-bold text-stone-900 dark:text-stone-100 inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+                >
+                  <span>Ouvir no YouTube</span>
+                  <ExternalLink className="w-3.5 h-3.5 shrink-0 opacity-75" />
+                </a>
+              </div>
+            ))}
+          </div>
         </section>
       )}
 

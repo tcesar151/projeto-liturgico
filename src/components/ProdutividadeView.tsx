@@ -13,6 +13,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Check, Heart, Plus, Trash2 } from 'lucide-react';
 import { useAppState } from '../context/AppStateContext';
 import { FirebaseLoginButton } from './FirebaseLoginButton';
+import { LoginHint } from './LoginHint';
 
 const STORAGE_KEY = 'odr_produtividade_v1';
 
@@ -35,6 +36,8 @@ interface EvangelizacaoEntry {
 interface ProdutividadeState {
   prioridadesSemana: string;
   leiturasSemana: string;
+  /** Fase 5b: gastos essenciais da semana (Planner). */
+  gastosEssenciaisSemana: string;
   habitos: { id: string; label: string; feito: boolean }[];
   pessoasOracao: PrayerPerson[];
   resolucaoHoje: string;
@@ -52,6 +55,7 @@ const DEFAULT_HABITOS = [
 const DEFAULT_STATE: ProdutividadeState = {
   prioridadesSemana: '',
   leiturasSemana: '',
+  gastosEssenciaisSemana: '',
   habitos: DEFAULT_HABITOS,
   pessoasOracao: [],
   resolucaoHoje: '',
@@ -76,8 +80,9 @@ const cardClass =
   'rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-4 sm:p-5 space-y-3';
 
 export const ProdutividadeView: React.FC = () => {
-  const { account, firebaseConfigured, setMaisSection } = useAppState();
+  const { account, firebaseConfigured, setActiveTab, setMaisSection } = useAppState();
   const [state, setState] = useState<ProdutividadeState>(loadState);
+  const [novoHabito, setNovoHabito] = useState('');
   const [novaPessoaNome, setNovaPessoaNome] = useState('');
   const [novaPessoaMotivo, setNovaPessoaMotivo] = useState('');
   const [novoEvangelizacao, setNovoEvangelizacao] = useState({
@@ -133,7 +138,12 @@ export const ProdutividadeView: React.FC = () => {
           {firebaseConfigured && (
             <button
               type="button"
-              onClick={() => setMaisSection('configuracoes')}
+              onClick={() => {
+                // Fase 5b: esta tela também vive na aba principal, por isso
+                // navega primeiro para Mais e só então abre Configurações.
+                setActiveTab('mais');
+                setMaisSection('configuracoes');
+              }}
               className="text-xs font-bold underline decoration-stone-400/75 underline-offset-2"
             >
               Ver opções de conta em Configurações
@@ -167,6 +177,19 @@ export const ProdutividadeView: React.FC = () => {
             placeholder="Leituras bíblicas e livros para esta semana"
           />
         </label>
+        <label className="block space-y-1">
+          <span className="text-xs font-bold text-stone-600 dark:text-stone-400">
+            Gastos essenciais dessa semana
+          </span>
+          <textarea
+            value={state.gastosEssenciaisSemana}
+            onChange={(e) => update('gastosEssenciaisSemana', e.target.value)}
+            rows={2}
+            className={inputClass}
+            placeholder="Contas, mercado, transporte e outros gastos essenciais desta semana"
+          />
+        </label>
+        <LoginHint />
       </section>
 
       {/* Hábitos */}
@@ -176,28 +199,77 @@ export const ProdutividadeView: React.FC = () => {
         </h2>
         <div className="space-y-2">
           {state.habitos.map((h) => (
-            <button
-              key={h.id}
-              type="button"
-              onClick={() =>
-                update(
-                  'habitos',
-                  state.habitos.map((x) => (x.id === h.id ? { ...x, feito: !x.feito } : x))
-                )
-              }
-              className="w-full min-h-[44px] px-3 rounded-xl border border-stone-200 dark:border-slate-700 flex items-center gap-3 text-left text-sm font-medium"
-            >
-              <span
-                className={`w-5 h-5 rounded-md border flex items-center justify-center shrink-0 ${
-                  h.feito ? 'bg-emerald-700 border-emerald-700 text-white' : 'border-stone-300 dark:border-slate-600'
-                }`}
+            <div key={h.id} className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() =>
+                  update(
+                    'habitos',
+                    state.habitos.map((x) => (x.id === h.id ? { ...x, feito: !x.feito } : x))
+                  )
+                }
+                className="flex-1 min-w-0 min-h-[44px] px-3 rounded-xl border border-stone-200 dark:border-slate-700 flex items-center gap-3 text-left text-sm font-medium"
               >
-                {h.feito && <Check className="w-3.5 h-3.5" />}
-              </span>
-              <span className={h.feito ? 'line-through text-stone-400' : ''}>{h.label}</span>
-            </button>
+                <span
+                  className={`w-5 h-5 rounded-md border flex items-center justify-center shrink-0 ${
+                    h.feito ? 'bg-emerald-700 border-emerald-700 text-white' : 'border-stone-300 dark:border-slate-600'
+                  }`}
+                >
+                  {h.feito && <Check className="w-3.5 h-3.5" />}
+                </span>
+                <span className={h.feito ? 'line-through text-stone-400' : ''}>{h.label}</span>
+              </button>
+              {h.id.startsWith('custom-') && (
+                <button
+                  type="button"
+                  aria-label={`Remover hábito ${h.label}`}
+                  onClick={() =>
+                    update(
+                      'habitos',
+                      state.habitos.filter((x) => x.id !== h.id)
+                    )
+                  }
+                  className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border border-stone-200 dark:border-slate-700 text-stone-400 hover:text-stone-700 shrink-0"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              )}
+            </div>
           ))}
         </div>
+        <div className="flex flex-col sm:flex-row gap-2 pt-1">
+          <input
+            value={novoHabito}
+            onChange={(e) => setNovoHabito(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && novoHabito.trim()) {
+                update('habitos', [
+                  ...state.habitos,
+                  { id: `custom-${Date.now()}`, label: novoHabito.trim(), feito: false },
+                ]);
+                setNovoHabito('');
+              }
+            }}
+            placeholder="Novo hábito (ex.: ler um salmo à noite)"
+            className={inputClass}
+          />
+          <button
+            type="button"
+            disabled={!novoHabito.trim()}
+            onClick={() => {
+              update('habitos', [
+                ...state.habitos,
+                { id: `custom-${Date.now()}`, label: novoHabito.trim(), feito: false },
+              ]);
+              setNovoHabito('');
+            }}
+            className="min-h-[44px] px-4 rounded-xl bg-stone-900 text-stone-50 dark:bg-stone-100 dark:text-stone-900 text-sm font-bold inline-flex items-center justify-center gap-2 disabled:opacity-40"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Adicionar hábito</span>
+          </button>
+        </div>
+        <LoginHint />
       </section>
 
       {/* Pessoas e motivos de oração */}
@@ -209,6 +281,7 @@ export const ProdutividadeView: React.FC = () => {
           Ore pelos outros todos os dias. Hoje você já orou por {oradosHoje} de{' '}
           {state.pessoasOracao.length} {state.pessoasOracao.length === 1 ? 'pessoa' : 'pessoas'}.
         </p>
+        <LoginHint />
         <div className="space-y-2">
           {state.pessoasOracao.map((p) => (
             <div
@@ -335,6 +408,7 @@ export const ProdutividadeView: React.FC = () => {
           Lembre-se: a conversão é obra soberana do Espírito Santo. Ore sem cessar,
           confie na eficácia da Palavra e caminhe em obediência amorosa.
         </p>
+        <LoginHint />
         <div className="space-y-2">
           {state.evangelizacao.map((e) => (
             <div key={e.id} className="rounded-xl border border-stone-200 dark:border-slate-700 p-3 space-y-1">

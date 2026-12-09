@@ -11,6 +11,10 @@
 // 2. Authentication > Sign-in method > ativar Google
 // 3. Firestore Database > criar banco (modo de produção) — usado só
 //    para sincronizar "Já li hoje", favoritos e posição de leitura
+//    (usuarios/{uid}/progresso/atual) e Produtividade & Oração
+//    (usuarios/{uid}/produtividade/atual, Fase 5c). As regras a colar
+//    no console estão no corpo da PR da Fase 5c: cada usuário só lê e
+//    escreve os seus próprios documentos.
 // 4. Project settings > Your apps > Web app > copiar a configuração
 //    para as variáveis VITE_FIREBASE_* no deploy (Vercel) e rebuildar.
 // A configuração do Firebase é pública por natureza (não é segredo),

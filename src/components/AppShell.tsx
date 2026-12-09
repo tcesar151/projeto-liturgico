@@ -7,6 +7,7 @@ import {
   HandHeart,
   Home,
   LayoutGrid,
+  ListChecks,
   Moon,
   Search,
   Sparkles,
@@ -21,6 +22,9 @@ import { PwaBanner } from './PwaBanner';
 const NAV_ITEMS: { id: NavTab; label: string; icon: React.FC<{ className?: string }> }[] = [
   { id: 'hoje', label: 'Hoje', icon: Home },
   { id: 'oficios', label: 'Ofícios', icon: BookOpen },
+  // Fase 5b: Produtividade & Oração também na navegação principal,
+  // logo depois de Ofícios (a secção continua em Mais).
+  { id: 'produtividade', label: 'Produtividade', icon: ListChecks },
   { id: 'oracoes', label: 'Orações', icon: HandHeart },
   { id: 'salmos', label: 'Salmos', icon: Sparkles },
   { id: 'mais', label: 'Mais', icon: LayoutGrid },
@@ -233,13 +237,13 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
         </div>
       </main>
 
-      {/* Mobile Bottom Navigation Bar (5 items, compact height <= 64px) */}
+      {/* Mobile Bottom Navigation Bar (6 items, compact height <= 64px) */}
       {!readingMode && (
         <nav
           aria-label="Navegação móvel"
           className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#FBF9F5]/95 dark:bg-[#0B111A]/95 backdrop-blur-md border-t border-stone-200/80 dark:border-slate-800/80 pb-safe"
         >
-          <div className="grid grid-cols-5 items-center h-14 max-w-lg mx-auto">
+          <div className="grid grid-cols-6 items-center h-14 max-w-lg mx-auto">
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
               const active = activeTab === item.id;

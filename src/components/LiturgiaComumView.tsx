@@ -20,6 +20,7 @@ import { OFERTORIO_HINOS_HNC, OFERTORIO_REFERENCIAS } from '../data/liturgiaComu
 import { BibleRefText, LiturgicalText } from './LiturgicalMark';
 import { DailyLectionaryPanel } from './DailyLectionaryPanel';
 import { ExportTextActions } from './ExportTextActions';
+import { LoginHint } from './LoginHint';
 
 const MESES = [
   'janeiro',
@@ -303,6 +304,10 @@ export const LiturgiaComumView: React.FC<{ initialDate?: Date }> = ({
             title={`${domingo.titulo} — ${dataFormatada}`}
             copyLabel="Copiar liturgia"
           />
+        </div>
+        {/* Fase 5b: aviso discreto de login — só aparece deslogado. */}
+        <div className="pt-1">
+          <LoginHint />
         </div>
       </header>
 

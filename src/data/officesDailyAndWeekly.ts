@@ -7,6 +7,22 @@ export const DAILY_AND_WEEKLY_OFFICES: Office[] = [
     "title": "Ofício Devocional para Culto Familiar",
     "subtitle": "Devoção no lar em família",
     "pageStart": 20,
+    // Fase 5b: cantar o catecismo com os filhos — playlists verificadas
+    // no YouTube em 2026-12-09 (oEmbed 200; títulos conferidos).
+    "musicLinks": [
+      {
+        "title": "Cantando Breve (Breve Catecismo cantado, perguntas 1 a 40)",
+        "url": "https://youtube.com/playlist?list=PL1_Wuq3qqU0gNG1t1bB1i0z_cxAR90oM7"
+      },
+      {
+        "title": "Cantando o Catecismo, Vol. 1",
+        "url": "https://youtube.com/playlist?list=OLAK5uy_m0TPuEv6XLpJhQCnG_Y6HvU6a28ujTjKM"
+      },
+      {
+        "title": "Catecismo Nova Cidade - Músicas em português",
+        "url": "https://youtube.com/playlist?list=PLEbTGly8Hkm4rPVKVoN5JeHrHZW11Bjy6"
+      }
+    ],
     "sections": [
       {
         "title": "Acolhida, Chamada à Adoração & Oração Inicial",

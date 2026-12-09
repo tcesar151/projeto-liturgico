@@ -26,6 +26,10 @@ export interface Office {
   liturgicalColor?: string;
   title: string;
   pageStart: number;
+  /** Músicas sugeridas para o ofício (links verificados; nunca
+   * substituem hinos já mapeados). Fase 5b: catecismo cantado no
+   * culto familiar. */
+  musicLinks?: { title: string; url: string }[];
   sections: OfficeSection[];
 }
 

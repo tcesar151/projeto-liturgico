@@ -8,6 +8,7 @@ import { getDailyLectionaryBundle } from '../lib/lectionaryDetails';
 import {
   getEnsinoBiblicoDoMes,
   getOracaoIluminacao,
+  getTemasGeraisDoMes,
   proximoDomingo,
   resolverLinkHino,
   resolverLiturgiaComum,
@@ -146,6 +147,13 @@ export const LiturgiaComumView: React.FC<{ initialDate?: Date }> = ({
   );
   const ensinoMes = useMemo(
     () => getEnsinoBiblicoDoMes(res.ensinoMes),
+    [res.ensinoMes]
+  );
+  // Fase 7 — tema geral do mês (ensino bíblico mensal do Guia), usado
+  // como fallback de "O que celebramos" quando o domingo não tem
+  // explicação própria no Guia.
+  const temasGeraisMes = useMemo(
+    () => getTemasGeraisDoMes(res.ensinoMes),
     [res.ensinoMes]
   );
 
@@ -336,6 +344,30 @@ export const LiturgiaComumView: React.FC<{ initialDate?: Date }> = ({
       <Secao numero="02" titulo="O que celebramos">
         {domingo.explicacao ? (
           <LiturgicalText content={domingo.explicacao} fontSize={fontSize} />
+        ) : temasGeraisMes.length > 0 ? (
+          <div className="space-y-2">
+            <p className="text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
+              O Guia não traz uma explicação própria para este domingo. O tema
+              geral deste mês ({MESES[res.ensinoMes - 1]}) é:
+            </p>
+            <ul className="space-y-1.5">
+              {temasGeraisMes.map((tema) => (
+                <li
+                  key={tema}
+                  className="text-sm text-stone-800 dark:text-stone-200 leading-relaxed flex items-start gap-2"
+                >
+                  <span className="text-stone-400 dark:text-stone-500 font-bold shrink-0" aria-hidden="true">
+                    •
+                  </span>
+                  <span>{tema}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="text-xs text-stone-500 dark:text-stone-400">
+              Temas do ensino bíblico mensal do Guia — ver “Ensino bíblico —
+              sugestões para {MESES[res.ensinoMes - 1]}” abaixo.
+            </p>
+          </div>
         ) : (
           <p className="text-sm text-stone-500 dark:text-stone-400">
             Sem explicação registrada no Guia para este domingo.

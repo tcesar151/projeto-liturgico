@@ -262,6 +262,30 @@ export function getEnsinoBiblicoDoMes(mes: number): string {
 }
 
 /**
+ * Fase 7 — temas gerais do ensino bíblico de um mês, já presentes no app
+ * (ENSINO_BIBLICO_MENSAL, extraídos do Guia): um por série de estudos —
+ * "Tema geral: ..." nos meses 1, 2 e 4–9 e "(Tema: ...)" nos meses 3, 10,
+ * 11 e 12. Usado como fallback de "O que celebramos" na Liturgia Comum
+ * quando o Guia não traz explicação própria para o domingo. Devolve []
+ * quando o mês não tem tema definido — nesse caso, quem chama regista
+ * a pendência em vez de inventar um tema.
+ */
+export function getTemasGeraisDoMes(mes: number): string[] {
+  const texto = getEnsinoBiblicoDoMes(mes);
+  if (!texto) return [];
+  const temas: string[] = [];
+  for (const m of texto.matchAll(/Tema geral:\s*([^\n]+)/g)) {
+    const t = m[1].trim();
+    if (t && !temas.includes(t)) temas.push(t);
+  }
+  for (const m of texto.matchAll(/\(Tema:\s*([^)]+)\)/g)) {
+    const t = m[1].trim();
+    if (t && !temas.includes(t)) temas.push(t);
+  }
+  return temas;
+}
+
+/**
  * Oração por iluminação da Liturgia Comum: uma das 15 coletas do Guia
  * (pp. 885–888), em rotação determinística por semanas desde o Advento —
  * nunca é a coleta do lecionário e nunca se repete no domingo seguinte.

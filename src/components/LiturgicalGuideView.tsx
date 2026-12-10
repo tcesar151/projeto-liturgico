@@ -17,7 +17,7 @@ interface CycleStage {
   redemptionFocus: string;
 }
 
-const FAITH_CYCLE_STAGES: CycleStage[] = [
+export const FAITH_CYCLE_STAGES: CycleStage[] = [
   {
     id: 'advento',
     seasonId: 'advento',
@@ -124,7 +124,7 @@ const FAITH_CYCLE_STAGES: CycleStage[] = [
   },
 ];
 
-const LITURGICAL_COLORS_INFO: {
+export const LITURGICAL_COLORS_INFO: {
   colorId: LiturgicalColorId;
   title: string;
   swatchClass: string;
@@ -179,6 +179,34 @@ const LITURGICAL_COLORS_INFO: {
   },
 ];
 
+/**
+ * Fase 7 — estação do Ciclo da Fé correspondente ao dia atual, para a
+ * explicação visível da estação na tela inicial (Hoje). A Semana Santa e
+ * o Pentecostes/Trindade partilham o `seasonId` "pascoa" e distinguem-se
+ * pelo ofício sazonal do dia.
+ */
+export function getSeasonStage(
+  seasonId: SeasonId,
+  seasonalOfficeId: string
+): CycleStage | null {
+  if (seasonId === 'pascoa') {
+    if (
+      seasonalOfficeId === 'pascoa-ramos' ||
+      seasonalOfficeId.includes('santa')
+    ) {
+      return FAITH_CYCLE_STAGES.find((s) => s.id === 'semana-santa') ?? null;
+    }
+    if (
+      seasonalOfficeId === 'pascoa-pentecostes' ||
+      seasonalOfficeId === 'pascoa-trindade'
+    ) {
+      return FAITH_CYCLE_STAGES.find((s) => s.id === 'pentecostes') ?? null;
+    }
+    return FAITH_CYCLE_STAGES.find((s) => s.id === 'pascoa') ?? null;
+  }
+  return FAITH_CYCLE_STAGES.find((s) => s.seasonId === seasonId) ?? null;
+}
+
 export const LiturgicalGuideView: React.FC = () => {
   const { setActiveTab, setMaisSection, openOffice, liturgicalToday } = useAppState();
   const currentTheme = SEASON_THEMES[liturgicalToday.colorId];
@@ -193,7 +221,7 @@ export const LiturgicalGuideView: React.FC = () => {
         </div>
 
         <h2 className="text-xl sm:text-2xl font-bold text-stone-950 dark:text-stone-50 tracking-tight">
-          Por que os cristãos reformados seguem o Ano Cristão?
+          Por que os cristãos reformados litúrgicos seguem o ano cristão?
         </h2>
 
         <div className="space-y-3 text-sm sm:text-base leading-relaxed text-stone-700 dark:text-stone-300">
@@ -203,6 +231,12 @@ export const LiturgicalGuideView: React.FC = () => {
           </p>
           <p>
             Ao percorrer o calendário litúrgico com o <strong className="font-bold text-stone-950 dark:text-stone-50">Lecionário Reformado</strong>, somos conduzidos a meditar de forma equilibrada em todo o conselho de Deus — da expectativa messiânica do Advento à vitória do Túmulo Vazio na Páscoa, do derramamento do Espírito no Pentecostes à santidade ordinária do Tempo Comum.
+          </p>
+          <p>
+            Celebrar o calendário litúrgico ajuda também a promover a <strong className="font-bold text-stone-950 dark:text-stone-50">constância nas leituras bíblicas</strong>: cada dia e cada domingo já trazem as leituras preparadas, para que a igreja não dependa apenas da disposição do momento. E dá <strong className="font-bold text-stone-950 dark:text-stone-50">variedade à pregação</strong>: ao seguir o ciclo do ano cristão, o púlpito percorre toda a história da redenção em vez de voltar sempre aos mesmos textos. É também um <strong className="font-bold text-stone-950 dark:text-stone-50">roteiro de estudos bíblicos</strong> que valoriza a amplitude da Escritura — com o lecionário e o ensino bíblico mensal, a igreja é conduzida por toda a Bíblia e não fica limitada a poucas passagens e poucos temas.
+          </p>
+          <p>
+            Várias tradições cristãs históricas celebram o calendário litúrgico — reformadas, anglicanas, luteranas, ortodoxas e católicas romanas, entre outras — e cada uma adapta a celebração à sua própria realidade: às suas confissões, à sua ordem de culto e à vida da sua igreja local. Apesar das diferenças de forma, todas seguem os mesmos ciclos: o Advento e o Natal, a Epifania, a Quaresma e a Páscoa, o Pentecostes e o Tempo Comum, caminhando ano após ano pelos mesmos mistérios da fé.
           </p>
         </div>
 

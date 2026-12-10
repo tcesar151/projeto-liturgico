@@ -262,10 +262,61 @@ export function getEnsinoBiblicoDoMes(mes: number): string {
 }
 
 /**
+ * Fase 7 — temas gerais do ensino bíblico de um mês, já presentes no app
+ * (ENSINO_BIBLICO_MENSAL, extraídos do Guia): um por série de estudos —
+ * "Tema geral: ..." nos meses 1, 2 e 4–9 e "(Tema: ...)" nos meses 3, 10,
+ * 11 e 12. Usado como fallback de "O que celebramos" na Liturgia Comum
+ * quando o Guia não traz explicação própria para o domingo. Devolve []
+ * quando o mês não tem tema definido — nesse caso, quem chama regista
+ * a pendência em vez de inventar um tema.
+ */
+export function getTemasGeraisDoMes(mes: number): string[] {
+  const texto = getEnsinoBiblicoDoMes(mes);
+  if (!texto) return [];
+  const temas: string[] = [];
+  for (const m of texto.matchAll(/Tema geral:\s*([^\n]+)/g)) {
+    const t = m[1].trim();
+    if (t && !temas.includes(t)) temas.push(t);
+  }
+  for (const m of texto.matchAll(/\(Tema:\s*([^)]+)\)/g)) {
+    const t = m[1].trim();
+    if (t && !temas.includes(t)) temas.push(t);
+  }
+  return temas;
+}
+
+/**
  * Oração por iluminação da Liturgia Comum: uma das 15 coletas do Guia
  * (pp. 885–888), em rotação determinística por semanas desde o Advento —
  * nunca é a coleta do lecionário e nunca se repete no domingo seguinte.
  */
+/**
+ * Fase 7 (ajuste) — tema central de cada mês, usado como fallback único
+ * de "O que celebramos" quando o domingo não tem explicação própria.
+ * Critério: o título mensal da seção de Liturgia Comum no Guia Litúrgico
+ * Reformado (ex.: "JANEIRO – EPIFANIA, ORAÇÃO E VOCAÇÃO CRISTÃ", p. 325).
+ * Não é o primeiro tema das séries de estudos — o título do mês no Guia
+ * é o tema central daquele mês.
+ */
+export const TEMAS_CENTRAIS_DO_MES: Record<number, string> = {
+  1: 'Epifania, Oração e Vocação Cristã',
+  2: 'Vida Cristã, Vocação e Testemunho',
+  3: 'Palavra, Educação Cristã e Identidade Reformada',
+  4: 'Paixão, Ressurreição e Vida Nova em Cristo',
+  5: 'Cristo Pastor, Família e Comunhão',
+  6: 'A Palavra de Deus, Missão e Vida no Espírito',
+  7: 'Cuidado Pastoral, Serviço e Formação das Novas Gerações',
+  8: 'Evangelização e Trabalho Cristão',
+  9: 'Deus Criador, Providente e Sustentador',
+  10: 'Salvação pela Graça e Centralidade das Escrituras',
+  11: 'Esperança, Gratidão e Fidelidade ao Reino',
+  12: 'Advento, Encarnação e Esperança Vigilante',
+};
+
+export function getTemaCentralDoMes(mes: number): string | null {
+  return TEMAS_CENTRAIS_DO_MES[mes] ?? null;
+}
+
 export function getOracaoIluminacao(
   semanasDesdeAdvento: number
 ): { texto: string; referencia: string } {

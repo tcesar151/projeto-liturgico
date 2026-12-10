@@ -34,6 +34,10 @@ import {
 } from '../lib/sungPsalmLinks';
 import { DailyLectionaryPanel } from '../components/DailyLectionaryPanel';
 import { BibleRefText, ColorSwatchDot } from '../components/LiturgicalMark';
+import {
+  getSeasonStage,
+  LITURGICAL_COLORS_INFO,
+} from '../components/LiturgicalGuideView';
 import { SupportProject } from '../components/SupportProject';
 import { getSeasonSymbol, LiturgicalSymbolIcon } from '../components/LiturgicalSymbols';
 import { PsalmCollectCard } from '../components/PsalmCollectCard';
@@ -138,6 +142,18 @@ export const HojePage: React.FC = () => {
   const dailySungPsalms = useMemo(
     () => getDailySungPsalmBundle(liturgicalToday),
     [liturgicalToday]
+  );
+
+  // Fase 7 — estação litúrgica atual (Ciclo da Fé) e significado da cor,
+  // com os dados já existentes no app, para a explicação visível entre o
+  // ofício do dia e o Lecionário Reformado.
+  const seasonStage = useMemo(
+    () => getSeasonStage(liturgicalToday.season, liturgicalToday.seasonalOfficeId),
+    [liturgicalToday.season, liturgicalToday.seasonalOfficeId]
+  );
+  const seasonColorInfo = useMemo(
+    () => LITURGICAL_COLORS_INFO.find((c) => c.colorId === liturgicalToday.colorId),
+    [liturgicalToday.colorId]
   );
 
   const primaryOfficeRead = isReadToday(suggestedSeasonalOffice.id);
@@ -366,6 +382,56 @@ export const HojePage: React.FC = () => {
               )}
             </div>
           </div>
+
+          {/* Fase 7 — explicação VISÍVEL da estação litúrgica atual, entre
+              o ofício do dia e o Lecionário Reformado: o que é a estação,
+              o seu significado e a sua cor (dados já existentes no app). */}
+          {seasonStage && (
+            <section
+              aria-label={`Estação litúrgica atual: ${liturgicalToday.seasonName}`}
+              className={`rounded-2xl border ${seasonTheme.borderAccentClass} bg-white dark:bg-[#111A27] p-5 sm:p-6 space-y-3`}
+            >
+              <div className="flex flex-wrap items-center gap-2.5">
+                <ColorSwatchDot colorId={liturgicalToday.colorId} size="md" />
+                <span className={`inline-flex items-center gap-2 text-xs uppercase tracking-[0.14em] font-bold ${seasonTheme.textAccentClass}`}>
+                  <LiturgicalSymbolIcon symbol={seasonStage.symbol} className="w-4 h-4" />
+                  <span>Estamos no {liturgicalToday.seasonName}</span>
+                </span>
+                <span className="text-xs sm:text-sm font-bold text-stone-600 dark:text-stone-400">
+                  {seasonStage.period} · Cor litúrgica: {liturgicalToday.colorName}
+                </span>
+              </div>
+
+              <p className="text-sm sm:text-base text-stone-700 dark:text-stone-300 leading-relaxed">
+                {seasonStage.summary}
+              </p>
+              <p className="text-xs sm:text-sm leading-relaxed text-stone-600 dark:text-stone-400">
+                <strong className="font-bold text-stone-800 dark:text-stone-200">
+                  Foco na Redenção:{' '}
+                </strong>
+                {seasonStage.redemptionFocus}
+              </p>
+              {seasonColorInfo && (
+                <p className="text-xs sm:text-sm leading-relaxed text-stone-600 dark:text-stone-400">
+                  <strong className="font-bold text-stone-800 dark:text-stone-200">
+                    {seasonColorInfo.title}:{' '}
+                  </strong>
+                  {seasonColorInfo.meaning}
+                </p>
+              )}
+
+              <button
+                onClick={() => {
+                  setActiveTab('mais');
+                  setMaisSection('entendendo-calendario');
+                }}
+                className="min-h-[40px] px-3.5 rounded-xl bg-[#F7F4EC] dark:bg-slate-900/70 hover:bg-[#EFEADF] dark:hover:bg-slate-800 text-xs sm:text-sm font-bold text-stone-800 dark:text-stone-200 inline-flex items-center gap-2 transition-colors"
+              >
+                <span>Entender o calendário litúrgico</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </section>
+          )}
 
           {/* Daily Lectionary Readings, Catechism / Confession & Responsive Reading */}
           {dailyBundle && (

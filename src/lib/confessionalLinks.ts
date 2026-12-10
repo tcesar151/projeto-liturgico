@@ -11,79 +11,14 @@ export interface ConfessionalDocumentGroup {
   links: ConfessionalLinkItem[];
 }
 
+// Fase 7 — links externos SÓ para documentos que NÃO estão disponíveis
+// em texto integral offline no app (Mais › Credos › "Documentos
+// Confessionais (offline)"): os Padrões de Westminster, as Três Formas
+// de Unidade, a Segunda Confissão Helvética e os 39 Artigos já estão
+// integralmente offline e por isso não são repetidos aqui. Resta apenas
+// o Catecismo da Igreja de Genebra (Calvino, 1545), documento distinto
+// da Confissão de Genebra (1536/37), que é a que está offline.
 export const CONFESSIONAL_DOCUMENT_GROUPS: ConfessionalDocumentGroup[] = [
-  {
-    id: 'westminster',
-    title: 'Padrões de Westminster',
-    description:
-      'Símbolos de fé elaborados pela Assembleia de Westminster (1643–1648), referência clássica das igrejas presbiterianas e reformadas.',
-    links: [
-      {
-        title: 'Confissão de Fé de Westminster',
-        subtitle: 'Texto integral em português (Monergismo)',
-        url: 'https://www.monergismo.com/textos/credos/cfw.htm',
-      },
-      {
-        title: 'Catecismo Maior de Westminster',
-        subtitle: '196 perguntas e respostas completas (Monergismo)',
-        url: 'https://www.monergismo.com/textos/catecismos/catecismomaior_westminster.htm',
-      },
-      {
-        title: 'Breve Catecismo de Westminster',
-        subtitle: '107 perguntas para instrução e devoção (Monergismo)',
-        url: 'https://www.monergismo.com/textos/catecismos/brevecatecismo_westminster.htm',
-      },
-    ],
-  },
-  {
-    id: 'tres-formas',
-    title: 'As Três Formas de Unidade',
-    description:
-      'Padrões confessionais históricos das Igrejas Reformadas Continentais, unindo piedade devocional e precisão doutrinária.',
-    links: [
-      {
-        title: 'Catecismo de Heidelberg',
-        subtitle: '52 Domingos de consolo e fé cristã (Monergismo)',
-        url: 'https://www.monergismo.com/textos/catecismos/catecismo_heidelberg.htm',
-      },
-      {
-        title: 'Confissão Belga',
-        subtitle: '37 artigos da fé reformada (Monergismo)',
-        url: 'https://www.monergismo.com/textos/credos/confissao_belga.htm',
-      },
-      {
-        title: 'Cânones de Dort',
-        subtitle: 'Doutrinas da Graça — Sínodo de Dort (Monergismo)',
-        url: 'https://www.monergismo.com/textos/credos/dort.htm',
-      },
-    ],
-  },
-  {
-    id: 'helvetica',
-    title: 'Segunda Confissão Helvética',
-    description:
-      'Redigida por Heinrich Bullinger (1566), amplamente adotada pelas igrejas reformadas da Suíça e da Europa.',
-    links: [
-      {
-        title: 'Segunda Confissão Helvética',
-        subtitle: '30 capítulos em português (Monergismo)',
-        url: 'https://www.monergismo.com/textos/credos/confissao_helvetica.htm',
-      },
-    ],
-  },
-  {
-    id: '39-artigos',
-    title: '39 Artigos da Religião',
-    description:
-      'Declaração doutrinária histórica da Reforma Inglesa, marco da teologia reformada e litúrgica anglicana.',
-    links: [
-      {
-        title: 'Os Trinta e Nove Artigos da Religião',
-        subtitle: 'Texto completo em português (Monergismo)',
-        url: 'https://www.monergismo.com/textos/credos/39artigos.htm',
-      },
-    ],
-  },
   {
     id: 'genebra',
     title: 'Catecismo da Igreja de Genebra',

@@ -95,26 +95,40 @@ const COMP_CREDOS_JA_LISTADOS = new Set([
 // Adoração Pública do Guia Litúrgico Reformado (baseado no diretório da
 // Orthodox Presbyterian Church – OPC), cap. I (pp. 22–30) e cap. II
 // (pp. 31–34).
-const PRINCIPIOS_LITURGIA: { title: string; body: string }[] = [
+// Fase 7 — cada princípio ganhou `refs`: referências bíblicas clicáveis
+// (texto integral ARA, via BibleRefText), tomadas das passagens citadas
+// no próprio Diretório e das provas escriturísticas da Confissão de
+// Westminster, cap. XXI (texto integral offline no app), que tratam dos
+// mesmos pontos: João 4:23-24 e Deuteronômio 12:32 (adoração instituída
+// por Deus, não por invenções humanas); Hebreus 10:25 e Efésios 2:18
+// (assembleia e acesso ao Pai por Cristo); Atos 2:42 e Romanos 10:17
+// (meios de graça); Salmo 100:4, Hebreus 12:28 e 1 Coríntios 14:40
+// (reverência e ordem); Atos 20:7 (Ceia semanal).
+const PRINCIPIOS_LITURGIA: { title: string; body: string; refs: string }[] = [
   {
     title: 'O culto é um encontro com Deus',
     body: 'Uma assembleia de culto público não é meramente um ajuntamento dos filhos de Deus uns com os outros, mas é, antes de tudo, uma reunião do Deus triúno com o seu povo da aliança. Na aliança, Deus promete habitar entre os seus escolhidos como o seu Deus, e eles serão o seu povo. Por meio das suas ordenanças públicas, Deus comunga com o seu povo, e o seu povo com Ele: Ele fala, e nós respondemos.',
+    refs: 'Hebreus 10:25; Efésios 2:18',
   },
   {
     title: 'Instituído por Deus, segundo a Escritura',
     body: 'O Deus vivo e verdadeiro, nosso Criador triúno, instituiu a adoração a Si mesmo por todos os povos, em todo lugar, em espírito e em verdade. Os princípios do culto público devem ser derivados da Bíblia — seja porque estão expressamente estabelecidos na Escritura, seja porque podem ser deduzidos dela por boa e necessária consequência — e de nenhuma outra fonte. Deus não pode ser adorado segundo imaginações ou invenções humanas, nem de qualquer modo não prescrito por sua Palavra.',
+    refs: 'João 4:23-24; Deuteronômio 12:32',
   },
   {
     title: 'Centrado nos meios de graça',
     body: 'No culto, Deus age para com o seu povo e o povo responde a Deus. Deus dirige a sua Palavra ao seu povo no chamado à adoração, na saudação e na bênção, na leitura e na pregação da Palavra e na celebração dos sacramentos; o povo, capacitado pelo Espírito Santo, dirige-se a Deus em oração, em cânticos, no oferecimento de ofertas, na escuta atenta da Palavra, na confissão e na recepção e participação dos sacramentos. É pelos meios de graça ordenados — a Palavra, a oração e os sacramentos — que o Senhor Jesus Cristo edifica a sua Igreja.',
+    refs: 'Atos 2:42; Romanos 10:17',
   },
   {
     title: 'Reverente, ordenado e litúrgico',
     body: 'O povo de Deus deve vir à presença do Senhor com profundo temor reverente diante da sua perfeita santidade, e entrar por suas portas com ações de graças e em seus átrios com louvor. O culto deve ser conduzido com decência e ordem, naquela simplicidade e nobreza que manifestam total dependência do Espírito de Cristo — e ninguém deve ser espectador passivo: cada membro participa ativamente de cada elemento do serviço de adoração, pela fé.',
+    refs: 'Salmo 100:4; Hebreus 12:28; 1 Coríntios 14:40',
   },
   {
     title: 'A Ceia do Senhor toda semana',
     body: 'Sendo a Ceia do Senhor a renovação visível da aliança e o selo da Palavra pregada, a Igreja é exortada a restaurar a prática bíblica e reformada da celebração semanal da Eucaristia em cada Dia do Senhor. A Mesa do Senhor deve estar posta ordinariamente em todo culto dominical, completando o movimento litúrgico em que Deus nutre o seu povo com a Palavra audível e com o sacramento visível. A celebração semanal fortalece a fé dos crentes, nutre a comunhão do corpo de Cristo e mantém a memória da cruz e a esperança da ressurreição no centro de cada Dia do Senhor.',
+    refs: 'Atos 20:7',
   },
 ];
 
@@ -363,8 +377,8 @@ export const MaisPage: React.FC = () => {
       },
       {
         id: 'sobre',
-        title: 'Sobre o Material',
-        desc: 'Apresentação, recursos do aplicativo e propósito dos livros Ofício Diário Reformado e Guia Litúrgico Reformado',
+        title: 'Sobre o Aplicativo',
+        desc: 'Recursos do aplicativo, como usar, e a apresentação do material — Ofício Diário Reformado e Guia Litúrgico Reformado',
         icon: Info,
       },
     ];
@@ -585,10 +599,13 @@ export const MaisPage: React.FC = () => {
               <span>Biblioteca Confessional Reformada</span>
             </div>
             <h2 className="text-xl sm:text-2xl font-bold text-stone-950 dark:text-stone-50">
-              Documentos Confessionais Históricos (Texto Completo)
+              Documentos ainda não disponíveis offline
             </h2>
             <p className="text-sm text-stone-600 dark:text-stone-400">
-              Links externos confiáveis para leitura integral dos principais símbolos de fé e catecismos da Reforma em português.
+              Links externos confiáveis para leitura integral de documentos
+              que ainda não estão disponíveis em texto integral offline no
+              aplicativo. Os documentos já presentes acima, na secção
+              “Documentos Confessionais (offline)”, não são repetidos aqui.
             </p>
           </div>
 
@@ -741,6 +758,10 @@ export const MaisPage: React.FC = () => {
               </h2>
               <p className="text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
                 {sec.body}
+              </p>
+              <p className="text-xs text-stone-500 dark:text-stone-400">
+                Referências bíblicas:{' '}
+                <BibleRefText text={sec.refs} />
               </p>
             </section>
           ))}
@@ -1871,13 +1892,20 @@ export const MaisPage: React.FC = () => {
 
   // --- SOBRE O MATERIAL ---
   if (maisSection === 'sobre') {
-    const aboutDocs = DEVOTIONAL_GUIDES.filter((g) => g.category === 'sobre');
+    // Fase 7 — o guia do aplicativo vem primeiro: a secção é sobre o
+    // aplicativo em si (recursos e como usar); a apresentação do
+    // material e o guia do lecionário vêm depois.
+    const aboutDocs = DEVOTIONAL_GUIDES.filter((g) => g.category === 'sobre').sort(
+      (a, b) =>
+        (a.id === 'sobre-aplicativo' ? 0 : a.id === 'sobre-material' ? 1 : 2) -
+        (b.id === 'sobre-aplicativo' ? 0 : b.id === 'sobre-material' ? 1 : 2)
+    );
 
     return (
       <div className="space-y-8 pb-10 max-w-2xl">
         {renderBackHeader(
-          'Sobre o Material',
-          'Ofício Diário Reformado e Guia Litúrgico Reformado — recursos do aplicativo e estrutura devocional ancorada na Escritura e nas Confissões Reformadas.'
+          'Sobre o Aplicativo',
+          'Recursos do aplicativo e como usar — com a apresentação do material e o guia do Lecionário Reformado.'
         )}
 
         {aboutDocs.map((doc) => {

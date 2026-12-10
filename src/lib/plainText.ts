@@ -17,7 +17,7 @@ import { CuratedHymn, OfficeFixedHymn, OfficeMomentHymn, PSALMS_PLAYLIST_URL } f
 import { DailyOfficeLectionaryBundle } from './lectionaryDetails';
 import { LiturgicalDayInfo } from './liturgicalCalendar';
 import { isShortOfficeId, StructuredLiturgicalOffice } from './liturgicalFlow';
-import { LiturgiaComumResolucao, resolverLinkHino } from './liturgiaComum';
+import { LiturgiaComumResolucao, getTemaCentralDoMes, resolverLinkHino } from './liturgiaComum';
 import { OFERTORIO_HINOS_HNC, OFERTORIO_REFERENCIAS } from '../data/liturgiaComum';
 import { ParsedLiturgySection } from './liturgyFormatter';
 import { SungPsalm } from '../data/psalms';
@@ -541,13 +541,21 @@ export function buildLiturgiaComumPlainText(input: LiturgiaComumPlainTextInput):
   );
   parts.push('', '[Oração de invocação]', '');
 
-  // 02 O que celebramos
+  // 02 O que celebramos — Fase 7 (ajuste): sem explicação própria,
+  // usa-se o tema central do mês (título mensal do Guia).
   parts.push('02. O QUE CELEBRAMOS');
-  parts.push(
-    domingo.explicacao
-      ? cleanLiturgicalMarkup(domingo.explicacao)
-      : 'Sem explicação registrada no Guia para este domingo.'
-  );
+  if (domingo.explicacao) {
+    parts.push(cleanLiturgicalMarkup(domingo.explicacao));
+  } else {
+    const temaCentral = getTemaCentralDoMes(res.ensinoMes);
+    if (temaCentral) {
+      parts.push(
+        `O Guia não traz uma explicação própria para este domingo. Tema central deste mês (${mesEnsinoNome}): ${temaCentral}.`
+      );
+    } else {
+      parts.push('Sem explicação registrada no Guia para este domingo.');
+    }
+  }
   parts.push('');
 
   // 03 Leituras bíblicas (referências, como na tela)

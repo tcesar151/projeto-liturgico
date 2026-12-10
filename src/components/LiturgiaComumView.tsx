@@ -8,6 +8,7 @@ import { getDailyLectionaryBundle } from '../lib/lectionaryDetails';
 import {
   getEnsinoBiblicoDoMes,
   getOracaoIluminacao,
+  getTemaCentralDoMes,
   proximoDomingo,
   resolverLinkHino,
   resolverLiturgiaComum,
@@ -146,6 +147,13 @@ export const LiturgiaComumView: React.FC<{ initialDate?: Date }> = ({
   );
   const ensinoMes = useMemo(
     () => getEnsinoBiblicoDoMes(res.ensinoMes),
+    [res.ensinoMes]
+  );
+  // Fase 7 (ajuste) — tema central do mês (título mensal do Guia),
+  // usado como fallback único de "O que celebramos" quando o domingo
+  // não tem explicação própria no Guia.
+  const temaCentralMes = useMemo(
+    () => getTemaCentralDoMes(res.ensinoMes),
     [res.ensinoMes]
   );
 
@@ -336,6 +344,14 @@ export const LiturgiaComumView: React.FC<{ initialDate?: Date }> = ({
       <Secao numero="02" titulo="O que celebramos">
         {domingo.explicacao ? (
           <LiturgicalText content={domingo.explicacao} fontSize={fontSize} />
+        ) : temaCentralMes ? (
+          <div className="space-y-2">
+            <p className="text-sm text-stone-800 dark:text-stone-200 leading-relaxed">
+              O Guia não traz uma explicação própria para este domingo. O tema
+              central deste mês ({MESES[res.ensinoMes - 1]}) é:{' '}
+              <strong>{temaCentralMes}</strong>.
+            </p>
+          </div>
         ) : (
           <p className="text-sm text-stone-500 dark:text-stone-400">
             Sem explicação registrada no Guia para este domingo.

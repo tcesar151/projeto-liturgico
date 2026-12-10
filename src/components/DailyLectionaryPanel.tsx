@@ -9,8 +9,40 @@ import { getSuggestedTimeOfDay, LiturgicalDayInfo, SEASON_THEMES } from '../lib/
 import { resolveSungPsalmsFromReferenceText } from '../lib/sungPsalmLinks';
 import { BiblicalReadingCard } from './BiblicalReadingCard';
 import { LiturgicalText } from './LiturgicalMark';
-import { LiturgicalSymbolIcon } from './LiturgicalSymbols';
+import { LiturgicalSymbolIcon, LiturgicalSymbolId } from './LiturgicalSymbols';
 import { PsalmCollectCard } from './PsalmCollectCard';
+
+/**
+ * Fase 7 — cabeçalho colapsável das secções da tela inicial (Hoje):
+ * a seta indica que a secção pode ser expandida, no mesmo padrão dos
+ * Atalhos Rápidos da HojePage. Nos ofícios, as secções continuam
+ * expandidas e o cabeçalho é o `h3` de sempre.
+ */
+const CollapsibleSectionHeader: React.FC<{
+  open: boolean;
+  onToggle: () => void;
+  symbol: LiturgicalSymbolId;
+  accentClass: string;
+  label: string;
+}> = ({ open, onToggle, symbol, accentClass, label }) => (
+  <button
+    type="button"
+    onClick={onToggle}
+    aria-expanded={open}
+    className="w-full min-h-[40px] flex items-center justify-between gap-2 text-left"
+  >
+    <span className="flex items-center gap-2 text-xs uppercase tracking-[0.12em] font-bold text-stone-900 dark:text-stone-100">
+      <LiturgicalSymbolIcon symbol={symbol} className={`w-4 h-4 shrink-0 ${accentClass}`} />
+      <span>{label}</span>
+    </span>
+    <span className="inline-flex items-center gap-1 text-xs font-bold text-stone-500 dark:text-stone-400 shrink-0">
+      <span>{open ? 'Recolher' : 'Expandir'}</span>
+      <ChevronDown
+        className={`w-4 h-4 transition-transform ${open ? 'rotate-180' : ''}`}
+      />
+    </span>
+  </button>
+);
 
 interface DailyLectionaryPanelProps {
   dayInfo: LiturgicalDayInfo;
@@ -126,6 +158,15 @@ export const DailyLectionaryPanel: React.FC<DailyLectionaryPanelProps> = ({
 }) => {
   const { bibleDataset, bibleLoading } = useAppState();
   const [showSecondaryReadings, setShowSecondaryReadings] = useState(false);
+
+  // Fase 7 — na tela inicial (Hoje), as leituras do Lecionário, os
+  // salmos e a leitura responsiva nascem colapsados, com uma seta para
+  // expandir — como os Atalhos Rápidos. Nos ofícios (variant "office" /
+  // "embedded"), tudo continua expandido como antes.
+  const isHojeVariant = variant === 'hoje';
+  const [leiturasOpen, setLeiturasOpen] = useState(!isHojeVariant);
+  const [salmoOpen, setSalmoOpen] = useState(!isHojeVariant);
+  const [responsivaOpen, setResponsivaOpen] = useState(!isHojeVariant);
 
   const seasonTheme = SEASON_THEMES[dayInfo.colorId];
   const isEmbedded = variant === 'embedded';
@@ -274,18 +315,34 @@ export const DailyLectionaryPanel: React.FC<DailyLectionaryPanelProps> = ({
 
       {/* 2. Leituras do Lecionário */}
       <div className="space-y-3 rounded-xl border border-stone-200/75 dark:border-slate-800/80 bg-white/85 dark:bg-slate-900/45 p-4 sm:p-5">
-        <h3 className="flex items-center gap-2 text-xs uppercase tracking-[0.12em] font-bold text-stone-900 dark:text-stone-100">
-          <LiturgicalSymbolIcon
+        {isHojeVariant ? (
+          <CollapsibleSectionHeader
+            open={leiturasOpen}
+            onToggle={() => setLeiturasOpen((v) => !v)}
             symbol="biblia-aberta"
-            className={`w-4 h-4 shrink-0 ${seasonTheme.textAccentClass}`}
+            accentClass={seasonTheme.textAccentClass}
+            label={
+              isChronological
+                ? bundle.readingsLabel
+                : `Leituras do Lecionário (${bundle.readingsLabel})`
+            }
           />
-          <span>
-            {isChronological
-              ? bundle.readingsLabel
-              : `Leituras do Lecionário (${bundle.readingsLabel})`}
-          </span>
-        </h3>
+        ) : (
+          <h3 className="flex items-center gap-2 text-xs uppercase tracking-[0.12em] font-bold text-stone-900 dark:text-stone-100">
+            <LiturgicalSymbolIcon
+              symbol="biblia-aberta"
+              className={`w-4 h-4 shrink-0 ${seasonTheme.textAccentClass}`}
+            />
+            <span>
+              {isChronological
+                ? bundle.readingsLabel
+                : `Leituras do Lecionário (${bundle.readingsLabel})`}
+            </span>
+          </h3>
+        )}
 
+        {(!isHojeVariant || leiturasOpen) && (
+          <>
         {primaryResolved.length > 0 ? (
           <div className="space-y-3">
             {primaryResolved.map((reading, idx) => (
@@ -371,6 +428,8 @@ export const DailyLectionaryPanel: React.FC<DailyLectionaryPanelProps> = ({
             )}
           </div>
         )}
+          </>
+        )}
       </div>
 
       {/* 3. Leitura do Salmo + Coleta do Salmo — só quando há leituras
@@ -379,15 +438,25 @@ export const DailyLectionaryPanel: React.FC<DailyLectionaryPanelProps> = ({
       {hasPsalmReadings && (
         <div className="space-y-4 rounded-xl border border-stone-200/75 dark:border-slate-800/80 bg-white/85 dark:bg-slate-900/45 p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="flex items-center gap-2 text-xs uppercase tracking-[0.12em] font-bold text-stone-900 dark:text-stone-100">
-            <LiturgicalSymbolIcon
+          {isHojeVariant ? (
+            <CollapsibleSectionHeader
+              open={salmoOpen}
+              onToggle={() => setSalmoOpen((v) => !v)}
               symbol="triqueta"
-              className={`w-4 h-4 shrink-0 ${seasonTheme.textAccentClass}`}
+              accentClass={seasonTheme.textAccentClass}
+              label={`Leitura do Salmo (Mês ${dayInfo.psalmPlanMonth}, Dia ${dayInfo.psalmPlanDay.day})`}
             />
-            <span>
-              Leitura do Salmo (Mês {dayInfo.psalmPlanMonth}, Dia {dayInfo.psalmPlanDay.day})
-            </span>
-          </h3>
+          ) : (
+            <h3 className="flex items-center gap-2 text-xs uppercase tracking-[0.12em] font-bold text-stone-900 dark:text-stone-100">
+              <LiturgicalSymbolIcon
+                symbol="triqueta"
+                className={`w-4 h-4 shrink-0 ${seasonTheme.textAccentClass}`}
+              />
+              <span>
+                Leitura do Salmo (Mês {dayInfo.psalmPlanMonth}, Dia {dayInfo.psalmPlanDay.day})
+              </span>
+            </h3>
+          )}
 
           <a
             href={PSALMS_PLAYLIST_URL}
@@ -401,6 +470,7 @@ export const DailyLectionaryPanel: React.FC<DailyLectionaryPanelProps> = ({
           </a>
         </div>
 
+        {(!isHojeVariant || salmoOpen) && (
         <div className="space-y-4">
           {psalmSections.map((sec) => (
             <PsalmReadingWithCollect
@@ -414,6 +484,7 @@ export const DailyLectionaryPanel: React.FC<DailyLectionaryPanelProps> = ({
             />
           ))}
         </div>
+        )}
       </div>
       )}
 
@@ -456,18 +527,30 @@ export const DailyLectionaryPanel: React.FC<DailyLectionaryPanelProps> = ({
       {/* 6. Leitura Responsiva */}
       {bundle.responsiveReading && (
         <div className="space-y-2.5 pt-4 border-t border-stone-200/75 dark:border-slate-800/80">
-          <h3 className="flex items-center gap-2 text-xs uppercase tracking-[0.12em] font-bold text-stone-900 dark:text-stone-100">
-            <LiturgicalSymbolIcon
+          {isHojeVariant ? (
+            <CollapsibleSectionHeader
+              open={responsivaOpen}
+              onToggle={() => setResponsivaOpen((v) => !v)}
               symbol="pomba-espirito"
-              className={`w-4 h-4 shrink-0 ${seasonTheme.textAccentClass}`}
+              accentClass={seasonTheme.textAccentClass}
+              label="Leitura Responsiva"
             />
-            <span>Leitura Responsiva</span>
-          </h3>
-          <LiturgicalText
-            content={bundle.responsiveReading}
-            fontSize={fontSize}
-            readingMode={readingMode}
-          />
+          ) : (
+            <h3 className="flex items-center gap-2 text-xs uppercase tracking-[0.12em] font-bold text-stone-900 dark:text-stone-100">
+              <LiturgicalSymbolIcon
+                symbol="pomba-espirito"
+                className={`w-4 h-4 shrink-0 ${seasonTheme.textAccentClass}`}
+              />
+              <span>Leitura Responsiva</span>
+            </h3>
+          )}
+          {(!isHojeVariant || responsivaOpen) && (
+            <LiturgicalText
+              content={bundle.responsiveReading}
+              fontSize={fontSize}
+              readingMode={readingMode}
+            />
+          )}
         </div>
       )}
     </section>

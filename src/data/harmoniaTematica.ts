@@ -4,6 +4,11 @@
 // credos reformados (séculos XVI–XVII) sobre o mesmo tema, com a fonte
 // identificada em cada trecho. Cada trecho tem docId/sectionId para abrir
 // o texto integral offline em Mais › Afirmações de Fé & Credos.
+// Fase 6: os excertos do Catecismo Anglicano (1662) usam o docId
+// 'catecismo-anglicano-1662' (secções s1–s9, definidas em
+// src/data/catecismoAnglicano1662.ts); o documento ainda precisa ser
+// incluído em src/data/confessionalDocs* para o botão "Ler o texto
+// integral" abrir o texto completo.
 
 export interface HarmoniaExcerpt {
   /** Documento confessional (id em src/data/confessionalDocs.ts). */
@@ -122,6 +127,13 @@ export const HARMONIA_TOPICOS: HarmoniaTopic[] = [
         quote:
           'Há três pessoas na Divindade: o Pai, o Filho e o Espírito Santo, e estas três são um Deus, da mesma substância, iguais em poder e glória.',
       },
+      {
+        docId: 'catecismo-anglicano-1662',
+        sectionId: 'catecismo-anglicano-1662-s2',
+        ref: 'Catecismo Anglicano (1662), Os Artigos da Crença',
+        quote:
+          'Primeiro, aprendo a acreditar em Deus Pai, que me fez, e fez a todo o mundo. Em segundo lugar, no Deus Filho, que me redimiu, e toda a humanidade. Em terceiro lugar, em Deus o Espírito Santo, que me santifica, e a todo o povo eleito de Deus.',
+      },
     ],
   },
   {
@@ -161,7 +173,7 @@ export const HARMONIA_TOPICOS: HarmoniaTopic[] = [
       {
         docId: 'comp-calcedonia',
         sectionId: 'comp-calcedonia-s1',
-        ref: 'Credo de Calcedónia (451)',
+        ref: 'Credo de Calcedônia (451)',
         quote:
           'Nosso senhor Jesus Cristo, perfeito em sua divindade e perfeito em sua humanidade, verdadeiro Deus e verdadeiro homem',
       },
@@ -228,6 +240,13 @@ export const HARMONIA_TOPICOS: HarmoniaTopic[] = [
         ref: 'Catecismo Maior de Westminster, pergunta 70',
         quote:
           'Justificação é um ato da livre graça de Deus para com os pecadores, no qual Ele os perdoa, aceita e considera justas as suas pessoas diante dEle, não por qualquer coisa neles operada, nem por eles feita mas unicamente pela perfeita obediência e plena satisfação de Cristo, a eles imputadas por Deus e recebidas só pela fé.',
+      },
+      {
+        docId: 'catecismo-anglicano-1662',
+        sectionId: 'catecismo-anglicano-1662-s1',
+        ref: 'Catecismo Anglicano (1662), O nome cristão e o Batismo',
+        quote:
+          'E agradeço de coração ao nosso Pai celestial, que ele me chamou para este estado de salvação, por Jesus Cristo nosso Salvador.',
       },
     ],
   },
@@ -393,6 +412,27 @@ export const HARMONIA_TOPICOS: HarmoniaTopic[] = [
         quote:
           'Um sacramento é uma santa ordenança, instituída por Cristo, na qual, por sinais sensíveis, Cristo e as bênçãos do novo pacto são representadas, seladas e aplicadas aos crentes.',
       },
+      {
+        docId: 'catecismo-anglicano-1662',
+        sectionId: 'catecismo-anglicano-1662-s6',
+        ref: 'Catecismo Anglicano (1662), Os Sacramentos — o Batismo',
+        quote:
+          'Quero dizer um sinal externo e visível de uma graça espiritual e interna dada a nós, ordenada pelo próprio Cristo, como um meio pelo qual recebemos a mesma, e uma promessa para nos assegurar disso.',
+      },
+      {
+        docId: 'catecismo-anglicano-1662',
+        sectionId: 'catecismo-anglicano-1662-s7',
+        ref: 'Catecismo Anglicano (1662), Os Sacramentos — o Batismo',
+        quote:
+          'Água: onde a pessoa é batizada, Em Nome do Pai e do Filho e do Espírito Santo.',
+      },
+      {
+        docId: 'catecismo-anglicano-1662',
+        sectionId: 'catecismo-anglicano-1662-s8',
+        ref: 'Catecismo Anglicano (1662), Os Sacramentos — a Ceia do Senhor',
+        quote:
+          'O Corpo e o Sangue de Cristo, que são verdadeiramente tomados e recebidos pelos fiéis na Ceia do Senhor.',
+      },
     ],
   },
   {
@@ -436,6 +476,13 @@ export const HARMONIA_TOPICOS: HarmoniaTopic[] = [
         quote:
           'Oração é um oferecimento de nossos desejos a Deus, em nome de Cristo e com o auxílio de seu Espírito, e com a confissão de nossos pecados e um grato reconhecimento de suas misericórdias.',
       },
+      {
+        docId: 'catecismo-anglicano-1662',
+        sectionId: 'catecismo-anglicano-1662-s5',
+        ref: 'Catecismo Anglicano (1662), A Oração do Senhor (Pai Nosso)',
+        quote:
+          'Desejo que meu Senhor Deus, nosso Pai celestial, que é o doador de toda a bondade, envie sua graça a mim e a todas as pessoas, para que possamos adorá-lo, servi-lo e obedecê-lo, como devemos fazer.',
+      },
     ],
   },
   {
@@ -478,6 +525,13 @@ export const HARMONIA_TOPICOS: HarmoniaTopic[] = [
         ref: 'Catecismo Maior de Westminster, pergunta 91',
         quote:
           'O dever que Deus requer do homem é obediência à sua vontade revelada.',
+      },
+      {
+        docId: 'catecismo-anglicano-1662',
+        sectionId: 'catecismo-anglicano-1662-s4',
+        ref: 'Catecismo Anglicano (1662), O dever para com Deus e para com o próximo',
+        quote:
+          'Meu dever para com Deus é acreditar nele, temê-lo e amá-lo, com todo o meu coração, com toda a minha mente, com toda a minha alma e com todas as minhas forças.',
       },
     ],
   },
@@ -572,6 +626,13 @@ export const HARMONIA_TOPICOS: HarmoniaTopic[] = [
         quote:
           'As obras da providência de Deus são a sua maneira muito santa, sábia e poderosa de preservar e governar todas as suas criaturas, e todas as ações delas.',
       },
+      {
+        docId: 'catecismo-anglicano-1662',
+        sectionId: 'catecismo-anglicano-1662-s2',
+        ref: 'Catecismo Anglicano (1662), Os Artigos da Crença',
+        quote:
+          'EU ACREDITO em Deus Pai Todo-Poderoso, Criador do céu e da terra.',
+      },
     ],
   },
   {
@@ -622,6 +683,13 @@ export const HARMONIA_TOPICOS: HarmoniaTopic[] = [
         quote:
           'Mas, desviando-se de Deus sob instigação do diabo e pela sua própria livre vontade, ele se privou destes dons excelentes. Em lugar disso trouxe sobre si cegueira, trevas terríveis, leviano e perverso juízo em seu entendimento; malícia, rebeldia e dureza em sua vontade e seu coração; também impureza em todos os seus afetos.',
       },
+      {
+        docId: 'catecismo-anglicano-1662',
+        sectionId: 'catecismo-anglicano-1662-s7',
+        ref: 'Catecismo Anglicano (1662), Os Sacramentos — o Batismo',
+        quote:
+          'Uma morte para o pecado e um novo nascimento para a justiça: por sermos, por natureza, nascidos no pecado e filhos da ira, somos feitos filhos da graça.',
+      },
     ],
   },
   {
@@ -664,6 +732,13 @@ export const HARMONIA_TOPICOS: HarmoniaTopic[] = [
         ref: 'Breve Catecismo de Westminster, pergunta 86',
         quote:
           'Fé em Jesus Cristo é uma graça salvadora, pela qual o recebemos e confiamos só nEle para a salvação, como Ele nos é oferecido.',
+      },
+      {
+        docId: 'catecismo-anglicano-1662',
+        sectionId: 'catecismo-anglicano-1662-s1',
+        ref: 'Catecismo Anglicano (1662), O nome cristão e o Batismo',
+        quote:
+          'Em segundo lugar, que devo acreditar em todos os artigos da fé cristã.',
       },
     ],
   },

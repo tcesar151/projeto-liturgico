@@ -2238,12 +2238,12 @@ export const SEASONAL_OFFICES: Office[] = [
     "group": "estacao",
     "season": "comum",
     "liturgicalColor": "Branco / Verde",
-    "title": "Dia dos Heróis da Fé (1 de Novembro)",
+    "title": "Dia dos Heróis da Fé (Dia de todos os santos, 1 de novembro)",
     "pageStart": 326,
     "sections": [
       {
         "title": "Liturgia do Ofício",
-        "content": "(COR LITÚRGICA VERDE)\nSenhor, que contigo vive e reina na unidade do Espírito Santo, um só Deus, agora e sempre. Amém.\nOFÍCIO DO DIA DOS HERÓIS DA FÉ (OU, DIA DE TODOS OS\nSANTOS – 1 DE NOVEMBRO)"
+        "content": "(COR LITÚRGICA VERDE)\nSenhor, que contigo vive e reina na unidade do Espírito Santo, um só Deus, agora e sempre. Amém.\nOFÍCIO DO DIA DOS HERÓIS DA FÉ (DIA DE TODOS OS SANTOS – 1 DE NOVEMBRO)"
       },
       {
         "title": "1. PREPARAÇÃO",

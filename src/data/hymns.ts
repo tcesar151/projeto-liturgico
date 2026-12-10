@@ -777,21 +777,6 @@ export const CURATED_HYMNS: CuratedHymn[] = [
     "devotional": true
   },
   {
-    "id": "hino-049",
-    "videoId": "A4f0LeDs1_0",
-    "title": "Eu Decidi Jesus",
-    "origin": "Koinonia",
-    "url": "https://www.youtube.com/watch?v=A4f0LeDs1_0",
-    "fonte": "hinos-tradicionais-por-tempo-liturgico.md",
-    "seasons": [
-      "comum"
-    ],
-    "moments": [
-      "consagracao"
-    ],
-    "devotional": true
-  },
-  {
     "id": "hino-050",
     "videoId": "ujtBS4VXHpM",
     "title": "Louvor III / Salmos — álbum completo",

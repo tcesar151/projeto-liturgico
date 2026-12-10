@@ -77,6 +77,47 @@ const LITURGY_CATEGORY_LABELS: Record<LiturgyModel['category'], string> = {
   orientacoes: 'Orientações & Referências',
 };
 
+// Fase 6 — os quatro credos ecumênicos do Compêndio Confessional
+// (comp-apostolico, comp-niceno, comp-calcedonia, comp-atanasio) já
+// estão listados acima como Credos (src/data/creeds.ts); para haver uma
+// única entrada por credo, eles são omitidos da lista de "Documentos
+// Confessionais (offline)" abaixo. Os documentos em si continuam em
+// CONFESSIONAL_DOCS, por isso os links "Ler o texto integral" da
+// Harmonia Temática continuam a funcionar.
+const COMP_CREDOS_JA_LISTADOS = new Set([
+  'comp-apostolico',
+  'comp-niceno',
+  'comp-calcedonia',
+  'comp-atanasio',
+]);
+
+// Fase 6 — Princípios de liturgia, resumidos do Diretório para a
+// Adoração Pública do Guia Litúrgico Reformado (baseado no diretório da
+// Orthodox Presbyterian Church – OPC), cap. I (pp. 22–30) e cap. II
+// (pp. 31–34).
+const PRINCIPIOS_LITURGIA: { title: string; body: string }[] = [
+  {
+    title: 'O culto é um encontro com Deus',
+    body: 'Uma assembleia de culto público não é meramente um ajuntamento dos filhos de Deus uns com os outros, mas é, antes de tudo, uma reunião do Deus triúno com o seu povo da aliança. Na aliança, Deus promete habitar entre os seus escolhidos como o seu Deus, e eles serão o seu povo. Por meio das suas ordenanças públicas, Deus comunga com o seu povo, e o seu povo com Ele: Ele fala, e nós respondemos.',
+  },
+  {
+    title: 'Instituído por Deus, segundo a Escritura',
+    body: 'O Deus vivo e verdadeiro, nosso Criador triúno, instituiu a adoração a Si mesmo por todos os povos, em todo lugar, em espírito e em verdade. Os princípios do culto público devem ser derivados da Bíblia — seja porque estão expressamente estabelecidos na Escritura, seja porque podem ser deduzidos dela por boa e necessária consequência — e de nenhuma outra fonte. Deus não pode ser adorado segundo imaginações ou invenções humanas, nem de qualquer modo não prescrito por sua Palavra.',
+  },
+  {
+    title: 'Centrado nos meios de graça',
+    body: 'No culto, Deus age para com o seu povo e o povo responde a Deus. Deus dirige a sua Palavra ao seu povo no chamado à adoração, na saudação e na bênção, na leitura e na pregação da Palavra e na celebração dos sacramentos; o povo, capacitado pelo Espírito Santo, dirige-se a Deus em oração, em cânticos, no oferecimento de ofertas, na escuta atenta da Palavra, na confissão e na recepção e participação dos sacramentos. É pelos meios de graça ordenados — a Palavra, a oração e os sacramentos — que o Senhor Jesus Cristo edifica a sua Igreja.',
+  },
+  {
+    title: 'Reverente, ordenado e litúrgico',
+    body: 'O povo de Deus deve vir à presença do Senhor com profundo temor reverente diante da sua perfeita santidade, e entrar por suas portas com ações de graças e em seus átrios com louvor. O culto deve ser conduzido com decência e ordem, naquela simplicidade e nobreza que manifestam total dependência do Espírito de Cristo — e ninguém deve ser espectador passivo: cada membro participa ativamente de cada elemento do serviço de adoração, pela fé.',
+  },
+  {
+    title: 'A Ceia do Senhor toda semana',
+    body: 'Sendo a Ceia do Senhor a renovação visível da aliança e o selo da Palavra pregada, a Igreja é exortada a restaurar a prática bíblica e reformada da celebração semanal da Eucaristia em cada Dia do Senhor. A Mesa do Senhor deve estar posta ordinariamente em todo culto dominical, completando o movimento litúrgico em que Deus nutre o seu povo com a Palavra audível e com o sacramento visível. A celebração semanal fortalece a fé dos crentes, nutre a comunhão do corpo de Cristo e mantém a memória da cruz e a esperança da ressurreição no centro de cada Dia do Senhor.',
+  },
+];
+
 const LectionaryPsalmExtras: React.FC<{
   referenceText: string;
   blockId: string;
@@ -245,7 +286,7 @@ export const MaisPage: React.FC = () => {
       {
         id: 'credos',
         title: 'Afirmações de Fé & Credos',
-        desc: 'Apostólico, Niceno, Atanásio, Calcedônia, Confissões e afirmações sazonais',
+        desc: 'Apostólico, Niceno, Atanasiano, Calcedônia, Confissões e afirmações sazonais',
         icon: ScrollText,
       },
       {
@@ -265,6 +306,12 @@ export const MaisPage: React.FC = () => {
         title: 'Harmonia Temática das Confissões Reformadas',
         desc: 'Os mesmos temas da fé em várias confissões: Escritura, Deus, Cristo, justificação, Igreja, sacramentos…',
         icon: BookMarked,
+      },
+      {
+        id: 'principios-liturgia',
+        title: 'Princípios de Liturgia',
+        desc: 'O culto centrado nos meios de graça: reverente, litúrgico, com a Ceia do Senhor toda semana',
+        icon: BookOpenText,
       },
       {
         id: 'catecismo-reformado',
@@ -317,7 +364,7 @@ export const MaisPage: React.FC = () => {
       {
         id: 'sobre',
         title: 'Sobre o Material',
-        desc: 'Apresentação e propósito do livro Ofício Diário Reformado',
+        desc: 'Apresentação, recursos do aplicativo e propósito dos livros Ofício Diário Reformado e Guia Litúrgico Reformado',
         icon: Info,
       },
     ];
@@ -482,7 +529,8 @@ export const MaisPage: React.FC = () => {
             <p className="text-sm text-stone-600 dark:text-stone-400">
               Textos históricos dos séculos XVI–XVII, disponíveis offline no
               app — toque num documento para ler por capítulo, artigo ou
-              pergunta.
+              pergunta. Os credos ecumênicos (Apostólico, Niceno, Atanasiano
+              e Calcedônia) estão listados acima, na lista de Credos.
             </p>
           </div>
 
@@ -494,7 +542,9 @@ export const MaisPage: React.FC = () => {
               ['sinodo', 'Sínodo de Dordrecht'],
             ] as const
           ).map(([cat, label]) => {
-            const docs = CONFESSIONAL_DOCS.filter((d) => d.category === cat);
+            const docs = CONFESSIONAL_DOCS.filter(
+              (d) => d.category === cat && !COMP_CREDOS_JA_LISTADOS.has(d.id)
+            );
             if (docs.length === 0) return null;
             return (
               <div key={cat} className="space-y-2.5">
@@ -659,6 +709,51 @@ export const MaisPage: React.FC = () => {
             </section>
           ))}
         </div>
+      </div>
+    );
+  }
+
+  // --- PRINCÍPIOS DE LITURGIA (Fase 6) ---
+  if (maisSection === 'principios-liturgia') {
+    return (
+      <div className="space-y-6 pb-8 max-w-2xl">
+        {renderBackHeader(
+          'Princípios de Liturgia',
+          'O culto centrado nos meios de graça, segundo o Guia Litúrgico Reformado.'
+        )}
+
+        <p className="text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
+          O culto público é o encontro pactual do Deus triúno com o seu povo:
+          um momento em que louvamos a Deus e Ele nos edifica pela Palavra e
+          nos nutre espiritualmente pelos sacramentos. Estes princípios,
+          tomados do Diretório para a Adoração Pública do Guia Litúrgico
+          Reformado, orientam a ordem, a reverência e a forma do nosso culto.
+        </p>
+
+        <div className="space-y-4">
+          {PRINCIPIOS_LITURGIA.map((sec) => (
+            <section
+              key={sec.title}
+              className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-5 sm:p-6 space-y-2"
+            >
+              <h2 className="font-serif text-lg font-bold text-stone-950 dark:text-stone-50">
+                {sec.title}
+              </h2>
+              <p className="text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
+                {sec.body}
+              </p>
+            </section>
+          ))}
+        </div>
+
+        <p className="text-xs text-stone-500 dark:text-stone-400 leading-relaxed">
+          Fontes: Guia Litúrgico Reformado — Diretório para a Adoração
+          Pública (baseado no diretório da Orthodox Presbyterian Church –
+          OPC), cap. I, “Os princípios do culto público” (pp. 22–30), e cap.
+          II, “Os elementos do culto público ordinário” (pp. 31–34),
+          incluindo a secção sobre a frequência eucarística no Dia do Senhor
+          (p. 33); Apresentação (p. 4).
+        </p>
       </div>
     );
   }
@@ -1782,7 +1877,7 @@ export const MaisPage: React.FC = () => {
       <div className="space-y-8 pb-10 max-w-2xl">
         {renderBackHeader(
           'Sobre o Material',
-          'Ofício Diário Reformado — estrutura devocional ancorada na Escritura e nas Confissões Reformadas.'
+          'Ofício Diário Reformado e Guia Litúrgico Reformado — recursos do aplicativo e estrutura devocional ancorada na Escritura e nas Confissões Reformadas.'
         )}
 
         {aboutDocs.map((doc) => {
@@ -1791,7 +1886,11 @@ export const MaisPage: React.FC = () => {
             <div key={doc.id} className="space-y-4">
               <div className="pt-1 space-y-1">
                 <div className="text-xs uppercase tracking-[0.14em] font-bold text-stone-500 dark:text-stone-400">
-                  {doc.id === 'sobre-material' ? 'Apresentação e Propósito' : 'Guia do Lecionário'}
+                  {doc.id === 'sobre-material'
+                    ? 'Apresentação e Propósito'
+                    : doc.id === 'sobre-aplicativo'
+                      ? 'O aplicativo e seus recursos'
+                      : 'Guia do Lecionário'}
                 </div>
                 <h2 className="text-xl sm:text-2xl font-bold text-stone-950 dark:text-stone-50 tracking-tight">
                   {doc.title}

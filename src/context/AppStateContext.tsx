@@ -32,7 +32,8 @@ export type MaisSection =
   | 'sobre'
   | 'configuracoes'
   | 'catecismo-reformado'
-  | 'produtividade';
+  | 'produtividade'
+  | 'principios-liturgia';
 
 /** Alvo de navegação profunda para um documento confessional offline
  * (Fase 4): a secção de Credos abre esse documento/secção. */
@@ -138,6 +139,7 @@ const VALID_MAIS_SECTIONS = new Set<MaisSection>([
   'configuracoes',
   'catecismo-reformado',
   'produtividade',
+  'principios-liturgia',
 ]);
 
 function readRouteFromHash(): {

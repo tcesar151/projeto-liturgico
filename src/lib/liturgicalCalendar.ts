@@ -448,7 +448,7 @@ export function getLiturgicalInfo(inputDate: Date = new Date()): LiturgicalDayIn
       seasonalOfficeId = 'comum-redencao';
       lectionaryId = 'comum-redencao';
     } else if (month === 11 && day === 1) {
-      weekTitle = 'Dia dos Heróis da Fé (1º de Novembro)';
+      weekTitle = 'Dia dos Heróis da Fé (Dia de todos os santos)';
       colorId = 'gold';
       colorName = 'Branco / Verde';
       seasonalOfficeId = 'comum-herois-fe';

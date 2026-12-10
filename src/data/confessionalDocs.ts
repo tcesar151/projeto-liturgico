@@ -27,13 +27,29 @@ export interface ConfessionalDoc {
 import { CONFESSIONAL_DOCS_A } from './confessionalDocsA';
 import { CONFESSIONAL_DOCS_B } from './confessionalDocsB';
 import { CONFESSIONAL_DOCS_C } from './confessionalDocsC';
+import {
+  CATECISMO_ANGLICANO_1662,
+  CATECISMO_ANGLICANO_1662_SECTIONS,
+} from './catecismoAnglicano1662';
 
 export { CONFESSIONAL_DOCS_A, CONFESSIONAL_DOCS_B, CONFESSIONAL_DOCS_C };
+
+// Fase 6 — Catecismo Anglicano (1662) como documento confessional offline,
+// para que os excertos da Harmonia Temática abram o texto integral.
+const CATECISMO_ANGLICANO_DOC: ConfessionalDoc = {
+  id: CATECISMO_ANGLICANO_1662.id,
+  title: CATECISMO_ANGLICANO_1662.title,
+  subtitle: 'Livro de Oração Comum (1662)',
+  category: 'catecismo',
+  source: CATECISMO_ANGLICANO_1662.source,
+  sections: CATECISMO_ANGLICANO_1662_SECTIONS,
+};
 
 export const CONFESSIONAL_DOCS: ConfessionalDoc[] = [
   ...CONFESSIONAL_DOCS_A,
   ...CONFESSIONAL_DOCS_B,
   ...CONFESSIONAL_DOCS_C,
+  CATECISMO_ANGLICANO_DOC,
 ];
 
 export function getConfessionalDoc(id: string): ConfessionalDoc | null {

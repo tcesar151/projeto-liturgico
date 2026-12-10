@@ -29,10 +29,15 @@ import {
 // - "Baixar (.txt)": baixa o texto completo como ficheiro .txt.
 // - "Compartilhar": Web Share API com ficheiro quando suportado, senão
 //   só o texto; sem Web Share, cai para o download.
-// - "Copiar em partes": divide o texto em partes de ~15.000 caracteres
-//   (cortando em quebras de parágrafo) e copia uma parte de cada vez.
-// O tamanho do texto é mostrado junto aos botões, para se perceber
-// porque a cópia única pode falhar no Android.
+// - "Copiar em partes" (só Liturgia Comum): divide o texto em partes de
+//   ~15.000 caracteres (cortando em quebras de parágrafo) e copia uma
+//   parte de cada vez.
+// - "Copiar partes principais" (Fase 6, só ofícios): quando o chamador
+//   passa `mainPartsText`, substitui o "Copiar em partes" — copia só o
+//   essencial do ofício (ver `buildOfficeMainPartsPlainText`); se o
+//   texto das partes principais for longo, divide-se em partes da mesma
+//   forma. O tamanho do texto é mostrado junto aos botões, para se
+//   perceber porque a cópia única pode falhar no Android.
 
 const BTN_CLASS =
   'min-h-[44px] px-3.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900/50 text-xs sm:text-sm font-bold text-stone-700 dark:text-stone-300 hover:border-stone-400 disabled:opacity-50 flex items-center gap-2 whitespace-nowrap';
@@ -48,19 +53,32 @@ export const ExportTextActions: React.FC<{
   disabled?: boolean;
   /** Rótulo do botão de cópia única ("Copiar" ou "Copiar liturgia"). */
   copyLabel?: string;
-}> = ({ text, filename, title, disabled = false, copyLabel = 'Copiar' }) => {
+  /** Texto das partes principais do ofício (Fase 6 — só ofícios,
+   * montado por `buildOfficeMainPartsPlainText`): quando presente,
+   * substitui o "Copiar em partes" por "Copiar partes principais".
+   * Sem ele (Liturgia Comum), mantém-se o "Copiar em partes". */
+  mainPartsText?: string | null;
+}> = ({ text, filename, title, disabled = false, copyLabel = 'Copiar', mainPartsText = null }) => {
   const { copyText, showToast } = useAppState();
   const [showParts, setShowParts] = useState(false);
   const [copiedPart, setCopiedPart] = useState<number | null>(null);
+  const [showMainParts, setShowMainParts] = useState(false);
+  const [copiedMainPart, setCopiedMainPart] = useState<number | null>(null);
 
   const parts = useMemo(() => splitTextIntoParts(text), [text]);
+  const mainParts = useMemo(
+    () => (mainPartsText ? splitTextIntoParts(mainPartsText) : []),
+    [mainPartsText]
+  );
 
-  // Novo texto (outro ofício/domingo): fechar o painel de partes e
+  // Novo texto (outro ofício/domingo): fechar os painéis de partes e
   // limpar o feedback de "Copiado" da parte anterior.
   useEffect(() => {
     setShowParts(false);
     setCopiedPart(null);
-  }, [text]);
+    setShowMainParts(false);
+    setCopiedMainPart(null);
+  }, [text, mainPartsText]);
 
   const handleDownload = () => {
     if (downloadTextFile(filename, text)) {
@@ -95,6 +113,14 @@ export const ExportTextActions: React.FC<{
   const handleCopyPart = async (index: number) => {
     await copyText(parts[index], `Parte ${index + 1} de ${parts.length} copiada`);
     setCopiedPart(index);
+  };
+
+  const handleCopyMainPart = async (index: number) => {
+    await copyText(
+      mainParts[index],
+      `Parte principal ${index + 1} de ${mainParts.length} copiada`
+    );
+    setCopiedMainPart(index);
   };
 
   return (
@@ -138,31 +164,94 @@ export const ExportTextActions: React.FC<{
           <span>Salvar como PDF</span>
         </button>
 
-        {parts.length > 1 && (
-          <button
-            onClick={() => setShowParts((v) => !v)}
-            disabled={disabled}
-            aria-expanded={showParts}
-            className={BTN_CLASS}
-          >
-            {showParts ? (
-              <ChevronUp className="w-4 h-4" />
-            ) : (
-              <ChevronDown className="w-4 h-4" />
-            )}
-            <span>
-              Copiar em partes ({parts.length} partes de até{' '}
-              {MAX_CLIPBOARD_CHUNK_CHARS.toLocaleString('pt-BR')} caracteres)
-            </span>
-          </button>
+        {/* Fase 6 — ofícios: "Copiar partes principais" substitui o
+            "Copiar em partes" (o texto das partes principais já é o
+            essencial do ofício). Quando cabe numa só parte, copia
+            direto; quando é longo, divide-se em partes como antes.
+            Liturgia Comum (sem `mainPartsText`): mantém-se o
+            "Copiar em partes" do texto completo. */}
+        {mainPartsText ? (
+          mainParts.length > 1 ? (
+            <button
+              onClick={() => setShowMainParts((v) => !v)}
+              disabled={disabled}
+              aria-expanded={showMainParts}
+              className={BTN_CLASS}
+            >
+              {showMainParts ? (
+                <ChevronUp className="w-4 h-4" />
+              ) : (
+                <ChevronDown className="w-4 h-4" />
+              )}
+              <span>
+                Copiar partes principais ({mainParts.length} partes de até{' '}
+                {MAX_CLIPBOARD_CHUNK_CHARS.toLocaleString('pt-BR')} caracteres)
+              </span>
+            </button>
+          ) : (
+            <button
+              onClick={() => copyText(mainPartsText, 'Partes principais copiadas')}
+              disabled={disabled}
+              className={BTN_CLASS}
+            >
+              <Copy className="w-4 h-4" />
+              <span>Copiar partes principais</span>
+            </button>
+          )
+        ) : (
+          parts.length > 1 && (
+            <button
+              onClick={() => setShowParts((v) => !v)}
+              disabled={disabled}
+              aria-expanded={showParts}
+              className={BTN_CLASS}
+            >
+              {showParts ? (
+                <ChevronUp className="w-4 h-4" />
+              ) : (
+                <ChevronDown className="w-4 h-4" />
+              )}
+              <span>
+                Copiar em partes ({parts.length} partes de até{' '}
+                {MAX_CLIPBOARD_CHUNK_CHARS.toLocaleString('pt-BR')} caracteres)
+              </span>
+            </button>
+          )
         )}
       </div>
 
       <p className="mt-2 text-xs text-stone-500 dark:text-stone-400">
         {formatCharCount(text.length)}
+        {mainPartsText && ` — partes principais: ${formatCharCount(mainPartsText.length)}`}
         {parts.length > 1 &&
-          ' — texto longo: a cópia única pode ser cortada no Android; prefira Baixar (.txt) ou Copiar em partes.'}
+          (mainPartsText
+            ? ' — texto longo: a cópia única pode ser cortada no Android; prefira Baixar (.txt) ou Copiar partes principais.'
+            : ' — texto longo: a cópia única pode ser cortada no Android; prefira Baixar (.txt) ou Copiar em partes.')}
       </p>
+
+      {mainPartsText && showMainParts && mainParts.length > 1 && (
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          {mainParts.map((part, i) => (
+            <button
+              key={i}
+              onClick={() => handleCopyMainPart(i)}
+              disabled={disabled}
+              className={BTN_CLASS}
+            >
+              {copiedMainPart === i ? (
+                <Check className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
+              ) : (
+                <Copy className="w-4 h-4" />
+              )}
+              <span>
+                {copiedMainPart === i
+                  ? `Parte principal ${i + 1} de ${mainParts.length} — Copiado`
+                  : `Copiar parte principal ${i + 1} de ${mainParts.length} (${formatCharCount(part.length)})`}
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
 
       {showParts && parts.length > 1 && (
         <div className="mt-2 flex flex-wrap items-center gap-2">

@@ -113,6 +113,31 @@ function normalizeRubricBrackets(text: string): string {
   });
 }
 
+/**
+ * Rubricas `[*...*]` partidas em vários parágrafos pelo texto extraído
+ * do PDF (ex.: a intercessão longa de um ofício, com a abertura `[*` num
+ * parágrafo e o fecho `*]` noutro). O `LiturgicalText` divide o conteúdo
+ * por quebras de linha, por isso a rubrica aparecia com os marcadores
+ * literais `[*` e `*]` soltos, fora do cartão de rubrica. Junta as linhas
+ * internas da rubrica num só parágrafo, sem tocar no texto.
+ */
+function joinMultilineRubrics(text: string): string {
+  return text.replace(/\[\*[\s\S]*?\*\]/g, (rubric) => rubric.replace(/\s*\n+\s*/g, ' '));
+}
+
+/**
+ * Colchete de fecho órfão — ex.: rubrica cuja abertura se perdeu na
+ * extração do PDF ("...consolação do Salvador\nque sofreu em nosso
+ * lugar]."). Sem `[` no mesmo parágrafo, o `]` ficava visível como texto
+ * solto. Remove-o; parágrafos que contêm `[` não são tocados.
+ */
+function dropStrayClosingBrackets(text: string): string {
+  return text
+    .split('\n')
+    .map((line) => (line.includes(']') && !line.includes('[') ? line.replace(/\]/g, '') : line))
+    .join('\n');
+}
+
 function formatReadableLiturgicalText(text: string): string {
   let s = stripPdfArtifacts(text);
   const labels = [
@@ -153,7 +178,20 @@ function formatReadableLiturgicalText(text: string): string {
     'Conclusão(?![\\p{L}\\d])',
     'Cântico de Encerramento(?![\\p{L}\\d])',
   ];
-  const labelRe = new RegExp(`(?<!\\n)\\s+(?=(?:${labels.join('|')}))`, 'gu');
+  // A quebra vai ANTES de um eventual número ("2. Invocação..."), para o
+  // número não ficar solto no fim do trecho anterior; e NÃO se insere
+  // quebra quando o rótulo continua uma expressão da mesma linha
+  // ("Versículo de Confissão:", "Oração de Iluminação", "CONFISSÃO E
+  // CERTEZA DO PERDÃO") — nesses casos o carácter anterior ao espaço é
+  // uma letra minúscula ou a conjunção "E". Também não se insere quebra
+  // logo a seguir a um número ("2. | Invocação"): a quebra pertence
+  // antes dele. Antes, a quebra caía a meio do título ("Versículo de" /
+  // "Confissão:" em linhas separadas) e deixava o "2." solto no fim do
+  // trecho anterior.
+  const labelRe = new RegExp(
+    `(?<!\\n)(?<![a-zà-ú])(?<!\\d\\.)(?<! E)\\s+(?=(?:\\d+\\.\\s*)?(?:${labels.join('|')}))`,
+    'gu'
+  );
   s = s.replace(labelRe, '\n\n');
 
   // Put numbered Decalogue & Lectio Divina items each on their own line
@@ -169,7 +207,15 @@ function formatReadableLiturgicalText(text: string): string {
   s = s.replace(/(SÚPLICAS\s+E\s+(?:DEDICAÇÃO|ENTREGA)):?(?=[A-ZÀ-Úa-zà-ú\[])/g, '$1\n');
   s = s.replace(/(Roteiro\s+de\s+meditação\s+indutiva[^:\n]*:)/gi, '\n\n$1');
 
+  // Número solto numa linha só ("2." seguido do título na linha
+  // seguinte): volta a juntar-se ao título, para não renderizar uma
+  // linha só com o número. Cobre restos da extração do PDF e de quebras
+  // inseridas acima.
+  s = s.replace(/(^|\n)(\d{1,2}\.)\n+(?=[A-ZÀ-Ú"“\[])/g, '$1$2 ');
+
   s = normalizeRubricBrackets(s);
+  s = joinMultilineRubrics(s);
+  s = dropStrayClosingBrackets(s);
   return s.replace(/\n{3,}/g, '\n\n').trim();
 }
 
@@ -225,6 +271,50 @@ function getCleanSeasonalRawText(officeId: string): string {
 interface MarkerSplit {
   bucket: Exclude<CanonicalLiturgicalStepKey, 'palavra'>;
   idx: number;
+}
+
+/**
+ * Títulos de secção do Guia que encabeçam um trecho de ofício, para
+ * remover da frente de cada balde. A ordem importa: as formas completas
+ * vêm antes das curtas, porque a alternativa curta (`CONFISSÃO`) é
+ * prefixo da completa (`CONFISSÃO DE PECADOS`) — e, com a flag `i`, o
+ * lookahead `[A-ZÀ-Ú]` a seguir casa também com minúsculas, por isso a
+ * remoção ficava só com a primeira palavra e deixava o resto do título
+ * como fragmento solto ("de Pecados e Certeza do Perdão.", "DE PECADOS",
+ * "e Quietude"). Ver Fase 6, bug do screenshot de 2026-12-09 (Advento 2).
+ */
+const HEADING_STRIP_ALTERNATION = [
+  'Liturgia\\s+do\\s+Ofício',
+  'PREPARAÇÃO(?:\\s+E\\s+(?:LOUVOR|QUIETUDE))?',
+  'Abertura(?:\\s+e\\s+Quietude)?',
+  'INVOCAÇÃO\\s+E\\s+LOUVOR',
+  'CONFISSÃO\\s+DE\\s+PECADOS(?:\\s+E\\s+CERTEZA\\s+DO\\s+PERDÃO)?\\.?',
+  'Confissão\\s+de\\s+pecados(?:\\s+e\\s+Certeza\\s+do\\s+Perdão)?\\.?',
+  'CONFISSÃO(?:\\s+E\\s+(?:GRAÇA|CERTEZA\\s+DO\\s+PERDÃO|COMINAÇÃO))?',
+  'CONTRIÇÃO',
+  'Momento\\s+da\\s+Palavra\\s+Iluminação',
+  'ESCUTA\\s+DA\\s+PALAVRA(?:\\s+Iluminação)?',
+  'Oração\\s+de\\s+Iluminação',
+  'Oração\\s+por\\s+Iluminação',
+  'PAI\\s+NOSSO(?:\\s+e\\s+Afirmação\\s+de\\s+Fé)?(?:\\s+PAI\\s+NOSSO)?',
+  'AFIRMAÇÃO\\s+DE\\s+FÉ',
+  'SÚPLICAS\\s+E\\s+(?:DEDICAÇÃO|ENTREGA)',
+  'Intercessão\\s+e\\s+Dedicação',
+].join('|');
+
+/** Ofícios devocionais curtos (manhã e noite): a Fase 6 torna-os
+ * realmente curtos — sem trecho confessional, sem leitura responsiva,
+ * sem leituras adicionais dos salmos e sem o cartão da Súplica por
+ * Santidade. A filtragem é só de exibição/cópia; os dados não são
+ * apagados. Identificados pelo `id` (não há outro marcador nos dados). */
+export const SHORT_OFFICE_IDS = new Set(['oficio-manha-curto', 'oficio-noite-curto']);
+
+export function isShortOfficeId(officeId: string): boolean {
+  return SHORT_OFFICE_IDS.has(officeId);
+}
+
+export function isShortOffice(office: Office): boolean {
+  return isShortOfficeId(office.id);
 }
 
 function splitIntoLiturgicalBuckets(
@@ -312,14 +402,37 @@ function splitIntoLiturgicalBuckets(
     let chunk = formatted.slice(cur.idx, nextIdx).trim();
     if (!chunk) continue;
 
-    // Strip redundant leading numbered/section wrappers
-    chunk = chunk
-      .replace(
-        /^(?:\d+\.\s*)?(?:Liturgia\s+do\s+Ofício|PREPARAÇÃO(?:\s+E\s+LOUVOR)?|INVOCAÇÃO\s+E\s+LOUVOR|Abertura|CONFISSÃO(?:\s+E\s+(?:GRAÇA|CERTEZA\s+DO\s+PERDÃO|COMINAÇÃO))?|Confissão\s+de\s+pecados(?:\s+e\s+Certeza\s+do\s+Perdão)?\.?|CONTRIÇÃO|Momento\s+da\s+Palavra\s+Iluminação|ESCUTA\s+DA\s+PALAVRA(?:\s+Iluminação)?|PAI\s+NOSSO(?:\s+e\s+Afirmação\s+de\s+Fé)?(?:\s+PAI\s+NOSSO)?|AFIRMAÇÃO\s+DE\s+FÉ|SÚPLICAS\s+E\s+(?:DEDICAÇÃO|ENTREGA)|Intercessão\s+e\s+Dedicação)\s*(?::\s*|\n+|\s+(?=[A-ZÀ-Ú"“\[]|$))/iu,
-        ''
-      )
-      .replace(/^\d+\.\s+(?=(?:ORAÇÃO|PAI\s+NOSSO))/i, '')
-      .trim();
+    // Strip redundant leading numbered/section wrappers. Duas passagens
+    // por volta (ver `HEADING_STRIP_ALTERNATION`): (1) insensível a
+    // maiúsculas/minúsculas, para títulos terminados por `:`, `.`, quebra
+    // de linha ou fim de texto; (2) sensível a maiúsculas/minúsculas,
+    // para títulos seguidos na mesma linha pelo texto (ex.: "Abertura e
+    // Quietude Ó Deus Trino...") — aqui o lookahead `[A-ZÀ-Ú]` tem de
+    // distinguir maiúsculas de minúsculas, coisa que a flag `i` impede.
+    // Repete-se até 3 vezes, porque um trecho pode trazer dois títulos
+    // empilhados ("CONFISSÃO E CERTEZA DO PERDÃO" seguido de
+    // "CONFISSÃO DE PECADOS:").
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const before = chunk;
+      chunk = chunk
+        .replace(
+          new RegExp(
+            `^(?:\\d+\\.\\s*)?(?:${HEADING_STRIP_ALTERNATION})\\s*(?::\\s*|\\.\\s*|\\n+|\\s*$)`,
+            'iu'
+          ),
+          ''
+        )
+        .replace(
+          new RegExp(
+            `^(?:\\d+\\.\\s*)?(?:${HEADING_STRIP_ALTERNATION})\\s*(?::\\s*|\\.\\s*|\\n+|\\s*$|\\s+(?=[A-ZÀ-Ú"“\\[\\(]))`,
+            'u'
+          ),
+          ''
+        )
+        .replace(/^\d+\.\s+(?=(?:ORAÇÃO|PAI\s+NOSSO))/i, '')
+        .trim();
+      if (chunk === before) break;
+    }
 
     if (!chunk) continue;
 
@@ -420,15 +533,24 @@ function normalizeLectioText(raw: string): string {
 
 export function resolveOfficeReadings(
   bundle: DailyOfficeLectionaryBundle | null,
-  dataset: LocalBibleDataset | null
+  dataset: LocalBibleDataset | null,
+  options?: {
+    /** Fase 6 — modo cronológico: as leituras primárias seguem o plano
+     * do Planner, por isso o rótulo deixa de ser "Leitura do
+     * Lecionário" e passa a ser "Leitura Bíblia em ordem cronológica". */
+    chronological?: boolean;
+  }
 ): BiblicalReading[] {
   if (!bundle) return [];
+  const lectionaryLabel = options?.chronological
+    ? 'Leitura Bíblia em ordem cronológica'
+    : 'Leitura do Lecionário';
   const lectReadings = bundle.primaryReadings
     ? resolveReadingListFromText(
         dataset,
         bundle.primaryReadings,
         'lecionario',
-        'Leitura do Lecionário'
+        lectionaryLabel
       )
     : [];
   const morningPsalms = resolveReadingListFromText(
@@ -543,11 +665,15 @@ export function buildStructuredOfficeFlow(
   options?: {
     bundle?: DailyOfficeLectionaryBundle | null;
     bibleDataset?: LocalBibleDataset | null;
+    /** Fase 6 — modo cronológico (ver `resolveOfficeReadings`): só muda
+     * o rótulo das leituras primárias; o resto do fluxo não muda. */
+    chronological?: boolean;
   }
 ): StructuredLiturgicalOffice {
   const readings = resolveOfficeReadings(
     options?.bundle ?? null,
-    options?.bibleDataset ?? null
+    options?.bibleDataset ?? null,
+    { chronological: options?.chronological ?? false }
   );
 
   if (office.group === 'familia') {

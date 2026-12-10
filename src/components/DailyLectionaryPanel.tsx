@@ -26,6 +26,13 @@ interface DailyLectionaryPanelProps {
   variant?: 'office' | 'hoje' | 'embedded';
 }
 
+/** Fase 6: o bundle do modo cronológico usa o rótulo "Leitura Bíblia em
+ * ordem cronológica" como readingsLabel; nos demais modos o rótulo é o
+ * do lecionário (ex.: "Manhã", "Noite"). */
+function isChronologicalReadings(readingsLabel: string | undefined): boolean {
+  return (readingsLabel || '').toLowerCase().includes('cronológ');
+}
+
 const SungPsalmInlineLinks: React.FC<{
   referenceText: string;
   lectionaryContextId?: string;
@@ -131,9 +138,13 @@ export const DailyLectionaryPanel: React.FC<DailyLectionaryPanelProps> = ({
         bibleDataset,
         bundle.primaryReadings,
         'lecionario',
-        'Leitura do Lecionário'
+        // Fase 6: no modo cronológico o rótulo é "Leitura Bíblia em ordem
+        // cronológica", não "Leitura do Lecionário".
+        isChronologicalReadings(bundle.readingsLabel)
+          ? bundle.readingsLabel
+          : 'Leitura do Lecionário'
       ),
-    [bibleDataset, bundle.primaryReadings]
+    [bibleDataset, bundle.primaryReadings, bundle.readingsLabel]
   );
 
   const secondaryResolved = useMemo(
@@ -170,6 +181,17 @@ export const DailyLectionaryPanel: React.FC<DailyLectionaryPanelProps> = ({
       ),
     [bibleDataset, bundle.psalmEvening]
   );
+
+  // Fase 6: no modo cronológico o rótulo das leituras já é
+  // "Leitura Bíblia em ordem cronológica" — não prefixar com
+  // "Leituras do Lecionário".
+  const isChronological = isChronologicalReadings(bundle.readingsLabel);
+
+  // Fase 6: a seção 3 só aparece quando há leituras de salmo resolvidas;
+  // nos ofícios (normais e curtos) elas vivem no cartão expansível do
+  // OfficeReader, e o cartão vazio aqui seria só cabeçalho + link.
+  const hasPsalmReadings =
+    morningPsalmReadings.length > 0 || eveningPsalmReadings.length > 0;
 
   const wrapperClass = isEmbedded
     ? 'space-y-5'
@@ -257,7 +279,11 @@ export const DailyLectionaryPanel: React.FC<DailyLectionaryPanelProps> = ({
             symbol="biblia-aberta"
             className={`w-4 h-4 shrink-0 ${seasonTheme.textAccentClass}`}
           />
-          <span>Leituras do Lecionário ({bundle.readingsLabel})</span>
+          <span>
+            {isChronological
+              ? bundle.readingsLabel
+              : `Leituras do Lecionário (${bundle.readingsLabel})`}
+          </span>
         </h3>
 
         {primaryResolved.length > 0 ? (
@@ -347,8 +373,11 @@ export const DailyLectionaryPanel: React.FC<DailyLectionaryPanelProps> = ({
         )}
       </div>
 
-      {/* 3. Leitura do Salmo + Coleta do Salmo */}
-      <div className="space-y-4 rounded-xl border border-stone-200/75 dark:border-slate-800/80 bg-white/85 dark:bg-slate-900/45 p-4 sm:p-5">
+      {/* 3. Leitura do Salmo + Coleta do Salmo — só quando há leituras
+          de salmo resolvidas (Fase 6); nos ofícios elas vivem no cartão
+          expansível do OfficeReader. */}
+      {hasPsalmReadings && (
+        <div className="space-y-4 rounded-xl border border-stone-200/75 dark:border-slate-800/80 bg-white/85 dark:bg-slate-900/45 p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="flex items-center gap-2 text-xs uppercase tracking-[0.12em] font-bold text-stone-900 dark:text-stone-100">
             <LiturgicalSymbolIcon
@@ -386,6 +415,7 @@ export const DailyLectionaryPanel: React.FC<DailyLectionaryPanelProps> = ({
           ))}
         </div>
       </div>
+      )}
 
       {/* 4. Catecismo (Pergunta & Resposta) */}
       {bundle.catechism && (

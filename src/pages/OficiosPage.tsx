@@ -12,6 +12,17 @@ import { SEASON_THEMES } from '../lib/liturgicalCalendar';
 
 type OfficeTab = 'diarios' | 'semana' | 'estacao' | 'favoritos' | 'cronologico';
 
+// A aba de Ofícios é estado local desta página, sem equivalente no
+// AppStateContext. Para que um atalho de outra página (ex.: Hoje) possa
+// abrir diretamente uma aba — como a Leitura Cronológica —, a página de
+// origem regista aqui a aba desejada antes de navegar; ao montar, a
+// página lê e limpa o pedido. A troca de aba remonta a página
+// (App.tsx usa key={activeTab}), por isso o pedido chega sempre a tempo.
+let pendingTab: OfficeTab | null = null;
+export const abrirOficiosTab = (tab: OfficeTab) => {
+  pendingTab = tab;
+};
+
 const SEASON_FILTERS: { id: SeasonId | 'all'; label: string }[] = [
   { id: 'all', label: 'Todas as Estações' },
   { id: 'advento', label: 'Advento' },
@@ -43,7 +54,11 @@ export const OficiosPage: React.FC = () => {
     liturgicalToday,
   } = useAppState();
 
-  const [tab, setTab] = useState<OfficeTab>('diarios');
+  const [tab, setTab] = useState<OfficeTab>(() => {
+    const requested = pendingTab ?? 'diarios';
+    pendingTab = null;
+    return requested;
+  });
   const [seasonFilter, setSeasonFilter] = useState<SeasonId | 'all'>(liturgicalToday.season);
 
   // Fase 5 — ofícios com leitura cronológica (Planner Escritura e Vida):
@@ -407,13 +422,34 @@ export const OficiosPage: React.FC = () => {
       {tab === 'favoritos' && (
         <div>
           {myFavoriteOffices.length === 0 ? (
-            <div className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-8 text-center">
-              <p className="font-serif text-lg text-stone-800 dark:text-stone-200">
-                Nenhum ofício salvo ainda.
+            <div className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-8 text-center space-y-3">
+              <span className="mx-auto w-12 h-12 rounded-full bg-[#F7F4EC] dark:bg-slate-900/70 flex items-center justify-center">
+                <Heart className="w-5 h-5 text-amber-700 dark:text-amber-400" />
+              </span>
+              <p className="font-serif text-lg sm:text-xl font-bold text-stone-900 dark:text-stone-100 leading-snug">
+                Os seus ofícios favoritos moram aqui
               </p>
-              <p className="text-sm text-stone-500 dark:text-stone-400 mt-1">
-                Toque no ícone de coração em qualquer ofício para mantê-lo aqui para acesso rápido.
+              <p className="text-sm text-stone-500 dark:text-stone-400 leading-relaxed max-w-md mx-auto">
+                Ainda não há nenhum ofício salvo. Quando encontrar um ofício de que
+                goste, toque no coração dele e ele ficará guardado aqui, sempre à
+                mão para os seus momentos de oração.
               </p>
+              <div className="flex flex-col sm:flex-row items-center justify-center gap-2.5 pt-2">
+                <button
+                  onClick={() => openOffice(liturgicalToday.seasonalOfficeId, false)}
+                  className="min-h-[48px] px-5 rounded-xl bg-stone-900 hover:bg-stone-800 dark:bg-stone-100 dark:hover:bg-white text-stone-50 dark:text-stone-900 font-medium text-sm flex items-center justify-center gap-2 transition-colors"
+                >
+                  <BookOpen className="w-4 h-4" />
+                  <span>Começar o ofício de hoje</span>
+                </button>
+                <button
+                  onClick={() => setTab('diarios')}
+                  className="min-h-[48px] px-5 rounded-xl border border-stone-200 dark:border-slate-700 hover:border-stone-400 text-sm font-medium text-stone-800 dark:text-stone-200 flex items-center justify-center gap-2 transition-colors"
+                >
+                  <span>Explorar os ofícios diários</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              </div>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">

@@ -16,7 +16,7 @@ import { SUPLICA_POR_SANTIDADE } from './confessionalLinks';
 import { CuratedHymn, OfficeFixedHymn, OfficeMomentHymn, PSALMS_PLAYLIST_URL } from './hymnLinks';
 import { DailyOfficeLectionaryBundle } from './lectionaryDetails';
 import { LiturgicalDayInfo } from './liturgicalCalendar';
-import { StructuredLiturgicalOffice } from './liturgicalFlow';
+import { isShortOfficeId, StructuredLiturgicalOffice } from './liturgicalFlow';
 import { LiturgiaComumResolucao, resolverLinkHino } from './liturgiaComum';
 import { OFERTORIO_HINOS_HNC, OFERTORIO_REFERENCIAS } from '../data/liturgiaComum';
 import { ParsedLiturgySection } from './liturgyFormatter';
@@ -65,10 +65,15 @@ export function formatSungPsalmLinks(
  * Uma leitura bíblica em texto simples: rótulo + referência, texto
  * integral dos versos (ou o marcador de indisponível), resposta
  * litúrgica pós-leitura, coletas dos salmos e links "Ouvir salmo".
+ *
+ * `includePsalmCollects` / `includeSungPsalmLinks` (por omissão `true`)
+ * permitem a cópia das partes principais (Fase 6), que não leva nem as
+ * coletas dos salmos nem links.
  */
 export function formatBiblicalReading(
   reading: BiblicalReading,
-  sungPsalmContextId?: string
+  sungPsalmContextId?: string,
+  options?: { includePsalmCollects?: boolean; includeSungPsalmLinks?: boolean }
 ): string {
   const lines: string[] = [`${reading.label}: ${reading.referenceText}`];
   if (reading.available && reading.verses.length > 0) {
@@ -77,12 +82,14 @@ export function formatBiblicalReading(
   } else {
     lines.push(TEXTO_BIBLICO_INDISPONIVEL);
   }
-  if (reading.psalmCollects) {
+  if (options?.includePsalmCollects !== false && reading.psalmCollects) {
     for (const col of reading.psalmCollects) {
       lines.push(`Coleta (Salmo ${col.psalm}): ${cleanLiturgicalMarkup(col.collect)}`);
     }
   }
-  lines.push(...formatSungPsalmLinks(reading.referenceText, sungPsalmContextId));
+  if (options?.includeSungPsalmLinks !== false) {
+    lines.push(...formatSungPsalmLinks(reading.referenceText, sungPsalmContextId));
+  }
   return lines.join('\n');
 }
 
@@ -144,6 +151,14 @@ export function buildOfficePlainText(input: OfficePlainTextInput): string {
     leituraCronologica,
   } = input;
 
+  // Fase 6 — a cópia espelha a tela: nos ofícios curtos não entram o
+  // trecho de documento confessional, a leitura responsiva, as leituras
+  // adicionais dos salmos (plano de 2 meses) nem o cartão da Súplica por
+  // Santidade; no modo cronológico não entram a coleta do tempo
+  // litúrgico nem a leitura responsiva.
+  const isShortOffice = isShortOfficeId(office.id);
+  const isChronological = leituraCronologica != null;
+
   const parts: string[] = [office.title];
   if (office.subtitle) parts.push(office.subtitle);
   if (office.liturgicalColor) parts.push(`Cor litúrgica: ${office.liturgicalColor}`);
@@ -193,7 +208,7 @@ export function buildOfficePlainText(input: OfficePlainTextInput): string {
         parts.push(
           `${officeBundle.contextTitle} · ${dayInfo.formattedDate} · Ano ${dayInfo.liturgicalYear} (Ciclo Diário ${dayInfo.dailyCycleYear})`
         );
-        if (officeBundle.coleta) parts.push(`Coleta:\n${cleanLiturgicalMarkup(officeBundle.coleta)}\n`);
+        if (officeBundle.coleta && !isChronological) parts.push(`Coleta:\n${cleanLiturgicalMarkup(officeBundle.coleta)}\n`);
 
         if (structuredFlow.readings.length > 0) {
           // `structuredFlow.readings` (via `resolveOfficeReadings`) já traz
@@ -212,7 +227,13 @@ export function buildOfficePlainText(input: OfficePlainTextInput): string {
               ? [...eveningPsalms, ...morningPsalms, ...otherPsalms]
               : [...morningPsalms, ...eveningPsalms, ...otherPsalms];
 
-          for (const reading of [...lectionaryReadings, ...orderedPsalms]) {
+          // Nos ofícios curtos as leituras adicionais dos salmos (plano
+          // de 2 meses) não são exibidas — e por isso também não entram
+          // na cópia; nos outros ofícios entram sempre (na tela ficam
+          // atrás da seta expansível, mas a cópia inclui o conteúdo
+          // expansível, como já faz com as leituras secundárias e com a
+          // Súplica por Santidade).
+          for (const reading of [...lectionaryReadings, ...(isShortOffice ? [] : orderedPsalms)]) {
             // O painel passa o id da entrada do lecionário só para as
             // leituras do lecionário (ex.: substituto de Sl 29 na Epifania 1);
             // as leituras de salmo resolvem sem contexto.
@@ -243,20 +264,26 @@ export function buildOfficePlainText(input: OfficePlainTextInput): string {
           // Sem leituras resolvidas (ex.: Bíblia local indisponível):
           // referências como na tela, mas com o marcador explícito.
           if (officeBundle.primaryReadings) {
-            parts.push(`Leituras do Lecionário (${officeBundle.readingsLabel}): ${officeBundle.primaryReadings}`);
+            parts.push(
+              isChronological
+                ? `Leitura Bíblia em ordem cronológica: ${officeBundle.primaryReadings}`
+                : `Leituras do Lecionário (${officeBundle.readingsLabel}): ${officeBundle.primaryReadings}`
+            );
           }
-          parts.push(
-            `Leitura do Salmo: Manhã: ${officeBundle.psalmMorning} · Noite: ${officeBundle.psalmEvening} (${PSALMS_PLAYLIST_URL})`
-          );
+          if (!isShortOffice) {
+            parts.push(
+              `Leitura do Salmo: Manhã: ${officeBundle.psalmMorning} · Noite: ${officeBundle.psalmEvening} (${PSALMS_PLAYLIST_URL})`
+            );
+          }
           parts.push(TEXTO_BIBLICO_INDISPONIVEL);
         }
         if (officeBundle.catechism) {
           parts.push(`Catecismo:\n${cleanLiturgicalMarkup(officeBundle.catechism)}`);
         }
-        if (officeBundle.confession) {
+        if (officeBundle.confession && !isShortOffice) {
           parts.push(`Documento Confessional:\n${cleanLiturgicalMarkup(officeBundle.confession)}`);
         }
-        if (officeBundle.responsiveReading) {
+        if (officeBundle.responsiveReading && !isShortOffice && !isChronological) {
           parts.push(`Leitura Responsiva:\n${cleanLiturgicalMarkup(officeBundle.responsiveReading)}`);
         }
       } else {
@@ -268,8 +295,9 @@ export function buildOfficePlainText(input: OfficePlainTextInput): string {
 
       // Passo 2 — Súplica por Santidade: o cartão está na tela mesmo
       // quando o Decálogo já está embutido no passo 2, por isso entra
-      // sempre (antes só entrava quando `!hasEmbeddedDecalogue`).
-      if (step.key === 'confissao') {
+      // sempre (antes só entrava quando `!hasEmbeddedDecalogue`) —
+      // exceto nos ofícios curtos, onde o cartão não é exibido.
+      if (step.key === 'confissao' && !isShortOffice) {
         parts.push('', 'Opção de Confissão: Súplica por Santidade (Êxodo 20.3-17)');
         parts.push(formatSuplicaPorSantidade());
       }
@@ -304,6 +332,140 @@ export function buildOfficePlainText(input: OfficePlainTextInput): string {
   }
 
   return parts.join('\n');
+}
+
+/**
+ * "Súplica por Santidade: ..." embutida no texto do passo 2 de um
+ * ofício (só o Ofício da Manhã Completo a traz inline, entre a certeza
+ * do perdão e a gratidão): nas partes principais a súplica fica de fora,
+ * por isso remove-se o trecho entre "Súplica por Santidade:" e a
+ * "Gratidão:" (ou "Antes das leituras bíblicas:") seguinte. Sem essa
+ * ocorrência, o texto sai intacto.
+ */
+function stripInlineSuplicaPorSantidade(text: string): string {
+  return text
+    .replace(
+      /\s*Súplica por Santidade:[\s\S]*?(?=\nGratidão:|\nAntes das leituras bíblicas:|\n•|$)/,
+      ''
+    )
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
+/**
+ * "Copiar partes principais" (Fase 6): só o essencial do ofício, com
+ * foco maior nas leituras. Inclui, nesta ordem: oração de preparação
+ * (passo 1), versículo de contrição, certeza do perdão e gratidão
+ * (passo 2 — a gratidão vive dentro do texto do passo 2), oração por
+ * iluminação (passo 3), coleta da semana, apenas as leituras principais
+ * do lecionário — sem as leituras adicionais dos salmos (plano de 2
+ * meses), sem as leituras secundárias do ciclo, sem coletas dos salmos
+ * e sem links —, afirmação de fé (passo 6), Pai Nosso (passo 7) e a
+ * rubrica das intercessões e dedicação (passo 8, só a rubrica).
+ *
+ * Ficam de fora: hinos e links, meditação indutiva (passo 5),
+ * catecismo, trecho de documento confessional, Súplica por Santidade
+ * (o cartão e o trecho embutido no passo 2 do Ofício da Manhã
+ * Completo), coletas dos salmos e leitura responsiva. No modo
+ * cronológico a coleta da semana não entra (o ofício não a exibe) e as
+ * leituras principais são a leitura cronológica do dia.
+ */
+export function buildOfficeMainPartsPlainText(input: OfficePlainTextInput): string {
+  const { office, structuredFlow, officeBundle, leituraCronologica } = input;
+  const isChronological = leituraCronologica != null;
+
+  const parts: string[] = [office.title];
+  if (office.subtitle) parts.push(office.subtitle);
+  if (leituraCronologica) {
+    parts.push(
+      `Leitura cronológica — Dia ${leituraCronologica.dia}: ${leituraCronologica.leitura} (Planner Escritura e Vida, lectio continua)`
+    );
+  }
+  parts.push('');
+
+  const findStep = (key: string) => structuredFlow.steps.find((s) => s.key === key);
+
+  const pushStepContent = (key: 'invocacao' | 'confissao' | 'iluminacao' | 'credo' | 'pai-nosso') => {
+    const step = findStep(key);
+    if (!step) return;
+    parts.push(`${String(step.stepNumber).padStart(2, '0')}. ${step.title.toUpperCase()}`);
+    if (step.rubric) parts.push(cleanLiturgicalMarkup(step.rubric));
+    if (step.content) {
+      const content =
+        key === 'confissao' ? stripInlineSuplicaPorSantidade(step.content) : step.content;
+      if (content) parts.push(cleanLiturgicalMarkup(content));
+    }
+    parts.push('');
+  };
+
+  // 01 Oração de preparação
+  pushStepContent('invocacao');
+  // 02 Versículo de contrição, certeza do perdão e gratidão
+  pushStepContent('confissao');
+  // 03 Oração por iluminação
+  pushStepContent('iluminacao');
+
+  // 04 Coleta da semana + leituras principais
+  const wordStep = findStep('palavra');
+  if (wordStep) {
+    parts.push(`${String(wordStep.stepNumber).padStart(2, '0')}. ${wordStep.title.toUpperCase()}`);
+    // A rubrica canónica do passo 4 ("Leia com atenção as Escrituras,
+    // os Salmos, a Coleta e os documentos da fé...") não entra aqui,
+    // porque os salmos e os documentos ficam de fora das partes
+    // principais. Nos ofícios de família a rubrica é o próprio bloco de
+    // leituras, por isso mantém-se.
+    if (wordStep.rubric && office.group === 'familia') {
+      parts.push(cleanLiturgicalMarkup(wordStep.rubric));
+    }
+  }
+  if (officeBundle) {
+    if (officeBundle.coleta && !isChronological) {
+      parts.push(`Coleta da semana:\n${cleanLiturgicalMarkup(officeBundle.coleta)}\n`);
+    }
+    const mainReadings = structuredFlow.readings.filter((r) => r.kind === 'lecionario');
+    if (mainReadings.length > 0) {
+      parts.push(
+        isChronological
+          ? 'Leitura Bíblia em ordem cronológica:'
+          : `${officeBundle.readingsLabel}:`
+      );
+      for (const reading of mainReadings) {
+        parts.push(
+          formatBiblicalReading(reading, undefined, {
+            includePsalmCollects: false,
+            includeSungPsalmLinks: false,
+          })
+        );
+        parts.push('');
+      }
+    } else if (officeBundle.primaryReadings) {
+      parts.push(
+        isChronological
+          ? `Leitura Bíblia em ordem cronológica: ${officeBundle.primaryReadings}`
+          : `${officeBundle.readingsLabel}: ${officeBundle.primaryReadings}`
+      );
+      parts.push(TEXTO_BIBLICO_INDISPONIVEL);
+      parts.push('');
+    }
+  }
+  parts.push('');
+
+  // 06 Afirmação de fé
+  pushStepContent('credo');
+  // 07 Pai Nosso
+  pushStepContent('pai-nosso');
+
+  // 08 Só a rubrica das intercessões e dedicação (sem o texto da oração).
+  const intercessionStep = findStep('intercessao');
+  if (intercessionStep) {
+    parts.push(
+      `${String(intercessionStep.stepNumber).padStart(2, '0')}. ${intercessionStep.title.toUpperCase()}`
+    );
+    if (intercessionStep.rubric) parts.push(cleanLiturgicalMarkup(intercessionStep.rubric));
+    parts.push('');
+  }
+
+  return parts.join('\n').replace(/\n{3,}/g, '\n\n').trim();
 }
 
 export interface LiturgiaComumPlainTextInput {

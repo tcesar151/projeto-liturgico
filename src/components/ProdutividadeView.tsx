@@ -13,7 +13,7 @@
 // ou sem internet, tudo continua só no aparelho, como antes.
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Check, Heart, Plus, Trash2 } from 'lucide-react';
+import { Check, Heart, Plus, Trash2, X } from 'lucide-react';
 import { useAppState } from '../context/AppStateContext';
 import { FirebaseLoginButton } from './FirebaseLoginButton';
 import { LoginHint } from './LoginHint';
@@ -313,15 +313,16 @@ export const ProdutividadeView: React.FC = () => {
                 <button
                   type="button"
                   aria-label={`Remover hábito ${h.label}`}
+                  title="Remover hábito"
                   onClick={() =>
                     update(
                       'habitos',
                       state.habitos.filter((x) => x.id !== h.id)
                     )
                   }
-                  className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border border-stone-200 dark:border-slate-700 text-stone-400 hover:text-stone-700 shrink-0"
+                  className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border border-stone-200 dark:border-slate-700 text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 shrink-0"
                 >
-                  <Trash2 className="w-4 h-4" />
+                  <X className="w-4 h-4" />
                 </button>
               )}
             </div>

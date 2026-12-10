@@ -251,14 +251,14 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                 <button
                   key={item.id}
                   onClick={() => setActiveTab(item.id)}
-                  className={`flex flex-col items-center justify-center min-h-[48px] transition-colors ${
+                  className={`flex min-w-0 flex-col items-center justify-center min-h-[48px] px-0.5 transition-colors ${
                     active
                       ? `${seasonTheme.textAccentClass}`
                       : 'text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200'
                   }`}
                 >
-                  <Icon className={`w-[20px] h-[20px] ${active ? 'stroke-[2.25]' : 'stroke-[1.75]'}`} />
-                  <span className={`text-[10px] mt-1 tracking-tight ${active ? 'font-semibold' : 'font-medium'}`}>
+                  <Icon className={`w-[20px] h-[20px] shrink-0 ${active ? 'stroke-[2.25]' : 'stroke-[1.75]'}`} />
+                  <span className={`w-full truncate text-center text-[10px] leading-tight mt-1 ${active ? 'font-semibold' : 'font-medium'}`}>
                     {item.label}
                   </span>
                 </button>

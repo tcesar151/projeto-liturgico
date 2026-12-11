@@ -38,7 +38,7 @@ export const PEQUENO_CATECISMO: ParteCatecismo[] = [
     {
       numero: 2,
       pergunta: "Como podemos conhecer a Deus e reconhecer sua vontade?",
-      resposta: "Conhecemos a Deus pelas obras da criação e pela providência, que manifestam seu poder e sua sabedoria. Contudo, é por sua Palavra escrita, as Sagradas Escrituras, que ele se revelou de maneira mais completa e nos ensinou o caminho da salvação em Jesus Cristo. A Bíblia é a única regra infalível de fé e prática, pela qual examinamos nossas crenças, julgamos nossas condutas e aprendemos a viver segundo a vontade de Deus. Cremos em um só Deus, que subsiste eternamente em três pessoas distintas: o Pai, o Filho e o Espírito Santo, iguais em divindade, glória e majestade.",
+      resposta: "Conhecemos a Deus pelas obras da criação e pela providência, que manifestam seu poder e sua sabedoria. É por sua Palavra escrita, as Sagradas Escrituras, que ele se revelou de maneira mais completa e nos ensinou o caminho da salvação em Jesus Cristo. A Bíblia é a única regra infalível de fé e prática, pela qual examinamos nossas crenças, julgamos nossas condutas e aprendemos a viver segundo a vontade de Deus. Cremos em um só Deus, que subsiste eternamente em três pessoas distintas: o Pai, o Filho e o Espírito Santo, iguais em divindade, glória e majestade.",
       referencias: "Salmo 19.1-4; Romanos 1.19-20; 2 Timóteo 3.16-17; 2 Pedro 1.19-21; Mateus 28.19.",
     },
     {
@@ -185,13 +185,13 @@ export const PEQUENO_CATECISMO: ParteCatecismo[] = [
     {
       numero: 24,
       pergunta: "O que acontecerá com nossos corpos e com a criação?",
-      resposta: "Deus ressuscitará os mortos, e os que estão em Cristo receberão corpos incorruptíveis, transformados para a vida eterna. O propósito final de Deus não é abandonar sua criação, mas libertá-la da corrupção e renovar todas as coisas sob o governo de Cristo. Nossa esperança inclui, portanto, a redenção do corpo e a restauração da criação. Essa promessa nos ensina a honrar a vida, cuidar responsavelmente do mundo criado e trabalhar fielmente, sem depositar nossa esperança última em projetos humanos, pois a renovação definitiva pertence ao Senhor.",
+      resposta: "Deus ressuscitará os mortos, e os que estão em Cristo receberão corpos incorruptíveis, transformados para a vida eterna. O propósito final de Deus é libertar sua criação da corrupção e renovar todas as coisas sob o governo de Cristo, e não abandoná-la. Nossa esperança inclui, portanto, a redenção do corpo e a restauração da criação. Essa promessa nos ensina a honrar a vida, cuidar responsavelmente do mundo criado e trabalhar fielmente, sem depositar nossa esperança última em projetos humanos, pois a renovação definitiva pertence ao Senhor.",
       referencias: "Romanos 8.19-23; 1 Coríntios 15.42-57; Filipenses 3.20-21; 2 Pedro 3.13.",
     },
     {
       numero: 25,
       pergunta: "O que é a vida eterna e como essa esperança orienta nossa vida presente?",
-      resposta: "A vida eterna é conhecer e desfrutar de Deus para sempre, em comunhão perfeita com o Pai, por meio do Filho, no Espírito Santo. Na nova criação, Deus habitará com seu povo; não haverá mais morte, luto, choro ou dor. Essa é nossa maior esperança: contemplar a glória do Senhor e desfrutar plenamente de sua presença. Entretanto, a esperança do céu não nos autoriza a negligenciar nossa missão na terra. Enquanto aguardamos a consumação, somos chamados à santidade, ao serviço, à misericórdia e à proclamação do evangelho. Nossa esperança futura fortalece nossa fidelidade presente, pois sabemos que nosso trabalho no Senhor não é vão.",
+      resposta: "A vida eterna é conhecer e desfrutar de Deus para sempre, em comunhão perfeita com o Pai, por meio do Filho, no Espírito Santo. Na nova criação, Deus habitará com seu povo; não haverá mais morte, luto, choro ou dor. Essa é nossa maior esperança: contemplar a glória do Senhor e desfrutar plenamente de sua presença. Essa esperança não nos autoriza a negligenciar nossa missão na terra. Enquanto aguardamos a consumação, somos chamados à santidade, ao serviço, à misericórdia e à proclamação do evangelho. Nossa esperança futura fortalece nossa fidelidade presente, pois sabemos que nosso trabalho no Senhor não é vão.",
       referencias: "João 17.3; Romanos 8.18-25; 1 Coríntios 15.58; Apocalipse 21.1-5; Apocalipse 22.1-5.",
     },
     {

@@ -33,6 +33,7 @@ import {
   resolveSungPsalmsFromReferenceText,
 } from '../lib/sungPsalmLinks';
 import { DailyLectionaryPanel } from '../components/DailyLectionaryPanel';
+import { DuvidasComunsModal } from '../components/DuvidasComunsModal';
 import { BibleRefText, ColorSwatchDot } from '../components/LiturgicalMark';
 import {
   getSeasonStage,
@@ -171,16 +172,21 @@ export const HojePage: React.FC = () => {
 
   // Explicação "O que é um ofício?" e Atalhos Rápidos colapsáveis.
   const [oficioInfoOpen, setOficioInfoOpen] = useState(false);
+  // Fase 8 — "Dúvidas comuns" (por que seguir uma liturgia?).
+  const [duvidasOpen, setDuvidasOpen] = useState(false);
   const [atalhosOpen, setAtalhosOpen] = useState(false);
 
   useEffect(() => {
-    if (!oficioInfoOpen) return;
+    if (!oficioInfoOpen && !duvidasOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOficioInfoOpen(false);
+      if (e.key === 'Escape') {
+        setOficioInfoOpen(false);
+        setDuvidasOpen(false);
+      }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [oficioInfoOpen]);
+  }, [oficioInfoOpen, duvidasOpen]);
 
   return (
     <div className="space-y-7 pb-6">
@@ -226,14 +232,23 @@ export const HojePage: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left/Primary Column: Hero Today's Office Card + Daily Readings/Catechism/Responsive + Shortcuts */}
         <section className="lg:col-span-7 space-y-6">
-          {/* Link discreto: o que é um ofício? */}
-          <div className="flex justify-center sm:justify-start -mb-1">
+          {/* Fase 8 — linha discreta acima do cartão do ofício do dia:
+              "O que é um ofício?" à esquerda, "Dúvidas comuns" à direita.
+              Os dois cabem lado a lado também no mobile. */}
+          <div className="flex items-center justify-between gap-2 -mb-1">
             <button
               type="button"
               onClick={() => setOficioInfoOpen(true)}
-              className="text-xs sm:text-sm font-medium text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200 underline decoration-stone-300 dark:decoration-slate-600 underline-offset-4 transition-colors min-h-[32px] px-1"
+              className="text-xs sm:text-sm font-medium text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200 underline decoration-stone-300 dark:decoration-slate-600 underline-offset-4 transition-colors min-h-[32px] px-1 whitespace-nowrap"
             >
               O que é um ofício?
+            </button>
+            <button
+              type="button"
+              onClick={() => setDuvidasOpen(true)}
+              className="text-xs sm:text-sm font-medium text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200 underline decoration-stone-300 dark:decoration-slate-600 underline-offset-4 transition-colors min-h-[32px] px-1 whitespace-nowrap"
+            >
+              Dúvidas comuns
             </button>
           </div>
 
@@ -840,6 +855,9 @@ export const HojePage: React.FC = () => {
 
       {/* Apoio ao projeto — logo abaixo do banner do Instagram */}
       <SupportProject />
+
+      {/* Modal "Dúvidas comuns" — Fase 8, mesmo padrão visual do modal acima */}
+      <DuvidasComunsModal open={duvidasOpen} onClose={() => setDuvidasOpen(false)} />
 
       {/* Modal "O que é um ofício?" — mesmo padrão visual do BibleReferenceModal */}
       {oficioInfoOpen && (

@@ -96,39 +96,48 @@ const COMP_CREDOS_JA_LISTADOS = new Set([
 // Orthodox Presbyterian Church – OPC), cap. I (pp. 22–30) e cap. II
 // (pp. 31–34).
 // Fase 7 — cada princípio ganhou `refs`: referências bíblicas clicáveis
-// (texto integral ARA, via BibleRefText), tomadas das passagens citadas
-// no próprio Diretório e das provas escriturísticas da Confissão de
-// Westminster, cap. XXI (texto integral offline no app), que tratam dos
-// mesmos pontos: João 4:23-24 e Deuteronômio 12:32 (adoração instituída
-// por Deus, não por invenções humanas); Hebreus 10:25 e Efésios 2:18
-// (assembleia e acesso ao Pai por Cristo); Atos 2:42 e Romanos 10:17
-// (meios de graça); Salmo 100:4, Hebreus 12:28 e 1 Coríntios 14:40
-// (reverência e ordem); Atos 20:7 (Ceia semanal).
+// (texto integral ARA, via BibleRefText).
+// Fase 9: texto reescrito a partir do texto-base do Tiago, inspirado no
+// Guia, para ser profundo e claro para quem não está acostumado com a
+// tradição litúrgica: 7 princípios (antes 5), com dois novos: cântico
+// congregacional e salmodia inclusiva; credos, confissões e catecismos.
+// Novas referências: Neemias 8:8; Colossenses 3:16; Efésios 5:19;
+// Judas 1:3; 2 Timóteo 1:13-14; Salmo 96:9; 1 Coríntios 10:16.
 const PRINCIPIOS_LITURGIA: { title: string; body: string; refs: string }[] = [
   {
-    title: 'O culto é um encontro com Deus',
-    body: 'Uma assembleia de culto público não é meramente um ajuntamento dos filhos de Deus uns com os outros, mas é, antes de tudo, uma reunião do Deus triúno com o seu povo da aliança. Na aliança, Deus promete habitar entre os seus escolhidos como o seu Deus, e eles serão o seu povo. Por meio das suas ordenanças públicas, Deus comunga com o seu povo, e o seu povo com Ele: Ele fala, e nós respondemos.',
+    title: 'Um encontro da aliança com Deus',
+    body: 'Quando a igreja se reúne, ela vai além de uma simples atividade social. Apresentamo-nos diante do Deus vivo, que prometeu habitar no meio do seu povo. Toda a ordem do culto funciona como uma conversa de aliança: Deus toma a iniciativa ao nos chamar à sua presença e falar conosco; nós, capacitados pelo Espírito Santo, respondemos a Ele em adoração.',
     refs: 'Hebreus 10:25; Efésios 2:18',
   },
   {
-    title: 'Instituído por Deus, segundo a Escritura',
-    body: 'O Deus vivo e verdadeiro, nosso Criador triúno, instituiu a adoração a Si mesmo por todos os povos, em todo lugar, em espírito e em verdade. Os princípios do culto público devem ser derivados da Bíblia — seja porque estão expressamente estabelecidos na Escritura, seja porque podem ser deduzidos dela por boa e necessária consequência — e de nenhuma outra fonte. Deus não pode ser adorado segundo imaginações ou invenções humanas, nem de qualquer modo não prescrito por sua Palavra.',
+    title: 'Adoração guiada pela Bíblia',
+    body: 'Somente Deus tem o direito de dizer como deseja ser adorado. Na tradição reformada, chamamos isso de Princípio Regulador do Culto: evitamos inventar modas ou depender da criatividade humana para agradar a Deus. Tudo o que fazemos no culto tem base clara nas Escrituras. Isso protege a igreja contra tradições vazias e garante que nossa adoração seja sincera, em espírito e em verdade.',
     refs: 'João 4:23-24; Deuteronômio 12:32',
   },
   {
-    title: 'Centrado nos meios de graça',
-    body: 'No culto, Deus age para com o seu povo e o povo responde a Deus. Deus dirige a sua Palavra ao seu povo no chamado à adoração, na saudação e na bênção, na leitura e na pregação da Palavra e na celebração dos sacramentos; o povo, capacitado pelo Espírito Santo, dirige-se a Deus em oração, em cânticos, no oferecimento de ofertas, na escuta atenta da Palavra, na confissão e na recepção e participação dos sacramentos. É pelos meios de graça ordenados — a Palavra, a oração e os sacramentos — que o Senhor Jesus Cristo edifica a sua Igreja.',
-    refs: 'Atos 2:42; Romanos 10:17',
+    title: 'Centrado nos meios de graça e na pregação expositiva',
+    body: 'Deus fortalece a nossa fé por meio de instrumentos simples e visíveis que Ele mesmo instituiu, chamados de meios de graça: a leitura e a pregação da Palavra, a oração e os sacramentos (Batismo e Santa Ceia). O ponto central da proclamação é a pregação expositiva, em que o pastor explica com fidelidade o sentido real do texto bíblico e o aplica ao coração da igreja, permitindo que o próprio Deus fale e confronte o seu povo pela Escritura.',
+    refs: 'Atos 2:42; Neemias 8:8; Romanos 10:17',
   },
   {
-    title: 'Reverente, ordenado e litúrgico',
-    body: 'O povo de Deus deve vir à presença do Senhor com profundo temor reverente diante da sua perfeita santidade, e entrar por suas portas com ações de graças e em seus átrios com louvor. O culto deve ser conduzido com decência e ordem, naquela simplicidade e nobreza que manifestam total dependência do Espírito de Cristo — e ninguém deve ser espectador passivo: cada membro participa ativamente de cada elemento do serviço de adoração, pela fé.',
-    refs: 'Salmo 100:4; Hebreus 12:28; 1 Coríntios 14:40',
+    title: 'Cântico congregacional e salmodia inclusiva',
+    body: 'Na adoração reformada, o louvor musical pertence à igreja inteira, e a voz unida da congregação é o principal instrumento do culto. Cantamos com alegria e entendimento tanto os Salmos bíblicos, o hinário inspirado por Deus que expressa todas as emoções da vida cristã, quanto hinos históricos e cânticos espirituais fiéis às Escrituras. Essa prática, conhecida como salmodia inclusiva, faz de todos os presentes participantes do louvor, para glorificar a Deus e edificar uns aos outros com a verdade do Evangelho.',
+    refs: 'Colossenses 3:16; Efésios 5:19',
+  },
+  {
+    title: 'Enraizado nos credos, confissões e catecismos',
+    body: 'A fé cristã possui história e solidez doutrinária. Por isso, utilizamos constantemente os credos antigos da Igreja (como o Credo Apostólico e o Niceno) e os catecismos e confissões da Reforma (como Westminster e Heidelberg) tanto no culto quanto na vida diária e no lar. Longe de substituírem a Bíblia, esses documentos funcionam como mapas seguros que resumem o ensino bíblico, unem nossa voz aos cristãos de todos os séculos e protegem a igreja contra erros e modismos passageiros.',
+    refs: 'Judas 1:3; 2 Timóteo 1:13-14',
+  },
+  {
+    title: 'Reverente, ordenado e sobriamente belo',
+    body: 'Nosso Deus é santo e majestoso; por isso, entramos em sua presença com reverência, alegria e gratidão. A liturgia organiza o culto com decência, calma e harmonia, fazendo de cada membro um participante ativo nas leituras, orações e cânticos. Esse mesmo cuidado estende-se ao ambiente físico do culto: buscamos uma beleza sóbria, digna e acolhedora, livre de ostentação ou distrações visuais, onde a simplicidade e a ordem apontam toda a atenção para a glória de Cristo e para a pregação da Palavra.',
+    refs: 'Salmo 96:9; Hebreus 12:28; 1 Coríntios 14:40',
   },
   {
     title: 'A Ceia do Senhor toda semana',
-    body: 'Sendo a Ceia do Senhor a renovação visível da aliança e o selo da Palavra pregada, a Igreja é exortada a restaurar a prática bíblica e reformada da celebração semanal da Eucaristia em cada Dia do Senhor. A Mesa do Senhor deve estar posta ordinariamente em todo culto dominical, completando o movimento litúrgico em que Deus nutre o seu povo com a Palavra audível e com o sacramento visível. A celebração semanal fortalece a fé dos crentes, nutre a comunhão do corpo de Cristo e mantém a memória da cruz e a esperança da ressurreição no centro de cada Dia do Senhor.',
-    refs: 'Atos 20:7',
+    body: 'Na tradição reformada clássica, Palavra e Sacramento caminham juntos. Muito além de uma lembrança distante do passado, a Santa Ceia é um meio real pelo qual o Espírito Santo nos une a Cristo e nutre nossa alma pela fé. Por isso, buscamos restaurar a prática bíblica de celebrar a Mesa do Senhor todos os domingos. Assim, o culto se completa: ouvimos o Evangelho na pregação e o recebemos visivelmente no pão e no vinho, renovando nossa aliança com Deus e nossa comunhão como irmãos.',
+    refs: 'Atos 20:7; 1 Coríntios 10:16',
   },
 ];
 
@@ -736,15 +745,18 @@ export const MaisPage: React.FC = () => {
       <div className="space-y-6 pb-8 max-w-2xl">
         {renderBackHeader(
           'Princípios de Liturgia',
-          'O culto centrado nos meios de graça, segundo o Guia Litúrgico Reformado.'
+          'Como o culto cristão é ordenado segundo a Bíblia e a tradição reformada.'
         )}
 
         <p className="text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
-          O culto público é o encontro pactual do Deus triúno com o seu povo:
-          um momento em que louvamos a Deus e Ele nos edifica pela Palavra e
-          nos nutre espiritualmente pelos sacramentos. Estes princípios,
-          tomados do Diretório para a Adoração Pública do Guia Litúrgico
-          Reformado, orientam a ordem, a reverência e a forma do nosso culto.
+          O culto público é um encontro real e pactual entre o Deus Trino e o
+          seu povo. Mais do que uma reunião entre irmãos ou um evento para
+          despertar emoções, trata-se de um diálogo sagrado: Deus fala conosco
+          por meio da sua Palavra e nos alimenta espiritualmente pelos
+          sacramentos, enquanto nós respondemos a Ele com louvor, confissão,
+          oração e obediência. Os princípios abaixo, inspirados no Guia
+          Litúrgico Reformado, explicam os pilares que sustentam a nossa
+          adoração.
         </p>
 
         <div className="space-y-4">
@@ -773,7 +785,8 @@ export const MaisPage: React.FC = () => {
           OPC), cap. I, “Os princípios do culto público” (pp. 22–30), e cap.
           II, “Os elementos do culto público ordinário” (pp. 31–34),
           incluindo a secção sobre a frequência eucarística no Dia do Senhor
-          (p. 33); Apresentação (p. 4).
+          (p. 33); Apresentação (p. 4). Os princípios seguem o Guia, com o
+          texto reescrito para maior clareza.
         </p>
       </div>
     );

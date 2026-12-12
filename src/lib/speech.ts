@@ -153,6 +153,9 @@ export function cleanSpeechText(raw: string): string {
       ehRotuloDeAcao(conteudo) ? ' ' : conteudo,
     )
     .replace(/[*_#`>|▶]/g, ' ')
+    // Símbolos e caracteres de controle que alguns sintetizadores
+    // recusam (causa de erro em trechos longos de salmos): viram espaço.
+    .replace(/[^\p{L}\p{N}\s.,;:!?()'"\u2013\u2014-]/gu, ' ')
     .replace(/\(\s*\)/g, ' ')
     .replace(/\s+([,.;:!?])/g, '$1')
     .replace(/([.!?])\1+/g, '$1')
@@ -160,30 +163,96 @@ export function cleanSpeechText(raw: string): string {
     .trim();
 }
 
-/** Divide o texto em trechos respeitando frases e pausas. */
+/**
+ * Divide o texto em trechos seguros para narração.
+ *
+ * Ordem de preferência: parágrafos e linhas, frases (. ! ? ;),
+ * cláusulas separadas por vírgula ou dois-pontos, e por fim palavras.
+ * Nenhum trecho passa do limite, e nenhum trecho é cortado no meio
+ * de uma palavra, salvo palavra única maior que o limite. Trechos
+ * longos de salmos, com versículos e poucas pausas, eram o ponto em
+ * que a narração quebrava.
+ */
 function splitIntoChunks(text: string, maxLength: number): string[] {
-  const sentences = text.match(/[^.!?;]+[.!?;]?/g) || [text];
   const chunks: string[] = [];
-  let current = '';
-  for (const sentence of sentences) {
-    const trimmed = sentence.trim();
-    if (!trimmed) continue;
-    if (trimmed.length > maxLength) {
-      if (current) chunks.push(current);
-      for (let i = 0; i < trimmed.length; i += maxLength) {
-        chunks.push(trimmed.slice(i, i + maxLength).trim());
+
+  const pushChunk = (chunk: string) => {
+    const trimmed = chunk.trim();
+    if (trimmed) chunks.push(trimmed);
+  };
+
+  const splitByWords = (segment: string) => {
+    let current = '';
+    for (const word of segment.split(/\s+/)) {
+      if (!word) continue;
+      if (word.length > maxLength) {
+        if (current) pushChunk(current);
+        for (let i = 0; i < word.length; i += maxLength) {
+          pushChunk(word.slice(i, i + maxLength));
+        }
+        current = '';
+        continue;
       }
-      current = '';
-      continue;
+      if (current && current.length + word.length + 1 > maxLength) {
+        pushChunk(current);
+        current = word;
+      } else {
+        current = current ? `${current} ${word}` : word;
+      }
     }
-    if (current && current.length + trimmed.length + 1 > maxLength) {
-      chunks.push(current);
-      current = trimmed;
-    } else {
-      current = current ? `${current} ${trimmed}` : trimmed;
+    if (current) pushChunk(current);
+  };
+
+  const splitSegment = (segment: string) => {
+    const trimmed = segment.trim();
+    if (!trimmed) return;
+    if (trimmed.length <= maxLength) {
+      pushChunk(trimmed);
+      return;
     }
+    // Cláusulas por vírgula ou dois-pontos antes de cair para palavras.
+    const clauses = trimmed.match(/[^,:]+[,:]?/g) || [trimmed];
+    let current = '';
+    for (const clause of clauses) {
+      const piece = clause.trim();
+      if (!piece) continue;
+      if (piece.length > maxLength) {
+        if (current) pushChunk(current);
+        splitByWords(piece);
+        current = '';
+        continue;
+      }
+      if (current && current.length + piece.length + 1 > maxLength) {
+        pushChunk(current);
+        current = piece;
+      } else {
+        current = current ? `${current} ${piece}` : piece;
+      }
+    }
+    if (current) pushChunk(current);
+  };
+
+  for (const paragraph of text.split(/\n+/)) {
+    const sentences = paragraph.match(/[^.!?;]+[.!?;]?/g) || [paragraph];
+    let current = '';
+    for (const sentence of sentences) {
+      const piece = sentence.trim();
+      if (!piece) continue;
+      if (piece.length > maxLength) {
+        if (current) pushChunk(current);
+        splitSegment(piece);
+        current = '';
+        continue;
+      }
+      if (current && current.length + piece.length + 1 > maxLength) {
+        pushChunk(current);
+        current = piece;
+      } else {
+        current = current ? `${current} ${piece}` : piece;
+      }
+    }
+    if (current) pushChunk(current);
   }
-  if (current) chunks.push(current);
   return chunks;
 }
 
@@ -242,13 +311,24 @@ async function buscarAudioNeural(trecho: string, voz: string): Promise<Blob | nu
   if (!registrarUsoMensal(trecho.length)) return null;
 
   try {
-    const resposta = await fetch('/api/tts', {
-      method: 'POST',
-      cache: 'no-store',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text: trecho, voice: voz, speakingRate: VELOCIDADE_NEURAL }),
-    });
-    if (!resposta.ok) return null;
+    // Uma nova tentativa em falha passageira de rede ou do servidor:
+    // trechos longos podem demorar e estourar o tempo da primeira chamada.
+    let resposta: Response | null = null;
+    for (let tentativa = 0; tentativa < 2; tentativa++) {
+      try {
+        resposta = await fetch('/api/tts', {
+          method: 'POST',
+          cache: 'no-store',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text: trecho, voice: voz, speakingRate: VELOCIDADE_NEURAL }),
+        });
+        if (resposta.ok) break;
+        if (resposta.status < 500) break;
+      } catch {
+        resposta = null;
+      }
+    }
+    if (!resposta || !resposta.ok) return null;
     const audio = await resposta.blob();
     if (audio.size === 0) return null;
     try {
@@ -324,38 +404,75 @@ export function useSpeech(): {
     };
   }, [stop]);
 
-  /** Reserva: voz do aparelho, como era antes da narração neural. */
-  const falarComVozDoAparelho = useCallback((texto: string) => {
-    if (!synthSupported()) {
-      setError('Não foi possível narrar este texto neste aparelho.');
-      setStatus('idle');
-      return;
-    }
-    modoRef.current = 'aparelho';
-    const trechos = splitIntoChunks(texto, 220);
-    const falarTrecho = (indice: number) => {
-      if (cancelledRef.current) return;
-      if (indice >= trechos.length) {
-        modoRef.current = null;
-        setStatus('idle');
-        return;
-      }
-      const utterance = new SpeechSynthesisUtterance(trechos[indice]);
-      utterance.lang = 'pt-BR';
-      const voice = pickPtBrVoice(window.speechSynthesis.getVoices());
-      if (voice) utterance.voice = voice;
-      utterance.rate = rateRef.current;
-      utterance.onend = () => falarTrecho(indice + 1);
-      utterance.onerror = (event) => {
-        if (cancelledRef.current) return;
-        if (event.error === 'canceled' || event.error === 'interrupted') return;
-        setError('Não foi possível narrar este texto neste aparelho.');
-        setStatus('idle');
-      };
-      window.speechSynthesis.speak(utterance);
-    };
-    falarTrecho(0);
-  }, []);
+  /**
+   * Fala um único trecho com a voz do aparelho. Resolve true quando o
+   * trecho termina e false quando o aparelho recusa aquele trecho.
+   * Um erro num trecho nunca encerra a narração inteira: quem chama
+   * decide pular para o próximo trecho.
+   */
+  const falarTrechoComVozDoAparelho = useCallback(
+    (trecho: string): Promise<boolean> =>
+      new Promise((resolve) => {
+        if (!synthSupported()) {
+          resolve(false);
+          return;
+        }
+        modoRef.current = 'aparelho';
+        const subtrechos = splitIntoChunks(trecho, 180);
+        let indice = 0;
+        let encerrado = false;
+        const terminar = (ok: boolean) => {
+          if (encerrado) return;
+          encerrado = true;
+          window.clearInterval(vigia);
+          resolve(ok);
+        };
+        // Alguns navegadores pausam a síntese sozinhos em textos
+        // longos; o vigia retoma enquanto a narração estiver ativa.
+        const vigia = window.setInterval(() => {
+          if (cancelledRef.current) {
+            terminar(false);
+            return;
+          }
+          if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+        }, 5000);
+        const falarSubtrecho = () => {
+          if (cancelledRef.current) {
+            terminar(false);
+            return;
+          }
+          if (indice >= subtrechos.length) {
+            terminar(true);
+            return;
+          }
+          const utterance = new SpeechSynthesisUtterance(subtrechos[indice]);
+          utterance.lang = 'pt-BR';
+          const voice = pickPtBrVoice(window.speechSynthesis.getVoices());
+          if (voice) utterance.voice = voice;
+          utterance.rate = rateRef.current;
+          utterance.onend = () => {
+            indice += 1;
+            falarSubtrecho();
+          };
+          utterance.onerror = (event) => {
+            if (cancelledRef.current) {
+              terminar(false);
+              return;
+            }
+            if (event.error === 'canceled' || event.error === 'interrupted') {
+              terminar(false);
+              return;
+            }
+            // O aparelho recusou este subtrecho: pula só ele e segue.
+            indice += 1;
+            falarSubtrecho();
+          };
+          window.speechSynthesis.speak(utterance);
+        };
+        falarSubtrecho();
+      }),
+    [],
+  );
 
   const speak = useCallback(
     (rawText: string) => {
@@ -365,56 +482,73 @@ export function useSpeech(): {
       cancelledRef.current = false;
       setError(null);
       setStatus('speaking');
-      modoRef.current = 'neural';
 
-      const trechos = splitIntoChunks(text, 1200);
-      // Busca o próximo trecho enquanto o atual toca.
-      let proximoAudio: Promise<Blob | null> = buscarAudioNeural(trechos[0], VOZ_NEURAL_PADRAO);
+      // Trechos menores que antes: síntese mais rápida e menos
+      // chance de estourar o tempo da função do servidor.
+      const trechos = splitIntoChunks(text, 700);
+      let algumTrechoFalado = false;
+      let proximoAudio: Promise<Blob | null> = buscarAudioNeural(
+        trechos[0],
+        VOZ_NEURAL_PADRAO,
+      );
 
       const tocarTrecho = async (indice: number): Promise<void> => {
         if (cancelledRef.current) return;
         if (indice >= trechos.length) {
           modoRef.current = null;
           setStatus('idle');
+          if (!algumTrechoFalado) {
+            setError('Não foi possível narrar este texto neste aparelho.');
+          }
           return;
         }
         const audio = await proximoAudio;
         if (cancelledRef.current) return;
-        if (!audio) {
-          // Falha ou limite mensal: o restante sai na voz do aparelho.
-          falarComVozDoAparelho(trechos.slice(indice).join(' '));
-          return;
-        }
         if (indice + 1 < trechos.length) {
           proximoAudio = buscarAudioNeural(trechos[indice + 1], VOZ_NEURAL_PADRAO);
         }
+
+        if (!audio) {
+          // Falha ou limite mensal neste trecho: só ele sai na voz do
+          // aparelho, e o próximo trecho tenta a voz neural de novo.
+          const falou = await falarTrechoComVozDoAparelho(trechos[indice]);
+          if (falou) algumTrechoFalado = true;
+          void tocarTrecho(indice + 1);
+          return;
+        }
+
+        modoRef.current = 'neural';
         const url = URL.createObjectURL(audio);
         const elemento = new Audio(url);
         elemento.playbackRate = rateRef.current;
         audioRef.current = elemento;
-        elemento.onended = () => {
+        const seguir = () => {
           URL.revokeObjectURL(url);
           void tocarTrecho(indice + 1);
         };
+        elemento.onended = () => {
+          algumTrechoFalado = true;
+          seguir();
+        };
         elemento.onerror = () => {
-          URL.revokeObjectURL(url);
-          if (!cancelledRef.current) {
-            falarComVozDoAparelho(trechos.slice(indice).join(' '));
-          }
+          void (async () => {
+            const falou = await falarTrechoComVozDoAparelho(trechos[indice]);
+            if (falou) algumTrechoFalado = true;
+            seguir();
+          })();
         };
         try {
           await elemento.play();
         } catch {
-          URL.revokeObjectURL(url);
-          if (!cancelledRef.current) {
-            falarComVozDoAparelho(trechos.slice(indice).join(' '));
-          }
+          const falou = await falarTrechoComVozDoAparelho(trechos[indice]);
+          if (falou) algumTrechoFalado = true;
+          seguir();
         }
       };
 
       void tocarTrecho(0);
     },
-    [falarComVozDoAparelho, stop],
+    [falarTrechoComVozDoAparelho, stop],
   );
 
   const pause = useCallback(() => {

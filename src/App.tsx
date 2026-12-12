@@ -15,6 +15,7 @@ import { OficiosPage } from './pages/OficiosPage';
 import { OracoesPage } from './pages/OracoesPage';
 import { ProdutividadePage } from './pages/ProdutividadePage';
 import { SalmosPage } from './pages/SalmosPage';
+import { VoiceSamples } from './components/VoiceSamples';
 import { stopAllSpeech } from './lib/speech';
 
 const MainView: React.FC = () => {
@@ -50,6 +51,11 @@ const MainView: React.FC = () => {
 };
 
 export default function App() {
+  // Página temporária de amostras de voz: /?amostras-voz=1
+  // Remover junto com src/components/VoiceSamples.tsx depois da escolha da voz.
+  if (new URLSearchParams(window.location.search).has('amostras-voz')) {
+    return <VoiceSamples />;
+  }
   return (
     <AppStateProvider>
       <MainView />

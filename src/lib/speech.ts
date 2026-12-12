@@ -5,13 +5,37 @@ export type SpeechRate = 0.8 | 1 | 1.25;
 
 export const SPEECH_RATES: SpeechRate[] = [0.8, 1, 1.25];
 
-function isSupported(): boolean {
+/**
+ * Voz neural padrão da narração (Google Cloud Text-to-Speech).
+ * Para trocar depois da escolha do Tiago, basta mudar esta linha.
+ * Opções pt-BR: Neural2-A (feminina), Neural2-B (masculina),
+ * Neural2-C (feminina), Wavenet-A/B/C/D.
+ */
+export const VOZ_NEURAL_PADRAO = 'pt-BR-Neural2-B';
+
+/** Velocidade base da voz neural: um pouco abaixo do normal, para oração. */
+const VELOCIDADE_NEURAL = 0.92;
+
+/**
+ * Trava mensal no aparelho: perto da franquia gratuita da família da voz
+ * padrão (Neural2: 1 milhão de caracteres/mês; WaveNet: 4 milhões/mês).
+ * Ao atingir, a narração volta para a voz do aparelho até o mês virar.
+ */
+const TETO_MENSAL_CARACTERES = VOZ_NEURAL_PADRAO.includes('Neural2') ? 900_000 : 3_600_000;
+const CHAVE_USO_MENSAL = 'narracao-neural-uso-mensal';
+const CACHE_AUDIO = 'narracao-neural-audio-v1';
+
+function synthSupported(): boolean {
   return typeof window !== 'undefined' && 'speechSynthesis' in window;
 }
 
+// Registro global para parar qualquer narração ao trocar de aba.
+const paradasAtivas = new Set<() => void>();
+
 /** Para o áudio em qualquer lugar do aplicativo (ex.: ao trocar de aba). */
 export function stopAllSpeech(): void {
-  if (isSupported()) window.speechSynthesis.cancel();
+  paradasAtivas.forEach((parar) => parar());
+  if (synthSupported()) window.speechSynthesis.cancel();
 }
 
 /** Limpa marcações litúrgicas e links para a narração sair só com o texto. */
@@ -24,8 +48,8 @@ export function cleanSpeechText(raw: string): string {
     .trim();
 }
 
-/** Divide o texto em trechos curtos: a síntese de voz falha com falas longas. */
-function splitIntoChunks(text: string, maxLength = 220): string[] {
+/** Divide o texto em trechos respeitando frases e pausas. */
+function splitIntoChunks(text: string, maxLength: number): string[] {
   const sentences = text.match(/[^.!?;]+[.!?;]?/g) || [text];
   const chunks: string[] = [];
   let current = '';
@@ -59,6 +83,76 @@ function pickPtBrVoice(voices: SpeechSynthesisVoice[]): SpeechSynthesisVoice | n
   );
 }
 
+/** Conta os caracteres pedidos à voz neural neste mês, neste aparelho. */
+function registrarUsoMensal(caracteres: number): boolean {
+  try {
+    const mesAtual = new Date().toISOString().slice(0, 7);
+    const bruto = window.localStorage.getItem(CHAVE_USO_MENSAL);
+    const uso = bruto ? (JSON.parse(bruto) as { mes: string; caracteres: number }) : null;
+    const usados = uso && uso.mes === mesAtual ? uso.caracteres : 0;
+    if (usados + caracteres > TETO_MENSAL_CARACTERES) return false;
+    window.localStorage.setItem(
+      CHAVE_USO_MENSAL,
+      JSON.stringify({ mes: mesAtual, caracteres: usados + caracteres }),
+    );
+    return true;
+  } catch {
+    return true;
+  }
+}
+
+async function hashTexto(texto: string): Promise<string> {
+  const dados = new TextEncoder().encode(texto);
+  const resumo = await crypto.subtle.digest('SHA-256', dados);
+  return Array.from(new Uint8Array(resumo))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+/**
+ * Busca o áudio de um trecho: primeiro no cache do aparelho, depois na
+ * função /api/tts. Devolve null em qualquer falha, para cair na voz local.
+ */
+async function buscarAudioNeural(trecho: string, voz: string): Promise<Blob | null> {
+  const chaveCache = `/audio-neural/${voz}/${await hashTexto(trecho)}`;
+  try {
+    if ('caches' in window) {
+      const cache = await caches.open(CACHE_AUDIO);
+      const guardado = await cache.match(chaveCache);
+      if (guardado) return await guardado.blob();
+    }
+  } catch {
+    // Cache indisponível: segue para a rede.
+  }
+
+  if (!registrarUsoMensal(trecho.length)) return null;
+
+  try {
+    const resposta = await fetch('/api/tts', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: trecho, voice: voz, speakingRate: VELOCIDADE_NEURAL }),
+    });
+    if (!resposta.ok) return null;
+    const audio = await resposta.blob();
+    if (audio.size === 0) return null;
+    try {
+      if ('caches' in window) {
+        const cache = await caches.open(CACHE_AUDIO);
+        await cache.put(
+          chaveCache,
+          new Response(audio, { headers: { 'Content-Type': 'audio/mpeg' } }),
+        );
+      }
+    } catch {
+      // Sem cache, o áudio toca do mesmo jeito.
+    }
+    return audio;
+  } catch {
+    return null;
+  }
+}
+
 export function useSpeech(): {
   status: SpeechStatus;
   supported: boolean;
@@ -75,13 +169,13 @@ export function useSpeech(): {
   const [hasPtBrVoice, setHasPtBrVoice] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [rate, setRateState] = useState<SpeechRate>(1);
-  const chunksRef = useRef<string[]>([]);
-  const indexRef = useRef(0);
   const cancelledRef = useRef(false);
   const rateRef = useRef<SpeechRate>(1);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const modoRef = useRef<'neural' | 'aparelho' | null>(null);
 
   useEffect(() => {
-    if (!isSupported()) return;
+    if (!synthSupported()) return;
     const refresh = () => {
       setHasPtBrVoice(pickPtBrVoice(window.speechSynthesis.getVoices()) !== null);
     };
@@ -92,79 +186,149 @@ export function useSpeech(): {
     };
   }, []);
 
-  const speakChunk = useCallback((chunkIndex: number) => {
-    const synth = window.speechSynthesis;
-    const chunks = chunksRef.current;
-    if (cancelledRef.current || chunkIndex >= chunks.length) {
-      if (!cancelledRef.current) setStatus('idle');
-      return;
-    }
-    const utterance = new SpeechSynthesisUtterance(chunks[chunkIndex]);
-    utterance.lang = 'pt-BR';
-    const voice = pickPtBrVoice(synth.getVoices());
-    if (voice) utterance.voice = voice;
-    utterance.rate = rateRef.current;
-    utterance.onend = () => {
-      indexRef.current = chunkIndex + 1;
-      speakChunk(chunkIndex + 1);
-    };
-    utterance.onerror = (event) => {
-      if (cancelledRef.current) return;
-      if (event.error === 'canceled' || event.error === 'interrupted') return;
-      setError('Não foi possível narrar este texto neste aparelho.');
-      setStatus('idle');
-    };
-    synth.speak(utterance);
-  }, []);
-
   const stop = useCallback(() => {
     cancelledRef.current = true;
-    if (isSupported()) window.speechSynthesis.cancel();
+    modoRef.current = null;
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.removeAttribute('src');
+      audioRef.current = null;
+    }
+    if (synthSupported()) window.speechSynthesis.cancel();
     setStatus('idle');
   }, []);
 
   // Ao desmontar (trocar de ofício, leitura ou aba), o áudio para.
   useEffect(() => stop, [stop]);
 
-  const speak = useCallback(
-    (rawText: string) => {
-      if (!isSupported()) {
-        setError('A narração por voz não é suportada neste navegador.');
+  // Permite stopAllSpeech parar esta narração ao trocar de aba.
+  useEffect(() => {
+    paradasAtivas.add(stop);
+    return () => {
+      paradasAtivas.delete(stop);
+    };
+  }, [stop]);
+
+  /** Reserva: voz do aparelho, como era antes da narração neural. */
+  const falarComVozDoAparelho = useCallback((texto: string) => {
+    if (!synthSupported()) {
+      setError('Não foi possível narrar este texto neste aparelho.');
+      setStatus('idle');
+      return;
+    }
+    modoRef.current = 'aparelho';
+    const trechos = splitIntoChunks(texto, 220);
+    const falarTrecho = (indice: number) => {
+      if (cancelledRef.current) return;
+      if (indice >= trechos.length) {
+        modoRef.current = null;
+        setStatus('idle');
         return;
       }
+      const utterance = new SpeechSynthesisUtterance(trechos[indice]);
+      utterance.lang = 'pt-BR';
+      const voice = pickPtBrVoice(window.speechSynthesis.getVoices());
+      if (voice) utterance.voice = voice;
+      utterance.rate = rateRef.current;
+      utterance.onend = () => falarTrecho(indice + 1);
+      utterance.onerror = (event) => {
+        if (cancelledRef.current) return;
+        if (event.error === 'canceled' || event.error === 'interrupted') return;
+        setError('Não foi possível narrar este texto neste aparelho.');
+        setStatus('idle');
+      };
+      window.speechSynthesis.speak(utterance);
+    };
+    falarTrecho(0);
+  }, []);
+
+  const speak = useCallback(
+    (rawText: string) => {
       const text = cleanSpeechText(rawText);
       if (!text) return;
       stop();
       cancelledRef.current = false;
-      chunksRef.current = splitIntoChunks(text);
-      indexRef.current = 0;
       setError(null);
       setStatus('speaking');
-      speakChunk(0);
+      modoRef.current = 'neural';
+
+      const trechos = splitIntoChunks(text, 1200);
+      // Busca o próximo trecho enquanto o atual toca.
+      let proximoAudio: Promise<Blob | null> = buscarAudioNeural(trechos[0], VOZ_NEURAL_PADRAO);
+
+      const tocarTrecho = async (indice: number): Promise<void> => {
+        if (cancelledRef.current) return;
+        if (indice >= trechos.length) {
+          modoRef.current = null;
+          setStatus('idle');
+          return;
+        }
+        const audio = await proximoAudio;
+        if (cancelledRef.current) return;
+        if (!audio) {
+          // Falha ou limite mensal: o restante sai na voz do aparelho.
+          falarComVozDoAparelho(trechos.slice(indice).join(' '));
+          return;
+        }
+        if (indice + 1 < trechos.length) {
+          proximoAudio = buscarAudioNeural(trechos[indice + 1], VOZ_NEURAL_PADRAO);
+        }
+        const url = URL.createObjectURL(audio);
+        const elemento = new Audio(url);
+        elemento.playbackRate = rateRef.current;
+        audioRef.current = elemento;
+        elemento.onended = () => {
+          URL.revokeObjectURL(url);
+          void tocarTrecho(indice + 1);
+        };
+        elemento.onerror = () => {
+          URL.revokeObjectURL(url);
+          if (!cancelledRef.current) {
+            falarComVozDoAparelho(trechos.slice(indice).join(' '));
+          }
+        };
+        try {
+          await elemento.play();
+        } catch {
+          URL.revokeObjectURL(url);
+          if (!cancelledRef.current) {
+            falarComVozDoAparelho(trechos.slice(indice).join(' '));
+          }
+        }
+      };
+
+      void tocarTrecho(0);
     },
-    [speakChunk, stop],
+    [falarComVozDoAparelho, stop],
   );
 
   const pause = useCallback(() => {
-    if (!isSupported()) return;
-    window.speechSynthesis.pause();
+    if (modoRef.current === 'neural' && audioRef.current) {
+      audioRef.current.pause();
+    } else if (synthSupported()) {
+      window.speechSynthesis.pause();
+    }
     setStatus('paused');
   }, []);
 
   const resume = useCallback(() => {
-    if (!isSupported()) return;
-    window.speechSynthesis.resume();
+    if (modoRef.current === 'neural' && audioRef.current) {
+      void audioRef.current.play();
+    } else if (synthSupported()) {
+      window.speechSynthesis.resume();
+    }
     setStatus('speaking');
   }, []);
 
   const setRate = useCallback((next: SpeechRate) => {
     rateRef.current = next;
     setRateState(next);
+    if (audioRef.current) audioRef.current.playbackRate = next;
   }, []);
 
   return {
     status,
-    supported: isSupported(),
+    supported: typeof window !== 'undefined' && typeof Audio !== 'undefined',
     hasPtBrVoice,
     error,
     rate,

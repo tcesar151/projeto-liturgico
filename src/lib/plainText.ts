@@ -342,7 +342,7 @@ export function buildOfficePlainText(input: OfficePlainTextInput): string {
  * "Gratidão:" (ou "Antes das leituras bíblicas:") seguinte. Sem essa
  * ocorrência, o texto sai intacto.
  */
-function stripInlineSuplicaPorSantidade(text: string): string {
+export function stripInlineSuplicaPorSantidade(text: string): string {
   return text
     .replace(
       /\s*Súplica por Santidade:[\s\S]*?(?=\nGratidão:|\nAntes das leituras bíblicas:|\n•|$)/,

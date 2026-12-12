@@ -126,6 +126,7 @@ function limparTextoNarravel(textoBruto) {
       rotulos.has(normalizar(conteudo)) ? ' ' : conteudo,
     )
     .replace(/[*_#`>|▶]/g, ' ')
+    .replace(/[^\p{L}\p{N}\s.,;:!?()'"\u2013\u2014-]/gu, ' ')
     .replace(/\(\s*\)/g, ' ')
     .replace(/\s+([,.;:!?])/g, '$1')
     .replace(/([.!?])\1+/g, '$1')
@@ -176,6 +177,9 @@ export default async function handler(req, res) {
   }
 
   let respostaGoogle;
+  // Uma nova tentativa em falha passageira: trechos longos podem
+  // demorar na primeira chamada.
+  for (let tentativa = 0; tentativa < 2; tentativa++) {
   try {
     respostaGoogle = await fetch(
       `https://texttospeech.googleapis.com/v1/text:synthesize?key=${encodeURIComponent(chave)}`,
@@ -189,11 +193,17 @@ export default async function handler(req, res) {
         }),
       },
     );
+    if (respostaGoogle.ok) break;
+    if (respostaGoogle.status < 500) break;
   } catch {
+    respostaGoogle = null;
+  }
+  }
+
+  if (!respostaGoogle) {
     erro(res, 502, 'google_unreachable', 'Não foi possível falar com o serviço de voz.');
     return;
   }
-
   if (!respostaGoogle.ok) {
     erro(res, 502, 'google_error', 'O serviço de voz recusou o pedido.');
     return;

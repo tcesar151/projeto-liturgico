@@ -25,7 +25,11 @@ import {
 import { getLectionaryBundleForOffice } from '../lib/lectionaryDetails';
 import { getSuggestedTimeOfDay, SEASON_THEMES } from '../lib/liturgicalCalendar';
 import { buildStructuredOfficeFlow, isShortOfficeId } from '../lib/liturgicalFlow';
-import { buildOfficeMainPartsPlainText, buildOfficePlainText } from '../lib/plainText';
+import {
+  buildOfficeMainPartsPlainText,
+  buildOfficePlainText,
+  stripInlineSuplicaPorSantidade,
+} from '../lib/plainText';
 import { buildExportFilename } from '../lib/exportText';
 import { getSungPsalmForOffice, resolveSungPsalmsFromReferenceText } from '../lib/sungPsalmLinks';
 import { DailyLectionaryPanel } from './DailyLectionaryPanel';
@@ -415,8 +419,10 @@ export const OfficeReader: React.FC<{
   // Texto para narração: só o texto litúrgico/bíblico, na ordem do ofício.
   // Sem links de hino/cântico (são URLs do YouTube, não texto para ouvir).
   // Fase 6 — espelha a tela: sem a coleta nem a leitura responsiva no
-  // modo cronológico; sem o trecho confessional, a leitura responsiva e
-  // os salmos adicionais nos ofícios curtos.
+  // modo cronológico; sem o trecho confessional e a leitura responsiva
+  // nos ofícios curtos. Narração (2026-12-12): só as leituras
+  // principais do lecionário, sem os salmos adicionais por mês e sem a
+  // Súplica por Santidade.
   const officeSpeechText = useMemo(() => {
     const parts = [office.title];
     if (office.subtitle) parts.push(office.subtitle);
@@ -424,9 +430,14 @@ export const OfficeReader: React.FC<{
       parts.push(`${step.title}.`);
       if (step.key === 'palavra' && officeBundle) {
         if (officeBundle.coleta && !isChronologicalOffice) parts.push(officeBundle.coleta);
-        const speechReadings = isShortOffice
-          ? structuredFlow.readings.filter((r) => r.kind === 'lecionario')
-          : structuredFlow.readings;
+        // Regra de narração (Tiago, 2026-12-12): nas leituras bíblicas,
+        // narrar somente as leituras principais do lecionário. As
+        // leituras adicionais dos salmos (salmos por mês, plano de 2
+        // meses) ficam de fora da narração, em todos os ofícios. A tela
+        // e a cópia continuam mostrando tudo.
+        const speechReadings = structuredFlow.readings.filter(
+          (r) => r.kind === 'lecionario'
+        );
         if (speechReadings.length > 0) {
           for (const reading of speechReadings) {
             parts.push(`${reading.label}: ${reading.referenceText}`);
@@ -442,14 +453,15 @@ export const OfficeReader: React.FC<{
           parts.push(officeBundle.responsiveReading);
         }
       } else {
-        parts.push(step.content);
-        if (
-          step.key === 'confissao' &&
-          !structuredFlow.hasEmbeddedDecalogue &&
-          !isShortOffice
-        ) {
-          parts.push(SUPLICA_POR_SANTIDADE.plainText());
-        }
+        // Regra de narração (Tiago, 2026-12-12): pular a opção de
+        // Súplica por Santidade nos Dez Mandamentos, tanto o cartão
+        // quanto o trecho embutido no passo de confissão. Os Dez
+        // Mandamentos em si continuam narrados.
+        parts.push(
+          step.key === 'confissao'
+            ? stripInlineSuplicaPorSantidade(step.content)
+            : step.content
+        );
       }
     }
     return parts.join('\n');

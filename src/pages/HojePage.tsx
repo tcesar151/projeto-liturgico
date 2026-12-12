@@ -43,6 +43,7 @@ import { SupportProject } from '../components/SupportProject';
 import { getSeasonSymbol, LiturgicalSymbolIcon } from '../components/LiturgicalSymbols';
 import { PsalmCollectCard } from '../components/PsalmCollectCard';
 import { ReflexaoDoDia } from '../components/ReflexaoDoDia';
+import { ReflexaoReader } from '../components/ReflexaoReader';
 import { getReflexaoDoDia } from '../lib/reflexaoDoDia';
 import { abrirOficiosTab } from './OficiosPage';
 
@@ -184,6 +185,10 @@ export const HojePage: React.FC = () => {
   // Fase 8 — "Dúvidas comuns" (por que seguir uma liturgia?).
   const [duvidasOpen, setDuvidasOpen] = useState(false);
   const [atalhosOpen, setAtalhosOpen] = useState(false);
+  // Fase 14 — tela dedicada da Reflexão do dia, aberta pelo botão
+  // "Ler reflexão de hoje" (a reflexão não fica expandida na tela
+  // inicial; o padrão é o mesmo dos ofícios, com volta própria).
+  const [reflexaoOpen, setReflexaoOpen] = useState(false);
 
   useEffect(() => {
     if (!oficioInfoOpen && !duvidasOpen) return;
@@ -196,6 +201,19 @@ export const HojePage: React.FC = () => {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [oficioInfoOpen, duvidasOpen]);
+
+  // Fase 14 — com a reflexão aberta, a tela inicial dá lugar à tela
+  // dedicada da reflexão, como acontece com os ofícios.
+  if (reflexaoOpen && reflexaoDoDia) {
+    return (
+      <ReflexaoReader
+        reflexao={reflexaoDoDia}
+        fontSize={fontSize}
+        date={liturgicalToday.date}
+        onBack={() => setReflexaoOpen(false)}
+      />
+    );
+  }
 
   return (
     <div className="space-y-7 pb-6">
@@ -407,9 +425,11 @@ export const HojePage: React.FC = () => {
             </div>
           </div>
 
-          {/* Fase 13 — Reflexão do dia, logo depois das opções de ofício. */}
+          {/* Fase 14 — Reflexão do dia, logo depois das opções de
+              ofício: só o botão "Ler reflexão de hoje", que abre a
+              tela dedicada da reflexão. */}
           {reflexaoDoDia && (
-            <ReflexaoDoDia reflexao={reflexaoDoDia} fontSize={fontSize} />
+            <ReflexaoDoDia reflexao={reflexaoDoDia} onOpen={() => setReflexaoOpen(true)} />
           )}
 
           {/* Fase 7 — explicação VISÍVEL da estação litúrgica atual, entre

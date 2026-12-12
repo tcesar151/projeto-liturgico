@@ -20,6 +20,7 @@ import { isShortOfficeId, StructuredLiturgicalOffice } from './liturgicalFlow';
 import { LiturgiaComumResolucao, getTemaCentralDoMes, resolverLinkHino } from './liturgiaComum';
 import { OFERTORIO_HINOS_HNC, OFERTORIO_REFERENCIAS } from '../data/liturgiaComum';
 import { ParsedLiturgySection } from './liturgyFormatter';
+import { ReflexaoDiaria } from '../data/reflexoesDiarias';
 import { SungPsalm } from '../data/psalms';
 import { ResolvedSungPsalm, resolveSungPsalmsFromReferenceText } from './sungPsalmLinks';
 
@@ -726,6 +727,43 @@ export function buildLiturgiaComumPlainText(input: LiturgiaComumPlainTextInput):
   parts.push(
     `Fonte: Guia Litúrgico Reformado — Liturgia Comum Presbiteriana (Guia p. ${domingo.paginaPdf}). Leituras, catecismo, hinos, confissão, perdão e ofertório seguem o Guia; a oração por iluminação é uma das 15 coletas do Guia (pp. 885–888), em rotação.`
   );
+
+  return parts.join('\n');
+}
+
+/**
+ * Fase 14 — texto simples da Reflexão do dia (O Ciclo Diário /
+ * The Daily Round, adaptada), para "Copiar reflexão": espelha a tela
+ * da reflexão na mesma ordem — título do dia litúrgico, texto bíblico
+ * com a referência, exposição, aplicação, oração e estrofe de hino.
+ */
+export function buildReflexaoPlainText(reflexao: ReflexaoDiaria): string {
+  const parts: string[] = [];
+
+  parts.push('REFLEXÃO DO DIA');
+  parts.push(reflexao.titulo);
+  parts.push('');
+
+  parts.push(reflexao.verso);
+  if (reflexao.referencia) parts.push(reflexao.referencia);
+  parts.push('');
+
+  parts.push(cleanLiturgicalMarkup(reflexao.exposicao));
+  parts.push('');
+  parts.push(cleanLiturgicalMarkup(reflexao.aplicacao));
+  parts.push('');
+
+  parts.push('ORAÇÃO');
+  parts.push(cleanLiturgicalMarkup(reflexao.oracao));
+
+  if (reflexao.hino) {
+    parts.push('');
+    parts.push('HINO');
+    parts.push(cleanLiturgicalMarkup(reflexao.hino));
+  }
+
+  parts.push('');
+  parts.push('Fonte: O Ciclo Diário (The Daily Round), reflexão adaptada — Ofício Diário Reformado.');
 
   return parts.join('\n');
 }

@@ -9,6 +9,7 @@ const CATEGORY_LABELS: Record<string, string> = {
   confissao: 'Confissão',
   catecismo: 'Catecismo',
   sinodo: 'Sínodo',
+  declaracao: 'Declaração',
 };
 
 /**

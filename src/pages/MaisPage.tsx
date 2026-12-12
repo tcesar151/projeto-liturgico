@@ -550,7 +550,7 @@ export const MaisPage: React.FC = () => {
               Confissões, Catecismos e Credos — Texto Integral
             </h2>
             <p className="text-sm text-stone-600 dark:text-stone-400">
-              Textos históricos dos séculos XVI–XVII, disponíveis offline no
+              Textos históricos dos séculos XVI–XVII e declarações modernas de fé, disponíveis offline no
               app — toque num documento para ler por capítulo, artigo ou
               pergunta. Os credos ecumênicos (Apostólico, Niceno, Atanasiano
               e Calcedônia) estão listados acima, na lista de Credos.
@@ -563,6 +563,7 @@ export const MaisPage: React.FC = () => {
               ['confissao', 'Confissões'],
               ['catecismo', 'Catecismos'],
               ['sinodo', 'Sínodo de Dordrecht'],
+              ['declaracao', 'Declarações'],
             ] as const
           ).map(([cat, label]) => {
             const docs = CONFESSIONAL_DOCS.filter(

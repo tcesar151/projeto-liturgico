@@ -26,6 +26,10 @@ interface VozCandidata {
 }
 
 const VOZES: VozCandidata[] = [
+  { id: 'pt-BR-Chirp3-HD-Charon', rotulo: 'Chirp3-HD Charon, masculina', detalhe: 'Família mais nova e mais natural, com vozes bem diferentes. Franquia gratuita de 1 milhão de caracteres por mês.' },
+  { id: 'pt-BR-Chirp3-HD-Orus', rotulo: 'Chirp3-HD Orus, masculina', detalhe: 'Família mais nova e mais natural, com vozes bem diferentes. Franquia gratuita de 1 milhão de caracteres por mês.' },
+  { id: 'pt-BR-Chirp3-HD-Achernar', rotulo: 'Chirp3-HD Achernar, feminina', detalhe: 'Família mais nova e mais natural, com vozes bem diferentes. Franquia gratuita de 1 milhão de caracteres por mês.' },
+  { id: 'pt-BR-Chirp3-HD-Aoede', rotulo: 'Chirp3-HD Aoede, feminina', detalhe: 'Família mais nova e mais natural, com vozes bem diferentes. Franquia gratuita de 1 milhão de caracteres por mês.' },
   { id: 'pt-BR-Neural2-B', rotulo: 'Neural2 B, masculina', detalhe: 'Família mais natural. Franquia gratuita de 1 milhão de caracteres por mês.' },
   { id: 'pt-BR-Neural2-A', rotulo: 'Neural2 A, feminina', detalhe: 'Família mais natural. Franquia gratuita de 1 milhão de caracteres por mês.' },
   { id: 'pt-BR-Neural2-C', rotulo: 'Neural2 C, feminina', detalhe: 'Família mais natural. Franquia gratuita de 1 milhão de caracteres por mês.' },
@@ -37,6 +41,7 @@ const VOZES: VozCandidata[] = [
 export const VoiceSamples: React.FC = () => {
   const [tocando, setTocando] = useState<string | null>(null);
   const [erro, setErro] = useState<string | null>(null);
+  const [ultimaVozGerada, setUltimaVozGerada] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const parar = () => {
@@ -55,10 +60,13 @@ export const VoiceSamples: React.FC = () => {
     try {
       const resposta = await fetch('/api/tts', {
         method: 'POST',
+        cache: 'no-store',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ text: trecho, voice: voz.id, speakingRate: 0.92 }),
       });
       if (!resposta.ok) throw new Error('falha');
+      // O servidor confirma no cabeçalho qual voz gerou este áudio.
+      setUltimaVozGerada(resposta.headers.get('x-voice') || voz.id);
       const audio = await resposta.blob();
       const url = URL.createObjectURL(audio);
       const elemento = new Audio(url);
@@ -81,8 +89,15 @@ export const VoiceSamples: React.FC = () => {
         Ouça o mesmo trecho de oração e de leitura bíblica em cada voz, um pouco
         abaixo da velocidade normal, como ficaria no ofício. Depois me diga qual
         voz você prefere, pelo nome dela. Esta página é temporária e sai depois
-        da escolha.
+        da escolha. As vozes Neural2 e WaveNet de mesma letra têm o mesmo
+        timbre de base, por isso soam parecidas entre si. As Chirp3-HD, no
+        começo da lista, são vozes bem diferentes.
       </p>
+      {ultimaVozGerada && (
+        <p className="mt-2 text-xs font-bold text-emerald-700 dark:text-emerald-400">
+          Último áudio gerado pelo servidor na voz: {ultimaVozGerada}
+        </p>
+      )}
       <div className="mt-4 space-y-2 rounded-2xl border border-stone-200 bg-white p-4 text-sm dark:border-slate-700 dark:bg-slate-900/50">
         <p><strong>Oração:</strong> {TRECHO_ORACAO}</p>
         <p><strong>Leitura:</strong> {TRECHO_LEITURA}</p>

@@ -21,9 +21,9 @@ const VELOCIDADE_NEURAL = 0.92;
  * padrão (Neural2: 1 milhão de caracteres/mês; WaveNet: 4 milhões/mês).
  * Ao atingir, a narração volta para a voz do aparelho até o mês virar.
  */
-const TETO_MENSAL_CARACTERES = VOZ_NEURAL_PADRAO.includes('Neural2') ? 900_000 : 3_600_000;
+const TETO_MENSAL_CARACTERES = VOZ_NEURAL_PADRAO.includes('Wavenet') ? 3_600_000 : 900_000;
 const CHAVE_USO_MENSAL = 'narracao-neural-uso-mensal';
-const CACHE_AUDIO = 'narracao-neural-audio-v1';
+const CACHE_AUDIO = 'narracao-neural-audio-v2';
 
 function synthSupported(): boolean {
   return typeof window !== 'undefined' && 'speechSynthesis' in window;
@@ -114,7 +114,9 @@ async function hashTexto(texto: string): Promise<string> {
  * função /api/tts. Devolve null em qualquer falha, para cair na voz local.
  */
 async function buscarAudioNeural(trecho: string, voz: string): Promise<Blob | null> {
-  const chaveCache = `/audio-neural/${voz}/${await hashTexto(trecho)}`;
+  // A chave leva voz e velocidade: o mesmo texto em outra voz nunca
+  // reaproveita o áudio guardado.
+  const chaveCache = `/audio-neural/${voz}/${VELOCIDADE_NEURAL}/${await hashTexto(trecho)}`;
   try {
     if ('caches' in window) {
       const cache = await caches.open(CACHE_AUDIO);
@@ -130,6 +132,7 @@ async function buscarAudioNeural(trecho: string, voz: string): Promise<Blob | nu
   try {
     const resposta = await fetch('/api/tts', {
       method: 'POST',
+      cache: 'no-store',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ text: trecho, voice: voz, speakingRate: VELOCIDADE_NEURAL }),
     });

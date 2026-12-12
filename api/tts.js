@@ -26,6 +26,12 @@ const VOZES_PERMITIDAS = new Set([
   'pt-BR-Wavenet-B',
   'pt-BR-Wavenet-C',
   'pt-BR-Wavenet-D',
+  // Chirp3-HD: vozes bem diferentes das Neural2/WaveNet, para a escolha
+  // na página de amostras. Franquia gratuita de 1 milhão/mês.
+  'pt-BR-Chirp3-HD-Charon',
+  'pt-BR-Chirp3-HD-Achernar',
+  'pt-BR-Chirp3-HD-Aoede',
+  'pt-BR-Chirp3-HD-Orus',
 ]);
 
 const VOZ_PADRAO = 'pt-BR-Neural2-B';
@@ -35,11 +41,13 @@ const MAX_CARACTERES_POR_PEDIDO = 2000;
 const TETO_MENSAL = {
   Neural2: 900_000,
   Wavenet: 3_600_000,
+  'Chirp3-HD': 900_000,
 };
 
 const contador = { mes: '', caracteres: {} };
 
 function familiaDaVoz(voz) {
+  if (voz.includes('Chirp3-HD')) return 'Chirp3-HD';
   return voz.includes('Neural2') ? 'Neural2' : 'Wavenet';
 }
 
@@ -130,7 +138,11 @@ export default async function handler(req, res) {
   }
 
   res.setHeader('Content-Type', 'audio/mpeg');
-  res.setHeader('Cache-Control', 'private, max-age=86400');
+  // Sem cache HTTP: quem guarda o áudio é o aplicativo, com a voz na
+  // chave do cache. Assim nenhuma camada reaproveita o áudio de uma voz
+  // para outra. O cabeçalho X-Voice confirma qual voz gerou o áudio.
+  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('X-Voice', voz);
   res.status(200).send(Buffer.from(dados.audioContent, 'base64'));
 }
 

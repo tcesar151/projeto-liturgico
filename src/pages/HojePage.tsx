@@ -42,6 +42,8 @@ import {
 import { SupportProject } from '../components/SupportProject';
 import { getSeasonSymbol, LiturgicalSymbolIcon } from '../components/LiturgicalSymbols';
 import { PsalmCollectCard } from '../components/PsalmCollectCard';
+import { ReflexaoDoDia } from '../components/ReflexaoDoDia';
+import { getReflexaoDoDia } from '../lib/reflexaoDoDia';
 import { abrirOficiosTab } from './OficiosPage';
 
 export const HojePage: React.FC = () => {
@@ -128,6 +130,13 @@ export const HojePage: React.FC = () => {
   const dailyBundle = useMemo(
     () => getDailyLectionaryBundle(liturgicalToday),
     [liturgicalToday]
+  );
+
+  // Fase 13 — reflexão do dia (O Ciclo Diário adaptado), resolvida pelo
+  // dia litúrgico de hoje; dias sem reflexão mapeada não exibem a seção.
+  const reflexaoDoDia = useMemo(
+    () => getReflexaoDoDia(liturgicalToday.date),
+    [liturgicalToday.date]
   );
 
   const dailyHymns = useMemo(
@@ -397,6 +406,11 @@ export const HojePage: React.FC = () => {
               )}
             </div>
           </div>
+
+          {/* Fase 13 — Reflexão do dia, logo depois das opções de ofício. */}
+          {reflexaoDoDia && (
+            <ReflexaoDoDia reflexao={reflexaoDoDia} fontSize={fontSize} />
+          )}
 
           {/* Fase 7 — explicação VISÍVEL da estação litúrgica atual, entre
               o ofício do dia e o Lecionário Reformado: o que é a estação,

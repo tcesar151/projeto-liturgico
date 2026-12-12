@@ -18,7 +18,7 @@ export interface ConfessionalDoc {
   id: string;
   title: string;
   subtitle: string;
-  category: 'credo' | 'confissao' | 'catecismo' | 'sinodo';
+  category: 'credo' | 'confissao' | 'catecismo' | 'sinodo' | 'declaracao';
   source: string;
   note?: string;
   sections: ConfessionalDocSection[];
@@ -27,12 +27,13 @@ export interface ConfessionalDoc {
 import { CONFESSIONAL_DOCS_A } from './confessionalDocsA';
 import { CONFESSIONAL_DOCS_B } from './confessionalDocsB';
 import { CONFESSIONAL_DOCS_C } from './confessionalDocsC';
+import { CONFESSIONAL_DOCS_D } from './confessionalDocsD';
 import {
   CATECISMO_ANGLICANO_1662,
   CATECISMO_ANGLICANO_1662_SECTIONS,
 } from './catecismoAnglicano1662';
 
-export { CONFESSIONAL_DOCS_A, CONFESSIONAL_DOCS_B, CONFESSIONAL_DOCS_C };
+export { CONFESSIONAL_DOCS_A, CONFESSIONAL_DOCS_B, CONFESSIONAL_DOCS_C, CONFESSIONAL_DOCS_D };
 
 // Fase 6 — Catecismo Anglicano (1662) como documento confessional offline,
 // para que os excertos da Harmonia Temática abram o texto integral.
@@ -49,6 +50,7 @@ export const CONFESSIONAL_DOCS: ConfessionalDoc[] = [
   ...CONFESSIONAL_DOCS_A,
   ...CONFESSIONAL_DOCS_B,
   ...CONFESSIONAL_DOCS_C,
+  ...CONFESSIONAL_DOCS_D,
   CATECISMO_ANGLICANO_DOC,
 ];
 

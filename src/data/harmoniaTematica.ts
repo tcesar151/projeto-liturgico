@@ -1,7 +1,9 @@
 // Fase 4 — Harmonia Temática das Confissões Reformadas.
 //
 // Cada tópico reúne trechos curtos de várias confissões, catecismos e
-// credos reformados (séculos XVI–XVII) sobre o mesmo tema, com a fonte
+// credos reformados (séculos XVI–XVII) e das declarações modernas
+// (Chicago, Cambridge e Fraternidade Reformada Mundial) sobre o mesmo
+// tema, com a fonte
 // identificada em cada trecho. Cada trecho tem docId/sectionId para abrir
 // o texto integral offline em Mais › Afirmações de Fé & Credos.
 // Fase 6: os excertos do Catecismo Anglicano (1662) usam o docId
@@ -77,6 +79,34 @@ export const HARMONIA_TOPICOS: HarmoniaTopic[] = [
         quote:
           'As Escrituras Sagradas, o Velho e o Novo Testamento, são a Palavra de Deus, a única regra de fé e prática.',
       },
+      {
+        docId: 'chicago',
+        sectionId: 'chicago-s3',
+        ref: 'Declaração de Chicago, art. I',
+        quote:
+          'Afirmamos que as Sagradas Escrituras devem ser recebidas como a Palavra oficial de Deus. Negamos que a autoridade das Escrituras provenha da Igreja, da tradição ou de qualquer outra fonte humana.',
+      },
+      {
+        docId: 'chicago',
+        sectionId: 'chicago-s14',
+        ref: 'Declaração de Chicago, art. XII',
+        quote:
+          'Afirmamos que, em sua totalidade, as Escrituras são inerrantes, estando isentas de toda falsidade, fraude ou engano. Negamos que a infalibilidade e a inerrância da Bíblia estejam limitadas a assuntos espirituais, religiosos ou redentores, não alcançando afirmações de natureza histórica e científica. Negamos ainda mais que hipóteses científicas acerca da história da terra possam ser corretamente empregadas para desmentir o ensino das Escrituras a respeito da criação e do dilúvio. 5',
+      },
+      {
+        docId: 'cambridge',
+        sectionId: 'cambridge-s3',
+        ref: 'Declaração de Cambridge, Tese 1 (Sola Scriptura)',
+        quote:
+          'Reafirmamos a Escritura inerrante como fonte única de revelação divina escrita, única para constranger a consciência. A Bíblia sozinha ensina tudo o que é necessário para nossa salvação do pecado, e é o padrão pelo qual todo comportamento cristão deve ser avaliado.',
+      },
+      {
+        docId: 'frm',
+        sectionId: 'frm-s40',
+        ref: 'Declaração de Fé da FRM, VII.1',
+        quote:
+          'As Escrituras são a Palavra de Deus e são absolutamente confiáveis. Do modo como foram dadas originalmente não têm erro nenhum em tudo quanto afirmam, isso é uma doutrina denominada de “inerrância bíblica” por muitos teólogos Reformados. Deus superintendeu a escrita delas de sorte que são precisamente o que ele pretendia que fossem. Ao escolher usar seres humanos, Deus não neutralizou a humanidade deles nem lhes ditou as Escrituras. Elas, portanto, exprimem a história pessoal e o estilo literário de cada autor e as características do período em que foram escritas, ao mesmo tempo que continuam a ser em todos os aspectos a Palavra do próprio Deus.',
+      },
     ],
   },
   {
@@ -133,6 +163,13 @@ export const HARMONIA_TOPICOS: HarmoniaTopic[] = [
         ref: 'Catecismo Anglicano (1662), Os Artigos da Crença',
         quote:
           'Primeiro, aprendo a acreditar em Deus Pai, que me fez, e fez a todo o mundo. Em segundo lugar, no Deus Filho, que me redimiu, e toda a humanidade. Em terceiro lugar, em Deus o Espírito Santo, que me santifica, e a todo o povo eleito de Deus.',
+      },
+      {
+        docId: 'frm',
+        sectionId: 'frm-s7',
+        ref: 'Declaração de Fé da FRM, I.5',
+        quote:
+          'Deus não é uma mônada solitária, mas uma Trindade de Pai, Filho e Espírito Santo, os quais vivem em comunhão pessoal para sempre. Por essa razão é que os seres humanos, que são criados à imagem e semelhança de Deus, têm noção da própria identidade pessoal e de relacionamento tanto com Deus como com os outros indivíduos. A distinção individual inerente à identidade pessoal, seja humana ou divina, está fundamentada nas características distintivas das três pessoas divinas, que subsistem eternamente no único Deus. Pai, Filho e Espírito Santo são igualmente e plenamente Deus por si sós e não por derivação, transferência ou herança do Pai nem de ninguém mais. Eles partilham uma natureza divina comum e, por existir apenas um único Deus, é inadequado alegar-se conhecer uma das pessoas sem conhecer todas as três. As pessoas divinas se relacionam entre si de maneiras distintas a cada uma delas, mas todas são caracterizadas pelo denominador comum do amor. Porque ama o Filho, o Pai lhe deu toda autoridade no céu e na terra. Porque ama o Pai, o Filho se sacrificou voluntariamente por nós, para que pudéssemos viver com ele no céu, assim como o Pai deseja para nós. Porque ama o Pai e o Filho, o Espírito Santo veio ao mundo, não para falar principalmente de si mesmo, mas para testemunhar deles e nos trazer à sua vida comum. Finalmente, porque somos pessoas criadas à imagem de Deus, podemos receber seu amor, nos relacionar com ele nesse amor e manifestar esse amor em todas as nossas relações pessoais.',
       },
     ],
   },
@@ -191,6 +228,20 @@ export const HARMONIA_TOPICOS: HarmoniaTopic[] = [
         quote:
           'Adorando nosso Senhor Jesus Cristo, não separamos uma natureza da outra, confessando as duas naturezas, a saber, divina e humana nele inseparáveis.',
       },
+      {
+        docId: 'frm',
+        sectionId: 'frm-s16',
+        ref: 'Declaração de Fé da FRM, III.2',
+        quote:
+          'A pessoa divina do Filho de Deus, a segunda pessoa da Trindade, assumiu natureza humana completa no ventre da virgem Maria e nasceu como o homem Jesus de Nazaré. Ele agora tem duas naturezas, uma divina e outra humana, que permanecem íntegras e distintas em si mesmas, mas são ao mesmo tempo unidas na sua divina pessoa e por meio dela. Uma vez que a sua natureza divina, a qual compartilha com o Pai e o Espírito Santo, não pode sofrer nem morrer, o Filho adquiriu a natureza humana para poder pagar o preço do pecado humano e nos reconciliar com Deus. Na cruz, foi a pessoa do Filho, em suas duas naturezas, que sofreu e morreu.',
+      },
+      {
+        docId: 'cambridge',
+        sectionId: 'cambridge-s5',
+        ref: 'Declaração de Cambridge, Tese 2 (Solo Christus)',
+        quote:
+          'Reafirmamos que nossa salvação é realizada unicamente pela obra mediatória do Cristo histórico. Sua vida sem pecado e sua expiação por si só são suficientes para nossa justificação e reconciliação com o Pai. Negamos que o evangelho esteja sendo pregado se a obra substitutiva de Cristo não estiver sendo declarada e a fé em Cristo e sua obra não estiver sendo invocada.',
+      },
     ],
   },
   {
@@ -248,6 +299,20 @@ export const HARMONIA_TOPICOS: HarmoniaTopic[] = [
         quote:
           'E agradeço de coração ao nosso Pai celestial, que ele me chamou para este estado de salvação, por Jesus Cristo nosso Salvador.',
       },
+      {
+        docId: 'frm',
+        sectionId: 'frm-s30',
+        ref: 'Declaração de Fé da FRM, V.6',
+        quote:
+          'Na justificação, Deus declara os pecadores justos à sua vista, considerando seus pecados como perdoados e contando a justiça de Cristo como pertencente a eles. A justificação não é uma simulação da parte de Deus de que os pecadores são justos quando na verdade são culpados. Para que a justificação seja verdadeira e consistente com a santidade de Deus, é indispensável que tenha um fundamento meritório. É absolutamente preciso que exista retidão para que Deus seja justo na sua declaração de justificação. Os pecadores são justificados como base na retidão suprida por outro, a retidão do Senhor Jesus Cristo, a qual é considerada como pertencente a eles. Essa imputação da justiça de Cristo é fundamental para a fé cristã.',
+      },
+      {
+        docId: 'cambridge',
+        sectionId: 'cambridge-s9',
+        ref: 'Declaração de Cambridge, Tese 4 (Sola Fide)',
+        quote:
+          'Reafirmamos que a justificação é somente pela graça somente por intermédio da fé somente por causa de Cristo. Na justificação a retidão de Cristo nos é imputada como o único meio possível de satisfazer a perfeita justiça de Deus. Negamos que a justificação se baseie em qualquer mérito que em nós possa ser achado, ou com base numa infusão da justiça de Cristo em nós; ou que uma instituição que reivindique ser igreja mas negue ou condene sola fide possa ser reconhecida como igreja legítima.',
+      },
     ],
   },
   {
@@ -298,6 +363,13 @@ export const HARMONIA_TOPICOS: HarmoniaTopic[] = [
         quote:
           'Os decretos de Deus são os atos sábios, livres e santos do conselho da sua vontade, pelos quais, desde toda a eternidade, Ele, para a sua própria glória, imutavelmente predestinou tudo o que acontece',
       },
+      {
+        docId: 'frm',
+        sectionId: 'frm-s26',
+        ref: 'Declaração de Fé da FRM, V.2',
+        quote:
+          'Em vez de abandonar a raça humana na sua condição caída, Deus elegeu soberana e graciosamente alguns para a vida eterna. Somente aqueles cujos coração e mente são iluminados pelo Espírito Santo são capacitados a aceitar os dons prometidos de perdão de pecados e de aceitação por Deus.',
+      },
     ],
   },
   {
@@ -347,6 +419,20 @@ export const HARMONIA_TOPICOS: HarmoniaTopic[] = [
         ref: 'Catecismo Maior de Westminster, pergunta 62',
         quote:
           'A Igreja visível é uma sociedade composta de todos quantos, em todos os tempos e lugares do mundo, professam a verdadeira religião, juntamente com seus filhos.',
+      },
+      {
+        docId: 'frm',
+        sectionId: 'frm-s50',
+        ref: 'Declaração de Fé da FRM, VIII.1',
+        quote:
+          'A igreja é tanto a companhia invisível de todos os cristãos (conhecida somente por Deus) como a igreja visível sobre a terra e suas muitas comunidades. A igreja é o Corpo espiritual e sobrenatural de Cristo, o Cabeça da igreja. Cada cristão está unido a Cristo e ligado a todos os outros cristãos por meio de Deus, constituindo assim a igreja. Na vida da única igreja santa, católica e apostólica, a adoração a Deus, a comunhão, as Sagradas Escrituras, os sacramentos e a missão, são centrais.',
+      },
+      {
+        docId: 'frm',
+        sectionId: 'frm-s52',
+        ref: 'Declaração de Fé da FRM, VIII.3',
+        quote:
+          'A responsabilidade primária da igreja é a adoração a Deus. A natureza e o conteúdo dessa 16 adoração são determinados pelo próprio Deus, conforme nos são revelados na Escritura. A adoração deve incluir o cântico de louvor a Deus, a leitura e a pregação da Escritura e a oração.',
       },
     ],
   },
@@ -432,6 +518,13 @@ export const HARMONIA_TOPICOS: HarmoniaTopic[] = [
         ref: 'Catecismo Anglicano (1662), Os Sacramentos — a Ceia do Senhor',
         quote:
           'O Corpo e o Sangue de Cristo, que são verdadeiramente tomados e recebidos pelos fiéis na Ceia do Senhor.',
+      },
+      {
+        docId: 'frm',
+        sectionId: 'frm-s54',
+        ref: 'Declaração de Fé da FRM, VIII.5',
+        quote:
+          'O sacramento é um sinal externo e visível de uma graça interna e espiritual. Foi instituído por Cristo e é representante da sua obra. As igrejas Protestantes reconhecem apenas dois: o batismo e a Ceia do Senhor (ou Eucaristia ou Santa Comunhão). Eles são quase sempre identificados com os dois sacramentos da igreja do Antigo Testamento: circuncisão e Páscoa. O batismo é um rito de iniciação na igreja cristã. Deve ser administrado pelo uso de água. A Ceia do Senhor aponta para a morte de Cristo na cruz, usando pão e vinho como símbolos do corpo e do sangue de Cristo. A Ceia do Senhor também proporciona aos crentes uma oportunidade para o fortalecimento da fé, a comunhão em Cristo e a nutrição espiritual, ao mesmo tempo que anuncia a morte do Senhor até que ele venha.',
       },
     ],
   },
@@ -533,6 +626,13 @@ export const HARMONIA_TOPICOS: HarmoniaTopic[] = [
         quote:
           'Meu dever para com Deus é acreditar nele, temê-lo e amá-lo, com todo o meu coração, com toda a minha mente, com toda a minha alma e com todas as minhas forças.',
       },
+      {
+        docId: 'frm',
+        sectionId: 'frm-s63',
+        ref: 'Declaração de Fé da FRM, XI.2',
+        quote:
+          'Os elementos morais da lei continuam a fornecer o modelo de uma vida piedosa. A lei de Deus mostra aos pecadores o seu pecado e aponta-lhes Cristo como único Salvador. A lei, além disso, provê uma medida de restrição da 19 expressão do pecado na sociedade. Serve também de guia para a vida dos cristãos, ao serem renovados à imagem de Cristo, revelando tanto o pecado que se deve odiar como a retidão que se deve buscar com fervor.',
+      },
     ],
   },
   {
@@ -583,6 +683,13 @@ export const HARMONIA_TOPICOS: HarmoniaTopic[] = [
         quote:
           'Na ressurreição, os fieis, sendo ressuscitados em glória, serão publicamente reconhecidos e absolvidos no dia de juízo, e tornados perfeitamente felizes no pleno gozo de Deus por toda a eternidade.',
       },
+      {
+        docId: 'frm',
+        sectionId: 'frm-s73',
+        ref: 'Declaração de Fé da FRM, XII.3',
+        quote:
+          'Um dia Cristo voltará a este mundo de maneira visível, no corpo glorioso da sua ressurreição, de maneira que todo o mundo o verá. Ele virá em poder, com os santos e seus anjos, para julgar todos os seres humanos e concluir o estabelecimento do reino de Deus. As Escrituras nos exortam vigorosamente a estar prontos para a vinda de Cristo; no entanto, não nos dão um calendário nem sinais de quando poderá ser. A igreja é encorajada a orar pela volta de Cristo e a apressá-la pela pregação do evangelho a todo o mundo.',
+      },
     ],
   },
   {
@@ -632,6 +739,13 @@ export const HARMONIA_TOPICOS: HarmoniaTopic[] = [
         ref: 'Catecismo Anglicano (1662), Os Artigos da Crença',
         quote:
           'EU ACREDITO em Deus Pai Todo-Poderoso, Criador do céu e da terra.',
+      },
+      {
+        docId: 'frm',
+        sectionId: 'frm-s3',
+        ref: 'Declaração de Fé da FRM, I.1',
+        quote:
+          'Cremos em um único Deus, o criador, sustentador e governante de tudo que existe. Pelos seus decretos eternos, ele estabeleceu o universo e governa-o conforme a sua vontade soberana. Não existe nenhum ser maior e nenhum ser tem o poder de afetar, modificar ou diminuir sua soberania sobre a sua criação.',
       },
     ],
   },
@@ -690,6 +804,13 @@ export const HARMONIA_TOPICOS: HarmoniaTopic[] = [
         quote:
           'Uma morte para o pecado e um novo nascimento para a justiça: por sermos, por natureza, nascidos no pecado e filhos da ira, somos feitos filhos da graça.',
       },
+      {
+        docId: 'frm',
+        sectionId: 'frm-s14',
+        ref: 'Declaração de Fé da FRM, II.4',
+        quote:
+          'Em Adão todos morreram e a morte se espalhou a todos porque todos pecaram. A raça humana inteira está comprometida com a queda e suas consequências: pecado, alienação, 8 violência, guerra, doenças, sofrimento e morte. Espiritualmente falando, todos os seres humanos estão mortos porque estão em rebelião contra Deus e apartados de suas bênçãos. Embora os seres humanos sejam capazes de descobrir muitas verdades, falta-lhes a estrutura necessária para entendê-las como aspectos da verdade de Deus. Como pecadores, recusam-se a aceitar as consequências da verdade que de fato possuem e em vez disso suprimem-na pelas suas perversidades. A morte física também está atuando neles até que voltem ao pó de onde foram tirados. A menos que Deus interfira graciosamente, a morte espiritual se converterá em morte eterna.',
+      },
     ],
   },
   {
@@ -739,6 +860,20 @@ export const HARMONIA_TOPICOS: HarmoniaTopic[] = [
         ref: 'Catecismo Anglicano (1662), O nome cristão e o Batismo',
         quote:
           'Em segundo lugar, que devo acreditar em todos os artigos da fé cristã.',
+      },
+      {
+        docId: 'frm',
+        sectionId: 'frm-s29',
+        ref: 'Declaração de Fé da FRM, V.5',
+        quote:
+          'A fé verdadeira repousa sobre seu objeto, Cristo Jesus, abraçando-o como Salvador, e por um ato de comprometimento a alma descansa somente nele para a salvação.',
+      },
+      {
+        docId: 'cambridge',
+        sectionId: 'cambridge-s7',
+        ref: 'Declaração de Cambridge, Tese 3 (Sola Gratia)',
+        quote:
+          'Reafirmamos que na salvação somos resgatados da ira de Deus unicamente pela sua graça. A obra sobrenatural do Espírito Santo é que nos leva a Cristo, soltando-nos de nossa servidão ao pecado e erguendo-nos da morte espiritual à vida espiritual. Negamos que a salvação seja em qualquer sentido obra humana. Os métodos, técnicas ou estratégias humanas por si só não podem realizar essa transformação. A fé não é produzida pela nossa natureza não-regenerada.',
       },
     ],
   },

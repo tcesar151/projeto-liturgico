@@ -8,7 +8,8 @@
  * - só aceita as vozes pt-BR da lista abaixo;
  * - limite de caracteres por pedido;
  * - trava mensal de caracteres por família de voz, perto da franquia
- *   gratuita (Neural2: 1 milhão/mês; WaveNet: 4 milhões/mês). O contador
+ *   gratuita (Chirp3-HD e Neural2: 1 milhão/mês; WaveNet: 4 milhões/mês).
+ *   O contador
  *   vive na memória da instância e zera quando ela reinicia, então ele é
  *   uma trava extra. A trava principal fica no aplicativo, que conta os
  *   caracteres pedidos no mês e volta para a voz do aparelho ao atingir o
@@ -26,15 +27,16 @@ const VOZES_PERMITIDAS = new Set([
   'pt-BR-Wavenet-B',
   'pt-BR-Wavenet-C',
   'pt-BR-Wavenet-D',
-  // Chirp3-HD: vozes bem diferentes das Neural2/WaveNet, para a escolha
-  // na página de amostras. Franquia gratuita de 1 milhão/mês.
+  // Chirp3-HD: família da voz padrão (Orus). Franquia gratuita de
+  // 1 milhão de caracteres por mês.
   'pt-BR-Chirp3-HD-Charon',
   'pt-BR-Chirp3-HD-Achernar',
   'pt-BR-Chirp3-HD-Aoede',
   'pt-BR-Chirp3-HD-Orus',
 ]);
 
-const VOZ_PADRAO = 'pt-BR-Neural2-B';
+// Voz escolhida pelo Tiago ouvindo as amostras em 2026-12-12.
+const VOZ_PADRAO = 'pt-BR-Chirp3-HD-Orus';
 const MAX_CARACTERES_POR_PEDIDO = 2000;
 
 // Tetos mensais com folga abaixo da franquia gratuita de cada família.
@@ -65,6 +67,72 @@ function cabeNoTetoMensal(voz, caracteres) {
   return true;
 }
 
+/**
+ * Rede de segurança: mesmo que algum texto chegue aqui com link,
+ * endereço, e-mail, chave Pix ou rótulo de navegação ("ouvir",
+ * "clique aqui"), nada disso é enviado para ser falado. A limpeza
+ * principal acontece no aplicativo, antes de dividir em trechos.
+ */
+function limparTextoNarravel(textoBruto) {
+  const rotulos = new Set([
+    'ouvir', 'assistir', 'abrir', 'acessar', 'clique aqui', 'clica aqui',
+    'ver video', 'ouvir hino', 'ouvir o hino', 'assistir ao video',
+    'abrir link', 'acessar link', 'link', 'youtube', 'spotify',
+  ]);
+  const normalizar = (t) =>
+    t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+      .replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+  const semEnderecos = (t) =>
+    t
+      .replace(/https?:\/\/\S+/gi, ' ')
+      .replace(/\bwww\.\S+/gi, ' ')
+      .replace(/\b[^\s@]+@[^\s@]+\.[^\s@]+\b/g, ' ')
+      .replace(/\b(?:[a-z0-9-]+\.)+(?:com\.br|com|br|net|org|io|app|me|be|ee|co|gl|dev|site|online)(?:\/\S*)?/gi, ' ')
+      .replace(/\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi, ' ')
+      .replace(/\b(?=[A-Za-z0-9_-]*\d)[A-Za-z0-9_-]{24,}\b/g, ' ')
+      .replace(/\b\S+\.(?:pdf|mp3|mp4|png|jpe?g|webp|docx?|xlsx?|zip)\b/gi, ' ');
+
+  let texto = textoBruto.replace(/\r\n?/g, '\n');
+  texto = texto.replace(/!\[[^\]]*\]\([^)]*\)/g, ' ');
+  texto = texto.replace(/\[([^\]]+)\]\([^)]*\)/g, (_todo, rotulo) =>
+    rotulos.has(normalizar(rotulo)) ? ' ' : rotulo,
+  );
+  texto = texto.replace(/[\[(][^\])]*(?:https?:\/\/|www\.|@)[^\])]*[\])]/gi, ' ');
+
+  const linhas = texto
+    .split('\n')
+    .map((original) => ({
+      original,
+      limpa: semEnderecos(original).trim()
+        .replace(/[\s\-–—:·|]+(?:ouvir|assistir|clique aqui|abrir link|acessar)\.?$/i, '')
+        .trim(),
+    }))
+    .filter(({ original, limpa }) => {
+      if (!limpa) return false;
+      if (rotulos.has(normalizar(limpa))) return false;
+      const semEndereco = semEnderecos(original).trim();
+      if (
+        semEndereco !== original.trim() &&
+        /^(?:pix|chave pix|contato|e-?mail|site|link|instagram|youtube|apoie[^:]*|adquira[^:]*|compre[^:]*)\s*:\s*(?:ou|e)?$/i.test(semEndereco)
+      ) {
+        return false;
+      }
+      return true;
+    })
+    .map(({ limpa }) => limpa);
+
+  return semEnderecos(linhas.join(' '))
+    .replace(/\[([^\]]+)\]/g, (_todo, conteudo) =>
+      rotulos.has(normalizar(conteudo)) ? ' ' : conteudo,
+    )
+    .replace(/[*_#`>|▶]/g, ' ')
+    .replace(/\(\s*\)/g, ' ')
+    .replace(/\s+([,.;:!?])/g, '$1')
+    .replace(/([.!?])\1+/g, '$1')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 function erro(res, codigo, tipo, mensagem) {
   res.status(codigo).json({ error: mensagem, code: tipo });
 }
@@ -87,7 +155,7 @@ export default async function handler(req, res) {
   }
 
   const corpo = typeof req.body === 'string' ? safeJson(req.body) : req.body;
-  const texto = typeof corpo?.text === 'string' ? corpo.text.trim() : '';
+  const texto = typeof corpo?.text === 'string' ? limparTextoNarravel(corpo.text) : '';
   if (!texto) {
     erro(res, 400, 'empty_text', 'Texto vazio.');
     return;

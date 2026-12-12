@@ -10,7 +10,8 @@ interface AudioControlsProps {
 }
 
 /**
- * Controles de áudio com SpeechSynthesis do navegador (pt-BR, sem custo).
+ * Controles de áudio da narração: voz neural do Google Cloud, com a voz
+ * do aparelho como reserva automática em caso de falha ou limite mensal.
  * Ouvir / Pausar / Retomar / Parar + velocidade 0.8x, 1x ou 1.25x.
  * Para sozinho ao desmontar (troca de ofício, leitura ou aba).
  */
@@ -19,7 +20,7 @@ export const AudioControls: React.FC<AudioControlsProps> = ({
   label = 'Ouvir',
   className = '',
 }) => {
-  const { status, supported, hasPtBrVoice, error, rate, setRate, speak, pause, resume, stop } =
+  const { status, supported, error, rate, setRate, speak, pause, resume, stop } =
     useSpeech();
 
   if (!supported) {
@@ -87,11 +88,6 @@ export const AudioControls: React.FC<AudioControlsProps> = ({
         </label>
       )}
 
-      {!hasPtBrVoice && !speaking && !paused && (
-        <span className="text-[11px] text-stone-500 dark:text-stone-400">
-          Nenhuma voz em português encontrada neste aparelho.
-        </span>
-      )}
       {error && (
         <span className="text-[11px] font-bold text-red-700 dark:text-red-400">{error}</span>
       )}

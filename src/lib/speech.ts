@@ -316,12 +316,21 @@ async function buscarAudioNeural(trecho: string, voz: string): Promise<Blob | nu
     let resposta: Response | null = null;
     for (let tentativa = 0; tentativa < 2; tentativa++) {
       try {
-        resposta = await fetch('/api/tts', {
-          method: 'POST',
-          cache: 'no-store',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ text: trecho, voice: voz, speakingRate: VELOCIDADE_NEURAL }),
-        });
+        // Sem limite de tempo, uma chamada travada prendia a narração
+        // para sempre naquele trecho: ela parava e não voltava sozinha.
+        const controle = new AbortController();
+        const limite = window.setTimeout(() => controle.abort(), 25000);
+        try {
+          resposta = await fetch('/api/tts', {
+            method: 'POST',
+            cache: 'no-store',
+            signal: controle.signal,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ text: trecho, voice: voz, speakingRate: VELOCIDADE_NEURAL }),
+          });
+        } finally {
+          window.clearTimeout(limite);
+        }
         if (resposta.ok) break;
         if (resposta.status < 500) break;
       } catch {
@@ -364,10 +373,24 @@ export function useSpeech(): {
   const [hasPtBrVoice, setHasPtBrVoice] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [rate, setRateState] = useState<SpeechRate>(1);
-  const cancelledRef = useRef(false);
   const rateRef = useRef<SpeechRate>(1);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const modoRef = useRef<'neural' | 'aparelho' | null>(null);
+  // Sessão da narração atual. Cada speak/stop troca o número, e toda
+  // continuação assíncrona de uma sessão antiga se cala ao perceber
+  // que não é mais a sessão vigente. Sem isso, tocar "Ouvir" de novo
+  // (ou trocar de ofício) ressuscitava a narração anterior e as duas
+  // vozes se misturavam.
+  const sessaoRef = useRef(0);
+  // Pausa pedida pela pessoa. A cadeia de trechos espera enquanto
+  // estiver pausada, em vez de tocar por cima da pausa.
+  const pausadoRef = useRef(false);
+  const statusRef = useRef<SpeechStatus>('idle');
+
+  const mudarStatus = useCallback((novo: SpeechStatus) => {
+    statusRef.current = novo;
+    setStatus(novo);
+  }, []);
 
   useEffect(() => {
     if (!synthSupported()) return;
@@ -381,17 +404,24 @@ export function useSpeech(): {
     };
   }, []);
 
-  const stop = useCallback(() => {
-    cancelledRef.current = true;
-    modoRef.current = null;
+  const limparElemento = useCallback(() => {
     if (audioRef.current) {
+      audioRef.current.onended = null;
+      audioRef.current.onerror = null;
       audioRef.current.pause();
       audioRef.current.removeAttribute('src');
       audioRef.current = null;
     }
-    if (synthSupported()) window.speechSynthesis.cancel();
-    setStatus('idle');
   }, []);
+
+  const stop = useCallback(() => {
+    sessaoRef.current += 1;
+    pausadoRef.current = false;
+    modoRef.current = null;
+    limparElemento();
+    if (synthSupported()) window.speechSynthesis.cancel();
+    mudarStatus('idle');
+  }, [limparElemento, mudarStatus]);
 
   // Ao desmontar (trocar de ofício, leitura ou aba), o áudio para.
   useEffect(() => stop, [stop]);
@@ -404,6 +434,30 @@ export function useSpeech(): {
     };
   }, [stop]);
 
+  // Se o navegador pausar o áudio sozinho (tela bloqueada, troca de
+  // aplicativo), retoma quando a pessoa volta, sem precisar clicar.
+  useEffect(() => {
+    const aoVoltar = () => {
+      if (document.visibilityState !== 'visible') return;
+      if (statusRef.current !== 'speaking' || pausadoRef.current) return;
+      const elemento = audioRef.current;
+      if (elemento && elemento.paused && !elemento.ended) {
+        void elemento.play().catch(() => undefined);
+      }
+    };
+    document.addEventListener('visibilitychange', aoVoltar);
+    return () => document.removeEventListener('visibilitychange', aoVoltar);
+  }, []);
+
+  /** Espera enquanto a pessoa mantém a narração pausada. */
+  const esperarRetomada = useCallback(async (sessao: number): Promise<boolean> => {
+    while (pausadoRef.current) {
+      if (sessaoRef.current !== sessao) return false;
+      await new Promise((resolve) => window.setTimeout(resolve, 250));
+    }
+    return sessaoRef.current === sessao;
+  }, []);
+
   /**
    * Fala um único trecho com a voz do aparelho. Resolve true quando o
    * trecho termina e false quando o aparelho recusa aquele trecho.
@@ -411,7 +465,7 @@ export function useSpeech(): {
    * decide pular para o próximo trecho.
    */
   const falarTrechoComVozDoAparelho = useCallback(
-    (trecho: string): Promise<boolean> =>
+    (trecho: string, sessao: number): Promise<boolean> =>
       new Promise((resolve) => {
         if (!synthSupported()) {
           resolve(false);
@@ -429,15 +483,18 @@ export function useSpeech(): {
         };
         // Alguns navegadores pausam a síntese sozinhos em textos
         // longos; o vigia retoma enquanto a narração estiver ativa.
+        // Mas nunca retoma por cima de uma pausa pedida pela pessoa.
         const vigia = window.setInterval(() => {
-          if (cancelledRef.current) {
+          if (sessaoRef.current !== sessao) {
             terminar(false);
             return;
           }
-          if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+          if (!pausadoRef.current && window.speechSynthesis.paused) {
+            window.speechSynthesis.resume();
+          }
         }, 5000);
         const falarSubtrecho = () => {
-          if (cancelledRef.current) {
+          if (sessaoRef.current !== sessao) {
             terminar(false);
             return;
           }
@@ -455,7 +512,7 @@ export function useSpeech(): {
             falarSubtrecho();
           };
           utterance.onerror = (event) => {
-            if (cancelledRef.current) {
+            if (sessaoRef.current !== sessao) {
               terminar(false);
               return;
             }
@@ -474,100 +531,170 @@ export function useSpeech(): {
     [],
   );
 
+  /**
+   * Toca um trecho com a voz neural. Resolve 'ok' quando termina,
+   * 'falhou' quando não deu para tocar (quem chama cai na voz do
+   * aparelho) e 'cancelado' quando a sessão acabou no meio.
+   *
+   * Um vigia acompanha o progresso: se o navegador pausar ou travar
+   * o áudio sozinho, ele tenta retomar; se o trecho não avançar por
+   * 10 segundos, desiste dele e a narração segue, sem a pessoa
+   * precisar clicar em nada.
+   */
+  const tocarTrechoNeural = useCallback(
+    (audio: Blob, sessao: number): Promise<'ok' | 'falhou' | 'cancelado'> =>
+      new Promise((resolve) => {
+        const url = URL.createObjectURL(audio);
+        const elemento = new Audio(url);
+        elemento.playbackRate = rateRef.current;
+        audioRef.current = elemento;
+        modoRef.current = 'neural';
+        let encerrado = false;
+        let ultimoTempo = 0;
+        let ultimoProgresso = Date.now();
+        const terminar = (resultado: 'ok' | 'falhou' | 'cancelado') => {
+          if (encerrado) return;
+          encerrado = true;
+          window.clearInterval(vigia);
+          elemento.onended = null;
+          elemento.onerror = null;
+          URL.revokeObjectURL(url);
+          if (audioRef.current === elemento) audioRef.current = null;
+          resolve(resultado);
+        };
+        const vigia = window.setInterval(() => {
+          if (sessaoRef.current !== sessao) {
+            terminar('cancelado');
+            return;
+          }
+          if (elemento.ended) {
+            terminar('ok');
+            return;
+          }
+          if (pausadoRef.current) {
+            ultimoProgresso = Date.now();
+            return;
+          }
+          if (elemento.currentTime > ultimoTempo + 0.2) {
+            ultimoTempo = elemento.currentTime;
+            ultimoProgresso = Date.now();
+            return;
+          }
+          if (elemento.paused) {
+            void elemento.play().catch(() => undefined);
+          }
+          if (Date.now() - ultimoProgresso > 10000) {
+            terminar('falhou');
+          }
+        }, 1000);
+        elemento.onended = () => terminar('ok');
+        elemento.onerror = () => terminar('falhou');
+        void elemento.play().catch(() => {
+          if (sessaoRef.current !== sessao) {
+            terminar('cancelado');
+          } else if (!pausadoRef.current) {
+            terminar('falhou');
+          }
+          // Pausado pela pessoa bem na hora de tocar: o vigia retoma
+          // quando ela mandar continuar.
+        });
+      }),
+    [],
+  );
+
   const speak = useCallback(
     (rawText: string) => {
       const text = cleanSpeechText(rawText);
       if (!text) return;
-      stop();
-      cancelledRef.current = false;
+      // Para qualquer outra narração do aplicativo antes de começar:
+      // duas narrações nunca tocam ao mesmo tempo.
+      stopAllSpeech();
+      sessaoRef.current += 1;
+      const sessao = sessaoRef.current;
+      pausadoRef.current = false;
       setError(null);
-      setStatus('speaking');
+      mudarStatus('speaking');
 
-      // Trechos menores que antes: síntese mais rápida e menos
-      // chance de estourar o tempo da função do servidor.
-      const trechos = splitIntoChunks(text, 700);
+      // Trechos um pouco menores: a síntese de cada um volta mais
+      // rápido e os dois próximos já ficam sendo preparados.
+      const trechos = splitIntoChunks(text, 500);
       let algumTrechoFalado = false;
-      let proximoAudio: Promise<Blob | null> = buscarAudioNeural(
-        trechos[0],
-        VOZ_NEURAL_PADRAO,
-      );
+      const promessas = new Map<number, Promise<Blob | null>>();
+      const preparar = (indice: number) => {
+        if (indice < trechos.length && !promessas.has(indice)) {
+          promessas.set(indice, buscarAudioNeural(trechos[indice], VOZ_NEURAL_PADRAO));
+        }
+      };
+      preparar(0);
+      preparar(1);
+      preparar(2);
 
       const tocarTrecho = async (indice: number): Promise<void> => {
-        if (cancelledRef.current) return;
+        if (sessaoRef.current !== sessao) return;
         if (indice >= trechos.length) {
           modoRef.current = null;
-          setStatus('idle');
+          mudarStatus('idle');
           if (!algumTrechoFalado) {
             setError('Não foi possível narrar este texto neste aparelho.');
           }
           return;
         }
-        const audio = await proximoAudio;
-        if (cancelledRef.current) return;
-        if (indice + 1 < trechos.length) {
-          proximoAudio = buscarAudioNeural(trechos[indice + 1], VOZ_NEURAL_PADRAO);
-        }
+        if (!(await esperarRetomada(sessao))) return;
+        preparar(indice + 1);
+        preparar(indice + 2);
+        const audio = await promessas.get(indice);
+        if (sessaoRef.current !== sessao) return;
+        if (!(await esperarRetomada(sessao))) return;
 
         if (!audio) {
           // Falha ou limite mensal neste trecho: só ele sai na voz do
           // aparelho, e o próximo trecho tenta a voz neural de novo.
-          const falou = await falarTrechoComVozDoAparelho(trechos[indice]);
+          const falou = await falarTrechoComVozDoAparelho(trechos[indice], sessao);
           if (falou) algumTrechoFalado = true;
           void tocarTrecho(indice + 1);
           return;
         }
 
-        modoRef.current = 'neural';
-        const url = URL.createObjectURL(audio);
-        const elemento = new Audio(url);
-        elemento.playbackRate = rateRef.current;
-        audioRef.current = elemento;
-        const seguir = () => {
-          URL.revokeObjectURL(url);
-          void tocarTrecho(indice + 1);
-        };
-        elemento.onended = () => {
+        const resultado = await tocarTrechoNeural(audio, sessao);
+        if (resultado === 'cancelado' || sessaoRef.current !== sessao) return;
+        if (resultado === 'ok') {
           algumTrechoFalado = true;
-          seguir();
-        };
-        elemento.onerror = () => {
-          void (async () => {
-            const falou = await falarTrechoComVozDoAparelho(trechos[indice]);
-            if (falou) algumTrechoFalado = true;
-            seguir();
-          })();
-        };
-        try {
-          await elemento.play();
-        } catch {
-          const falou = await falarTrechoComVozDoAparelho(trechos[indice]);
+        } else {
+          const falou = await falarTrechoComVozDoAparelho(trechos[indice], sessao);
           if (falou) algumTrechoFalado = true;
-          seguir();
         }
+        void tocarTrecho(indice + 1);
       };
 
       void tocarTrecho(0);
     },
-    [falarTrechoComVozDoAparelho, stop],
+    [esperarRetomada, falarTrechoComVozDoAparelho, mudarStatus, tocarTrechoNeural],
   );
 
   const pause = useCallback(() => {
+    pausadoRef.current = true;
     if (modoRef.current === 'neural' && audioRef.current) {
       audioRef.current.pause();
     } else if (synthSupported()) {
       window.speechSynthesis.pause();
     }
-    setStatus('paused');
-  }, []);
+    mudarStatus('paused');
+  }, [mudarStatus]);
 
   const resume = useCallback(() => {
-    if (modoRef.current === 'neural' && audioRef.current) {
-      void audioRef.current.play();
-    } else if (synthSupported()) {
+    pausadoRef.current = false;
+    const elemento = audioRef.current;
+    if (modoRef.current === 'neural' && elemento && !elemento.ended) {
+      void elemento.play().catch(() => undefined);
+    } else if (modoRef.current === 'aparelho' && synthSupported()) {
       window.speechSynthesis.resume();
     }
-    setStatus('speaking');
-  }, []);
+    // Se a cadeia está esperando o áudio do próximo trecho, limpar a
+    // pausa já basta: ela toca sozinha quando o áudio chegar. Nunca
+    // tocar de novo um elemento que já terminou, senão o trecho
+    // anterior recomeça por cima da narração atual.
+    mudarStatus('speaking');
+  }, [mudarStatus]);
 
   const setRate = useCallback((next: SpeechRate) => {
     rateRef.current = next;

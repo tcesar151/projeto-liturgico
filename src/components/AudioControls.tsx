@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pause, Play, Square, Volume2 } from 'lucide-react';
+import { Loader2, Pause, Play, Square, Volume2 } from 'lucide-react';
 import { SPEECH_RATES, useSpeech, type SpeechRate } from '../lib/speech';
 
 interface AudioControlsProps {
@@ -20,7 +20,7 @@ export const AudioControls: React.FC<AudioControlsProps> = ({
   label = 'Ouvir',
   className = '',
 }) => {
-  const { status, supported, error, rate, setRate, speak, pause, resume, stop } =
+  const { status, progress, supported, error, rate, setRate, speak, pause, resume, stop } =
     useSpeech();
 
   if (!supported) {
@@ -33,29 +33,44 @@ export const AudioControls: React.FC<AudioControlsProps> = ({
 
   const speaking = status === 'speaking';
   const paused = status === 'paused';
+  const generating = status === 'generating';
 
   return (
     <span className={`inline-flex flex-wrap items-center gap-1.5 ${className}`}>
       <button
         type="button"
         onClick={() => {
+          if (generating) return;
           if (speaking) pause();
           else if (paused) resume();
           else speak(text);
         }}
+        disabled={generating}
         aria-label={speaking ? 'Pausar narração' : paused ? 'Retomar narração' : 'Ouvir narração'}
         className={`min-h-[40px] px-3.5 rounded-xl border flex items-center gap-2 text-xs sm:text-sm font-bold transition-colors whitespace-nowrap ${
-          speaking || paused
-            ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 border-stone-900 dark:border-stone-100'
-            : 'border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900/50 text-stone-700 dark:text-stone-300 hover:border-stone-400'
+          generating
+            ? 'bg-blue-600 text-white border-blue-600 cursor-wait'
+            : speaking || paused
+              ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 border-stone-900 dark:border-stone-100'
+              : 'border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900/50 text-stone-700 dark:text-stone-300 hover:border-stone-400'
         }`}
       >
-        {speaking ? (
+        {generating ? (
+          <Loader2 className="w-4 h-4 animate-spin" />
+        ) : speaking ? (
           <Pause className="w-4 h-4" />
         ) : (
           <Volume2 className="w-4 h-4" />
         )}
-        <span>{speaking ? 'Pausar' : paused ? 'Retomar' : label}</span>
+        <span>
+          {generating
+            ? `Gerando narração… ${progress ? `${progress.done} de ${progress.total}` : ''}`
+            : speaking
+              ? 'Pausar'
+              : paused
+                ? 'Retomar'
+                : label}
+        </span>
       </button>
 
       {(speaking || paused) && (
@@ -90,6 +105,12 @@ export const AudioControls: React.FC<AudioControlsProps> = ({
 
       {error && (
         <span className="text-[11px] font-bold text-red-700 dark:text-red-400">{error}</span>
+      )}
+      {generating && (
+        <span className="text-[11px] text-blue-700 dark:text-blue-300 flex items-center gap-1">
+          <Loader2 className="w-3 h-3 animate-spin" />
+          Gerando o áudio do ofício inteiro para tocar sem interrupções…
+        </span>
       )}
       {(speaking || paused) && (
         <span className="text-[11px] text-stone-500 dark:text-stone-400 flex items-center gap-1">

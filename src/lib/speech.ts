@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-export type SpeechStatus = 'idle' | 'speaking' | 'paused';
+export type SpeechStatus = 'idle' | 'generating' | 'speaking' | 'paused';
 export type SpeechRate = 0.8 | 1 | 1.25;
 
 export const SPEECH_RATES: SpeechRate[] = [0.8, 1, 1.25];
@@ -359,6 +359,8 @@ async function buscarAudioNeural(trecho: string, voz: string): Promise<Blob | nu
 
 export function useSpeech(): {
   status: SpeechStatus;
+  /** Progresso da geração do áudio inteiro, enquanto status é 'generating'. */
+  progress: { done: number; total: number } | null;
   supported: boolean;
   hasPtBrVoice: boolean;
   error: string | null;
@@ -373,6 +375,7 @@ export function useSpeech(): {
   const [hasPtBrVoice, setHasPtBrVoice] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [rate, setRateState] = useState<SpeechRate>(1);
+  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const rateRef = useRef<SpeechRate>(1);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const modoRef = useRef<'neural' | 'aparelho' | null>(null);
@@ -420,6 +423,7 @@ export function useSpeech(): {
     modoRef.current = null;
     limparElemento();
     if (synthSupported()) window.speechSynthesis.cancel();
+    setProgress(null);
     mudarStatus('idle');
   }, [limparElemento, mudarStatus]);
 
@@ -613,21 +617,40 @@ export function useSpeech(): {
       const sessao = sessaoRef.current;
       pausadoRef.current = false;
       setError(null);
-      mudarStatus('speaking');
 
       // Trechos um pouco menores: a síntese de cada um volta mais
-      // rápido e os dois próximos já ficam sendo preparados.
+      // rápido e a geração inteira anda em paralelo.
       const trechos = splitIntoChunks(text, 500);
       let algumTrechoFalado = false;
-      const promessas = new Map<number, Promise<Blob | null>>();
-      const preparar = (indice: number) => {
-        if (indice < trechos.length && !promessas.has(indice)) {
-          promessas.set(indice, buscarAudioNeural(trechos[indice], VOZ_NEURAL_PADRAO));
-        }
+      const audios: (Blob | null)[] = new Array(trechos.length).fill(null);
+
+      // Gera o áudio do ofício inteiro antes de tocar o primeiro
+      // trecho. Assim, durante a reprodução não há rede no caminho:
+      // nada trava no meio por espera de síntese. A pessoa vê o
+      // progresso ("Gerando narração… X de Y") enquanto isso.
+      mudarStatus('generating');
+      setProgress({ done: 0, total: trechos.length });
+      let concluidos = 0;
+      let proximo = 0;
+      const gerarTudo = async (): Promise<boolean> => {
+        const trabalhador = async () => {
+          while (proximo < trechos.length) {
+            if (sessaoRef.current !== sessao) return;
+            const indice = proximo;
+            proximo += 1;
+            audios[indice] = await buscarAudioNeural(trechos[indice], VOZ_NEURAL_PADRAO);
+            concluidos += 1;
+            if (sessaoRef.current === sessao) {
+              setProgress({ done: concluidos, total: trechos.length });
+            }
+          }
+        };
+        const trabalhadores = Array.from({ length: Math.min(5, trechos.length) }, () =>
+          trabalhador(),
+        );
+        await Promise.all(trabalhadores);
+        return sessaoRef.current === sessao;
       };
-      preparar(0);
-      preparar(1);
-      preparar(2);
 
       const tocarTrecho = async (indice: number): Promise<void> => {
         if (sessaoRef.current !== sessao) return;
@@ -640,11 +663,7 @@ export function useSpeech(): {
           return;
         }
         if (!(await esperarRetomada(sessao))) return;
-        preparar(indice + 1);
-        preparar(indice + 2);
-        const audio = await promessas.get(indice);
-        if (sessaoRef.current !== sessao) return;
-        if (!(await esperarRetomada(sessao))) return;
+        const audio = audios[indice];
 
         if (!audio) {
           // Falha ou limite mensal neste trecho: só ele sai na voz do
@@ -666,7 +685,12 @@ export function useSpeech(): {
         void tocarTrecho(indice + 1);
       };
 
-      void tocarTrecho(0);
+      void (async () => {
+        if (!(await gerarTudo())) return;
+        setProgress(null);
+        mudarStatus('speaking');
+        void tocarTrecho(0);
+      })();
     },
     [esperarRetomada, falarTrechoComVozDoAparelho, mudarStatus, tocarTrechoNeural],
   );
@@ -704,6 +728,7 @@ export function useSpeech(): {
 
   return {
     status,
+    progress,
     supported: typeof window !== 'undefined' && typeof Audio !== 'undefined',
     hasPtBrVoice,
     error,

@@ -1,6 +1,8 @@
 // Fase 17 — rubricas de cânticos, moldura dos cinco movimentos,
 // bênção com opções, Lei como guia da nova vida, segunda forma curta
 // da Santa Ceia e orientações para quem dirige o culto.
+// Fase 18 — rubricas do catecismo nos dois cultos e das crianças,
+// no bloco único de Edificação.
 //
 // Os conceitos foram adaptados do Manual de Culto das IERB (2024) e
 // das propostas de Tiago, com redação própria do aplicativo. Nenhum
@@ -30,6 +32,11 @@ export const RUBRICAS_FASE17 = {
     'Depois da bênção, a congregação responde cantando o Amém. O Amém pode ser tríplice, quádruplo, quíntuplo ou sétuplo. O mais tradicional é o Amém tríplice.',
   posludio:
     'Pós-lúdio instrumental suave, para um tempo breve de oração, ou um cântico alegre de comunhão, para os irmãos se cumprimentarem. É costume a congregação aguardar os presbíteros irem até a porta e saírem, para então cumprimentá-los e se despedir com calma.',
+  // Fase 18 — rubricas do bloco único de Edificação.
+  catecismoLeitura:
+    'Leitura do catecismo. Esta leitura pode ser feita em um dos cultos do domingo, por exemplo na manhã de domingo. No outro culto do mesmo domingo, por exemplo à noite, pode ser feita outra leitura de afirmação de fé, como uma pergunta do Breve Catecismo. Assim, ao longo do dia, a igreja ouve e confessa a fé mais de uma vez, sem repetir a mesma leitura.',
+  criancas:
+    'Neste momento, pode ser incluída uma oração pelas crianças, acompanhada de um hino infantil, para que os pequenos também participem do culto e aprendam a adorar.',
 } as const;
 
 /** Bênçãos bíblicas em rotação para a seção final. Só referências:

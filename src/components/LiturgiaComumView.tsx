@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, ExternalLink, Music } from 'lucide-react';
 import { useAppState } from '../context/AppStateContext';
 import { CREEDS } from '../data/creeds';
@@ -18,7 +18,16 @@ import { parseLiturgySections } from '../lib/liturgyFormatter';
 import { buildLiturgiaComumPlainText } from '../lib/plainText';
 import { buildExportFilename } from '../lib/exportText';
 import { OFERTORIO_HINOS_HNC, OFERTORIO_REFERENCIAS } from '../data/liturgiaComum';
-import { BibleRefText, LiturgicalText } from './LiturgicalMark';
+import {
+  BENCAOS_ROTACAO,
+  FORMA_BREVE_CEIA,
+  LEI_GUIA_NOVA_VIDA,
+  NOTA_BENCAO_PRESBITERO,
+  ORIENTACOES_DIRIGENTE,
+  RUBRICAS_FASE17,
+  SENTIDO_COR_LITURGICA,
+} from '../data/fase17';
+import { BibleRefText, ColorSwatchDot, LiturgicalText } from './LiturgicalMark';
 import { DailyLectionaryPanel } from './DailyLectionaryPanel';
 import { ExportTextActions } from './ExportTextActions';
 import { LoginHint } from './LoginHint';
@@ -46,6 +55,17 @@ function addDays(d: Date, days: number): Date {
 
 const Rubrica: React.FC<{ children: string }> = ({ children }) => (
   <LiturgicalText content={`[*${children}*]`} fontSize="md" />
+);
+
+/** Fase 17 — rótulo discreto de movimento do culto (convite e
+ * preparação, confissão, edificação, dedicação e bênção). */
+const Movimento: React.FC<{ nome: string }> = ({ nome }) => (
+  <div className="flex items-center gap-3 pt-2" aria-label={`Movimento do culto: ${nome}`}>
+    <span className="text-[11px] uppercase tracking-[0.18em] font-bold text-stone-500 dark:text-stone-400">
+      {nome}
+    </span>
+    <span className="flex-1 border-t border-stone-200/80 dark:border-slate-800" aria-hidden="true" />
+  </div>
 );
 
 const Secao: React.FC<{
@@ -118,6 +138,24 @@ export const LiturgiaComumView: React.FC<{ initialDate?: Date }> = ({
   const { fontSize, setActiveTab, setMaisSection, setConfessionalDocTarget } =
     useAppState();
   const [offsetSemanas, setOffsetSemanas] = useState(0);
+  // Fase 17 — forma da Ceia escolhida no expansível (44 é a principal).
+  const [formaCeia, setFormaCeia] = useState<'44' | 'breve'>('44');
+  // Fase 17 — orientações de quem dirige: recolhidas por padrão, com
+  // opção de deixar sempre aberto (preferência salva no aparelho).
+  const [dirigenteAberto, setDirigenteAberto] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('odr_dirigente_aberto') === '1';
+    } catch {
+      return false;
+    }
+  });
+  useEffect(() => {
+    try {
+      localStorage.setItem('odr_dirigente_aberto', dirigenteAberto ? '1' : '0');
+    } catch {
+      // sem armazenamento: a preferência vale só nesta visita
+    }
+  }, [dirigenteAberto]);
 
   // Domingo de base: o domingo clicado no calendário, ou o domingo atual.
   const baseDomingo = useMemo(
@@ -155,6 +193,17 @@ export const LiturgiaComumView: React.FC<{ initialDate?: Date }> = ({
   const temaCentralMes = useMemo(
     () => getTemaCentralDoMes(res.ensinoMes),
     [res.ensinoMes]
+  );
+
+  // Fase 17 — bênção bíblica em rotação semanal para a seção final.
+  const bencao = useMemo(
+    () =>
+      BENCAOS_ROTACAO[
+        ((res.semanasDesdeAdvento % BENCAOS_ROTACAO.length) +
+          BENCAOS_ROTACAO.length) %
+          BENCAOS_ROTACAO.length
+      ],
+    [res.semanasDesdeAdvento]
   );
 
   const ceia44 = useMemo(
@@ -329,6 +378,46 @@ export const LiturgiaComumView: React.FC<{ initialDate?: Date }> = ({
         [Essa liturgia pode ser adaptada a realidade da igreja local.]
       </div>
 
+      {/* Fase 17 — orientações para quem dirige o culto. Recolhidas
+          por padrão; quem dirige pode deixar sempre aberto. */}
+      <details
+        open={dirigenteAberto}
+        className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-5 sm:p-6"
+      >
+        <summary className="text-sm font-bold text-stone-700 dark:text-stone-300 cursor-pointer">
+          Orientações para quem dirige o culto
+        </summary>
+        <div className="pt-4 space-y-4">
+          <p className="text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
+            Ajuda prática para conduzir cada momento com ordem e calma. Quem
+            só acompanha o culto pode deixar este bloco fechado.
+          </p>
+          {ORIENTACOES_DIRIGENTE.map((o) => (
+            <div key={o.titulo} className="space-y-1">
+              <h3 className="text-sm font-bold text-stone-900 dark:text-stone-100">
+                {o.titulo}
+              </h3>
+              <p className="text-sm text-stone-700 dark:text-stone-300 leading-relaxed">
+                {o.texto}
+              </p>
+            </div>
+          ))}
+          <label className="flex items-center gap-2.5 pt-1 text-sm text-stone-700 dark:text-stone-300 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={dirigenteAberto}
+              onChange={(e) => setDirigenteAberto(e.target.checked)}
+              className="w-4 h-4 accent-stone-800 dark:accent-stone-200"
+            />
+            <span>Deixar estas orientações sempre abertas neste aparelho</span>
+          </label>
+        </div>
+      </details>
+
+      <Movimento nome="Convite e preparação" />
+
+      <Rubrica>{RUBRICAS_FASE17.preludio}</Rubrica>
+
       <Secao numero="01" titulo="Acolhida">
         {domingo.acolhida ? (
           <LiturgicalText content={domingo.acolhida} fontSize={fontSize} />
@@ -340,6 +429,8 @@ export const LiturgiaComumView: React.FC<{ initialDate?: Date }> = ({
       </Secao>
 
       <Rubrica>Oração de invocação</Rubrica>
+
+      <Rubrica>{RUBRICAS_FASE17.adoracao}</Rubrica>
 
       <Secao numero="02" titulo="O que celebramos">
         {domingo.explicacao ? (
@@ -358,6 +449,8 @@ export const LiturgiaComumView: React.FC<{ initialDate?: Date }> = ({
           </p>
         )}
       </Secao>
+
+      <Movimento nome="Edificação" />
 
       <Secao numero="03" titulo={`Leituras bíblicas — Ano ${res.ano}`}>
         <div className="space-y-4">
@@ -414,7 +507,24 @@ export const LiturgiaComumView: React.FC<{ initialDate?: Date }> = ({
           <summary className="text-sm font-bold text-stone-700 dark:text-stone-300 cursor-pointer">
             Ver leituras do Lecionário para este domingo (2ª opção)
           </summary>
-          <div className="pt-4">
+          <div className="pt-4 space-y-4">
+            {/* Fase 17 — cor litúrgica do tempo, ao expandir as
+                leituras do lecionário. */}
+            <div className="rounded-xl border border-stone-200/80 dark:border-slate-800 bg-stone-50 dark:bg-slate-900/50 px-4 py-3 flex items-start gap-3">
+              <span className="pt-1">
+                <ColorSwatchDot colorId={dayInfo.colorId} size="md" />
+              </span>
+              <div className="space-y-0.5">
+                <p className="text-sm font-bold text-stone-900 dark:text-stone-100">
+                  {dayInfo.seasonName} · cor dos paramentos: {dayInfo.colorName}
+                </p>
+                {SENTIDO_COR_LITURGICA[dayInfo.colorId] && (
+                  <p className="text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
+                    {SENTIDO_COR_LITURGICA[dayInfo.colorId]}
+                  </p>
+                )}
+              </div>
+            </div>
             <DailyLectionaryPanel
               dayInfo={dayInfo}
               bundle={bundleLecionario}
@@ -466,19 +576,21 @@ export const LiturgiaComumView: React.FC<{ initialDate?: Date }> = ({
         </details>
       )}
 
+      <Movimento nome="Confissão" />
+
       <Secao numero="06" titulo="Confissão de pecados">
         <div className="text-sm text-stone-800 dark:text-stone-200">
           <BibleRefText
             text={`${res.confissaoPerdao.confissao.fragmento} (${res.confissaoPerdao.confissao.referencia})`}
           />
         </div>
+        {/* Fase 17 — cântico de confissão entre a leitura do fragmento
+            e a oração, mantendo a referência ao Novo Cântico 66 a 75. */}
+        <Rubrica>{RUBRICAS_FASE17.confissao}</Rubrica>
         <LiturgicalText
           content={res.confissaoPerdao.confissao.texto}
           fontSize={fontSize}
         />
-        <Rubrica>
-          hinos do novo cântico de confissão de pecados - 66 a 75
-        </Rubrica>
         {dezMandamentos && (
           <details className="rounded-xl border border-stone-200/80 dark:border-slate-800 bg-stone-50 dark:bg-slate-900/50 p-4">
             <summary className="text-sm font-bold text-stone-700 dark:text-stone-300 cursor-pointer">
@@ -504,7 +616,19 @@ export const LiturgiaComumView: React.FC<{ initialDate?: Date }> = ({
             text={`${res.confissaoPerdao.perdao.texto} (${res.confissaoPerdao.perdao.referencia})`}
           />
         </div>
+        <Rubrica>{RUBRICAS_FASE17.certezaPerdao}</Rubrica>
       </Secao>
+
+      {/* Fase 17 — a Lei como guia da nova vida: só um atalho
+          expansível depois do perdão, sem entrar na ordem. */}
+      <details className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-5 sm:p-6">
+        <summary className="text-sm font-bold text-stone-700 dark:text-stone-300 cursor-pointer">
+          {LEI_GUIA_NOVA_VIDA.titulo} (opcional)
+        </summary>
+        <div className="pt-4">
+          <LiturgicalText content={LEI_GUIA_NOVA_VIDA.texto} fontSize={fontSize} />
+        </div>
+      </details>
 
       <Secao numero="08" titulo="Gratidão">
         <div className="text-base leading-relaxed text-stone-800 dark:text-stone-200">
@@ -513,6 +637,8 @@ export const LiturgiaComumView: React.FC<{ initialDate?: Date }> = ({
           />
         </div>
       </Secao>
+
+      <Movimento nome="Edificação" />
 
       <Secao numero="09" titulo="Oração por iluminação">
         <LiturgicalText content={oracaoIluminacao.texto} fontSize={fontSize} />
@@ -527,10 +653,14 @@ export const LiturgiaComumView: React.FC<{ initialDate?: Date }> = ({
         </p>
       </Secao>
 
+      <Rubrica>{RUBRICAS_FASE17.edificacao}</Rubrica>
+
       <Rubrica>
         Momento de ensino bíblico: divisão de classes na escola dominical ou
         sermão no culto solene
       </Rubrica>
+
+      <Movimento nome="Dedicação" />
 
       <Secao numero="10" titulo="Ofertório">
         <Rubrica>
@@ -642,35 +772,114 @@ export const LiturgiaComumView: React.FC<{ initialDate?: Date }> = ({
       {ceia44 && (
         <details className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-5 sm:p-6">
           <summary className="text-sm font-bold text-stone-700 dark:text-stone-300 cursor-pointer">
-            Leitura Litúrgica 44 — Santa Ceia do Senhor
+            Santa Ceia do Senhor — Leitura Litúrgica 44 e forma breve
           </summary>
           <div className="pt-4 space-y-4">
-            {secoesCeia44.map((sec) =>
-              sec.isGroupHeader ? (
-                <h3
-                  key={sec.id}
-                  className="text-sm uppercase tracking-[0.12em] font-bold text-stone-700 dark:text-stone-300 pt-2"
-                >
-                  {sec.title}
-                </h3>
-              ) : (
-                <div key={sec.id} className="space-y-2">
-                  <h3 className="text-base font-bold text-stone-950 dark:text-stone-50">
-                    {sec.title}
-                  </h3>
-                  {sec.content && (
-                    <LiturgicalText content={sec.content} fontSize={fontSize} />
-                  )}
-                </div>
-              )
+            {/* Fase 17 — escolha entre as formas da Ceia. A Leitura
+                44 continua sendo a forma principal, sem alteração. */}
+            <div className="grid grid-cols-2 gap-2" role="tablist" aria-label="Forma da Santa Ceia">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={formaCeia === '44'}
+                onClick={() => setFormaCeia('44')}
+                className={`min-h-[44px] px-3 rounded-xl text-sm font-bold border transition-colors ${
+                  formaCeia === '44'
+                    ? 'bg-stone-900 text-stone-50 border-stone-900 dark:bg-stone-100 dark:text-stone-900 dark:border-stone-100'
+                    : 'border-stone-200 dark:border-slate-700 text-stone-700 dark:text-stone-300'
+                }`}
+              >
+                Leitura Litúrgica 44
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={formaCeia === 'breve'}
+                onClick={() => setFormaCeia('breve')}
+                className={`min-h-[44px] px-3 rounded-xl text-sm font-bold border transition-colors ${
+                  formaCeia === 'breve'
+                    ? 'bg-stone-900 text-stone-50 border-stone-900 dark:bg-stone-100 dark:text-stone-900 dark:border-stone-100'
+                    : 'border-stone-200 dark:border-slate-700 text-stone-700 dark:text-stone-300'
+                }`}
+              >
+                Forma breve da Ceia
+              </button>
+            </div>
+            {formaCeia === '44' ? (
+              <>
+                {secoesCeia44.map((sec) =>
+                  sec.isGroupHeader ? (
+                    <h3
+                      key={sec.id}
+                      className="text-sm uppercase tracking-[0.12em] font-bold text-stone-700 dark:text-stone-300 pt-2"
+                    >
+                      {sec.title}
+                    </h3>
+                  ) : (
+                    <div key={sec.id} className="space-y-2">
+                      <h3 className="text-base font-bold text-stone-950 dark:text-stone-50">
+                        {sec.title}
+                      </h3>
+                      {sec.content && (
+                        <LiturgicalText content={sec.content} fontSize={fontSize} />
+                      )}
+                    </div>
+                  )
+                )}
+                <Rubrica>{RUBRICAS_FASE17.ceia}</Rubrica>
+              </>
+            ) : (
+              <>
+                <p className="text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
+                  Forma breve para igrejas que celebram a Ceia com frequência,
+                  com redação do aplicativo. A Leitura Litúrgica 44 continua
+                  sendo a forma principal.
+                </p>
+                {FORMA_BREVE_CEIA.map((parte) => (
+                  <div key={parte.titulo} className="space-y-2">
+                    <h3 className="text-base font-bold text-stone-950 dark:text-stone-50">
+                      {parte.titulo}
+                    </h3>
+                    <LiturgicalText content={parte.texto} fontSize={fontSize} />
+                  </div>
+                ))}
+              </>
             )}
           </div>
         </details>
       )}
 
-      <Secao numero="13" titulo="Envio">
+      {/* Fase 17 — sequência depois da Leitura 44. */}
+      <Rubrica>{RUBRICAS_FASE17.consagracaoElementos}</Rubrica>
+      <Rubrica>{RUBRICAS_FASE17.ceiaDistribuicao}</Rubrica>
+      <Rubrica>{RUBRICAS_FASE17.acaoDeGracasCeia}</Rubrica>
+      <Rubrica>{RUBRICAS_FASE17.avisos}</Rubrica>
+
+      <Movimento nome="Bênção" />
+
+      <Secao numero="13" titulo="Bênção e envio">
+        {/* Fase 17 — bênção bíblica em rotação, antes do envio do
+            Guia, que permanece sem alteração. */}
+        <div className="space-y-2">
+          <h3 className="text-sm font-bold text-stone-900 dark:text-stone-100">
+            Bênção — {bencao.rotulo}
+          </h3>
+          <p className="text-sm text-stone-800 dark:text-stone-200">
+            <BibleRefText text={bencao.referencia} />
+            <span className="text-xs text-stone-500 dark:text-stone-400">
+              {' '}— toque para ler na Bíblia local. A bênção varia a cada
+              domingo, em rotação.
+            </span>
+          </p>
+          <p className="text-xs text-stone-500 dark:text-stone-400 leading-relaxed">
+            {NOTA_BENCAO_PRESBITERO}
+          </p>
+        </div>
         <LiturgicalText content={domingo.envio} fontSize={fontSize} />
+        <Rubrica>{RUBRICAS_FASE17.amemCantado}</Rubrica>
       </Secao>
+
+      <Rubrica>{RUBRICAS_FASE17.posludio}</Rubrica>
 
       <p className="text-xs text-stone-500 dark:text-stone-400">
         Fonte: Guia Litúrgico Reformado — Liturgia Comum Presbiteriana (Guia

@@ -7,7 +7,7 @@
  * Nova versão: skipWaiting + limpeza de caches antigos, aplicada na
  * próxima visita, sem limpar cache manualmente.
  */
-const CACHE_VERSION = 'oficio-diario-v1';
+const CACHE_VERSION = 'oficio-diario-v2';
 const PRECACHE_URLS = [
   '/',
   '/index.html',
@@ -119,5 +119,24 @@ self.addEventListener('fetch', (event) => {
         .catch(() => cached);
       return cached || network;
     }),
+  );
+});
+
+// Fase 17 — toque na notificação do Pomodoro orante: traz o app para
+// a frente (ou abre, se estiver fechado), na aba de Produtividade.
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(
+    self.clients
+      .matchAll({ type: 'window', includeUncontrolled: true })
+      .then((clients) => {
+        for (const client of clients) {
+          if ('focus' in client) {
+            client.navigate('/#tab=produtividade').catch(() => {});
+            return client.focus();
+          }
+        }
+        return self.clients.openWindow('/#tab=produtividade');
+      }),
   );
 });

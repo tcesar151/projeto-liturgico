@@ -16,6 +16,8 @@ export interface AccountInfo {
 export type NavTab = 'hoje' | 'oficios' | 'produtividade' | 'oracoes' | 'salmos' | 'mais';
 export type ThemePreference = 'light' | 'dark' | 'auto';
 export type FontSizeOption = 'sm' | 'md' | 'lg' | 'xl';
+/** Fase 17 — peso da fonte de leitura (normal ou reforçada). */
+export type FontWeightOption = 'normal' | 'reforcada';
 
 export type MaisSection =
   | 'menu'
@@ -45,6 +47,7 @@ export interface ConfessionalDocTarget {
 interface PersistedState {
   theme: ThemePreference;
   fontSize: FontSizeOption;
+  fontWeight: FontWeightOption;
   favoritePrayers: string[];
   favoriteOffices: string[];
   favoritePsalms: number[];
@@ -56,6 +59,7 @@ interface PersistedState {
 const DEFAULT_PERSISTED: PersistedState = {
   theme: 'auto',
   fontSize: 'md',
+  fontWeight: 'normal',
   favoritePrayers: [],
   favoriteOffices: [],
   favoritePsalms: [],
@@ -90,6 +94,8 @@ interface AppContextValue {
   setTheme: (t: ThemePreference) => void;
   fontSize: FontSizeOption;
   setFontSize: (s: FontSizeOption) => void;
+  fontWeight: FontWeightOption;
+  setFontWeight: (w: FontWeightOption) => void;
   favoritePrayers: string[];
   favoriteOffices: string[];
   favoritePsalms: number[];
@@ -530,6 +536,10 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     setPersisted((prev) => ({ ...prev, fontSize }));
   }, []);
 
+  const setFontWeight = useCallback((fontWeight: FontWeightOption) => {
+    setPersisted((prev) => ({ ...prev, fontWeight }));
+  }, []);
+
   const setReminder = useCallback(
     (reminderEnabled: boolean, reminderTime: string) => {
       if (reminderEnabled && 'Notification' in window && Notification.permission === 'default') {
@@ -617,6 +627,8 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     setTheme,
     fontSize: persisted.fontSize,
     setFontSize,
+    fontWeight: persisted.fontWeight,
+    setFontWeight,
     favoritePrayers: persisted.favoritePrayers,
     favoriteOffices: persisted.favoriteOffices,
     favoritePsalms: persisted.favoritePsalms,

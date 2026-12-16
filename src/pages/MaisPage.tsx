@@ -211,6 +211,8 @@ export const MaisPage: React.FC = () => {
     setMaisSection,
     fontSize,
     setFontSize,
+    fontWeight,
+    setFontWeight,
     theme,
     setTheme,
     reminderEnabled,
@@ -2014,6 +2016,41 @@ export const MaisPage: React.FC = () => {
               {lbl}
             </button>
           ))}
+        </div>
+        {/* Fase 17 — fonte reforçada: traço mais grosso nos textos de
+            leitura, para idosos e quem tem miopia grave. */}
+        <div className="pt-2 space-y-2">
+          <div className="text-sm font-bold text-stone-900 dark:text-stone-100">
+            Peso da fonte de leitura
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            {(
+              [
+                ['normal', 'Normal'],
+                ['reforcada', 'Reforçada'],
+              ] as ['normal' | 'reforcada', string][]
+            ).map(([id, lbl]) => (
+              <button
+                key={id}
+                onClick={() => setFontWeight(id)}
+                className={`min-h-[44px] px-3 rounded-xl text-sm border transition-colors ${
+                  id === 'reforcada' ? 'font-semibold' : 'font-medium'
+                } ${
+                  fontWeight === id
+                    ? 'bg-stone-900 text-stone-50 border-stone-900 dark:bg-stone-100 dark:text-stone-900 dark:border-stone-100'
+                    : 'border-stone-200 dark:border-slate-700 text-stone-700 dark:text-stone-300'
+                }`}
+              >
+                {lbl}
+              </button>
+            ))}
+          </div>
+          <p className="text-xs text-stone-500 dark:text-stone-400 leading-relaxed">
+            A fonte reforçada engrossa o traço dos textos de leitura, como os
+            ofícios, a Liturgia Comum e as reflexões. Ela combina com qualquer
+            tamanho. O ajuste de tamanho de fonte do aparelho também se soma a
+            este.
+          </p>
         </div>
       </section>
 

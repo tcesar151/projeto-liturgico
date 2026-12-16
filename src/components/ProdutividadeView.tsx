@@ -17,6 +17,7 @@ import { Check, Heart, Plus, Trash2, X } from 'lucide-react';
 import { useAppState } from '../context/AppStateContext';
 import { FirebaseLoginButton } from './FirebaseLoginButton';
 import { LoginHint } from './LoginHint';
+import { PomodoroOrante } from './PomodoroOrante';
 import { getFirebaseDb } from '../lib/firebase';
 import {
   FIELD_SECTION,
@@ -241,6 +242,11 @@ export const ProdutividadeView: React.FC = () => {
           )}
         </section>
       )}
+
+      {/* Fase 17 — Pomodoro orante: foco e descanso em ciclos calmos.
+          Fica antes do planejamento, sem alterar hábitos, gastos nem
+          a sincronização. */}
+      <PomodoroOrante />
 
       {/* Planejamento semanal */}
       <section className={cardClass}>

@@ -570,9 +570,40 @@ export function buildLiturgiaComumPlainText(input: LiturgiaComumPlainTextInput):
   }
   parts.push('');
 
-  // 03 Leituras bíblicas (referências, como na tela)
+  // 03 Confissão de pecados (Fase 18: a Confissão vem antes da Edificação)
+  parts.push('CONFISSÃO');
+  parts.push('03. CONFISSÃO DE PECADOS');
+  parts.push(
+    `${res.confissaoPerdao.confissao.fragmento} (${res.confissaoPerdao.confissao.referencia})`
+  );
+  parts.push(`[${RUBRICAS_FASE17.confissao}]`);
+  parts.push(cleanLiturgicalMarkup(res.confissaoPerdao.confissao.texto));
+  if (dezMandamentosContent) {
+    parts.push('Os 10 Mandamentos (Êxodo 20.3–17):');
+    parts.push(cleanLiturgicalMarkup(dezMandamentosContent));
+  }
+  parts.push(
+    `cf. ${res.confissaoPerdao.confissao.referencia} — Guia, Contricção e Arrependimento.`
+  );
+  parts.push('');
+
+  // 04 Declaração de perdão
+  parts.push('04. DECLARAÇÃO DE PERDÃO');
+  parts.push(
+    `${res.confissaoPerdao.perdao.texto} (${res.confissaoPerdao.perdao.referencia})`
+  );
+  parts.push(`[${RUBRICAS_FASE17.certezaPerdao}]`);
+  parts.push('');
+
+  // 05 Gratidão
+  parts.push('05. GRATIDÃO');
+  parts.push(`${res.versiculoGratidao.texto} (${res.versiculoGratidao.referencia})`);
+  parts.push('');
+
+  // Fase 18 — Edificação em bloco único, depois da Gratidão.
+  // 06 Leituras bíblicas (referências, como na tela)
   parts.push('EDIFICAÇÃO');
-  parts.push(`03. LEITURAS BÍBLICAS — ANO ${res.ano}`);
+  parts.push(`06. LEITURAS BÍBLICAS — ANO ${res.ano}`);
   const leiturasManha = domingo.leituras.manha[res.ano];
   const leiturasNoite = domingo.leituras.noite[res.ano];
   parts.push('Manhã');
@@ -611,14 +642,15 @@ export function buildLiturgiaComumPlainText(input: LiturgiaComumPlainTextInput):
     parts.push('');
   }
 
-  // 04 Catecismo litúrgico
-  parts.push('04. CATECISMO LITÚRGICO');
+  // 07 Catecismo litúrgico
+  parts.push('07. CATECISMO LITÚRGICO');
   parts.push(`Pergunta ${domingo.catecismo.numero}: ${domingo.catecismo.pergunta}`);
   parts.push(`Resposta: ${cleanLiturgicalMarkup(domingo.catecismo.resposta)}`);
+  parts.push(`[${RUBRICAS_FASE17.catecismoLeitura}]`);
   parts.push('');
 
-  // 05 Hinos e cânticos sugeridos
-  parts.push('05. HINOS E CÂNTICOS SUGERIDOS');
+  // 08 Hinos e cânticos sugeridos
+  parts.push('08. HINOS E CÂNTICOS SUGERIDOS');
   if (domingo.hinos.length === 0) {
     parts.push('Sem indicação de hino ou cântico no Guia para este domingo.');
   } else {
@@ -641,38 +673,9 @@ export function buildLiturgiaComumPlainText(input: LiturgiaComumPlainTextInput):
     parts.push('');
   }
 
-  // 06 Confissão de pecados
-  parts.push('CONFISSÃO');
-  parts.push('06. CONFISSÃO DE PECADOS');
-  parts.push(
-    `${res.confissaoPerdao.confissao.fragmento} (${res.confissaoPerdao.confissao.referencia})`
-  );
-  parts.push(`[${RUBRICAS_FASE17.confissao}]`);
-  parts.push(cleanLiturgicalMarkup(res.confissaoPerdao.confissao.texto));
-  if (dezMandamentosContent) {
-    parts.push('Os 10 Mandamentos (Êxodo 20.3–17):');
-    parts.push(cleanLiturgicalMarkup(dezMandamentosContent));
-  }
-  parts.push(
-    `cf. ${res.confissaoPerdao.confissao.referencia} — Guia, Contricção e Arrependimento.`
-  );
-  parts.push('');
-
-  // 07 Declaração de perdão
-  parts.push('07. DECLARAÇÃO DE PERDÃO');
-  parts.push(
-    `${res.confissaoPerdao.perdao.texto} (${res.confissaoPerdao.perdao.referencia})`
-  );
-  parts.push(`[${RUBRICAS_FASE17.certezaPerdao}]`);
-  parts.push('');
-
-  // 08 Gratidão
-  parts.push('08. GRATIDÃO');
-  parts.push(`${res.versiculoGratidao.texto} (${res.versiculoGratidao.referencia})`);
-  parts.push('');
+  parts.push(`[${RUBRICAS_FASE17.edificacao}]`, '');
 
   // 09 Oração por iluminação
-  parts.push('EDIFICAÇÃO');
   parts.push('09. ORAÇÃO POR ILUMINAÇÃO');
   parts.push(cleanLiturgicalMarkup(oracaoIluminacao.texto));
   parts.push(
@@ -680,7 +683,7 @@ export function buildLiturgiaComumPlainText(input: LiturgiaComumPlainTextInput):
       (oracaoIluminacao.referencia ? ` Ref.: ${oracaoIluminacao.referencia}` : '')
   );
   parts.push('');
-  parts.push(`[${RUBRICAS_FASE17.edificacao}]`, '');
+  parts.push(`[${RUBRICAS_FASE17.criancas}]`, '');
   parts.push(
     '[Momento de ensino bíblico: divisão de classes na escola dominical ou sermão no culto solene]',
     ''

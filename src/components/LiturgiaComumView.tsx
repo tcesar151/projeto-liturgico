@@ -123,6 +123,10 @@ const SugestaoHino: React.FC<{ texto: string; rotulo: string }> = ({
 };
 
 /**
+ * Fase 18 — o momento de Edificação é um só, depois da Gratidão:
+ * leituras, lecionário, catecismo, hinos, cântico de edificação,
+ * iluminação, crianças e ensino bíblico.
+ *
  * Liturgia Comum Presbiteriana do domingo — ordem exata da Fase 2 v4,
  * a partir do Guia Litúrgico Reformado. Nunca página vazia: sempre mostra
  * a liturgia do domingo (atual ou o domingo navegado).
@@ -450,9 +454,71 @@ export const LiturgiaComumView: React.FC<{ initialDate?: Date }> = ({
         )}
       </Secao>
 
+      <Movimento nome="Confissão" />
+
+      <Secao numero="03" titulo="Confissão de pecados">
+        <div className="text-sm text-stone-800 dark:text-stone-200">
+          <BibleRefText
+            text={`${res.confissaoPerdao.confissao.fragmento} (${res.confissaoPerdao.confissao.referencia})`}
+          />
+        </div>
+        {/* Fase 17 — cântico de confissão entre a leitura do fragmento
+            e a oração, mantendo a referência ao Novo Cântico 66 a 75. */}
+        <Rubrica>{RUBRICAS_FASE17.confissao}</Rubrica>
+        <LiturgicalText
+          content={res.confissaoPerdao.confissao.texto}
+          fontSize={fontSize}
+        />
+        {dezMandamentos && (
+          <details className="rounded-xl border border-stone-200/80 dark:border-slate-800 bg-stone-50 dark:bg-slate-900/50 p-4">
+            <summary className="text-sm font-bold text-stone-700 dark:text-stone-300 cursor-pointer">
+              Ler os 10 Mandamentos (Êxodo 20.3–17)
+            </summary>
+            <div className="pt-3">
+              <LiturgicalText
+                content={dezMandamentos.content}
+                fontSize={fontSize}
+              />
+            </div>
+          </details>
+        )}
+        <p className="text-xs text-stone-500 dark:text-stone-400">
+          cf. {res.confissaoPerdao.confissao.referencia} — Guia, Contricção e
+          Arrependimento.
+        </p>
+      </Secao>
+
+      <Secao numero="04" titulo="Declaração de perdão">
+        <div className="text-base leading-relaxed text-stone-800 dark:text-stone-200">
+          <BibleRefText
+            text={`${res.confissaoPerdao.perdao.texto} (${res.confissaoPerdao.perdao.referencia})`}
+          />
+        </div>
+        <Rubrica>{RUBRICAS_FASE17.certezaPerdao}</Rubrica>
+      </Secao>
+
+      {/* Fase 17 — a Lei como guia da nova vida: só um atalho
+          expansível depois do perdão, sem entrar na ordem. */}
+      <details className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-5 sm:p-6">
+        <summary className="text-sm font-bold text-stone-700 dark:text-stone-300 cursor-pointer">
+          {LEI_GUIA_NOVA_VIDA.titulo} (opcional)
+        </summary>
+        <div className="pt-4">
+          <LiturgicalText content={LEI_GUIA_NOVA_VIDA.texto} fontSize={fontSize} />
+        </div>
+      </details>
+
+      <Secao numero="05" titulo="Gratidão">
+        <div className="text-base leading-relaxed text-stone-800 dark:text-stone-200">
+          <BibleRefText
+            text={`${res.versiculoGratidao.texto} (${res.versiculoGratidao.referencia})`}
+          />
+        </div>
+      </Secao>
+
       <Movimento nome="Edificação" />
 
-      <Secao numero="03" titulo={`Leituras bíblicas — Ano ${res.ano}`}>
+      <Secao numero="06" titulo={`Leituras bíblicas — Ano ${res.ano}`}>
         <div className="space-y-4">
           <div>
             <h3 className="text-sm font-bold text-stone-900 dark:text-stone-100 mb-1.5">
@@ -535,7 +601,7 @@ export const LiturgiaComumView: React.FC<{ initialDate?: Date }> = ({
         </details>
       )}
 
-      <Secao numero="04" titulo="Catecismo litúrgico">
+      <Secao numero="07" titulo="Catecismo litúrgico">
         <p className="text-sm text-stone-800 dark:text-stone-200">
           <span className="font-bold">
             Pergunta {domingo.catecismo.numero}:{' '}
@@ -546,9 +612,11 @@ export const LiturgiaComumView: React.FC<{ initialDate?: Date }> = ({
           content={`Resposta: ${domingo.catecismo.resposta}`}
           fontSize={fontSize}
         />
+        {/* Fase 18 — rubrica didática sobre os dois cultos do domingo. */}
+        <Rubrica>{RUBRICAS_FASE17.catecismoLeitura}</Rubrica>
       </Secao>
 
-      <Secao numero="05" titulo="Hinos e cânticos sugeridos">
+      <Secao numero="08" titulo="Hinos e cânticos sugeridos">
         {domingo.hinos.length === 0 ? (
           <p className="text-sm text-stone-500 dark:text-stone-400">
             Sem indicação de hino ou cântico no Guia para este domingo.
@@ -576,69 +644,7 @@ export const LiturgiaComumView: React.FC<{ initialDate?: Date }> = ({
         </details>
       )}
 
-      <Movimento nome="Confissão" />
-
-      <Secao numero="06" titulo="Confissão de pecados">
-        <div className="text-sm text-stone-800 dark:text-stone-200">
-          <BibleRefText
-            text={`${res.confissaoPerdao.confissao.fragmento} (${res.confissaoPerdao.confissao.referencia})`}
-          />
-        </div>
-        {/* Fase 17 — cântico de confissão entre a leitura do fragmento
-            e a oração, mantendo a referência ao Novo Cântico 66 a 75. */}
-        <Rubrica>{RUBRICAS_FASE17.confissao}</Rubrica>
-        <LiturgicalText
-          content={res.confissaoPerdao.confissao.texto}
-          fontSize={fontSize}
-        />
-        {dezMandamentos && (
-          <details className="rounded-xl border border-stone-200/80 dark:border-slate-800 bg-stone-50 dark:bg-slate-900/50 p-4">
-            <summary className="text-sm font-bold text-stone-700 dark:text-stone-300 cursor-pointer">
-              Ler os 10 Mandamentos (Êxodo 20.3–17)
-            </summary>
-            <div className="pt-3">
-              <LiturgicalText
-                content={dezMandamentos.content}
-                fontSize={fontSize}
-              />
-            </div>
-          </details>
-        )}
-        <p className="text-xs text-stone-500 dark:text-stone-400">
-          cf. {res.confissaoPerdao.confissao.referencia} — Guia, Contricção e
-          Arrependimento.
-        </p>
-      </Secao>
-
-      <Secao numero="07" titulo="Declaração de perdão">
-        <div className="text-base leading-relaxed text-stone-800 dark:text-stone-200">
-          <BibleRefText
-            text={`${res.confissaoPerdao.perdao.texto} (${res.confissaoPerdao.perdao.referencia})`}
-          />
-        </div>
-        <Rubrica>{RUBRICAS_FASE17.certezaPerdao}</Rubrica>
-      </Secao>
-
-      {/* Fase 17 — a Lei como guia da nova vida: só um atalho
-          expansível depois do perdão, sem entrar na ordem. */}
-      <details className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-5 sm:p-6">
-        <summary className="text-sm font-bold text-stone-700 dark:text-stone-300 cursor-pointer">
-          {LEI_GUIA_NOVA_VIDA.titulo} (opcional)
-        </summary>
-        <div className="pt-4">
-          <LiturgicalText content={LEI_GUIA_NOVA_VIDA.texto} fontSize={fontSize} />
-        </div>
-      </details>
-
-      <Secao numero="08" titulo="Gratidão">
-        <div className="text-base leading-relaxed text-stone-800 dark:text-stone-200">
-          <BibleRefText
-            text={`${res.versiculoGratidao.texto} (${res.versiculoGratidao.referencia})`}
-          />
-        </div>
-      </Secao>
-
-      <Movimento nome="Edificação" />
+      <Rubrica>{RUBRICAS_FASE17.edificacao}</Rubrica>
 
       <Secao numero="09" titulo="Oração por iluminação">
         <LiturgicalText content={oracaoIluminacao.texto} fontSize={fontSize} />
@@ -653,7 +659,8 @@ export const LiturgiaComumView: React.FC<{ initialDate?: Date }> = ({
         </p>
       </Secao>
 
-      <Rubrica>{RUBRICAS_FASE17.edificacao}</Rubrica>
+      {/* Fase 18 — oração pelas crianças com hino infantil. */}
+      <Rubrica>{RUBRICAS_FASE17.criancas}</Rubrica>
 
       <Rubrica>
         Momento de ensino bíblico: divisão de classes na escola dominical ou

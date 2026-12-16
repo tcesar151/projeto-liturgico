@@ -11,9 +11,22 @@
 // término e recalcula ao voltar à aba (mesmo espírito do tratamento
 // de visibilitychange da narração). Com permissão, mostra uma
 // notificação local pelo service worker ao fim do ciclo. Wake Lock
-// opcional mantém a tela acesa durante a atividade. Nada aqui
-// promete alarme exato com o aparelho dormindo: ao voltar, o estado
-// já está corrigido e um aviso calmo explica o que aconteceu.
+// opcional mantém a tela acesa durante a atividade.
+//
+// Fase 19 — alarme com o som enviado por Tiago (61 segundos,
+// embutido em src/data/alarmeAudio.ts e importado sob demanda):
+// tocam os primeiros
+// 10 segundos com fade-out suave, agendados pela Web Audio API no
+// horário de término, com o sino sintetizado como reserva se o
+// arquivo falhar. Durante o ciclo, um som silencioso em volume
+// praticamente zero (opção ligada por padrão) ajuda o navegador a
+// não congelar o relógio com a tela apagada, junto com os metadados
+// de mídia do sistema. Limites honestos: no Android com o app
+// instalado pelo navegador, esse conjunto costuma tocar com a tela
+// apagada; no iOS e em alguns navegadores o sistema pode suspender
+// a página, e então o alarme toca ao voltar, com o aviso calmo do
+// que aconteceu. Nenhum PWA garante alarme exato com o aparelho
+// dormindo, porque quem decide é o sistema do aparelho.
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Bell, BellOff, ChevronDown, Coffee, Music, Pause, Play, Square } from 'lucide-react';
@@ -26,6 +39,8 @@ interface PomodoroPersistido {
   pausaMin: 5 | 10;
   manterTela: boolean;
   somLigado: boolean;
+  /** Som silencioso durante o ciclo para o navegador não congelar o relógio. */
+  manterVivo: boolean;
   notifPerguntado: boolean;
   ciclos: { data: string; total: number };
   fase: Fase;
@@ -37,6 +52,11 @@ interface PomodoroPersistido {
 }
 
 const CHAVE = 'odr_pomodoro_v1';
+// O som fica em src/data/alarmeAudio.ts (base64), importado sob
+// demanda na primeira preparação do alarme.
+/** Segundos do alarme que tocam, com fade-out no fim. Para tocar o
+ * som inteiro (61s), basta trocar este número. */
+const DURACAO_ALARME_S = 61.5; // som inteiro enviado por Tiago (61s), com fade-out suave no fim
 
 function hojeIso(): string {
   const d = new Date();
@@ -48,6 +68,7 @@ const PADRAO: PomodoroPersistido = {
   pausaMin: 5,
   manterTela: false,
   somLigado: true,
+  manterVivo: true,
   notifPerguntado: false,
   ciclos: { data: hojeIso(), total: 0 },
   fase: 'ocioso',
@@ -164,6 +185,161 @@ export const PomodoroOrante: React.FC = () => {
   estadoRef.current = estado;
   const wakeLockRef = useRef<{ release: () => Promise<void> } | null>(null);
   const fraseInicioRef = useRef<number>(Date.now());
+  const audioCtxRef = useRef<AudioContext | null>(null);
+  const alarmeBufferRef = useRef<AudioBuffer | null>(null);
+  const alarmeFalhouRef = useRef(false);
+  const fonteAlarmeRef = useRef<AudioBufferSourceNode | null>(null);
+  const inicioAlarmeCtxRef = useRef<number | null>(null);
+  const agendadoParaRef = useRef<number | null>(null);
+  const silenciosoRef = useRef<{ osc: OscillatorNode; gain: GainNode } | null>(null);
+
+  const obterCtx = useCallback((): AudioContext | null => {
+    try {
+      if (!audioCtxRef.current) {
+        const Ctx =
+          window.AudioContext ||
+          (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+        if (!Ctx) return null;
+        audioCtxRef.current = new Ctx();
+      }
+      if (audioCtxRef.current.state === 'suspended') {
+        void audioCtxRef.current.resume().catch(() => {});
+      }
+      return audioCtxRef.current;
+    } catch {
+      return null;
+    }
+  }, []);
+
+  /** Carrega e decodifica o alarme. Chamado no toque de começar,
+   * para o navegador liberar o áudio e não haver atraso no fim. */
+  const prepararAlarme = useCallback(async (): Promise<void> => {
+    const ctx = obterCtx();
+    if (!ctx || alarmeBufferRef.current || alarmeFalhouRef.current) return;
+    try {
+      const { ALARME_BASE64 } = await import('../data/alarmeAudio');
+      const binario = atob(ALARME_BASE64);
+      const dados = new Uint8Array(binario.length);
+      for (let i = 0; i < binario.length; i += 1) dados[i] = binario.charCodeAt(i);
+      alarmeBufferRef.current = await ctx.decodeAudioData(dados.buffer);
+    } catch {
+      alarmeFalhouRef.current = true;
+    }
+  }, [obterCtx]);
+
+  const pararFonteAlarme = useCallback(() => {
+    try {
+      fonteAlarmeRef.current?.stop();
+    } catch {
+      // já parou
+    }
+    fonteAlarmeRef.current = null;
+    inicioAlarmeCtxRef.current = null;
+    agendadoParaRef.current = null;
+  }, []);
+
+  /** Toca o alarme a partir de um instante do relógio de áudio,
+   * com fade-out nos últimos segundos. */
+  const tocarBufferAlarme = useCallback((quandoCtx: number) => {
+    const ctx = audioCtxRef.current;
+    const buffer = alarmeBufferRef.current;
+    if (!ctx || !buffer) return;
+    pararFonteAlarme();
+    const fonte = ctx.createBufferSource();
+    fonte.buffer = buffer;
+    const ganho = ctx.createGain();
+    const volume = 0.5;
+    ganho.gain.setValueAtTime(volume, quandoCtx);
+    ganho.gain.setValueAtTime(volume, quandoCtx + Math.max(0, DURACAO_ALARME_S - 2.5));
+    ganho.gain.linearRampToValueAtTime(0.0001, quandoCtx + DURACAO_ALARME_S);
+    fonte.connect(ganho).connect(ctx.destination);
+    fonte.start(quandoCtx, 0, DURACAO_ALARME_S + 0.1);
+    fonte.stop(quandoCtx + DURACAO_ALARME_S + 0.1);
+    fonte.onended = () => {
+      if (fonteAlarmeRef.current === fonte) {
+        fonteAlarmeRef.current = null;
+        inicioAlarmeCtxRef.current = null;
+        agendadoParaRef.current = null;
+      }
+    };
+    fonteAlarmeRef.current = fonte;
+    inicioAlarmeCtxRef.current = quandoCtx;
+  }, [pararFonteAlarme]);
+
+  const tocarAlarmeAgora = useCallback(() => {
+    if (alarmeBufferRef.current && audioCtxRef.current) {
+      tocarBufferAlarme(audioCtxRef.current.currentTime);
+    } else {
+      // Reserva: o sino sintetizado da Fase 17.
+      tocarSinoSuave();
+    }
+  }, [tocarBufferAlarme]);
+
+  /** Agenda o alarme no horário de término pela Web Audio API,
+   * para tocar na hora certa mesmo se o relógio da tela atrasar. */
+  const agendarAlarme = useCallback(
+    async (terminaEm: number) => {
+      await prepararAlarme();
+      const ctx = audioCtxRef.current;
+      if (!ctx || !alarmeBufferRef.current) return;
+      if (estadoRef.current.terminaEm !== terminaEm) return;
+      const esperaS = (terminaEm - Date.now()) / 1000;
+      if (esperaS < 0) return;
+      tocarBufferAlarme(ctx.currentTime + esperaS);
+      agendadoParaRef.current = terminaEm;
+    },
+    [prepararAlarme, tocarBufferAlarme]
+  );
+
+  /** Som silencioso em volume praticamente zero durante o ciclo:
+   * ajuda o navegador a manter a página viva com a tela apagada.
+   * Não interfere na narração, que usa outro caminho de áudio; o
+   * alarme toca por cima em volume moderado. */
+  const iniciarSilencioso = useCallback(
+    (faseAtual: 'atividade' | 'pausa') => {
+      const ctx = obterCtx();
+      if (!ctx || silenciosoRef.current) return;
+      try {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = 40;
+        gain.gain.value = 0.0001;
+        osc.connect(gain).connect(ctx.destination);
+        osc.start();
+        silenciosoRef.current = { osc, gain };
+      } catch {
+        // sem áudio: o ciclo continua pelo relógio
+      }
+      try {
+        if ('mediaSession' in navigator) {
+          navigator.mediaSession.metadata = new MediaMetadata({
+            title: 'Foco e descanso',
+            artist: 'Ofício Diário Reformado',
+            album: faseAtual === 'pausa' ? 'Tempo de pausa' : 'Tempo de atividade',
+          });
+          navigator.mediaSession.playbackState = 'playing';
+        }
+      } catch {
+        // metadados são um extra
+      }
+    },
+    [obterCtx]
+  );
+
+  const pararSilencioso = useCallback(() => {
+    try {
+      silenciosoRef.current?.osc.stop();
+    } catch {
+      // já parou
+    }
+    silenciosoRef.current = null;
+    try {
+      if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'none';
+    } catch {
+      // segue sem metadados
+    }
+  }, []);
 
   const salvar = useCallback((proximo: PomodoroPersistido) => {
     setEstado(proximo);
@@ -172,6 +348,18 @@ export const PomodoroOrante: React.FC = () => {
     } catch {
       // sem armazenamento: vale só nesta visita
     }
+  }, []);
+
+  /** O alarme agendado já começou a soar para este término? Se o
+   * relógio de áudio passou do início, ele soou ou está soando e
+   * não deve tocar de novo. Se o sistema suspendeu a página antes,
+   * o relógio de áudio não avançou e o alarme toca ao voltar. */
+  const alarmeJaSoou = useCallback((terminaEm: number): boolean => {
+    if (agendadoParaRef.current !== terminaEm) return false;
+    const ctx = audioCtxRef.current;
+    const inicio = inicioAlarmeCtxRef.current;
+    if (!ctx || inicio == null) return false;
+    return ctx.currentTime >= inicio - 0.05;
   }, []);
 
   /** Processa transições vencidas (inclusive as que venceram com o
@@ -192,7 +380,7 @@ export const PomodoroOrante: React.FC = () => {
           e = { ...e, ciclos, fase: 'pausa', terminaEm: fim + e.pausaMin * 60000 };
           fraseInicioRef.current = fim;
           if (comAviso) {
-            if (e.somLigado) tocarSinoSuave();
+            if (e.somLigado && !alarmeJaSoou(fim)) tocarAlarmeAgora();
             void notificar('Foco e descanso', 'Tempo de pausa. Descanse com calma.');
             if (minutosAtras >= 1) {
               setAvisoCalmo(
@@ -203,7 +391,7 @@ export const PomodoroOrante: React.FC = () => {
         } else {
           e = { ...e, fase: 'ocioso', terminaEm: null, fasePausada: null, restantePausadoMs: 0 };
           if (comAviso) {
-            if (e.somLigado) tocarSinoSuave();
+            if (e.somLigado && !alarmeJaSoou(fim)) tocarAlarmeAgora();
             void notificar('Foco e descanso', 'A pausa terminou. Comece outro ciclo quando quiser.');
             setAvisoCalmo(
               minutosAtras >= 1
@@ -215,7 +403,7 @@ export const PomodoroOrante: React.FC = () => {
       }
       return e;
     },
-    []
+    [alarmeJaSoou, tocarAlarmeAgora]
   );
 
   // Ao montar e ao voltar à aba, corrige o estado pelo relógio.
@@ -244,6 +432,41 @@ export const PomodoroOrante: React.FC = () => {
     }, 500);
     return () => window.clearInterval(t);
   }, [estado.fase, processarVencimentos, salvar]);
+
+  // Agenda o alarme no horário de término e mantém a página viva
+  // durante o ciclo (som silencioso), quando a opção está ligada.
+  useEffect(() => {
+    if (
+      (estado.fase === 'atividade' || estado.fase === 'pausa') &&
+      estado.terminaEm != null
+    ) {
+      if (estado.somLigado) void agendarAlarme(estado.terminaEm);
+      else pararFonteAlarme();
+      if (estado.manterVivo) iniciarSilencioso(estado.fase);
+      else pararSilencioso();
+    } else {
+      pararFonteAlarme();
+      pararSilencioso();
+    }
+  }, [
+    estado.fase,
+    estado.terminaEm,
+    estado.somLigado,
+    estado.manterVivo,
+    agendarAlarme,
+    iniciarSilencioso,
+    pararFonteAlarme,
+    pararSilencioso,
+  ]);
+
+  // Ao sair da tela, para o som silencioso e o alarme agendado.
+  useEffect(
+    () => () => {
+      pararFonteAlarme();
+      pararSilencioso();
+    },
+    [pararFonteAlarme, pararSilencioso]
+  );
 
   // Wake Lock opcional durante a atividade.
   useEffect(() => {
@@ -287,6 +510,7 @@ export const PomodoroOrante: React.FC = () => {
   }, [estado.manterTela, estado.fase]);
 
   const iniciarAtividade = useCallback(() => {
+    void prepararAlarme();
     const e = estadoRef.current;
     setAvisoCalmo(null);
     fraseInicioRef.current = Date.now();
@@ -297,7 +521,7 @@ export const PomodoroOrante: React.FC = () => {
       fasePausada: null,
       restantePausadoMs: 0,
     });
-  }, [salvar]);
+  }, [salvar, prepararAlarme]);
 
   const aoIniciar = () => {
     const e = estadoRef.current;
@@ -328,6 +552,7 @@ export const PomodoroOrante: React.FC = () => {
   };
 
   const pausar = () => {
+    pararFonteAlarme();
     const e = estadoRef.current;
     if ((e.fase !== 'atividade' && e.fase !== 'pausa') || e.terminaEm == null) return;
     salvar({
@@ -340,6 +565,7 @@ export const PomodoroOrante: React.FC = () => {
   };
 
   const retomar = () => {
+    void prepararAlarme();
     const e = estadoRef.current;
     if (e.fase !== 'pausado' || !e.fasePausada) return;
     fraseInicioRef.current = Date.now();
@@ -353,6 +579,7 @@ export const PomodoroOrante: React.FC = () => {
   };
 
   const encerrar = () => {
+    pararFonteAlarme();
     setAvisoCalmo(null);
     salvar({
       ...estadoRef.current,
@@ -413,7 +640,8 @@ export const PomodoroOrante: React.FC = () => {
               <p className="text-sm text-stone-700 dark:text-stone-300 leading-relaxed">
                 Posso avisar com uma notificação discreta quando o tempo
                 terminar, mesmo com o aplicativo em segundo plano? Sem a
-                permissão, o sino toca apenas com o aplicativo aberto.
+                permissão, o alarme toca com o aplicativo aberto ou ao
+                voltar a ele.
               </p>
               <div className="flex flex-wrap gap-2">
                 <button
@@ -586,8 +814,41 @@ export const PomodoroOrante: React.FC = () => {
                     onChange={(e) => salvar({ ...estado, somLigado: e.target.checked })}
                     className="w-4 h-4 accent-stone-800 dark:accent-stone-200"
                   />
-                  <span>Sino suave ao fim de cada tempo</span>
+                  <span>
+                    Som do alarme ao fim de cada tempo ({estado.somLigado ? 'ligado' : 'desligado'})
+                  </span>
                 </label>
+                <label className="flex items-center gap-2.5 text-sm text-stone-700 dark:text-stone-300 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={estado.manterVivo}
+                    onChange={(e) => salvar({ ...estado, manterVivo: e.target.checked })}
+                    className="w-4 h-4 accent-stone-800 dark:accent-stone-200"
+                  />
+                  <span>Manter o alarme ativo com a tela apagada</span>
+                </label>
+                <p className="text-xs text-stone-500 dark:text-stone-400 leading-relaxed">
+                  Com esta opção, um som silencioso durante o ciclo ajuda o
+                  navegador a não pausar o relógio com a tela apagada. Pode
+                  gastar um pouco mais de bateria. Em alguns aparelhos o
+                  sistema ainda pode suspender o aplicativo, e então o
+                  alarme toca ao voltar.
+                </p>
+                <div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      void (async () => {
+                        await prepararAlarme();
+                        pararFonteAlarme();
+                        tocarAlarmeAgora();
+                      })()
+                    }
+                    className="min-h-[40px] px-3.5 rounded-xl border border-stone-200 dark:border-slate-700 text-xs font-bold inline-flex items-center gap-1.5"
+                  >
+                    <Bell className="w-3.5 h-3.5" /> Testar o alarme
+                  </button>
+                </div>
               </div>
 
               <p className="text-xs text-stone-500 dark:text-stone-400 leading-relaxed">

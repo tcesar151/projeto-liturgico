@@ -7,7 +7,7 @@
  * Nova versão: skipWaiting + limpeza de caches antigos, aplicada na
  * próxima visita, sem limpar cache manualmente.
  */
-const CACHE_VERSION = 'oficio-diario-v2';
+const CACHE_VERSION = 'oficio-diario-v3';
 const PRECACHE_URLS = [
   '/',
   '/index.html',

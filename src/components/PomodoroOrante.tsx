@@ -56,7 +56,7 @@ const CHAVE = 'odr_pomodoro_v1';
 // demanda na primeira preparação do alarme.
 /** Segundos do alarme que tocam, com fade-out no fim. Para tocar o
  * som inteiro (61s), basta trocar este número. */
-const DURACAO_ALARME_S = 10;
+const DURACAO_ALARME_S = 61.5; // som inteiro enviado por Tiago (61s), com fade-out suave no fim
 
 function hojeIso(): string {
   const d = new Date();

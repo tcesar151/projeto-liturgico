@@ -14,7 +14,6 @@ const PRECACHE_URLS = [
   '/manifest.webmanifest',
   '/favicon.ico',
   '/data/biblia-ara.json',
-  '/sons/alarme-pomodoro.mp3',
 ];
 
 self.addEventListener('install', (event) => {

@@ -13,8 +13,9 @@
 // notificação local pelo service worker ao fim do ciclo. Wake Lock
 // opcional mantém a tela acesa durante a atividade.
 //
-// Fase 19 — alarme com o som enviado por Tiago
-// (public/sons/alarme-pomodoro.mp3, 61 segundos): tocam os primeiros
+// Fase 19 — alarme com o som enviado por Tiago (61 segundos,
+// embutido em src/data/alarmeAudio.ts e importado sob demanda):
+// tocam os primeiros
 // 10 segundos com fade-out suave, agendados pela Web Audio API no
 // horário de término, com o sino sintetizado como reserva se o
 // arquivo falhar. Durante o ciclo, um som silencioso em volume
@@ -51,7 +52,8 @@ interface PomodoroPersistido {
 }
 
 const CHAVE = 'odr_pomodoro_v1';
-const ALARME_URL = '/sons/alarme-pomodoro.mp3';
+// O som fica em src/data/alarmeAudio.ts (base64), importado sob
+// demanda na primeira preparação do alarme.
 /** Segundos do alarme que tocam, com fade-out no fim. Para tocar o
  * som inteiro (61s), basta trocar este número. */
 const DURACAO_ALARME_S = 10;
@@ -215,10 +217,11 @@ export const PomodoroOrante: React.FC = () => {
     const ctx = obterCtx();
     if (!ctx || alarmeBufferRef.current || alarmeFalhouRef.current) return;
     try {
-      const resp = await fetch(ALARME_URL);
-      if (!resp.ok) throw new Error('alarme indisponível');
-      const dados = await resp.arrayBuffer();
-      alarmeBufferRef.current = await ctx.decodeAudioData(dados);
+      const { ALARME_BASE64 } = await import('../data/alarmeAudio');
+      const binario = atob(ALARME_BASE64);
+      const dados = new Uint8Array(binario.length);
+      for (let i = 0; i < binario.length; i += 1) dados[i] = binario.charCodeAt(i);
+      alarmeBufferRef.current = await ctx.decodeAudioData(dados.buffer);
     } catch {
       alarmeFalhouRef.current = true;
     }

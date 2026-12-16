@@ -19,6 +19,12 @@ import { LiturgicalDayInfo } from './liturgicalCalendar';
 import { isShortOfficeId, StructuredLiturgicalOffice } from './liturgicalFlow';
 import { LiturgiaComumResolucao, getTemaCentralDoMes, resolverLinkHino } from './liturgiaComum';
 import { OFERTORIO_HINOS_HNC, OFERTORIO_REFERENCIAS } from '../data/liturgiaComum';
+import {
+  BENCAOS_ROTACAO,
+  FORMA_BREVE_CEIA,
+  NOTA_BENCAO_PRESBITERO,
+  RUBRICAS_FASE17,
+} from '../data/fase17';
 import { ParsedLiturgySection } from './liturgyFormatter';
 import { ReflexaoDiaria } from '../data/reflexoesDiarias';
 import { SungPsalm } from '../data/psalms';
@@ -533,6 +539,10 @@ export function buildLiturgiaComumPlainText(input: LiturgiaComumPlainTextInput):
   }
   parts.push('[Essa liturgia pode ser adaptada a realidade da igreja local.]', '');
 
+  // Fase 17 — movimento e pré-lúdio, como na tela.
+  parts.push('CONVITE E PREPARAÇÃO');
+  parts.push(`[${RUBRICAS_FASE17.preludio}]`, '');
+
   // 01 Acolhida
   parts.push('01. ACOLHIDA');
   parts.push(
@@ -541,6 +551,7 @@ export function buildLiturgiaComumPlainText(input: LiturgiaComumPlainTextInput):
       : 'Sem acolhida registrada no Guia para este domingo.'
   );
   parts.push('', '[Oração de invocação]', '');
+  parts.push(`[${RUBRICAS_FASE17.adoracao}]`, '');
 
   // 02 O que celebramos — Fase 7 (ajuste): sem explicação própria,
   // usa-se o tema central do mês (título mensal do Guia).
@@ -560,6 +571,7 @@ export function buildLiturgiaComumPlainText(input: LiturgiaComumPlainTextInput):
   parts.push('');
 
   // 03 Leituras bíblicas (referências, como na tela)
+  parts.push('EDIFICAÇÃO');
   parts.push(`03. LEITURAS BÍBLICAS — ANO ${res.ano}`);
   const leiturasManha = domingo.leituras.manha[res.ano];
   const leiturasNoite = domingo.leituras.noite[res.ano];
@@ -630,12 +642,13 @@ export function buildLiturgiaComumPlainText(input: LiturgiaComumPlainTextInput):
   }
 
   // 06 Confissão de pecados
+  parts.push('CONFISSÃO');
   parts.push('06. CONFISSÃO DE PECADOS');
   parts.push(
     `${res.confissaoPerdao.confissao.fragmento} (${res.confissaoPerdao.confissao.referencia})`
   );
+  parts.push(`[${RUBRICAS_FASE17.confissao}]`);
   parts.push(cleanLiturgicalMarkup(res.confissaoPerdao.confissao.texto));
-  parts.push('[hinos do novo cântico de confissão de pecados - 66 a 75]');
   if (dezMandamentosContent) {
     parts.push('Os 10 Mandamentos (Êxodo 20.3–17):');
     parts.push(cleanLiturgicalMarkup(dezMandamentosContent));
@@ -650,6 +663,7 @@ export function buildLiturgiaComumPlainText(input: LiturgiaComumPlainTextInput):
   parts.push(
     `${res.confissaoPerdao.perdao.texto} (${res.confissaoPerdao.perdao.referencia})`
   );
+  parts.push(`[${RUBRICAS_FASE17.certezaPerdao}]`);
   parts.push('');
 
   // 08 Gratidão
@@ -658,6 +672,7 @@ export function buildLiturgiaComumPlainText(input: LiturgiaComumPlainTextInput):
   parts.push('');
 
   // 09 Oração por iluminação
+  parts.push('EDIFICAÇÃO');
   parts.push('09. ORAÇÃO POR ILUMINAÇÃO');
   parts.push(cleanLiturgicalMarkup(oracaoIluminacao.texto));
   parts.push(
@@ -665,12 +680,14 @@ export function buildLiturgiaComumPlainText(input: LiturgiaComumPlainTextInput):
       (oracaoIluminacao.referencia ? ` Ref.: ${oracaoIluminacao.referencia}` : '')
   );
   parts.push('');
+  parts.push(`[${RUBRICAS_FASE17.edificacao}]`, '');
   parts.push(
     '[Momento de ensino bíblico: divisão de classes na escola dominical ou sermão no culto solene]',
     ''
   );
 
   // 10 Ofertório
+  parts.push('DEDICAÇÃO');
   parts.push('10. OFERTÓRIO');
   parts.push('[Momento de ofertório, com cântico relacionado ao sermão]');
   parts.push(
@@ -709,19 +726,44 @@ export function buildLiturgiaComumPlainText(input: LiturgiaComumPlainTextInput):
   );
   parts.push('');
 
-  // Leitura 44 — Santa Ceia
+  // Leitura 44 — Santa Ceia (forma principal) e forma breve (Fase 17)
   if (secoesCeia44.length > 0) {
     parts.push('LEITURA LITÚRGICA 44 — SANTA CEIA DO SENHOR');
     for (const sec of secoesCeia44) {
       parts.push(sec.title);
       if (sec.content) parts.push(cleanLiturgicalMarkup(sec.content));
     }
+    parts.push(`[${RUBRICAS_FASE17.ceia}]`);
+    parts.push('');
+    parts.push('FORMA BREVE DA CEIA (ALTERNATIVA)');
+    for (const parte of FORMA_BREVE_CEIA) {
+      parts.push(parte.titulo);
+      parts.push(cleanLiturgicalMarkup(parte.texto));
+    }
     parts.push('');
   }
 
-  // 13 Envio
-  parts.push('13. ENVIO');
+  // Fase 17 — sequência depois da Leitura 44
+  parts.push(`[${RUBRICAS_FASE17.consagracaoElementos}]`);
+  parts.push(`[${RUBRICAS_FASE17.ceiaDistribuicao}]`);
+  parts.push(`[${RUBRICAS_FASE17.acaoDeGracasCeia}]`);
+  parts.push(`[${RUBRICAS_FASE17.avisos}]`);
+  parts.push('');
+
+  // 13 Bênção e envio
+  parts.push('BÊNÇÃO');
+  parts.push('13. BÊNÇÃO E ENVIO');
+  const bencao =
+    BENCAOS_ROTACAO[
+      ((res.semanasDesdeAdvento % BENCAOS_ROTACAO.length) + BENCAOS_ROTACAO.length) %
+        BENCAOS_ROTACAO.length
+    ];
+  parts.push(`Bênção — ${bencao.rotulo}: ${bencao.referencia}`);
+  parts.push(NOTA_BENCAO_PRESBITERO);
   parts.push(cleanLiturgicalMarkup(domingo.envio));
+  parts.push(`[${RUBRICAS_FASE17.amemCantado}]`);
+  parts.push('');
+  parts.push(`[${RUBRICAS_FASE17.posludio}]`);
   parts.push('');
 
   parts.push(

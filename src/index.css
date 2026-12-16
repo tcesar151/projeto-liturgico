@@ -61,6 +61,38 @@
   scrollbar-width: none;
 }
 
+/* Fase 17 — fonte reforçada: peso maior e leve respiro entre letras,
+   só nos textos de leitura (LiturgicalText). Combina com qualquer
+   tamanho de fonte. */
+.odr-fonte-reforcada {
+  font-weight: 560;
+  letter-spacing: 0.012em;
+}
+.odr-fonte-reforcada p,
+.odr-fonte-reforcada li,
+.odr-fonte-reforcada blockquote {
+  line-height: 1.9;
+}
+
+/* Fase 17 — Pomodoro orante: frase de foco e frases de pausa em
+   animação suave (respeita prefers-reduced-motion abaixo). */
+@keyframes odr-frase-suave {
+  0% { opacity: 0; transform: translateY(6px); }
+  12% { opacity: 1; transform: translateY(0); }
+  88% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-6px); }
+}
+.odr-frase-suave {
+  animation: odr-frase-suave 25s ease-in-out both;
+}
+@keyframes odr-foco-respira {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+.odr-foco-respira {
+  animation: odr-foco-respira 6s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

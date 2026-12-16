@@ -171,11 +171,16 @@ export const LiturgicalText: React.FC<{
   serifProse?: boolean;
   includeGenericNovoCantico?: boolean;
 }> = ({ content, fontSize, readingMode = false, includeGenericNovoCantico = false }) => {
+  const { fontWeight } = useAppState();
   const paragraphs = expandParagraphLines(content);
   const sizeClass = getProseTextClass(fontSize, readingMode);
 
   return (
-    <div className={`space-y-4.5 ${sizeClass} font-sans text-stone-800 dark:text-stone-200`}>
+    <div
+      className={`space-y-4.5 ${sizeClass} font-sans text-stone-800 dark:text-stone-200 ${
+        fontWeight === 'reforcada' ? 'odr-fonte-reforcada' : ''
+      }`}
+    >
       {paragraphs.map((para, idx) => {
         const trimmed = para.trim();
 

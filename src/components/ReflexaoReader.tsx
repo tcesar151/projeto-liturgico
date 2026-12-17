@@ -1,11 +1,15 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, BookOpen, Info, X } from 'lucide-react';
+import { ArrowLeft, BookOpen, Info, Layers, X } from 'lucide-react';
 import { ReflexaoDiaria } from '../data/reflexoesDiarias';
-import { FontSizeOption } from '../context/AppStateContext';
+import { FontSizeOption, useAppState } from '../context/AppStateContext';
 import { buildExportFilename } from '../lib/exportText';
+import { formatIsoDate } from '../lib/liturgicalCalendar';
 import { buildReflexaoPlainText } from '../lib/plainText';
+import { marcarHabitoDaReflexaoScroll } from '../lib/produtividadeSync';
+import { buildReflexaoScrollCards } from '../lib/scrollMode';
 import { ExportTextActions } from './ExportTextActions';
 import { getProseTextClass } from './LiturgicalMark';
+import { ScrollReader } from './ScrollReader';
 
 // Fase 14 — tela dedicada da Reflexão do dia (O Ciclo Diário /
 // The Daily Round, adaptadas), aberta pelo botão "Ler reflexão de
@@ -31,7 +35,21 @@ export const ReflexaoReader: React.FC<ReflexaoReaderProps> = ({
   onBack,
 }) => {
   const [sobreOpen, setSobreOpen] = useState(false);
+  // Fase 20 — modo Scroll da reflexão (leitura por deslize).
+  const [scrollOpen, setScrollOpen] = useState(false);
+  const { setActiveTab } = useAppState();
   const proseClass = getProseTextClass(fontSize);
+
+  const scrollCards = useMemo(() => buildReflexaoScrollCards(reflexao), [reflexao]);
+
+  // Fase 20 — ao concluir a reflexão no Scroll, marca o hábito de
+  // reflexão/leitura na Produtividade, se ele existir.
+  const handleScrollComplete = (): string | null => {
+    const habitLabel = marcarHabitoDaReflexaoScroll();
+    return habitLabel
+      ? `Reflexão concluída. Hábito marcado na Produtividade: ${habitLabel}.`
+      : null;
+  };
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -104,6 +122,24 @@ export const ReflexaoReader: React.FC<ReflexaoReaderProps> = ({
           )}
         </div>
 
+        {/* Fase 20 — botão grande do modo Scroll, no início da
+            reflexão. O modo normal continua sendo o padrão. */}
+        <button
+          type="button"
+          onClick={() => setScrollOpen(true)}
+          className="w-full min-h-[56px] rounded-2xl bg-stone-900 hover:bg-stone-800 dark:bg-stone-100 dark:hover:bg-white text-stone-50 dark:text-stone-900 px-5 py-3.5 flex items-center gap-3.5 text-left transition-colors"
+        >
+          <Layers className="w-6 h-6 shrink-0" />
+          <span className="min-w-0">
+            <span className="block text-base sm:text-lg font-bold leading-snug">
+              Ativar modo Scroll
+            </span>
+            <span className="block text-xs sm:text-sm opacity-80 leading-snug">
+              Leia a reflexão por partes, deslizando até o Amém.
+            </span>
+          </span>
+        </button>
+
         <ExportTextActions
           text={plainText}
           filename={filename}
@@ -111,6 +147,27 @@ export const ReflexaoReader: React.FC<ReflexaoReaderProps> = ({
           copyLabel="Copiar reflexão"
         />
       </section>
+
+      {/* Fase 20 — modo Scroll em tela cheia */}
+      {scrollOpen && (
+        <ScrollReader
+          title={reflexao.titulo}
+          subtitle="Reflexão do dia"
+          cards={scrollCards}
+          storageKey={`reflexao:${formatIsoDate(date)}`}
+          onExit={() => setScrollOpen(false)}
+          onGoHome={() => {
+            setScrollOpen(false);
+            onBack();
+            setActiveTab('hoje');
+          }}
+          secondaryAction={{
+            label: 'Voltar à reflexão',
+            onClick: () => setScrollOpen(false),
+          }}
+          onComplete={handleScrollComplete}
+        />
+      )}
 
       {sobreOpen && (
         <div

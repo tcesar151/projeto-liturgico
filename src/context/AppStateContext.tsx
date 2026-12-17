@@ -88,6 +88,11 @@ interface AppContextValue {
   setConfessionalDocTarget: (t: ConfessionalDocTarget | null) => void;
   searchOpen: boolean;
   setSearchOpen: (v: boolean) => void;
+  /** Fase 20 — reflexão do dia aberta (a tela inicial mostra a tela
+   * dedicada); fica no contexto para a conclusão do modo Scroll de um
+   * ofício poder abrir a reflexão direto. */
+  reflexaoDoDiaOpen: boolean;
+  setReflexaoDoDiaOpen: (v: boolean) => void;
   liturgicalToday: LiturgicalDayInfo;
   theme: ThemePreference;
   isDarkActive: boolean;
@@ -213,6 +218,7 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [confessionalDocTarget, setConfessionalDocTarget] =
     useState<ConfessionalDocTarget | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [reflexaoDoDiaOpen, setReflexaoDoDiaOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [bibleDataset, setBibleDataset] = useState<LocalBibleDataset | null>(null);
   const [bibleLoading, setBibleLoading] = useState<boolean>(true);
@@ -621,6 +627,8 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     setConfessionalDocTarget,
     searchOpen,
     setSearchOpen,
+    reflexaoDoDiaOpen,
+    setReflexaoDoDiaOpen,
     liturgicalToday,
     theme: persisted.theme,
     isDarkActive,

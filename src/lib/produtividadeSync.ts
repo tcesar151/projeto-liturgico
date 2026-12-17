@@ -441,6 +441,103 @@ export async function uploadCloudProdutividade(
   );
 }
 
+// ---------------------------------------------------------------------------
+// Fase 20 — marcação automática de hábito ao concluir o modo Scroll
+// ---------------------------------------------------------------------------
+
+function normalizeHabitLabel(label: string): string {
+  return label
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+}
+
+
+/**
+ * Grava no aparelho a marcação de um hábito como feito, carimbando a
+ * secção de hábitos com a hora atual — o mesmo caminho de qualquer
+ * edição manual na Produtividade, por isso a sincronização existente
+ * leva a marca à nuvem na próxima abertura da Produtividade (o merge
+ * por carimbo faz o local mais recente vencer). Devolve o rótulo do
+ * hábito marcado, ou null quando nada foi marcado.
+ */
+function marcarHabitoLocal(
+  predicate: (h: { id: string; label: string; feito: boolean }) => boolean,
+  createIfMissing?: { id: string; label: string }
+): string | null {
+  const state = loadLocalProdutividade();
+  const meta = loadLocalProdutividadeMeta();
+  const found = state.habitos.find(predicate);
+
+  if (found) {
+    if (found.feito) return found.label;
+    saveLocalProdutividade({
+      ...state,
+      habitos: state.habitos.map((h) => (h.id === found.id ? { ...h, feito: true } : h)),
+    });
+    saveLocalProdutividadeMeta({
+      ...meta,
+      sectionUpdatedAt: { ...meta.sectionUpdatedAt, habitos: Date.now() },
+    });
+    return found.label;
+  }
+
+  if (!createIfMissing) return null;
+  saveLocalProdutividade({
+    ...state,
+    habitos: [...state.habitos, { ...createIfMissing, feito: true }],
+  });
+  saveLocalProdutividadeMeta({
+    ...meta,
+    sectionUpdatedAt: { ...meta.sectionUpdatedAt, habitos: Date.now() },
+  });
+  return createIfMissing.label;
+}
+
+/**
+ * Ao concluir um ofício no modo Scroll, marca o hábito do ofício
+ * daquele turno (manhã ou noite). Se o hábito do turno não existir
+ * (ex.: o da noite, que não vem na lista padrão), ele é criado já
+ * marcado, para a conclusão nunca ficar sem registro.
+ */
+export function marcarHabitoDoOficioScroll(turno: 'manha' | 'noite'): string | null {
+  if (turno === 'noite') {
+    return marcarHabitoLocal(
+      (h) => {
+        const label = normalizeHabitLabel(h.label);
+        return (
+          h.id === 'oficio-noite' ||
+          ((label.includes('oficio') || label.includes('devocional')) && label.includes('noite'))
+        );
+      },
+      { id: 'oficio-noite', label: 'Ofício Diário (noite)' }
+    );
+  }
+  return marcarHabitoLocal(
+    (h) => {
+      const label = normalizeHabitLabel(h.label);
+      return (
+        h.id === 'oficio' ||
+        ((label.includes('oficio') || label.includes('devocional')) &&
+          (label.includes('manha') || !label.includes('noite')))
+      );
+    },
+    { id: 'oficio', label: 'Ofício Diário (manhã)' }
+  );
+}
+
+/**
+ * Ao concluir a reflexão do dia no modo Scroll, marca o hábito de
+ * reflexão/leitura se ele existir (o padrão é "Leitura bíblica do
+ * dia"). Não cria hábito novo: sem hábito correspondente, nada muda.
+ */
+export function marcarHabitoDaReflexaoScroll(): string | null {
+  return marcarHabitoLocal((h) => {
+    const label = normalizeHabitLabel(h.label);
+    return h.id === 'leitura' || label.includes('reflexao') || label.includes('leitura');
+  });
+}
+
 /** Assinatura do conteúdo sincronizável — evita reenvios idênticos. */
 export function produtividadeSyncSignature(
   state: ProdutividadeState,

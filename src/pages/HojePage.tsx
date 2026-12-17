@@ -58,6 +58,8 @@ export const HojePage: React.FC = () => {
     isReadToday,
     toggleReadToday,
     fontSize,
+    reflexaoDoDiaOpen,
+    setReflexaoDoDiaOpen,
   } = useAppState();
 
   const seasonTheme = SEASON_THEMES[liturgicalToday.colorId];
@@ -188,7 +190,10 @@ export const HojePage: React.FC = () => {
   // Fase 14 — tela dedicada da Reflexão do dia, aberta pelo botão
   // "Ler reflexão de hoje" (a reflexão não fica expandida na tela
   // inicial; o padrão é o mesmo dos ofícios, com volta própria).
-  const [reflexaoOpen, setReflexaoOpen] = useState(false);
+  // Fase 20 — o estado vive no contexto, para a conclusão do modo
+  // Scroll de um ofício poder abrir a reflexão direto.
+  const reflexaoOpen = reflexaoDoDiaOpen;
+  const setReflexaoOpen = setReflexaoDoDiaOpen;
 
   useEffect(() => {
     if (!oficioInfoOpen && !duvidasOpen) return;

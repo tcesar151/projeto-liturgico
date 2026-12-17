@@ -9,6 +9,7 @@ import {
   Eye,
   EyeOff,
   Heart,
+  Layers,
   Music,
 } from 'lucide-react';
 import { FontSizeOption, useAppState } from '../context/AppStateContext';
@@ -32,6 +33,9 @@ import {
 } from '../lib/plainText';
 import { buildExportFilename } from '../lib/exportText';
 import { getSungPsalmForOffice, resolveSungPsalmsFromReferenceText } from '../lib/sungPsalmLinks';
+import { buildOfficeScrollCards } from '../lib/scrollMode';
+import { marcarHabitoDoOficioScroll } from '../lib/produtividadeSync';
+import { ScrollReader } from './ScrollReader';
 import { DailyLectionaryPanel } from './DailyLectionaryPanel';
 import { BiblicalReadingCard } from './BiblicalReadingCard';
 import { PsalmCollectCard } from './PsalmCollectCard';
@@ -155,12 +159,16 @@ export const OfficeReader: React.FC<{
     bibleLoading,
     setActiveTab,
     setMaisSection,
+    setReflexaoDoDiaOpen,
   } = useAppState();
 
   const [showSuplicaSantidade, setShowSuplicaSantidade] = useState(false);
   const [showCredoApostolico, setShowCredoApostolico] = useState(false);
   const [showResponsiveReading, setShowResponsiveReading] = useState(false);
   const [showAdditionalPsalms, setShowAdditionalPsalms] = useState(false);
+  // Fase 20 — modo Scroll (leitura por deslize). O ofício continua
+  // abrindo no modo normal; o Scroll é uma escolha da pessoa.
+  const [scrollOpen, setScrollOpen] = useState(false);
 
   // Fase 6 — ofícios curtos (só os dois `id`s em `SHORT_OFFICE_IDS`) e
   // modo cronológico (quando `leituraCronologica` está presente).
@@ -467,6 +475,49 @@ export const OfficeReader: React.FC<{
     return parts.join('\n');
   }, [office, structuredFlow, officeBundle, isChronologicalOffice, isShortOffice]);
 
+  // Fase 20 — cartões do modo Scroll: leitura mais longa, com as
+  // leituras completas do turno, os salmos adicionais daquele turno e
+  // a Súplica por Santidade por extenso (ver src/lib/scrollMode.ts).
+  const scrollCards = useMemo(
+    () =>
+      buildOfficeScrollCards(structuredFlow, {
+        bundle: officeBundle,
+        activeTimeOfDay,
+        isShortOffice,
+        isChronologicalOffice,
+        credoApostolicoContent: credoApostolico ? credoApostolico.content : null,
+        ofereceCredoApostolico,
+      }),
+    [
+      structuredFlow,
+      officeBundle,
+      activeTimeOfDay,
+      isShortOffice,
+      isChronologicalOffice,
+      credoApostolico,
+      ofereceCredoApostolico,
+    ]
+  );
+
+  const scrollStorageKey = `oficio:${office.id}:${liturgicalToday.isoDate}${
+    leituraCronologica ? `:cronologico-${leituraCronologica.dia}` : ''
+  }`;
+
+  // Fase 20 — ao concluir o Scroll: marca "Já li hoje" (se ainda não
+  // estiver marcado) e o hábito do ofício daquele turno na
+  // Produtividade, pelo mesmo caminho de gravação dos hábitos.
+  const handleScrollComplete = (): string | null => {
+    if (!isReadToday(office.id)) {
+      toggleReadToday(office.id);
+    }
+    const habitLabel = marcarHabitoDoOficioScroll(
+      activeTimeOfDay === 'noite' ? 'noite' : 'manha'
+    );
+    return habitLabel
+      ? `Ofício concluído. Hábito marcado na Produtividade: ${habitLabel}.`
+      : 'Ofício concluído e marcado como lido hoje.';
+  };
+
   const adjustFont = (delta: number) => {
     const idx = FONT_STEPS.indexOf(fontSize);
     const next = Math.min(FONT_STEPS.length - 1, Math.max(0, idx + delta));
@@ -644,6 +695,27 @@ export const OfficeReader: React.FC<{
           ))}
         </div>
       </header>
+
+      {/* Fase 20 — botão grande do modo Scroll, no início do ofício,
+          antes do primeiro trecho. O modo normal continua sendo o
+          padrão; o Scroll é uma escolha. */}
+      <button
+        type="button"
+        onClick={() => setScrollOpen(true)}
+        disabled={bibleLoading}
+        className="w-full max-w-2xl min-h-[56px] rounded-2xl bg-stone-900 hover:bg-stone-800 dark:bg-stone-100 dark:hover:bg-white text-stone-50 dark:text-stone-900 px-5 py-3.5 flex items-center gap-3.5 text-left transition-colors disabled:opacity-50"
+      >
+        <Layers className="w-6 h-6 shrink-0" />
+        <span className="min-w-0">
+          <span className="block text-base sm:text-lg font-bold leading-snug">
+            Ativar modo Scroll
+          </span>
+          <span className="block text-xs sm:text-sm opacity-80 leading-snug">
+            Leia o ofício por partes, deslizando: leituras completas, salmos do turno e a
+            Súplica por Santidade.
+          </span>
+        </span>
+      </button>
 
       {/* Fixed Morning/Evening Chant/Hymn Card */}
       {fixedHymn && (
@@ -1119,6 +1191,30 @@ export const OfficeReader: React.FC<{
           Voltar ao topo
         </button>
       </div>
+
+      {/* Fase 20 — modo Scroll em tela cheia */}
+      {scrollOpen && (
+        <ScrollReader
+          title={office.title}
+          subtitle={office.subtitle}
+          cards={scrollCards}
+          storageKey={scrollStorageKey}
+          onExit={() => setScrollOpen(false)}
+          onGoHome={() => {
+            setScrollOpen(false);
+            setActiveTab('hoje');
+          }}
+          secondaryAction={{
+            label: 'Abrir a reflexão do dia',
+            onClick: () => {
+              setScrollOpen(false);
+              setActiveTab('hoje');
+              setReflexaoDoDiaOpen(true);
+            },
+          }}
+          onComplete={handleScrollComplete}
+        />
+      )}
     </div>
   );
 };

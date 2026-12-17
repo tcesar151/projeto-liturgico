@@ -93,6 +93,36 @@
   animation: odr-foco-respira 6s ease-in-out infinite;
 }
 
+/* Fase 20 — modo Scroll: chama que se acende na conclusão (brilho
+   suave e tremulação leve) e dica de deslize. Respeita
+   prefers-reduced-motion abaixo. */
+@keyframes odr-chama-acesa {
+  0% { opacity: 0.25; transform: scale(0.82); }
+  35% { opacity: 1; transform: scale(1.06); }
+  55% { transform: scale(0.98) rotate(-1.5deg); }
+  75% { transform: scale(1.03) rotate(1.5deg); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.odr-chama-acesa {
+  animation: odr-chama-acesa 1.6s ease-out both;
+  filter: drop-shadow(0 0 14px rgba(217, 119, 6, 0.55));
+}
+.odr-chama-brilho::before {
+  content: "";
+  position: absolute;
+  inset: -34px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(245, 158, 11, 0.28) 0%, rgba(245, 158, 11, 0) 68%);
+  animation: odr-foco-respira 3.2s ease-in-out infinite;
+}
+@keyframes odr-deslize-dica {
+  0%, 100% { transform: translateY(2px); opacity: 0.45; }
+  50% { transform: translateY(-3px); opacity: 1; }
+}
+.odr-deslize-dica {
+  animation: odr-deslize-dica 1.8s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

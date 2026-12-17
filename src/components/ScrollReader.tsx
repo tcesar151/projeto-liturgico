@@ -107,7 +107,9 @@ export const ScrollReader: React.FC<ScrollReaderProps> = ({
   const [completionNote, setCompletionNote] = useState<string | null>(null);
   const completedRef = useRef(false);
   const touchStartY = useRef<number | null>(null);
+  const touchStartScrollTop = useRef(0);
   const scrollAreaRef = useRef<HTMLDivElement | null>(null);
+  const [hasMoreBelow, setHasMoreBelow] = useState(false);
 
   const isCompletion = index >= total;
   const card = isCompletion ? null : cards[index];
@@ -153,11 +155,34 @@ export const ScrollReader: React.FC<ScrollReaderProps> = ({
     vibrateLight();
   };
 
-  // Avanço só por deslize: se o cartão atual ainda tem texto rolável
-  // na direção do deslize, o deslize rola o texto; só quando o texto
-  // chega ao fim (ou ao topo, voltando) é que troca de cartão.
+  // Indicador discreto de que o cartão ainda tem texto abaixo da
+  // dobra: aparece só quando o texto rola e não chegou ao fim.
+  const updateHasMoreBelow = () => {
+    const area = scrollAreaRef.current;
+    if (!area) {
+      setHasMoreBelow(false);
+      return;
+    }
+    setHasMoreBelow(area.scrollTop + area.clientHeight < area.scrollHeight - 4);
+  };
+
+  useEffect(() => {
+    const raf = requestAnimationFrame(updateHasMoreBelow);
+    window.addEventListener('resize', updateHasMoreBelow);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('resize', updateHasMoreBelow);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [index, fontSize, fontWeight]);
+
+  // Avanço só por deslize: se o gesto rolou o texto do cartão, ele
+  // foi uma rolagem, não uma troca de cartão. Só troca de cartão
+  // quando o texto já está no fim (avançando) ou no topo (voltando)
+  // e o gesto não rolou nada.
   const handleTouchStart = (e: React.TouchEvent) => {
     touchStartY.current = e.touches[0]?.clientY ?? null;
+    touchStartScrollTop.current = scrollAreaRef.current?.scrollTop ?? 0;
   };
 
   const handleTouchEnd = (e: React.TouchEvent) => {
@@ -170,6 +195,7 @@ export const ScrollReader: React.FC<ScrollReaderProps> = ({
     if (Math.abs(delta) < SWIPE_THRESHOLD) return;
 
     const area = scrollAreaRef.current;
+    if (area && Math.abs(area.scrollTop - touchStartScrollTop.current) > 4) return;
     if (delta > 0) {
       if (area && area.scrollTop + area.clientHeight < area.scrollHeight - 4) return;
       goNext();
@@ -179,12 +205,25 @@ export const ScrollReader: React.FC<ScrollReaderProps> = ({
     }
   };
 
-  // Setas do teclado como apoio de acessibilidade (o toque nunca avança).
+  // Setas do teclado como apoio de acessibilidade (o toque nunca
+  // avança): primeiro rolam o texto do cartão, só trocam de cartão
+  // quando o texto chega ao fim ou ao topo.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'ArrowDown' || e.key === 'PageDown') goNext();
-      else if (e.key === 'ArrowUp' || e.key === 'PageUp') goPrev();
-      else if (e.key === 'Escape') onExit();
+      const area = scrollAreaRef.current;
+      if (e.key === 'ArrowDown' || e.key === 'PageDown') {
+        if (area && area.scrollTop + area.clientHeight < area.scrollHeight - 4) {
+          area.scrollBy({ top: area.clientHeight * 0.8, behavior: 'smooth' });
+        } else {
+          goNext();
+        }
+      } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+        if (area && area.scrollTop > 4) {
+          area.scrollBy({ top: -area.clientHeight * 0.8, behavior: 'smooth' });
+        } else {
+          goPrev();
+        }
+      } else if (e.key === 'Escape') onExit();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -300,11 +339,18 @@ export const ScrollReader: React.FC<ScrollReaderProps> = ({
                   </h3>
                 </div>
 
+                {/* Correção Fase 20: nada de justify-center aqui.
+                    Com justify-center + overflow, o começo de um
+                    texto mais alto que a tela ficava cortado e
+                    inalcançável. O my-auto no bloco interno
+                    centraliza quando o texto cabe e permite rolar
+                    até o fim quando não cabe. */}
                 <div
                   ref={scrollAreaRef}
-                  className="flex-1 min-h-0 overflow-y-auto no-scrollbar flex flex-col justify-center"
+                  onScroll={updateHasMoreBelow}
+                  className="flex-1 min-h-0 overflow-y-auto no-scrollbar flex flex-col"
                 >
-                  <div className="max-w-xl w-full mx-auto py-2">
+                  <div className="max-w-xl w-full mx-auto my-auto py-2">
                     {card.verses ? (
                       <div
                         className={`${proseClass} font-sans text-stone-800 dark:text-stone-200 ${
@@ -366,7 +412,9 @@ export const ScrollReader: React.FC<ScrollReaderProps> = ({
       {!isCompletion && (
         <div className="pb-safe px-5 pb-4 pt-1 flex flex-col items-center gap-0.5 text-stone-400 dark:text-stone-500">
           <ChevronUp className="w-5 h-5 odr-deslize-dica" aria-hidden="true" />
-          <span className="text-xs font-bold">Deslize para continuar</span>
+          <span className="text-xs font-bold">
+            {hasMoreBelow ? 'Deslize para ler o resto deste trecho' : 'Deslize para continuar'}
+          </span>
         </div>
       )}
     </div>

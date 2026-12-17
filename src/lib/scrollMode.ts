@@ -40,9 +40,15 @@ export interface ScrollCard {
   suplicaItem?: { number: number; commandment: string; prayer: string };
 }
 
-const MAX_CARD_CHARS = 520;
-const MAX_VERSES_PER_CARD = 5;
-const MAX_VERSE_CARD_CHARS = 640;
+// Limites conservadores (correção Fase 20): com a fonte de leitura
+// maior (23px) e a fonte reforçada, cartões acima destes tamanhos
+// estouravam a altura da tela do celular e o texto ficava cortado.
+// Mesmo assim, versículos ou frases isoladas muito longos podem
+// passar do limite; nesses casos o leitor rola o texto dentro do
+// cartão até o fim antes de trocar de cartão.
+const MAX_CARD_CHARS = 380;
+const MAX_VERSES_PER_CARD = 4;
+const MAX_VERSE_CARD_CHARS = 460;
 
 /** Divide um texto litúrgico em cartões confortáveis: agrupa
  * parágrafos até o limite e parte parágrafos longos por frases. */
@@ -60,19 +66,37 @@ export function chunkLiturgicalText(text: string, maxChars = MAX_CARD_CHARS): st
       continue;
     }
     // Parágrafo longo: parte por frases, sem cortar no meio da frase.
+    // Frase isolada maior que o limite é partida por palavras, para
+    // nenhum cartão nascer grande demais para a tela.
     const sentences = para.match(/[^.!?…]+[.!?…]+["”']?\s*|[^.!?…]+$/g) || [para];
     let current = '';
+    const pushCurrent = () => {
+      if (current) pieces.push(current);
+      current = '';
+    };
     for (const sentence of sentences) {
       const s = sentence.trim();
       if (!s) continue;
+      if (s.length > maxChars) {
+        pushCurrent();
+        let rest = s;
+        while (rest.length > maxChars) {
+          let cut = rest.lastIndexOf(' ', maxChars);
+          if (cut < Math.floor(maxChars * 0.5)) cut = maxChars;
+          pieces.push(rest.slice(0, cut).trim());
+          rest = rest.slice(cut).trim();
+        }
+        current = rest;
+        continue;
+      }
       if (current && current.length + s.length + 1 > maxChars) {
-        pieces.push(current);
+        pushCurrent();
         current = s;
       } else {
         current = current ? `${current} ${s}` : s;
       }
     }
-    if (current) pieces.push(current);
+    pushCurrent();
   }
 
   // Agrupa peças vizinhas pequenas num mesmo cartão.
@@ -184,12 +208,27 @@ function suplicaCards(): ScrollCard[] {
     },
   ];
   for (const item of SUPLICA_POR_SANTIDADE.items) {
-    cards.push({
-      id: `suplica-${item.number}`,
-      kind: 'suplica',
-      title: SUPLICA_POR_SANTIDADE.title,
-      footer: SUPLICA_POR_SANTIDADE.referenceText,
-      suplicaItem: item,
+    // Oração longa do mandamento vira cartões seguidos: o primeiro
+    // traz o mandamento, os seguintes continuam a oração.
+    const prayerChunks = chunkLiturgicalText(item.prayer);
+    prayerChunks.forEach((chunk, idx) => {
+      if (idx === 0) {
+        cards.push({
+          id: `suplica-${item.number}`,
+          kind: 'suplica',
+          title: SUPLICA_POR_SANTIDADE.title,
+          footer: SUPLICA_POR_SANTIDADE.referenceText,
+          suplicaItem: { ...item, prayer: chunk },
+        });
+      } else {
+        cards.push({
+          id: `suplica-${item.number}-${idx}`,
+          kind: 'suplica',
+          title: SUPLICA_POR_SANTIDADE.title,
+          footer: SUPLICA_POR_SANTIDADE.referenceText,
+          content: chunk,
+        });
+      }
     });
   }
   cards.push({
@@ -280,12 +319,7 @@ export function buildOfficeScrollCards(
     }
 
     if (step.rubric) {
-      cards.push({
-        id: `rubrica-${step.key}`,
-        kind: 'texto',
-        title: step.title,
-        content: step.rubric,
-      });
+      pushTextCards(`rubrica-${step.key}`, step.title, step.rubric);
     }
     if (step.content) {
       pushTextCards(`passo-${step.key}`, step.title, step.content);
@@ -340,11 +374,13 @@ export function buildReflexaoScrollCards(reflexao: ReflexaoDiaria): ScrollCard[]
       content: chunk,
     });
   });
-  cards.push({
-    id: 'reflexao-oracao',
-    kind: 'texto',
-    title: 'Oração',
-    content: reflexao.oracao,
+  chunkLiturgicalText(reflexao.oracao).forEach((chunk, idx) => {
+    cards.push({
+      id: `reflexao-oracao-${idx}`,
+      kind: 'texto',
+      title: 'Oração',
+      content: chunk,
+    });
   });
   if (reflexao.hino) {
     chunkLiturgicalText(reflexao.hino).forEach((chunk, idx) => {

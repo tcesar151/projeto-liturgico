@@ -27,6 +27,21 @@
 // a página, e então o alarme toca ao voltar, com o aviso calmo do
 // que aconteceu. Nenhum PWA garante alarme exato com o aparelho
 // dormindo, porque quem decide é o sistema do aparelho.
+//
+// Fase 21 — correção do alarme com a tela apagada. O teste no
+// aparelho mostrou que o conjunto da Fase 19 não bastava: o som
+// silencioso era um oscilador em volume praticamente zero, que o
+// Android não trata como reprodução de mídia, e a notificação só
+// saía se a página estivesse viva. Agora são camadas combinadas:
+// (1) um áudio de verdade em loop (tom grave bem baixo, quase
+// inaudível no alto-falante do celular) tocando num elemento de
+// mídia, com sessão de mídia ativa, para o sistema manter o
+// aplicativo como tocando mídia; (2) agendamento no service
+// worker, que mostra a notificação de fim mesmo se a página for
+// suspensa; (3) o som do alarme toca pela sessão de mídia e, se a
+// página tiver sido suspensa, toca ao voltar, com o aviso calmo;
+// (4) opção "Manter a tela ligada durante o foco" (Wake Lock),
+// desligada por padrão, para quem quer certeza total.
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Bell, BellOff, ChevronDown, Coffee, Music, Pause, Play, Square } from 'lucide-react';
@@ -49,6 +64,8 @@ interface PomodoroPersistido {
   /** Fase pausada e tempo restante quando pausou. */
   fasePausada: 'atividade' | 'pausa' | null;
   restantePausadoMs: number;
+  /** Ciclo curto de teste do alarme (1 minuto), sem contar ciclo. */
+  teste: boolean;
 }
 
 const CHAVE = 'odr_pomodoro_v1';
@@ -75,6 +92,7 @@ const PADRAO: PomodoroPersistido = {
   terminaEm: null,
   fasePausada: null,
   restantePausadoMs: 0,
+  teste: false,
 };
 
 function carregar(): PomodoroPersistido {
@@ -181,6 +199,7 @@ export const PomodoroOrante: React.FC = () => {
   const [agora, setAgora] = useState(() => Date.now());
   const [avisoCalmo, setAvisoCalmo] = useState<string | null>(null);
   const [pedirNotif, setPedirNotif] = useState(false);
+  const [avisoPermissao, setAvisoPermissao] = useState<string | null>(null);
   const estadoRef = useRef(estado);
   estadoRef.current = estado;
   const wakeLockRef = useRef<{ release: () => Promise<void> } | null>(null);
@@ -191,7 +210,11 @@ export const PomodoroOrante: React.FC = () => {
   const fonteAlarmeRef = useRef<AudioBufferSourceNode | null>(null);
   const inicioAlarmeCtxRef = useRef<number | null>(null);
   const agendadoParaRef = useRef<number | null>(null);
-  const silenciosoRef = useRef<{ osc: OscillatorNode; gain: GainNode } | null>(null);
+  const manterAudioRef = useRef<HTMLAudioElement | null>(null);
+  const manterUrlRef = useRef<string | null>(null);
+  const alarmeAudioElRef = useRef<HTMLAudioElement | null>(null);
+  const alarmeUrlRef = useRef<string | null>(null);
+  const acaoPendenteRef = useRef<'ciclo' | 'teste'>('ciclo');
 
   const obterCtx = useCallback((): AudioContext | null => {
     try {
@@ -221,7 +244,13 @@ export const PomodoroOrante: React.FC = () => {
       const binario = atob(ALARME_BASE64);
       const dados = new Uint8Array(binario.length);
       for (let i = 0; i < binario.length; i += 1) dados[i] = binario.charCodeAt(i);
-      alarmeBufferRef.current = await ctx.decodeAudioData(dados.buffer);
+      alarmeBufferRef.current = await ctx.decodeAudioData(dados.buffer.slice(0));
+      try {
+        const blob = new Blob([dados.buffer.slice(0)], { type: 'audio/mpeg' });
+        alarmeUrlRef.current = URL.createObjectURL(blob);
+      } catch {
+        // sem URL de mídia: o caminho Web Audio continua valendo
+      }
     } catch {
       alarmeFalhouRef.current = true;
     }
@@ -266,14 +295,56 @@ export const PomodoroOrante: React.FC = () => {
     inicioAlarmeCtxRef.current = quandoCtx;
   }, [pararFonteAlarme]);
 
+  /** Toca o som de 61s num elemento de mídia, ligado à sessão de
+   * mídia ativa: é o caminho que o Android mantém tocando com a
+   * tela apagada. Devolve false se não conseguir. */
+  const tocarAlarmeMidia = useCallback((): boolean => {
+    try {
+      if (!alarmeUrlRef.current) return false;
+      pararFonteAlarme();
+      if (!alarmeAudioElRef.current) {
+        alarmeAudioElRef.current = new Audio();
+        alarmeAudioElRef.current.preload = 'auto';
+      }
+      const el = alarmeAudioElRef.current;
+      el.src = alarmeUrlRef.current;
+      el.volume = 0.9;
+      el.currentTime = 0;
+      try {
+        if ('mediaSession' in navigator) {
+          navigator.mediaSession.metadata = new MediaMetadata({
+            title: 'Alarme — Foco e descanso',
+            artist: 'Ofício Diário Reformado',
+            album: 'Tempo concluído',
+          });
+          navigator.mediaSession.playbackState = 'playing';
+        }
+      } catch {
+        // metadados são um extra
+      }
+      void el.play().catch(() => {
+        // se o elemento falhar, tenta o caminho Web Audio
+        if (alarmeBufferRef.current && audioCtxRef.current) {
+          tocarBufferAlarme(audioCtxRef.current.currentTime);
+        } else {
+          tocarSinoSuave();
+        }
+      });
+      return true;
+    } catch {
+      return false;
+    }
+  }, [pararFonteAlarme, tocarBufferAlarme]);
+
   const tocarAlarmeAgora = useCallback(() => {
+    if (tocarAlarmeMidia()) return;
     if (alarmeBufferRef.current && audioCtxRef.current) {
       tocarBufferAlarme(audioCtxRef.current.currentTime);
     } else {
       // Reserva: o sino sintetizado da Fase 17.
       tocarSinoSuave();
     }
-  }, [tocarBufferAlarme]);
+  }, [tocarAlarmeMidia, tocarBufferAlarme]);
 
   /** Agenda o alarme no horário de término pela Web Audio API,
    * para tocar na hora certa mesmo se o relógio da tela atrasar. */
@@ -291,25 +362,66 @@ export const PomodoroOrante: React.FC = () => {
     [prepararAlarme, tocarBufferAlarme]
   );
 
-  /** Som silencioso em volume praticamente zero durante o ciclo:
-   * ajuda o navegador a manter a página viva com a tela apagada.
-   * Não interfere na narração, que usa outro caminho de áudio; o
-   * alarme toca por cima em volume moderado. */
+  /** Áudio de manutenção em loop: um tom grave bem baixo (quase
+   * inaudível no alto-falante do celular, mas um sinal de áudio de
+   * verdade) tocando num elemento de mídia. Com a sessão de mídia
+   * em "playing", o Android trata o aplicativo como tocando mídia
+   * e não suspende a página com a tela apagada. */
+  const gerarUrlManter = useCallback((): string | null => {
+    if (manterUrlRef.current) return manterUrlRef.current;
+    try {
+      const taxa = 8000;
+      const segundos = 2;
+      const amostras = taxa * segundos;
+      const buffer = new ArrayBuffer(44 + amostras * 2);
+      const vista = new DataView(buffer);
+      const escreverTexto = (pos: number, texto: string) => {
+        for (let i = 0; i < texto.length; i += 1) vista.setUint8(pos + i, texto.charCodeAt(i));
+      };
+      escreverTexto(0, 'RIFF');
+      vista.setUint32(4, 36 + amostras * 2, true);
+      escreverTexto(8, 'WAVE');
+      escreverTexto(12, 'fmt ');
+      vista.setUint32(16, 16, true);
+      vista.setUint16(20, 1, true);
+      vista.setUint16(22, 1, true);
+      vista.setUint32(24, taxa, true);
+      vista.setUint32(28, taxa * 2, true);
+      vista.setUint16(32, 2, true);
+      vista.setUint16(34, 16, true);
+      escreverTexto(36, 'data');
+      vista.setUint32(40, amostras * 2, true);
+      for (let i = 0; i < amostras; i += 1) {
+        const t = i / taxa;
+        // 45 Hz + harmônico leve: sinal real, praticamente inaudível
+        // no alto-falante pequeno do celular.
+        const valor = Math.sin(2 * Math.PI * 45 * t) * 0.05 + Math.sin(2 * Math.PI * 90 * t) * 0.012;
+        vista.setInt16(44 + i * 2, Math.max(-1, Math.min(1, valor)) * 32767, true);
+      }
+      manterUrlRef.current = URL.createObjectURL(new Blob([buffer], { type: 'audio/wav' }));
+      return manterUrlRef.current;
+    } catch {
+      return null;
+    }
+  }, []);
+
   const iniciarSilencioso = useCallback(
     (faseAtual: 'atividade' | 'pausa') => {
-      const ctx = obterCtx();
-      if (!ctx || silenciosoRef.current) return;
       try {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.value = 40;
-        gain.gain.value = 0.0001;
-        osc.connect(gain).connect(ctx.destination);
-        osc.start();
-        silenciosoRef.current = { osc, gain };
+        const url = gerarUrlManter();
+        if (url) {
+          if (!manterAudioRef.current) {
+            manterAudioRef.current = new Audio();
+            manterAudioRef.current.loop = true;
+            manterAudioRef.current.preload = 'auto';
+          }
+          const el = manterAudioRef.current;
+          if (el.src !== url) el.src = url;
+          el.volume = 0.35;
+          if (el.paused) void el.play().catch(() => {});
+        }
       } catch {
-        // sem áudio: o ciclo continua pelo relógio
+        // sem áudio de manutenção: as outras camadas continuam
       }
       try {
         if ('mediaSession' in navigator) {
@@ -319,25 +431,97 @@ export const PomodoroOrante: React.FC = () => {
             album: faseAtual === 'pausa' ? 'Tempo de pausa' : 'Tempo de atividade',
           });
           navigator.mediaSession.playbackState = 'playing';
+          const retomar = () => {
+            const el = manterAudioRef.current;
+            if (el && el.paused) void el.play().catch(() => {});
+          };
+          navigator.mediaSession.setActionHandler('play', retomar);
+          navigator.mediaSession.setActionHandler('pause', retomar);
+          navigator.mediaSession.setActionHandler('stop', retomar);
         }
       } catch {
         // metadados são um extra
       }
     },
-    [obterCtx]
+    [gerarUrlManter]
   );
 
   const pararSilencioso = useCallback(() => {
     try {
-      silenciosoRef.current?.osc.stop();
+      manterAudioRef.current?.pause();
     } catch {
       // já parou
     }
-    silenciosoRef.current = null;
     try {
-      if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'none';
+      if ('mediaSession' in navigator) {
+        navigator.mediaSession.playbackState = 'none';
+        navigator.mediaSession.setActionHandler('play', null);
+        navigator.mediaSession.setActionHandler('pause', null);
+        navigator.mediaSession.setActionHandler('stop', null);
+      }
     } catch {
       // segue sem metadados
+    }
+  }, []);
+
+  /** Envia ao service worker os horários de fim (o desta fase e,
+   * na atividade, também o da pausa), para ele mostrar a
+   * notificação na hora certa mesmo se a página for suspensa. */
+  const enviarAgendamentoSW = useCallback((e: PomodoroPersistido) => {
+    try {
+      if (!('serviceWorker' in navigator) || e.terminaEm == null) return;
+      const itens: { terminaEm: number; titulo: string; corpo: string }[] = [];
+      if (e.teste) {
+        itens.push({
+          terminaEm: e.terminaEm,
+          titulo: 'Foco e descanso — teste',
+          corpo: 'O teste do alarme terminou. Se você ouviu o som, está funcionando.',
+        });
+      } else if (e.fase === 'atividade') {
+        itens.push({
+          terminaEm: e.terminaEm,
+          titulo: 'Foco e descanso',
+          corpo: 'Tempo de pausa. Descanse com calma.',
+        });
+        itens.push({
+          terminaEm: e.terminaEm + e.pausaMin * 60000,
+          titulo: 'Foco e descanso',
+          corpo: 'A pausa terminou. Comece outro ciclo quando quiser.',
+        });
+      } else if (e.fase === 'pausa') {
+        itens.push({
+          terminaEm: e.terminaEm,
+          titulo: 'Foco e descanso',
+          corpo: 'A pausa terminou. Comece outro ciclo quando quiser.',
+        });
+      }
+      if (itens.length === 0) return;
+      const mensagem = { tipo: 'pomodoro-agendar', itens };
+      if (navigator.serviceWorker.controller) {
+        navigator.serviceWorker.controller.postMessage(mensagem);
+      } else {
+        void navigator.serviceWorker.getRegistration().then((reg) => {
+          reg?.active?.postMessage(mensagem);
+        });
+      }
+    } catch {
+      // sem service worker: as outras camadas continuam
+    }
+  }, []);
+
+  const cancelarAgendamentoSW = useCallback(() => {
+    try {
+      if (!('serviceWorker' in navigator)) return;
+      const mensagem = { tipo: 'pomodoro-cancelar' };
+      if (navigator.serviceWorker.controller) {
+        navigator.serviceWorker.controller.postMessage(mensagem);
+      } else {
+        void navigator.serviceWorker.getRegistration().then((reg) => {
+          reg?.active?.postMessage(mensagem);
+        });
+      }
+    } catch {
+      // segue sem cancelar
     }
   }, []);
 
@@ -372,7 +556,14 @@ export const PomodoroOrante: React.FC = () => {
         guard += 1;
         const fim = e.terminaEm;
         const minutosAtras = Math.floor((Date.now() - fim) / 60000);
-        if (e.fase === 'atividade') {
+        if (e.fase === 'atividade' && e.teste) {
+          e = { ...e, fase: 'ocioso', terminaEm: null, fasePausada: null, restantePausadoMs: 0, teste: false };
+          if (comAviso) {
+            if (e.somLigado && !alarmeJaSoou(fim)) tocarAlarmeAgora();
+            void notificar('Foco e descanso — teste', 'O teste do alarme terminou. Se você ouviu o som, está funcionando.');
+            setAvisoCalmo('O teste do alarme terminou. Se o som tocou com a tela apagada, o alarme está funcionando.');
+          }
+        } else if (e.fase === 'atividade') {
           const ciclos =
             e.ciclos.data === hojeIso()
               ? { data: e.ciclos.data, total: e.ciclos.total + 1 }
@@ -413,12 +604,43 @@ export const PomodoroOrante: React.FC = () => {
     const aoVoltar = () => {
       if (document.visibilityState === 'visible') {
         setAgora(Date.now());
+        // Se a página foi suspensa, o relógio de áudio pode ter
+        // parado: retoma o contexto e o áudio de manutenção, e o
+        // processamento abaixo toca o alarme vencido na hora.
+        const ctx = audioCtxRef.current;
+        if (ctx && ctx.state === 'suspended') void ctx.resume().catch(() => {});
+        const atual = estadoRef.current;
+        if ((atual.fase === 'atividade' || atual.fase === 'pausa') && atual.manterVivo) {
+          iniciarSilencioso(atual.fase);
+        }
         const c = processarVencimentos(estadoRef.current, true);
         if (c !== estadoRef.current) salvar(c);
       }
     };
     document.addEventListener('visibilitychange', aoVoltar);
-    return () => document.removeEventListener('visibilitychange', aoVoltar);
+    window.addEventListener('pageshow', aoVoltar);
+    window.addEventListener('focus', aoVoltar);
+    // O service worker avisa quando mostra a notificação de fim:
+    // se a página estiver viva, o som toca junto.
+    const aoMensagemSW = (ev: MessageEvent) => {
+      const dados = ev.data as { tipo?: string } | null;
+      if (dados?.tipo === 'pomodoro-fim') {
+        setAgora(Date.now());
+        const c = processarVencimentos(estadoRef.current, true);
+        if (c !== estadoRef.current) salvar(c);
+      }
+    };
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.addEventListener('message', aoMensagemSW);
+    }
+    return () => {
+      document.removeEventListener('visibilitychange', aoVoltar);
+      window.removeEventListener('pageshow', aoVoltar);
+      window.removeEventListener('focus', aoVoltar);
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.removeEventListener('message', aoMensagemSW);
+      }
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -444,9 +666,11 @@ export const PomodoroOrante: React.FC = () => {
       else pararFonteAlarme();
       if (estado.manterVivo) iniciarSilencioso(estado.fase);
       else pararSilencioso();
+      enviarAgendamentoSW(estado);
     } else {
       pararFonteAlarme();
       pararSilencioso();
+      cancelarAgendamentoSW();
     }
   }, [
     estado.fase,
@@ -457,6 +681,8 @@ export const PomodoroOrante: React.FC = () => {
     iniciarSilencioso,
     pararFonteAlarme,
     pararSilencioso,
+    enviarAgendamentoSW,
+    cancelarAgendamentoSW,
   ]);
 
   // Ao sair da tela, para o som silencioso e o alarme agendado.
@@ -487,11 +713,17 @@ export const PomodoroOrante: React.FC = () => {
           return;
         }
         wakeLockRef.current = lock;
+        // O sistema pode soltar a trava (por exemplo, ao apagar a
+        // tela manualmente): pede de novo enquanto o ciclo corre.
+        const comEvento = lock as { release: () => Promise<void>; addEventListener?: (t: string, f: () => void) => void };
+        comEvento.addEventListener?.('release', () => {
+          if (!cancelado && document.visibilityState === 'visible') void pedir();
+        });
       } catch {
         // sem Wake Lock neste aparelho: o ciclo continua igual
       }
     };
-    if (estado.manterTela && estado.fase === 'atividade') {
+    if (estado.manterTela && (estado.fase === 'atividade' || estado.fase === 'pausa')) {
       void pedir();
       const aoVoltar = () => {
         if (document.visibilityState === 'visible') void pedir();
@@ -520,35 +752,67 @@ export const PomodoroOrante: React.FC = () => {
       terminaEm: Date.now() + e.atividadeMin * 60000,
       fasePausada: null,
       restantePausadoMs: 0,
+      teste: false,
     });
   }, [salvar, prepararAlarme]);
 
-  const aoIniciar = () => {
+  const iniciarTeste = useCallback(() => {
+    void prepararAlarme();
     const e = estadoRef.current;
-    // 9a: a permissão de notificação é pedida ao iniciar o Pomodoro
-    // pela primeira vez, com uma frase curta explicando para que serve.
-    if (
-      !e.notifPerguntado &&
-      'Notification' in window &&
-      Notification.permission === 'default'
-    ) {
+    setAvisoCalmo(null);
+    fraseInicioRef.current = Date.now();
+    salvar({
+      ...e,
+      fase: 'atividade',
+      terminaEm: Date.now() + 60000,
+      fasePausada: null,
+      restantePausadoMs: 0,
+      teste: true,
+    });
+  }, [salvar, prepararAlarme]);
+
+  const executarPendente = useCallback(() => {
+    if (acaoPendenteRef.current === 'teste') iniciarTeste();
+    else iniciarAtividade();
+  }, [iniciarAtividade, iniciarTeste]);
+
+  const aoIniciar = (acao: 'ciclo' | 'teste' = 'ciclo') => {
+    acaoPendenteRef.current = acao;
+    // A permissão de notificação é verificada a cada início: sem
+    // ela, o aviso de fim pode não aparecer com a tela apagada.
+    if ('Notification' in window && Notification.permission === 'default') {
       setPedirNotif(true);
       return;
     }
-    iniciarAtividade();
+    if ('Notification' in window && Notification.permission === 'denied') {
+      setAvisoPermissao(
+        'As notificações estão bloqueadas para este aplicativo. Sem elas, o aviso de fim pode não aparecer com a tela apagada. Para liberar, abra as configurações do aparelho, entre em Aplicativos, escolha o Ofício Diário Reformado e ative as notificações. Com a opção "Manter a tela ligada durante o foco", o alarme toca na hora mesmo sem notificação.'
+      );
+    } else {
+      setAvisoPermissao(null);
+    }
+    executarPendente();
   };
 
   const responderNotif = async (ativar: boolean) => {
     setPedirNotif(false);
     salvar({ ...estadoRef.current, notifPerguntado: true });
+    let concedida = false;
     if (ativar && 'Notification' in window) {
       try {
-        await Notification.requestPermission();
+        concedida = (await Notification.requestPermission()) === 'granted';
       } catch {
-        // segue sem notificação
+        concedida = false;
       }
     }
-    iniciarAtividade();
+    if (!concedida) {
+      setAvisoPermissao(
+        'Sem a permissão de notificações, o aviso de fim pode não aparecer com a tela apagada, e o som depende de o sistema manter o aplicativo ativo. Com a opção "Manter a tela ligada durante o foco", o alarme toca na hora. Você pode ativar as notificações depois, nas configurações do aparelho.'
+      );
+    } else {
+      setAvisoPermissao(null);
+    }
+    executarPendente();
   };
 
   const pausar = () => {
@@ -587,6 +851,7 @@ export const PomodoroOrante: React.FC = () => {
       terminaEm: null,
       fasePausada: null,
       restantePausadoMs: 0,
+      teste: false,
     });
   };
 
@@ -664,7 +929,8 @@ export const PomodoroOrante: React.FC = () => {
             <>
               <div className="text-center space-y-2">
                 <p className="text-xs uppercase tracking-[0.14em] font-bold text-stone-500 dark:text-stone-400">
-                  {estado.fase === 'atividade' && 'Tempo de atividade'}
+                  {estado.fase === 'atividade' && estado.teste && 'Teste do alarme'}
+                  {estado.fase === 'atividade' && !estado.teste && 'Tempo de atividade'}
                   {estado.fase === 'pausa' && 'Tempo de pausa'}
                   {estado.fase === 'pausado' && 'Pausado'}
                   {estado.fase === 'ocioso' && 'Pronto para começar'}
@@ -717,6 +983,11 @@ export const PomodoroOrante: React.FC = () => {
                 {avisoCalmo && estado.fase !== 'atividade' && (
                   <p className="text-sm text-stone-600 dark:text-stone-400 pt-1">{avisoCalmo}</p>
                 )}
+                {avisoPermissao && (
+                  <p className="text-sm text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 rounded-xl px-3 py-2 pt-2 text-left leading-relaxed">
+                    {avisoPermissao}
+                  </p>
+                )}
               </div>
 
               <div className="grid grid-cols-2 gap-3">
@@ -762,7 +1033,7 @@ export const PomodoroOrante: React.FC = () => {
                 {estado.fase === 'ocioso' && (
                   <button
                     type="button"
-                    onClick={aoIniciar}
+                    onClick={() => aoIniciar('ciclo')}
                     className="min-h-[44px] px-4 rounded-xl bg-stone-900 text-stone-50 dark:bg-stone-100 dark:text-stone-900 text-sm font-bold inline-flex items-center gap-2"
                   >
                     <Play className="w-4 h-4" /> Começar
@@ -805,8 +1076,11 @@ export const PomodoroOrante: React.FC = () => {
                     onChange={(e) => salvar({ ...estado, manterTela: e.target.checked })}
                     className="w-4 h-4 accent-stone-800 dark:accent-stone-200"
                   />
-                  <span>Manter a tela acesa durante a atividade</span>
+                  <span>Manter a tela ligada durante o foco</span>
                 </label>
+                <p className="text-xs text-stone-500 dark:text-stone-400 leading-relaxed -mt-1 pl-7">
+                  Com a tela ligada, o alarme toca na hora com certeza. Gasta mais bateria.
+                </p>
                 <label className="flex items-center gap-2.5 text-sm text-stone-700 dark:text-stone-300 cursor-pointer">
                   <input
                     type="checkbox"
@@ -828,11 +1102,16 @@ export const PomodoroOrante: React.FC = () => {
                   <span>Manter o alarme ativo com a tela apagada</span>
                 </label>
                 <p className="text-xs text-stone-500 dark:text-stone-400 leading-relaxed">
-                  Com esta opção, um som silencioso durante o ciclo ajuda o
-                  navegador a não pausar o relógio com a tela apagada. Pode
-                  gastar um pouco mais de bateria. Em alguns aparelhos o
-                  sistema ainda pode suspender o aplicativo, e então o
-                  alarme toca ao voltar.
+                  Com esta opção, durante o ciclo o aplicativo mantém uma
+                  sessão de mídia ativa (você pode ver "Foco e descanso"
+                  nos controles de mídia do aparelho) e agenda o aviso de
+                  fim no sistema. Isso faz o alarme tocar com a tela
+                  apagada na maioria dos aparelhos Android com o aplicativo
+                  instalado. Ainda assim, quem decide é o sistema do
+                  aparelho: alguns podem suspender o aplicativo mesmo
+                  assim, e então o aviso aparece e o som toca ao voltar.
+                  Para ter certeza total, ligue "Manter a tela ligada
+                  durante o foco". Pode gastar um pouco mais de bateria.
                 </p>
                 <div>
                   <button
@@ -847,7 +1126,20 @@ export const PomodoroOrante: React.FC = () => {
                     className="min-h-[40px] px-3.5 rounded-xl border border-stone-200 dark:border-slate-700 text-xs font-bold inline-flex items-center gap-1.5"
                   >
                     <Bell className="w-3.5 h-3.5" /> Testar o alarme
+                  </button>{' '}
+                  <button
+                    type="button"
+                    disabled={estado.fase !== 'ocioso'}
+                    onClick={() => aoIniciar('teste')}
+                    className="min-h-[40px] px-3.5 rounded-xl border border-stone-200 dark:border-slate-700 text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-50"
+                  >
+                    <Bell className="w-3.5 h-3.5" /> Testar com a tela apagada (1 minuto)
                   </button>
+                  <p className="text-xs text-stone-500 dark:text-stone-400 leading-relaxed mt-2">
+                    Para testar: toque em "Testar com a tela apagada", apague
+                    a tela do celular e espere 1 minuto. O som deve tocar e
+                    a notificação deve aparecer sem você abrir o aplicativo.
+                  </p>
                 </div>
               </div>
 

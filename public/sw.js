@@ -7,7 +7,7 @@
  * Nova versão: skipWaiting + limpeza de caches antigos, aplicada na
  * próxima visita, sem limpar cache manualmente.
  */
-const CACHE_VERSION = 'oficio-diario-v3';
+const CACHE_VERSION = 'oficio-diario-v4';
 const PRECACHE_URLS = [
   '/',
   '/index.html',
@@ -126,17 +126,123 @@ self.addEventListener('fetch', (event) => {
 // a frente (ou abre, se estiver fechado), na aba de Produtividade.
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
+  const destino = (event.notification.data && event.notification.data.url) || '/#tab=produtividade';
   event.waitUntil(
     self.clients
       .matchAll({ type: 'window', includeUncontrolled: true })
       .then((clients) => {
         for (const client of clients) {
           if ('focus' in client) {
-            client.navigate('/#tab=produtividade').catch(() => {});
+            client.navigate(destino).catch(() => {});
             return client.focus();
           }
         }
-        return self.clients.openWindow('/#tab=produtividade');
+        return self.clients.openWindow(destino);
       }),
   );
+});
+
+// Fase 21 — agendamento do fim do Pomodoro no service worker.
+// A página envia os horários de término; o SW mostra a notificação
+// na hora certa mesmo se a página for suspensa com a tela apagada.
+// Onde o navegador oferece Notification Triggers (TimestampTrigger),
+// a notificação fica agendada no sistema; sem isso, usa temporizador
+// no próprio SW enquanto ele estiver vivo. Ao disparar, avisa as
+// páginas abertas para tocarem o som junto.
+let pomodoroTemporizadores = [];
+
+function pomodoroLimpar() {
+  for (const t of pomodoroTemporizadores) clearTimeout(t);
+  pomodoroTemporizadores = [];
+  if (self.registration.getNotifications) {
+    self.registration
+      .getNotifications()
+      .then((lista) => {
+        for (const n of lista) {
+          if (n.tag && n.tag.startsWith('odr-pomodoro-')) n.close();
+        }
+      })
+      .catch(() => {});
+  }
+}
+
+function pomodoroDisparar(item) {
+  const opcoes = {
+    body: item.corpo,
+    icon: '/icon-192.png',
+    badge: '/icon-192.png',
+    tag: 'odr-pomodoro-' + item.terminaEm,
+    vibrate: [250, 120, 250, 120, 400],
+    requireInteraction: true,
+    silent: false,
+    data: { url: '/#tab=produtividade' },
+  };
+  return self.registration
+    .showNotification(item.titulo, opcoes)
+    .then(() =>
+      self.clients
+        .matchAll({ type: 'window', includeUncontrolled: true })
+        .then((clients) => {
+          for (const client of clients) {
+            client.postMessage({ tipo: 'pomodoro-fim', terminaEm: item.terminaEm });
+          }
+        }),
+    )
+    .catch(() => {});
+}
+
+function pomodoroAgendar(itens) {
+  pomodoroLimpar();
+  const agora = Date.now();
+  const usaTrigger = typeof self.TimestampTrigger !== 'undefined';
+  for (const item of itens) {
+    const espera = item.terminaEm - agora;
+    if (espera <= 0) continue;
+    if (usaTrigger) {
+      try {
+        self.registration
+          .showNotification(item.titulo, {
+            body: item.corpo,
+            icon: '/icon-192.png',
+            badge: '/icon-192.png',
+            tag: 'odr-pomodoro-' + item.terminaEm,
+            vibrate: [250, 120, 250, 120, 400],
+            requireInteraction: true,
+            silent: false,
+            data: { url: '/#tab=produtividade' },
+            showTrigger: new self.TimestampTrigger(item.terminaEm),
+          })
+          .catch(() => {
+            pomodoroTemporizadores.push(setTimeout(() => pomodoroDisparar(item), espera));
+          });
+        // Mesmo com o gatilho do sistema, um temporizador avisa as
+        // páginas abertas para tocarem o som na hora.
+        pomodoroTemporizadores.push(
+          setTimeout(() => {
+            self.clients
+              .matchAll({ type: 'window', includeUncontrolled: true })
+              .then((clients) => {
+                for (const client of clients) {
+                  client.postMessage({ tipo: 'pomodoro-fim', terminaEm: item.terminaEm });
+                }
+              })
+              .catch(() => {});
+          }, espera),
+        );
+        continue;
+      } catch {
+        // cai para o temporizador abaixo
+      }
+    }
+    pomodoroTemporizadores.push(setTimeout(() => pomodoroDisparar(item), espera));
+  }
+}
+
+self.addEventListener('message', (event) => {
+  const dados = event.data || {};
+  if (dados.tipo === 'pomodoro-agendar' && Array.isArray(dados.itens)) {
+    pomodoroAgendar(dados.itens);
+  } else if (dados.tipo === 'pomodoro-cancelar') {
+    pomodoroLimpar();
+  }
 });

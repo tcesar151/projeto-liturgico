@@ -118,7 +118,19 @@ export const OficiosPage: React.FC = () => {
   }
 
   if (activeOffice) {
-    return <OfficeReader office={activeOffice} onBack={closeOffice} />;
+    return (
+      <OfficeReader
+        office={activeOffice}
+        onBack={closeOffice}
+        onOpenChronological={() => {
+          // Fase 22 — abre o mesmo ofício na leitura cronológica,
+          // preservando o dia do plano.
+          closeOffice();
+          setTab('cronologico');
+          setCronologicoOfficeId(activeOffice.id);
+        }}
+      />
+    );
   }
 
   const seasonTheme = SEASON_THEMES[liturgicalToday.colorId];

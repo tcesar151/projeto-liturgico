@@ -443,17 +443,31 @@ export const HojePage: React.FC = () => {
           {seasonStage && (
             <section
               aria-label={`Estação litúrgica atual: ${liturgicalToday.seasonName}`}
-              className={`rounded-2xl border ${seasonTheme.borderAccentClass} bg-white dark:bg-[#111A27] p-5 sm:p-6 space-y-3`}
+              className={`rounded-2xl border ${seasonTheme.borderAccentClass} bg-white dark:bg-[#111A27] p-5 sm:p-6 space-y-3 odr-sombra-suave odr-entrada overflow-hidden relative`}
+              style={{
+                backgroundImage: `linear-gradient(135deg, ${seasonTheme.primaryHex}24 0%, transparent 58%)`,
+              }}
             >
-              <div className="flex flex-wrap items-center gap-2.5">
+              <div
+                className="absolute inset-x-0 top-0 h-1"
+                style={{ backgroundColor: seasonTheme.primaryHex }}
+                aria-hidden="true"
+              />
+              <div className="flex items-center gap-2.5">
+                <span
+                  className={`inline-flex items-center justify-center w-10 h-10 rounded-full ${seasonTheme.softBgClass} ${seasonTheme.textAccentClass} shrink-0`}
+                >
+                  <LiturgicalSymbolIcon symbol={seasonStage.symbol} className="w-5 h-5" />
+                </span>
                 <ColorSwatchDot colorId={liturgicalToday.colorId} size="md" />
-                <span className={`inline-flex items-center gap-2 text-xs uppercase tracking-[0.14em] font-bold ${seasonTheme.textAccentClass}`}>
-                  <LiturgicalSymbolIcon symbol={seasonStage.symbol} className="w-4 h-4" />
-                  <span>Estamos no {liturgicalToday.seasonName}</span>
-                </span>
-                <span className="text-xs sm:text-sm font-bold text-stone-600 dark:text-stone-400">
-                  {seasonStage.period} · Cor litúrgica: {liturgicalToday.colorName}
-                </span>
+                <div className="min-w-0">
+                  <span className={`block font-serif text-base sm:text-lg font-bold leading-snug ${seasonTheme.textAccentClass}`}>
+                    Estamos no {liturgicalToday.seasonName}
+                  </span>
+                  <span className="block text-xs sm:text-sm font-bold text-stone-600 dark:text-stone-400">
+                    {seasonStage.period} · Cor litúrgica: {liturgicalToday.colorName}
+                  </span>
+                </div>
               </div>
 
               <p className="text-sm sm:text-base text-stone-700 dark:text-stone-300 leading-relaxed">
@@ -486,6 +500,33 @@ export const HojePage: React.FC = () => {
               </button>
             </section>
           )}
+
+          {/* Fase 22 — cartão próprio da Liturgia Comum Presbiteriana,
+              logo abaixo do cartão da estação, para a pessoa encontrar
+              a liturgia do domingo sem abrir os Atalhos Rápidos. O
+              atalho em Atalhos Rápidos continua existindo. */}
+          <button
+            type="button"
+            onClick={() => {
+              setActiveTab('mais');
+              setMaisSection('liturgia-comum');
+            }}
+            className="w-full text-left rounded-2xl text-white p-5 sm:p-6 flex items-center gap-4 odr-sombra-suave odr-toque odr-entrada"
+            style={{ backgroundColor: seasonTheme.primaryHex }}
+          >
+            <span className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-white/15 ring-1 ring-[#C9A227]/60 shrink-0">
+              <BookOpen className="w-6 h-6" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block font-serif text-lg sm:text-xl font-bold leading-snug">
+                Liturgia Comum Presbiteriana
+              </span>
+              <span className="block text-xs sm:text-sm text-white/85 leading-snug">
+                A liturgia deste domingo, pronta para usar
+              </span>
+            </span>
+            <ArrowRight className="w-5 h-5 shrink-0" />
+          </button>
 
           {/* Daily Lectionary Readings, Catechism / Confession & Responsive Reading */}
           {dailyBundle && (
@@ -524,9 +565,9 @@ export const HojePage: React.FC = () => {
                   setSelectedPrayerId(todayDailyPrayer.id);
                   setActiveTab('oracoes');
                 }}
-                className="min-h-[84px] p-4 rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] hover:border-stone-300 dark:hover:border-slate-700 text-left transition-colors flex flex-col justify-between"
+                className="min-h-[84px] p-4 rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] odr-sombra-suave hover:border-stone-300 dark:hover:border-slate-700 text-left transition-colors flex flex-col justify-between odr-toque"
               >
-                <HandHeart className={`w-5 h-5 ${seasonTheme.textAccentClass}`} />
+                <span className={`inline-flex items-center justify-center w-9 h-9 rounded-full ${seasonTheme.softBgClass} ${seasonTheme.textAccentClass}`}><HandHeart className="w-5 h-5" /></span>
                 <div>
                   <span className="block text-sm font-bold text-stone-900 dark:text-stone-100 leading-snug">
                     Orações Diárias
@@ -542,9 +583,9 @@ export const HojePage: React.FC = () => {
                   setSelectedPsalm(firstPsalmNumber);
                   setActiveTab('salmos');
                 }}
-                className="min-h-[84px] p-4 rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] hover:border-stone-300 dark:hover:border-slate-700 text-left transition-colors flex flex-col justify-between"
+                className="min-h-[84px] p-4 rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] odr-sombra-suave hover:border-stone-300 dark:hover:border-slate-700 text-left transition-colors flex flex-col justify-between odr-toque"
               >
-                <Sparkles className={`w-5 h-5 ${seasonTheme.textAccentClass}`} />
+                <span className={`inline-flex items-center justify-center w-9 h-9 rounded-full ${seasonTheme.softBgClass} ${seasonTheme.textAccentClass}`}><Sparkles className="w-5 h-5" /></span>
                 <div>
                   <span className="block text-sm font-bold text-stone-900 dark:text-stone-100 leading-snug">
                     Coletas
@@ -560,9 +601,9 @@ export const HojePage: React.FC = () => {
                   setActiveTab('mais');
                   setMaisSection('credos');
                 }}
-                className="min-h-[84px] p-4 rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] hover:border-stone-300 dark:hover:border-slate-700 text-left transition-colors flex flex-col justify-between"
+                className="min-h-[84px] p-4 rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] odr-sombra-suave hover:border-stone-300 dark:hover:border-slate-700 text-left transition-colors flex flex-col justify-between odr-toque"
               >
-                <ScrollText className={`w-5 h-5 ${seasonTheme.textAccentClass}`} />
+                <span className={`inline-flex items-center justify-center w-9 h-9 rounded-full ${seasonTheme.softBgClass} ${seasonTheme.textAccentClass}`}><ScrollText className="w-5 h-5" /></span>
                 <div>
                   <span className="block text-sm font-bold text-stone-900 dark:text-stone-100 leading-snug">
                     Credos
@@ -578,9 +619,9 @@ export const HojePage: React.FC = () => {
                   setActiveTab('mais');
                   setMaisSection('entendendo-calendario');
                 }}
-                className="min-h-[84px] p-4 rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] hover:border-stone-300 dark:hover:border-slate-700 text-left transition-colors flex flex-col justify-between"
+                className="min-h-[84px] p-4 rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] odr-sombra-suave hover:border-stone-300 dark:hover:border-slate-700 text-left transition-colors flex flex-col justify-between odr-toque"
               >
-                <Calendar className={`w-5 h-5 ${seasonTheme.textAccentClass}`} />
+                <span className={`inline-flex items-center justify-center w-9 h-9 rounded-full ${seasonTheme.softBgClass} ${seasonTheme.textAccentClass}`}><Calendar className="w-5 h-5" /></span>
                 <div>
                   <span className="block text-sm font-bold text-stone-900 dark:text-stone-100 leading-snug">
                     Ano Cristão
@@ -596,9 +637,9 @@ export const HojePage: React.FC = () => {
                   setActiveTab('mais');
                   setMaisSection('liturgia-comum');
                 }}
-                className="min-h-[84px] p-4 rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] hover:border-stone-300 dark:hover:border-slate-700 text-left transition-colors flex flex-col justify-between"
+                className="min-h-[84px] p-4 rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] odr-sombra-suave hover:border-stone-300 dark:hover:border-slate-700 text-left transition-colors flex flex-col justify-between odr-toque"
               >
-                <BookOpen className={`w-5 h-5 ${seasonTheme.textAccentClass}`} />
+                <span className={`inline-flex items-center justify-center w-9 h-9 rounded-full ${seasonTheme.softBgClass} ${seasonTheme.textAccentClass}`}><BookOpen className="w-5 h-5" /></span>
                 <div>
                   <span className="block text-sm font-bold text-stone-900 dark:text-stone-100 leading-snug">
                     Liturgia Comum Presbiteriana
@@ -614,9 +655,9 @@ export const HojePage: React.FC = () => {
                   abrirOficiosTab('cronologico');
                   setActiveTab('oficios');
                 }}
-                className="min-h-[84px] p-4 rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] hover:border-stone-300 dark:hover:border-slate-700 text-left transition-colors flex flex-col justify-between"
+                className="min-h-[84px] p-4 rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] odr-sombra-suave hover:border-stone-300 dark:hover:border-slate-700 text-left transition-colors flex flex-col justify-between odr-toque"
               >
-                <BookOpenText className={`w-5 h-5 ${seasonTheme.textAccentClass}`} />
+                <span className={`inline-flex items-center justify-center w-9 h-9 rounded-full ${seasonTheme.softBgClass} ${seasonTheme.textAccentClass}`}><BookOpenText className="w-5 h-5" /></span>
                 <div>
                   <span className="block text-sm font-bold text-stone-900 dark:text-stone-100 leading-snug">
                     Ofícios com leitura cronológica
@@ -634,7 +675,7 @@ export const HojePage: React.FC = () => {
         {/* Right Column: Salmo do Dia + Coleta + Lecionário */}
         <aside className="lg:col-span-5 space-y-5">
           {/* Salmo do Dia */}
-          <div className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-5 sm:p-6">
+          <div className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] odr-sombra-suave p-5 sm:p-6">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs uppercase tracking-[0.14em] text-stone-500 dark:text-stone-400 font-bold">
                 Salmo do Dia · Mês {liturgicalToday.psalmPlanMonth}, Dia {liturgicalToday.psalmPlanDay.day}
@@ -737,7 +778,7 @@ export const HojePage: React.FC = () => {
 
           {/* Lecionário da Semana */}
           {lectionaryEntry && (
-            <div className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-5 sm:p-6">
+            <div className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] odr-sombra-suave p-5 sm:p-6">
               <div className="text-xs uppercase tracking-[0.14em] text-stone-500 dark:text-stone-400 font-bold">
                 Lecionário Reformado · Ano {liturgicalToday.liturgicalYear}
               </div>

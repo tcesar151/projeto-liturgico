@@ -81,7 +81,7 @@ export const ReflexaoReader: React.FC<ReflexaoReaderProps> = ({
 
       <section
         aria-label="Reflexão do dia"
-        className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-5 sm:p-6 space-y-3"
+        className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-5 sm:p-6 space-y-3 odr-sombra-suave odr-entrada"
       >
         <span className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.14em] text-stone-500 dark:text-stone-400 font-bold">
           <BookOpen className="w-4 h-4" />
@@ -103,6 +103,27 @@ export const ReflexaoReader: React.FC<ReflexaoReaderProps> = ({
           )}
         </blockquote>
 
+        {/* Fase 22 — botão do modo Scroll no topo, logo depois do
+            título e do versículo, para a pessoa não precisar rolar
+            até o fim da reflexão. */}
+        <button
+          type="button"
+          onClick={() => setScrollOpen(true)}
+          className="w-full min-h-[56px] rounded-2xl bg-[#0F2A44] hover:bg-[#143354] dark:bg-[#143354] dark:hover:bg-[#1A4066] text-[#F7F3EB] px-5 py-3.5 flex items-center gap-3.5 text-left transition-colors odr-sombra-suave odr-toque"
+        >
+          <span className="inline-flex items-center justify-center w-11 h-11 rounded-full bg-white/10 ring-1 ring-[#C9A227]/60 shrink-0">
+            <Layers className="w-6 h-6" />
+          </span>
+          <span className="min-w-0">
+            <span className="block text-base sm:text-lg font-bold leading-snug">
+              Ativar modo Scroll
+            </span>
+            <span className="block text-xs sm:text-sm text-[#F7F3EB]/80 leading-snug">
+              Leia a reflexão por partes, deslizando até o Amém.
+            </span>
+          </span>
+        </button>
+
         <div className={`space-y-3.5 text-stone-700 dark:text-stone-300 leading-relaxed ${proseClass}`}>
           <p>{reflexao.exposicao}</p>
           <p>{reflexao.aplicacao}</p>
@@ -121,24 +142,6 @@ export const ReflexaoReader: React.FC<ReflexaoReaderProps> = ({
             </div>
           )}
         </div>
-
-        {/* Fase 20 — botão grande do modo Scroll, no início da
-            reflexão. O modo normal continua sendo o padrão. */}
-        <button
-          type="button"
-          onClick={() => setScrollOpen(true)}
-          className="w-full min-h-[56px] rounded-2xl bg-stone-900 hover:bg-stone-800 dark:bg-stone-100 dark:hover:bg-white text-stone-50 dark:text-stone-900 px-5 py-3.5 flex items-center gap-3.5 text-left transition-colors"
-        >
-          <Layers className="w-6 h-6 shrink-0" />
-          <span className="min-w-0">
-            <span className="block text-base sm:text-lg font-bold leading-snug">
-              Ativar modo Scroll
-            </span>
-            <span className="block text-xs sm:text-sm opacity-80 leading-snug">
-              Leia a reflexão por partes, deslizando até o Amém.
-            </span>
-          </span>
-        </button>
 
         <ExportTextActions
           text={plainText}

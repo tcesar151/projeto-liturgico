@@ -58,20 +58,29 @@ interface DailyLectionaryPanelProps {
   variant?: 'office' | 'hoje' | 'embedded';
 }
 
-/** Fase 6: o bundle do modo cronológico usa o rótulo "Leitura Bíblia em
- * ordem cronológica" como readingsLabel; nos demais modos o rótulo é o
- * do lecionário (ex.: "Manhã", "Noite"). */
-function isChronologicalReadings(readingsLabel: string | undefined): boolean {
-  return (readingsLabel || '').toLowerCase().includes('cronológ');
+/** Fase 23: o bundle do modo cronológico traz `cronologicoDia`; o
+ * rótulo das leituras passa a ser "Leitura do dia" (a leitura
+ * cronológica é dita uma vez só, no cabeçalho do ofício). O teste
+ * pelo rótulo fica como reserva para bundles antigos. */
+function isChronologicalBundle(bundle: DailyOfficeLectionaryBundle): boolean {
+  return (
+    bundle.cronologicoDia != null ||
+    (bundle.readingsLabel || '').toLowerCase().includes('cronológ')
+  );
 }
 
 const SungPsalmInlineLinks: React.FC<{
   referenceText: string;
   lectionaryContextId?: string;
-}> = ({ referenceText, lectionaryContextId }) => {
+  /** Fase 23: salmos cujo link já apareceu numa leitura anterior. */
+  excludePsalmNumbers?: ReadonlySet<number>;
+}> = ({ referenceText, lectionaryContextId, excludePsalmNumbers }) => {
   const sungItems = useMemo(
-    () => resolveSungPsalmsFromReferenceText(referenceText, lectionaryContextId),
-    [referenceText, lectionaryContextId]
+    () =>
+      resolveSungPsalmsFromReferenceText(referenceText, lectionaryContextId).filter(
+        (item) => !excludePsalmNumbers?.has(item.psalm.psalm)
+      ),
+    [referenceText, lectionaryContextId, excludePsalmNumbers]
   );
   if (sungItems.length === 0) return null;
 
@@ -115,10 +124,19 @@ const PsalmReadingWithCollect: React.FC<{
   loading: boolean;
   readingMode: boolean;
   fontSize: FontSizeOption;
-}> = ({ slotLabel, readings, defaultExpanded, loading, readingMode, fontSize }) => {
+  /** Fase 23: salmos já presentes nas leituras principais — o mesmo
+   * salmo aparece uma vez só (sem repetir texto, link nem coleta). */
+  mainPsalmNumbers?: ReadonlySet<number>;
+}> = ({ slotLabel, readings, defaultExpanded, loading, readingMode, fontSize, mainPsalmNumbers }) => {
+  const visibleReadings = readings.filter((reading) => {
+    if (!mainPsalmNumbers || !reading.psalmNumbers || reading.psalmNumbers.length === 0) {
+      return true;
+    }
+    return !reading.psalmNumbers.every((n) => mainPsalmNumbers.has(n));
+  });
   return (
     <div className="space-y-3">
-      {readings.map((reading, idx) => (
+      {visibleReadings.map((reading, idx) => (
         <div key={reading.id} className="space-y-2.5">
           <BiblicalReadingCard
             reading={reading}
@@ -128,20 +146,25 @@ const PsalmReadingWithCollect: React.FC<{
             readingMode={readingMode}
           />
 
-          <SungPsalmInlineLinks referenceText={reading.referenceText} />
+          <SungPsalmInlineLinks
+            referenceText={reading.referenceText}
+            excludePsalmNumbers={mainPsalmNumbers}
+          />
 
           {/* Coleta do Salmo immediately following the Psalm reading + mandatory response */}
           {reading.psalmCollects &&
-            reading.psalmCollects.map((col) => (
-              <PsalmCollectCard
-                key={`collect-${reading.id}-${col.psalm}`}
-                psalm={col.psalm}
-                collectText={col.collect}
-                fontSize={fontSize}
-                readingMode={readingMode}
-                showPsalmNumber={reading.psalmCollects!.length > 1}
-              />
-            ))}
+            reading.psalmCollects
+              .filter((col) => !mainPsalmNumbers?.has(col.psalm))
+              .map((col) => (
+                <PsalmCollectCard
+                  key={`collect-${reading.id}-${col.psalm}`}
+                  psalm={col.psalm}
+                  collectText={col.collect}
+                  fontSize={fontSize}
+                  readingMode={readingMode}
+                  showPsalmNumber={reading.psalmCollects!.length > 1}
+                />
+              ))}
         </div>
       ))}
     </div>
@@ -174,7 +197,10 @@ export const DailyLectionaryPanel: React.FC<DailyLectionaryPanelProps> = ({
   // responsiva) aparece ao toque. Nos ofícios, continua aberto.
   const [blocoOpen, setBlocoOpen] = useState(!isHojeVariant);
 
-  const seasonTheme = SEASON_THEMES[dayInfo.colorId];
+  // Fase 23: no modo cronológico os acentos são o azul-marinho e o
+  // dourado do aplicativo, sem a cor da estação.
+  const isChronological = isChronologicalBundle(bundle);
+  const seasonTheme = isChronological ? SEASON_THEMES.navy : SEASON_THEMES[dayInfo.colorId];
   const isEmbedded = variant === 'embedded';
   const effectiveTime = activeTimeOfDay || getSuggestedTimeOfDay();
   const isEvening = effectiveTime === 'noite';
@@ -185,14 +211,22 @@ export const DailyLectionaryPanel: React.FC<DailyLectionaryPanelProps> = ({
         bibleDataset,
         bundle.primaryReadings,
         'lecionario',
-        // Fase 6: no modo cronológico o rótulo é "Leitura Bíblia em ordem
-        // cronológica", não "Leitura do Lecionário".
-        isChronologicalReadings(bundle.readingsLabel)
-          ? bundle.readingsLabel
-          : 'Leitura do Lecionário'
+        // Fase 23: no modo cronológico o rótulo é "Leitura do dia",
+        // não "Leitura do Lecionário".
+        isChronological ? bundle.readingsLabel : 'Leitura do Lecionário'
       ),
-    [bibleDataset, bundle.primaryReadings, bundle.readingsLabel]
+    [bibleDataset, bundle.primaryReadings, bundle.readingsLabel, isChronological]
   );
+
+  // Fase 23: salmos já presentes nas leituras principais, para o
+  // mesmo salmo não repetir link nem coleta nas leituras de salmo.
+  const mainPsalmNumbers = useMemo(() => {
+    const numbers = new Set<number>();
+    for (const reading of primaryResolved) {
+      for (const n of reading.psalmNumbers || []) numbers.add(n);
+    }
+    return numbers;
+  }, [primaryResolved]);
 
   const secondaryResolved = useMemo(
     () =>
@@ -229,16 +263,15 @@ export const DailyLectionaryPanel: React.FC<DailyLectionaryPanelProps> = ({
     [bibleDataset, bundle.psalmEvening]
   );
 
-  // Fase 6: no modo cronológico o rótulo das leituras já é
-  // "Leitura Bíblia em ordem cronológica" — não prefixar com
-  // "Leituras do Lecionário".
-  const isChronological = isChronologicalReadings(bundle.readingsLabel);
-
   // Fase 6: a seção 3 só aparece quando há leituras de salmo resolvidas;
   // nos ofícios (normais e curtos) elas vivem no cartão expansível do
   // OfficeReader, e o cartão vazio aqui seria só cabeçalho + link.
-  const hasPsalmReadings =
-    morningPsalmReadings.length > 0 || eveningPsalmReadings.length > 0;
+  const hasPsalmReadings = [...morningPsalmReadings, ...eveningPsalmReadings].some(
+    (reading) =>
+      !reading.psalmNumbers ||
+      reading.psalmNumbers.length === 0 ||
+      !reading.psalmNumbers.every((n) => mainPsalmNumbers.has(n))
+  );
 
   const wrapperClass = isEmbedded
     ? 'space-y-5'
@@ -326,6 +359,12 @@ export const DailyLectionaryPanel: React.FC<DailyLectionaryPanelProps> = ({
           </p>
         </div>
         )
+      ) : isChronological ? (
+        // Fase 23: cabeçalho do cronológico só com o dia do plano,
+        // sem ano de ciclo nem estação.
+        <div className="text-xs sm:text-sm font-bold text-stone-600 dark:text-stone-400">
+          {bundle.contextTitle}
+        </div>
       ) : (
         <div className="text-xs sm:text-sm font-bold text-stone-600 dark:text-stone-400 capitalize">
           {bundle.contextTitle} · {dayInfo.formattedDate} · Ano {dayInfo.liturgicalYear} (Ciclo Diário{' '}
@@ -385,37 +424,52 @@ export const DailyLectionaryPanel: React.FC<DailyLectionaryPanelProps> = ({
           <>
         {primaryResolved.length > 0 ? (
           <div className="space-y-3">
-            {primaryResolved.map((reading, idx) => (
-              <div key={reading.id} className="space-y-2.5">
-                <BiblicalReadingCard
-                  reading={reading}
-                  defaultExpanded={idx === 0}
-                  loading={bibleLoading}
-                  readingMode={readingMode}
-                />
-                {reading.psalmNumbers && reading.psalmNumbers.length > 0 && (
-                  <SungPsalmInlineLinks
-                    referenceText={reading.referenceText}
-                    lectionaryContextId={bundle.entry.id}
+            {primaryResolved.map((reading, idx) => {
+              // Fase 23: o mesmo salmo aparece uma vez só — link e
+              // coleta não se repetem entre leituras principais.
+              const seenBefore = new Set<number>();
+              for (const prev of primaryResolved.slice(0, idx)) {
+                for (const n of prev.psalmNumbers || []) seenBefore.add(n);
+              }
+              return (
+                <div key={reading.id} className="space-y-2.5">
+                  <BiblicalReadingCard
+                    reading={reading}
+                    defaultExpanded={idx === 0}
+                    loading={bibleLoading}
+                    readingMode={readingMode}
                   />
-                )}
-                {reading.psalmCollects &&
-                  reading.psalmCollects.map((col) => (
-                    <PsalmCollectCard
-                      key={`lect-collect-${reading.id}-${col.psalm}`}
-                      psalm={col.psalm}
-                      collectText={col.collect}
-                      fontSize={fontSize}
-                      readingMode={readingMode}
-                      showPsalmNumber
+                  {reading.psalmNumbers && reading.psalmNumbers.length > 0 && (
+                    <SungPsalmInlineLinks
+                      referenceText={reading.referenceText}
+                      // No modo cronológico, sem substitutos do
+                      // lecionário: o link só vem do salmo da leitura.
+                      lectionaryContextId={isChronological ? undefined : bundle.entry.id}
+                      excludePsalmNumbers={seenBefore}
                     />
-                  ))}
-              </div>
-            ))}
+                  )}
+                  {reading.psalmCollects &&
+                    reading.psalmCollects
+                      .filter((col) => !seenBefore.has(col.psalm))
+                      .map((col) => (
+                        <PsalmCollectCard
+                          key={`lect-collect-${reading.id}-${col.psalm}`}
+                          psalm={col.psalm}
+                          collectText={col.collect}
+                          fontSize={fontSize}
+                          readingMode={readingMode}
+                          showPsalmNumber
+                        />
+                      ))}
+                </div>
+              );
+            })}
           </div>
         ) : (
           <p className="text-xs italic text-stone-500 dark:text-stone-400">
-            [*Consulte as leituras bíblicas da estação no Lecionário Reformado.*]
+            {isChronological
+              ? '[*Abra as Escrituras Sagradas e leia a leitura do dia do plano cronológico.*]'
+              : '[*Consulte as leituras bíblicas da estação no Lecionário Reformado.*]'}
           </p>
         )}
 
@@ -449,19 +503,22 @@ export const DailyLectionaryPanel: React.FC<DailyLectionaryPanelProps> = ({
                       <SungPsalmInlineLinks
                         referenceText={reading.referenceText}
                         lectionaryContextId={bundle.entry.id}
+                        excludePsalmNumbers={mainPsalmNumbers}
                       />
                     )}
                     {reading.psalmCollects &&
-                      reading.psalmCollects.map((col) => (
-                        <PsalmCollectCard
-                          key={`lect-sec-collect-${reading.id}-${col.psalm}`}
-                          psalm={col.psalm}
-                          collectText={col.collect}
-                          fontSize={fontSize}
-                          readingMode={readingMode}
-                          showPsalmNumber
-                        />
-                      ))}
+                      reading.psalmCollects
+                        .filter((col) => !mainPsalmNumbers.has(col.psalm))
+                        .map((col) => (
+                          <PsalmCollectCard
+                            key={`lect-sec-collect-${reading.id}-${col.psalm}`}
+                            psalm={col.psalm}
+                            collectText={col.collect}
+                            fontSize={fontSize}
+                            readingMode={readingMode}
+                            showPsalmNumber
+                          />
+                        ))}
                   </div>
                 ))}
               </div>
@@ -521,6 +578,7 @@ export const DailyLectionaryPanel: React.FC<DailyLectionaryPanelProps> = ({
               loading={bibleLoading}
               readingMode={readingMode}
               fontSize={fontSize}
+              mainPsalmNumbers={mainPsalmNumbers}
             />
           ))}
         </div>
@@ -536,7 +594,11 @@ export const DailyLectionaryPanel: React.FC<DailyLectionaryPanelProps> = ({
               symbol="sarca-ardente"
               className={`w-4 h-4 shrink-0 ${seasonTheme.textAccentClass}`}
             />
-            <span>Catecismo (Pergunta &amp; Resposta)</span>
+            <span>
+              {isChronological
+                ? 'Pequeno Catecismo Reformado (Pergunta & Resposta)'
+                : 'Catecismo (Pergunta & Resposta)'}
+            </span>
           </h3>
           <LiturgicalText
             content={bundle.catechism}

@@ -114,11 +114,16 @@ export const SUPLICA_POR_SANTIDADE = {
   },
 };
 
+// Fase 23 (textos repetidos): os conteúdos gerais não repetem a
+// instrução que a rubrica do passo já traz. A Iluminação geral começa
+// direto na oração (a rubrica do passo 3 já pede a iluminação), a
+// Lectio geral começa direto nas perguntas (a rubrica do passo 5 já
+// diz para meditar seguindo os seis passos) e a Intercessão geral
+// começa direto na oração (a rubrica do passo 8 já chama a interceder).
 export const STANDARD_LITURGICAL_FALLBACKS = {
   iluminacao:
-    '[*Pausa para silêncio e recolhimento antes da leitura da Palavra.*]\nDivino Espírito Santo, nosso Preceptor e Mestre da verdade: abre agora os nossos olhos espirituais, remove do nosso coração toda distração e concede-nos compreender, crer e obedecer às Sagradas Escrituras para a glória de Cristo. Amém.',
-  lectioDivina: `[*Medite calmamente nas leituras bíblicas do dia seguindo os seis passos abaixo.*]
-1. Observar: O que o texto bíblico diz claramente? Quais fatos, promessas, ordens ou atitudes se destacam?
+    'Divino Espírito Santo, nosso Preceptor e Mestre da verdade: abre agora os nossos olhos espirituais, remove do nosso coração toda distração e concede-nos compreender, crer e obedecer às Sagradas Escrituras para a glória de Cristo. Amém.',
+  lectioDivina: `1. Observar: O que o texto bíblico diz claramente? Quais fatos, promessas, ordens ou atitudes se destacam?
 2. Compreender: O que esta passagem ensina sobre o caráter de Deus, sobre a condição humana e sobre a redenção em Cristo?
 3. Crer: Qual verdade do Evangelho ou promessa divina deve ser abraçada hoje com fé e confiança?
 4. Autoexaminar: De que maneira a Palavra confronta os seus pensamentos, motivações, palavras ou omissões?
@@ -128,6 +133,5 @@ export const STANDARD_LITURGICAL_FALLBACKS = {
 E em Jesus Cristo, seu único Filho, nosso Senhor; o qual foi concebido pelo poder do Espírito Santo; nasceu da virgem Maria; padeceu sob Pôncio Pilatos, foi crucificado, morto e sepultado; desceu ao hades; ao terceiro dia ressurgiu dos mortos; subiu ao céu e está sentado à mão direita de Deus Pai Todo-Poderoso, donde há de vir a julgar os vivos e os mortos.
 Creio no Espírito Santo; na santa igreja universal; na comunhão dos santos; na remissão dos pecados; na ressurreição do corpo; na vida eterna. Amém.`,
   paiNosso: `Pai nosso, que estás nos céus, santificado seja o teu nome; venha o teu reino; seja feita a tua vontade, assim na terra como no céu; o pão nosso de cada dia nos dá hoje; e perdoa-nos as nossas dívidas, assim como nós também perdoamos aos nossos devedores; e não nos deixes cair em tentação; mas livra-nos do mal; pois teu é o reino, o poder e a glória para sempre. Amém.`,
-  intercessaoEnvio: `[*Momento de intercessão pela Igreja, familiares, amigos, enfermos, enlutados, autoridades e pela proclamação do Evangelho.*]
-Senhor Todo-Poderoso, entrega-nos em Tuas mãos fiéis; dirige os nossos passos na Tua vontade, guarda os que amamos e envia-nos em paz para Te servir neste mundo com fé, esperança e amor, por Jesus Cristo nosso Senhor. Amém.`,
+  intercessaoEnvio: `Senhor Todo-Poderoso, entrega-nos em Tuas mãos fiéis; dirige os nossos passos na Tua vontade, guarda os que amamos e envia-nos em paz para Te servir neste mundo com fé, esperança e amor, por Jesus Cristo nosso Senhor. Amém.`,
 };

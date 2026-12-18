@@ -488,6 +488,19 @@ export interface DailyOfficeLectionaryBundle {
   catechism: string;
   confession: string;
   responsiveReading: string;
+  /** Fase 23 — modo cronológico: dia do plano (1–365) quando o bundle
+   * foi montado para o ofício cronológico. Presente só nesse modo;
+   * coleta, salmos do plano, documento confessional e leitura
+   * responsiva vêm vazios, e `catechism` traz a pergunta do Pequeno
+   * Catecismo Reformado em rotação pelo dia do plano. */
+  cronologicoDia?: number;
+  /** Fase 23 — referência do salmo próprio do ofício no modo
+   * cronológico (ex.: "Salmo 121" no Ofício do Meio-Dia), quando o
+   * ofício tem um. */
+  salmoDoOficio?: string;
+  /** Fase 23 — número da pergunta do Pequeno Catecismo Reformado em
+   * `catechism`, no modo cronológico. */
+  pequenoCatecismoNumero?: number;
 }
 
 const FEAST_SEASONAL_IDS = new Set([

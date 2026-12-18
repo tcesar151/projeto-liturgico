@@ -34,6 +34,7 @@ export type MaisSection =
   | 'sobre'
   | 'configuracoes'
   | 'catecismo-reformado'
+  | 'cancioneiro'
   | 'produtividade'
   | 'principios-liturgia';
 
@@ -149,6 +150,7 @@ const VALID_MAIS_SECTIONS = new Set<MaisSection>([
   'sobre',
   'configuracoes',
   'catecismo-reformado',
+  'cancioneiro',
   'produtividade',
   'principios-liturgia',
 ]);

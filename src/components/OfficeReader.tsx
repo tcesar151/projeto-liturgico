@@ -16,7 +16,6 @@ import {
 import { FontSizeOption, useAppState } from '../context/AppStateContext';
 import { CREEDS } from '../data/creeds';
 import { Office } from '../data/types';
-import { POST_READING_LITURGICAL_RESPONSE } from '../lib/bibleRepository';
 import { SUPLICA_POR_SANTIDADE } from '../lib/confessionalLinks';
 import {
   getHymnAfterAffirmation,
@@ -26,11 +25,17 @@ import {
 } from '../lib/hymnLinks';
 import { getLectionaryBundleForOffice } from '../lib/lectionaryDetails';
 import { getSuggestedTimeOfDay, SEASON_THEMES } from '../lib/liturgicalCalendar';
-import { buildStructuredOfficeFlow, isShortOfficeId } from '../lib/liturgicalFlow';
+import {
+  buildStructuredOfficeFlow,
+  dedupePsalmReadings,
+  isShortOfficeId,
+  mainReadingPsalmNumbers,
+} from '../lib/liturgicalFlow';
+import { buildChronologicalBundle } from '../lib/oficioCronologico';
 import {
   buildOfficeMainPartsPlainText,
   buildOfficePlainText,
-  stripInlineSuplicaPorSantidade,
+  buildOfficeSpeechText,
 } from '../lib/plainText';
 import { buildExportFilename } from '../lib/exportText';
 import { getSungPsalmForOffice, resolveSungPsalmsFromReferenceText } from '../lib/sungPsalmLinks';
@@ -98,10 +103,17 @@ const ExpandableOfficeSection: React.FC<{
 
 /** Links "Ouvir salmo" para os salmos citados numa referência bíblica —
  * o mesmo formato do link inline do painel do lecionário. */
-const SungPsalmInlineLinks: React.FC<{ referenceText: string }> = ({ referenceText }) => {
+const SungPsalmInlineLinks: React.FC<{
+  referenceText: string;
+  /** Fase 23: salmos cujo link já apareceu numa leitura principal. */
+  excludePsalmNumbers?: ReadonlySet<number>;
+}> = ({ referenceText, excludePsalmNumbers }) => {
   const sungItems = useMemo(
-    () => resolveSungPsalmsFromReferenceText(referenceText),
-    [referenceText]
+    () =>
+      resolveSungPsalmsFromReferenceText(referenceText).filter(
+        (item) => !excludePsalmNumbers?.has(item.psalm.psalm)
+      ),
+    [referenceText, excludePsalmNumbers]
   );
   if (sungItems.length === 0) return null;
 
@@ -194,43 +206,41 @@ export const OfficeReader: React.FC<{
 
   const isFav = favoriteOffices.includes(office.id);
   const readDone = isReadToday(office.id);
-  const seasonTheme = SEASON_THEMES[liturgicalToday.colorId];
+  // Fase 23: no modo cronológico os acentos visuais são o
+  // azul-marinho e o dourado do aplicativo, sem a cor da estação.
+  const seasonTheme = isChronologicalOffice
+    ? SEASON_THEMES.navy
+    : SEASON_THEMES[liturgicalToday.colorId];
   const activeTimeOfDay = office.timeOfDay || getSuggestedTimeOfDay();
 
-  // Fase 5 — modo cronológico: só as leituras primárias mudam (o
-  // painel do lecionário passa a mostrar a leitura cronológica do dia;
-  // coleta, salmos, catecismo, documento confessional e leitura
-  // responsiva continuam os do dia, como no ofício normal).
-  // Fase 6 — no modo cronológico a coleta do tempo litúrgico sai (o
-  // ofício não a exibe) e o rótulo "leituras do lecionário" passa a ser
-  // "Leitura Bíblia em ordem cronológica".
+  // Fase 23 — modo cronológico sem elementos do lecionário (limpeza
+  // completa): o bundle cronológico traz só a leitura do dia do
+  // plano, sem coleta do dia, sem salmos do plano de dois meses, sem
+  // catecismo nem documento da semana e sem leitura responsiva; no
+  // lugar do catecismo da semana entra a pergunta do Pequeno
+  // Catecismo Reformado em rotação pelo dia do plano (ver
+  // `buildChronologicalBundle`). O cabeçalho mostra só o dia do
+  // plano, sem ano de ciclo nem estação.
   const officeBundle = useMemo(() => {
     const base = getLectionaryBundleForOffice(office, liturgicalToday);
     if (!leituraCronologica || !base) return base;
-    return {
-      ...base,
-      contextTitle: `Leitura Bíblia em ordem cronológica — Dia ${leituraCronologica.dia} (Planner Escritura e Vida)`,
-      readingsLabel: 'Leitura Bíblia em ordem cronológica',
-      primaryReadings: leituraCronologica.leitura,
-      secondaryReadings: undefined,
-      secondaryReadingsLabel: undefined,
-    };
+    return buildChronologicalBundle(base, leituraCronologica, office.id);
   }, [office, liturgicalToday, leituraCronologica]);
 
   // Fase 6 — o painel do lecionário recebe o bundle filtrado para o que
-  // a tela exibe. No modo cronológico saem a coleta do tempo litúrgico
-  // e a leitura responsiva; nos ofícios curtos saem o trecho de
-  // documento confessional, a leitura responsiva e as leituras
-  // adicionais dos salmos; nos outros ofícios a leitura responsiva e os
-  // salmos saem do painel e passam a ser exibidos nos cartões
-  // expansíveis abaixo dele (o painel não tem opção para os ocultar —
-  // ver pendência no relatório da Fase 6). O bundle original
-  // (`officeBundle`) continua a alimentar a cópia completa e a narração,
-  // que incluem o conteúdo expansível.
+  // a tela exibe. No modo cronológico o bundle já vem limpo da
+  // montagem (Fase 23) e vai ao painel como está; nos ofícios curtos
+  // saem o trecho de documento confessional, a leitura responsiva e
+  // as leituras adicionais dos salmos; nos outros ofícios a leitura
+  // responsiva e os salmos saem do painel e passam a ser exibidos nos
+  // cartões expansíveis abaixo dele (o painel não tem opção para os
+  // ocultar — ver pendência no relatório da Fase 6). O bundle
+  // original (`officeBundle`) continua a alimentar a cópia completa e
+  // a narração, que incluem o conteúdo expansível.
   const panelBundle = useMemo(() => {
     if (!officeBundle) return null;
     if (isChronologicalOffice) {
-      return { ...officeBundle, coleta: '', responsiveReading: '' };
+      return officeBundle;
     }
     if (isShortOffice) {
       return {
@@ -261,17 +271,25 @@ export const OfficeReader: React.FC<{
     [activeTimeOfDay]
   );
 
+  // Fase 23: no modo cronológico ficam o hino fixo do ofício e os
+  // cânticos fixos dos momentos; o hino do dia por estação não entra,
+  // e o salmo cantado aparece junto da leitura, quando a leitura do
+  // dia cita um salmo ou no salmo próprio do ofício — sem o salmo
+  // cantado dominical do lecionário.
   const dailyOfficeHymn = useMemo(
     () =>
-      getHymnForOffice(
-        office.id,
-        office.group,
-        office.season,
-        liturgicalToday.date,
-        liturgicalToday.season,
-        liturgicalToday.seasonalOfficeId
-      ),
+      isChronologicalOffice
+        ? null
+        : getHymnForOffice(
+            office.id,
+            office.group,
+            office.season,
+            liturgicalToday.date,
+            liturgicalToday.season,
+            liturgicalToday.seasonalOfficeId
+          ),
     [
+      isChronologicalOffice,
       office.id,
       office.group,
       office.season,
@@ -283,14 +301,16 @@ export const OfficeReader: React.FC<{
 
   const dailyOfficeSungPsalm = useMemo(
     () =>
-      getSungPsalmForOffice(
-        office.id,
-        office.group,
-        office.season,
-        liturgicalToday,
-        activeTimeOfDay
-      ),
-    [office.id, office.group, office.season, liturgicalToday, activeTimeOfDay]
+      isChronologicalOffice
+        ? null
+        : getSungPsalmForOffice(
+            office.id,
+            office.group,
+            office.season,
+            liturgicalToday,
+            activeTimeOfDay
+          ),
+    [isChronologicalOffice, office.id, office.group, office.season, liturgicalToday, activeTimeOfDay]
   );
 
   const structuredFlow = useMemo(
@@ -303,12 +323,48 @@ export const OfficeReader: React.FC<{
     [office, officeBundle, bibleDataset, isChronologicalOffice]
   );
 
+  // Fase 23 (textos repetidos): o mesmo salmo aparece uma vez só.
+  // Salmos já presentes nas leituras principais não repetem texto,
+  // link nem coleta nas leituras adicionais, e o cartão do salmo
+  // cantado do ofício some quando o salmo dele já tem link junto de
+  // uma leitura exibida.
+  const mainPsalms = useMemo(
+    () => mainReadingPsalmNumbers(structuredFlow.readings),
+    [structuredFlow.readings]
+  );
+
+  const visibleDailyOfficeSungPsalm = useMemo(() => {
+    if (!dailyOfficeSungPsalm) return null;
+    const displayedPsalmNumbers = new Set<number>();
+    for (const reading of structuredFlow.readings) {
+      const displayed =
+        reading.kind === 'lecionario' || (!isShortOffice && !isChronologicalOffice);
+      if (!displayed) continue;
+      for (const n of reading.psalmNumbers || []) displayedPsalmNumbers.add(n);
+    }
+    return displayedPsalmNumbers.has(dailyOfficeSungPsalm.psalm)
+      ? null
+      : dailyOfficeSungPsalm;
+  }, [dailyOfficeSungPsalm, structuredFlow.readings, isShortOffice, isChronologicalOffice]);
+
+  // Fase 23 — salmo próprio do ofício no modo cronológico (ex.:
+  // Salmo 121 do meio-dia), já sem repetir salmo da leitura do dia.
+  const ownPsalmReadings = useMemo(
+    () =>
+      isChronologicalOffice
+        ? dedupePsalmReadings(structuredFlow.readings).filter((r) => r.kind === 'salmo')
+        : [],
+    [isChronologicalOffice, structuredFlow.readings]
+  );
+
   // Fase 6 — leituras adicionais dos salmos (plano de 2 meses) para o
   // cartão expansível dos ofícios normais: ordenadas como no painel (à
   // noite, o salmo da noite vem primeiro).
   const psalmSlots = useMemo(() => {
     if (!officeBundle) return [];
-    const psalms = structuredFlow.readings.filter((r) => r.kind === 'salmo');
+    const psalms = dedupePsalmReadings(structuredFlow.readings).filter(
+      (r) => r.kind === 'salmo'
+    );
     const morning = psalms.filter((r) => r.label.includes('Manhã'));
     const evening = psalms.filter((r) => !r.label.includes('Manhã'));
     const slots =
@@ -364,7 +420,7 @@ export const OfficeReader: React.FC<{
         dayInfo: liturgicalToday,
         fixedHymn,
         dailyOfficeHymn,
-        dailyOfficeSungPsalm,
+        dailyOfficeSungPsalm: visibleDailyOfficeSungPsalm,
         bibleDataset,
         activeTimeOfDay,
         credoApostolicoContent: credoApostolico ? credoApostolico.content : null,
@@ -380,7 +436,7 @@ export const OfficeReader: React.FC<{
       liturgicalToday,
       fixedHymn,
       dailyOfficeHymn,
-      dailyOfficeSungPsalm,
+      visibleDailyOfficeSungPsalm,
       bibleDataset,
       activeTimeOfDay,
       credoApostolico,
@@ -402,7 +458,7 @@ export const OfficeReader: React.FC<{
         dayInfo: liturgicalToday,
         fixedHymn,
         dailyOfficeHymn,
-        dailyOfficeSungPsalm,
+        dailyOfficeSungPsalm: visibleDailyOfficeSungPsalm,
         bibleDataset,
         activeTimeOfDay,
         credoApostolicoContent: credoApostolico ? credoApostolico.content : null,
@@ -418,7 +474,7 @@ export const OfficeReader: React.FC<{
       liturgicalToday,
       fixedHymn,
       dailyOfficeHymn,
-      dailyOfficeSungPsalm,
+      visibleDailyOfficeSungPsalm,
       bibleDataset,
       activeTimeOfDay,
       credoApostolico,
@@ -429,56 +485,45 @@ export const OfficeReader: React.FC<{
     ]
   );
 
-  // Texto para narração: só o texto litúrgico/bíblico, na ordem do ofício.
-  // Sem links de hino/cântico (são URLs do YouTube, não texto para ouvir).
-  // Fase 6 — espelha a tela: sem a coleta nem a leitura responsiva no
-  // modo cronológico; sem o trecho confessional e a leitura responsiva
-  // nos ofícios curtos. Narração (2026-12-12): só as leituras
-  // principais do lecionário, sem os salmos adicionais por mês e sem a
-  // Súplica por Santidade.
-  const officeSpeechText = useMemo(() => {
-    const parts = [office.title];
-    if (office.subtitle) parts.push(office.subtitle);
-    for (const step of structuredFlow.steps) {
-      parts.push(`${step.title}.`);
-      if (step.key === 'palavra' && officeBundle) {
-        if (officeBundle.coleta && !isChronologicalOffice) parts.push(officeBundle.coleta);
-        // Regra de narração (Tiago, 2026-12-12): nas leituras bíblicas,
-        // narrar somente as leituras principais do lecionário. As
-        // leituras adicionais dos salmos (salmos por mês, plano de 2
-        // meses) ficam de fora da narração, em todos os ofícios. A tela
-        // e a cópia continuam mostrando tudo.
-        const speechReadings = structuredFlow.readings.filter(
-          (r) => r.kind === 'lecionario'
-        );
-        if (speechReadings.length > 0) {
-          for (const reading of speechReadings) {
-            parts.push(`${reading.label}: ${reading.referenceText}`);
-            if (reading.available && reading.verses.length > 0) {
-              parts.push(reading.verses.map((v) => `${v.verse} ${v.text}`).join(' '));
-              parts.push(POST_READING_LITURGICAL_RESPONSE);
-            }
-          }
-        }
-        if (officeBundle.catechism) parts.push(officeBundle.catechism);
-        if (officeBundle.confession && !isShortOffice) parts.push(officeBundle.confession);
-        if (officeBundle.responsiveReading && !isShortOffice && !isChronologicalOffice) {
-          parts.push(officeBundle.responsiveReading);
-        }
-      } else {
-        // Regra de narração (Tiago, 2026-12-12): pular a opção de
-        // Súplica por Santidade nos Dez Mandamentos, tanto o cartão
-        // quanto o trecho embutido no passo de confissão. Os Dez
-        // Mandamentos em si continuam narrados.
-        parts.push(
-          step.key === 'confissao'
-            ? stripInlineSuplicaPorSantidade(step.content)
-            : step.content
-        );
-      }
-    }
-    return parts.join('\n');
-  }, [office, structuredFlow, officeBundle, isChronologicalOffice, isShortOffice]);
+  // Texto para narração: só o texto litúrgico/bíblico, na ordem do
+  // ofício, montado em `buildOfficeSpeechText` (src/lib/plainText.ts)
+  // para espelhar a tela nos dois modos — inclusive a limpeza do
+  // modo cronológico da Fase 23.
+  const officeSpeechText = useMemo(
+    () =>
+      buildOfficeSpeechText({
+        office,
+        structuredFlow,
+        officeBundle,
+        dayInfo: liturgicalToday,
+        fixedHymn,
+        dailyOfficeHymn,
+        dailyOfficeSungPsalm: visibleDailyOfficeSungPsalm,
+        bibleDataset,
+        activeTimeOfDay,
+        credoApostolicoContent: credoApostolico ? credoApostolico.content : null,
+        ofereceCredoApostolico,
+        hymnAfterAffirmation,
+        hymnAfterPaiNosso,
+        leituraCronologica,
+      }),
+    [
+      office,
+      structuredFlow,
+      officeBundle,
+      liturgicalToday,
+      fixedHymn,
+      dailyOfficeHymn,
+      visibleDailyOfficeSungPsalm,
+      bibleDataset,
+      activeTimeOfDay,
+      credoApostolico,
+      ofereceCredoApostolico,
+      hymnAfterAffirmation,
+      hymnAfterPaiNosso,
+      leituraCronologica,
+    ]
+  );
 
   // Fase 20 — cartões do modo Scroll: leitura mais longa, com as
   // leituras completas do turno, os salmos adicionais daquele turno e
@@ -605,7 +650,7 @@ export const OfficeReader: React.FC<{
               {office.group === 'diario' && 'Ofício Litúrgico Diário'}
               {office.group === 'semana' && 'Ofício por Dia da Semana'}
               {office.group === 'familia' && 'Devoção Comunitária e Familiar'}
-              {office.liturgicalColor && ` · Cor: ${office.liturgicalColor}`}
+              {!isChronologicalOffice && office.liturgicalColor && ` · Cor: ${office.liturgicalColor}`}
             </div>
             <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-stone-950 dark:text-stone-50 mt-1.5 tracking-tight">
               {office.title}
@@ -719,8 +764,9 @@ export const OfficeReader: React.FC<{
             Ativar modo Scroll
           </span>
           <span className="block text-xs sm:text-sm text-white/85 leading-snug">
-            Leia o ofício por partes, deslizando: leituras completas, salmos do turno e a
-            Súplica por Santidade.
+            {isChronologicalOffice
+              ? 'Leia o ofício por partes, deslizando: leitura do dia completa, salmo do ofício e a Súplica por Santidade.'
+              : 'Leia o ofício por partes, deslizando: leituras completas, salmos do turno e a Súplica por Santidade.'}
           </span>
         </span>
       </button>
@@ -810,7 +856,7 @@ export const OfficeReader: React.FC<{
       )}
 
       {/* Daily/LOC Sung Psalm Link ("Ouvir salmo deste ofício") */}
-      {dailyOfficeSungPsalm && (
+      {visibleDailyOfficeSungPsalm && (
         <section
           aria-label="Salmo cantado sugerido para este ofício"
           className="max-w-2xl rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-[#F7F4EC]/75 dark:bg-[#111A27] px-4 py-3.5 sm:px-5 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
@@ -829,16 +875,16 @@ export const OfficeReader: React.FC<{
               </span>
             </div>
             <p className="text-sm font-bold text-stone-950 dark:text-stone-50 leading-snug">
-              Sl {dailyOfficeSungPsalm.psalm}
-              {dailyOfficeSungPsalm.stanza ? `.${dailyOfficeSungPsalm.stanza}` : ''} —{' '}
-              {dailyOfficeSungPsalm.title}
+              Sl {visibleDailyOfficeSungPsalm.psalm}
+              {visibleDailyOfficeSungPsalm.stanza ? `.${visibleDailyOfficeSungPsalm.stanza}` : ''} —{' '}
+              {visibleDailyOfficeSungPsalm.title}
             </p>
             <p className="text-xs text-stone-600 dark:text-stone-400">
-              {dailyOfficeSungPsalm.origin}
+              {visibleDailyOfficeSungPsalm.origin}
             </p>
           </div>
           <a
-            href={dailyOfficeSungPsalm.url}
+            href={visibleDailyOfficeSungPsalm.url}
             target="_blank"
             rel="noopener noreferrer"
             className="min-h-[40px] px-3.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900/60 hover:border-stone-400 text-xs sm:text-sm font-bold text-stone-900 dark:text-stone-100 inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
@@ -972,21 +1018,72 @@ export const OfficeReader: React.FC<{
                                 readingMode={readingMode}
                               />
 
-                              <SungPsalmInlineLinks referenceText={reading.referenceText} />
+                              <SungPsalmInlineLinks
+                                referenceText={reading.referenceText}
+                                excludePsalmNumbers={mainPsalms}
+                              />
 
                               {reading.psalmCollects &&
-                                reading.psalmCollects.map((col) => (
-                                  <PsalmCollectCard
-                                    key={`collect-${reading.id}-${col.psalm}`}
-                                    psalm={col.psalm}
-                                    collectText={col.collect}
-                                    fontSize={fontSize}
-                                    readingMode={readingMode}
-                                    showPsalmNumber={reading.psalmCollects!.length > 1}
-                                  />
-                                ))}
+                                reading.psalmCollects
+                                  .filter((col) => !mainPsalms.has(col.psalm))
+                                  .map((col) => (
+                                    <PsalmCollectCard
+                                      key={`collect-${reading.id}-${col.psalm}`}
+                                      psalm={col.psalm}
+                                      collectText={col.collect}
+                                      fontSize={fontSize}
+                                      readingMode={readingMode}
+                                      showPsalmNumber={reading.psalmCollects!.length > 1}
+                                    />
+                                  ))}
                             </div>
                           ))}
+                        </div>
+                      ))}
+                    </ExpandableOfficeSection>
+                  )}
+
+                  {/* Fase 23 — no modo cronológico, o salmo próprio do
+                      ofício (ex.: Salmo 121 do meio-dia) fica no lugar
+                      dos salmos do plano, com link para ouvir e coleta,
+                      sem repetir salmo da leitura do dia. */}
+                  {isChronologicalOffice && ownPsalmReadings.length > 0 && (
+                    <ExpandableOfficeSection
+                      symbol="triqueta"
+                      accentClassName={seasonTheme.textAccentClass}
+                      title="Salmo do ofício"
+                      subtitle="Salmo próprio deste ofício"
+                      expanded={showAdditionalPsalms}
+                      onToggle={() => setShowAdditionalPsalms((v) => !v)}
+                    >
+                      {ownPsalmReadings.map((reading, idx) => (
+                        <div key={reading.id} className="space-y-2.5">
+                          <BiblicalReadingCard
+                            reading={reading}
+                            headingOverride={`Salmo do ofício · ${reading.referenceText}`}
+                            defaultExpanded={idx === 0}
+                            loading={bibleLoading}
+                            readingMode={readingMode}
+                          />
+
+                          <SungPsalmInlineLinks
+                            referenceText={reading.referenceText}
+                            excludePsalmNumbers={mainPsalms}
+                          />
+
+                          {reading.psalmCollects &&
+                            reading.psalmCollects
+                              .filter((col) => !mainPsalms.has(col.psalm))
+                              .map((col) => (
+                                <PsalmCollectCard
+                                  key={`collect-${reading.id}-${col.psalm}`}
+                                  psalm={col.psalm}
+                                  collectText={col.collect}
+                                  fontSize={fontSize}
+                                  readingMode={readingMode}
+                                  showPsalmNumber={reading.psalmCollects!.length > 1}
+                                />
+                              ))}
                         </div>
                       ))}
                     </ExpandableOfficeSection>
@@ -994,7 +1091,11 @@ export const OfficeReader: React.FC<{
                 </>
               ) : (
                 <LiturgicalText
-                  content="[*Abra as Escrituras Sagradas seguindo o Lecionário Reformado e o Saltério do dia.*]"
+                  content={
+                    isChronologicalOffice
+                      ? '[*Abra as Escrituras Sagradas e leia a leitura do dia do plano cronológico.*]'
+                      : '[*Abra as Escrituras Sagradas seguindo o Lecionário Reformado e o Saltério do dia.*]'
+                  }
                   fontSize={fontSize}
                   readingMode={readingMode}
                 />
@@ -1237,14 +1338,21 @@ export const OfficeReader: React.FC<{
             setScrollOpen(false);
             setActiveTab('hoje');
           }}
-          secondaryAction={{
-            label: 'Abrir a reflexão do dia',
-            onClick: () => {
-              setScrollOpen(false);
-              setActiveTab('hoje');
-              setReflexaoDoDiaOpen(true);
-            },
-          }}
+          secondaryAction={
+            // Fase 23: no modo cronológico não há o botão final que
+            // leva à Reflexão do Dia, que é a reflexão do dia
+            // litúrgico do lecionário.
+            isChronologicalOffice
+              ? undefined
+              : {
+                  label: 'Abrir a reflexão do dia',
+                  onClick: () => {
+                    setScrollOpen(false);
+                    setActiveTab('hoje');
+                    setReflexaoDoDiaOpen(true);
+                  },
+                }
+          }
           onComplete={handleScrollComplete}
         />
       )}

@@ -90,6 +90,44 @@ const STEP_META: Record<
   },
 };
 
+/**
+ * Fase 23 — perguntas gerais da Lectio Divina Reformada no modo
+ * cronológico (texto aprovado pelo Tiago, com "Examinar-se" no
+ * passo 4). Valem para qualquer ofício aberto no modo cronológico,
+ * inclusive os semanais e estacionais abertos pelo atalho da Fase 22:
+ * nenhuma pergunta fala das leituras da semana do lecionário.
+ */
+export const LECTIO_DIVINA_GERAL_CRONOLOGICO = `1. Observar: O que o texto bíblico diz claramente? Quais fatos, promessas, ordens ou atitudes se destacam?
+2. Compreender: O que esta passagem ensina sobre o caráter de Deus, sobre a condição humana e sobre a redenção em Cristo?
+3. Crer: Qual verdade do Evangelho ou promessa divina deve ser abraçada hoje com fé e confiança?
+4. Examinar-se: De que maneira a Palavra confronta os seus pensamentos, motivações, palavras ou omissões?
+5. Praticar: Que ato concreto de obediência, arrependimento, misericórdia ou fidelidade você praticará hoje?
+6. Orar: Converta o que ouviu na Escritura em oração fervorosa diante do Pai, em nome de Jesus.`;
+
+/** Rubrica do passo da Palavra no modo cronológico: sem coleta do dia,
+ * sem salmos do plano e sem documentos da semana para anunciar. */
+export const PALAVRA_RUBRIC_CRONOLOGICO =
+  '[*Leia com atenção a leitura do dia do plano cronológico e, quando houver, o salmo do ofício.*]';
+
+/** Rubrica do passo da Palavra nos ofícios curtos: os salmos do plano
+ * e os documentos da fé não aparecem nesses ofícios. */
+export const PALAVRA_RUBRIC_CURTO =
+  '[*Leia com atenção as Escrituras e a Coleta nesta sequência.*]';
+
+/** Rubrica do passo da Palavra quando o dia não tem coleta registrada. */
+export const PALAVRA_RUBRIC_SEM_COLETA =
+  '[*Leia com atenção as Escrituras, os Salmos e os documentos da fé nesta sequência.*]';
+
+/**
+ * Salmo próprio de um ofício, mantido no passo da Palavra no modo
+ * cronológico no lugar dos salmos do plano de dois meses. Só entram
+ * ofícios cujo próprio texto traz uma leitura de salmo fixa: o
+ * Ofício do Meio-Dia lê o Salmo 121 (seção "8. LEITURA DE SALMO").
+ */
+export const OFFICE_OWN_PSALM_REFS: Record<string, string> = {
+  'oficio-meio-dia': 'Salmo 121',
+};
+
 function stripPdfArtifacts(raw: string): string {
   return raw
     .replace(/\(\s*COR\s+LITÚRGICA[^)]*\)/gi, '')
@@ -502,11 +540,14 @@ function splitIntoLiturgicalBuckets(
 
 function cleanPlaceholderLines(text: string): string {
   return text
+    // Fase 23: alcança também "Consulte as leituras da quarta-feira na
+    // tabela do lecionário." e "[Consultar leituras do Lecionário]",
+    // que escapavam da limpeza e apareciam como primeira linha da
+    // reflexão, duplicando o painel de leituras.
     .replace(
-      /\[?\*?Conferir\s+(?:as\s+)?leituras(?:\s+(?:da\s+semana|de\s+[^\]]+|do\s+dia))?\s+no\s+lecionário\*?\]?\.?/gi,
+      /\[?\*?(?:Conferir|Consulte|Consultar)\s+(?:as\s+)?leituras\b[^.\]]*?\blecionário\*?\]?\.?/gi,
       ''
     )
-    .replace(/\[?\*?Consulte\s+as\s+leituras(?:\s+[^\]]+)?\s+no\s+lecionário\*?\]?\.?/gi, '')
     .replace(/[•●]?\s*Leituras\s+do\s+Antigo\s+e\s+Novo\s+Testamento\s+do\s+lecionário\.?/gi, '')
     .replace(
       /[•●]?\s*Leitura\s+breve\s+do\s+salmo\s+da\s+(?:manhã|noite)\s+e\s+oração\s+espontânea\.?/gi,
@@ -520,8 +561,35 @@ function cleanPlaceholderLines(text: string): string {
     .trim();
 }
 
+/**
+ * Fase 23 (textos repetidos): retira o título interno da reflexão
+ * ("Reflexão Indutiva:", "Meditação Indutiva:", "Roteiro de meditação
+ * indutiva...:") e a frase dos seis passos quando ela abre o conteúdo,
+ * porque o título e a rubrica do passo 5 já cumprem esse papel. As
+ * perguntas ficam intactas. Repete a retirada porque alguns ofícios
+ * empilham o título interno e a frase de abertura.
+ */
+function stripLectioInternalHeadings(text: string): string {
+  let s = text.trim();
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const before = s;
+    s = s
+      .replace(
+        /^(?:[•●\s]*)(?:Reflexão\s+Indutiva|Meditação\s+Indutiva(?:\s*\([^)]*\))?|Roteiro\s+de\s+meditação\s+indutiva[^:\n]*|Lectio\s+Divina)\s*(?::\s*|\n\s*)/i,
+        ''
+      )
+      .replace(
+        /^\[?\*?Medite\s+calmamente\s+nas\s+leituras[^.\]]*seis\s+passos[^.\]]*\.?\*?\]?\s*/i,
+        ''
+      )
+      .trim();
+    if (s === before) break;
+  }
+  return s;
+}
+
 function normalizeLectioText(raw: string): string {
-  const cleaned = cleanPlaceholderLines(raw);
+  const cleaned = stripLectioInternalHeadings(cleanPlaceholderLines(raw));
   if (!cleaned) return STANDARD_LITURGICAL_FALLBACKS.lectioDivina;
   return cleaned
     .replace(
@@ -535,16 +603,18 @@ export function resolveOfficeReadings(
   bundle: DailyOfficeLectionaryBundle | null,
   dataset: LocalBibleDataset | null,
   options?: {
-    /** Fase 6 — modo cronológico: as leituras primárias seguem o plano
-     * do Planner, por isso o rótulo deixa de ser "Leitura do
-     * Lecionário" e passa a ser "Leitura Bíblia em ordem cronológica". */
+    /** Modo cronológico (Fase 23): as leituras primárias são a leitura
+     * do dia do plano cronológico; os salmos do plano de dois meses
+     * não entram. No lugar deles entra só o salmo próprio do ofício,
+     * quando o ofício tem um (ver `OFFICE_OWN_PSALM_REFS`), e sem
+     * repetir um salmo que a própria leitura do dia já traz. */
     chronological?: boolean;
+    /** Id do ofício, para resolver o salmo próprio no modo cronológico. */
+    officeId?: string;
   }
 ): BiblicalReading[] {
   if (!bundle) return [];
-  const lectionaryLabel = options?.chronological
-    ? 'Leitura Bíblia em ordem cronológica'
-    : 'Leitura do Lecionário';
+  const lectionaryLabel = options?.chronological ? 'Leitura do dia' : 'Leitura do Lecionário';
   const lectReadings = bundle.primaryReadings
     ? resolveReadingListFromText(
         dataset,
@@ -553,6 +623,17 @@ export function resolveOfficeReadings(
         lectionaryLabel
       )
     : [];
+  if (options?.chronological) {
+    const ownPsalmRef = options.officeId ? OFFICE_OWN_PSALM_REFS[options.officeId] : undefined;
+    if (!ownPsalmRef) return lectReadings;
+    const ownPsalmReadings = resolveReadingListFromText(
+      dataset,
+      ownPsalmRef,
+      'salmo',
+      'Salmo do ofício'
+    );
+    return dedupePsalmReadings([...lectReadings, ...ownPsalmReadings]);
+  }
   const morningPsalms = resolveReadingListFromText(
     dataset,
     bundle.psalmMorning,
@@ -566,6 +647,55 @@ export function resolveOfficeReadings(
     'Leitura do Salmo (Noite)'
   );
   return [...lectReadings, ...morningPsalms, ...eveningPsalms];
+}
+
+/**
+ * Fase 23 (textos repetidos): o mesmo salmo aparece uma vez só. Uma
+ * leitura de salmo cujos salmos já estão todos nas leituras principais
+ * sai da lista (o texto, o link "Ouvir salmo" e a coleta já aparecem
+ * na leitura principal); numa leitura com sobreposição parcial, as
+ * coletas dos salmos repetidos são retiradas. As leituras principais
+ * (`kind: 'lecionario'`) nunca são removidas.
+ */
+export function dedupePsalmReadings(readings: BiblicalReading[]): BiblicalReading[] {
+  const mainPsalmNumbers = new Set<number>();
+  for (const reading of readings) {
+    if (reading.kind !== 'lecionario') continue;
+    for (const n of reading.psalmNumbers || []) mainPsalmNumbers.add(n);
+  }
+  if (mainPsalmNumbers.size === 0) return readings;
+
+  const result: BiblicalReading[] = [];
+  for (const reading of readings) {
+    if (reading.kind !== 'salmo' || !reading.psalmNumbers || reading.psalmNumbers.length === 0) {
+      result.push(reading);
+      continue;
+    }
+    const repeated = reading.psalmNumbers.filter((n) => mainPsalmNumbers.has(n));
+    if (repeated.length === 0) {
+      result.push(reading);
+      continue;
+    }
+    if (repeated.length === reading.psalmNumbers.length) {
+      continue;
+    }
+    result.push({
+      ...reading,
+      psalmCollects: reading.psalmCollects?.filter((c) => !mainPsalmNumbers.has(c.psalm)),
+    });
+  }
+  return result;
+}
+
+/** Números de salmo já presentes nas leituras principais, para não
+ * repetir link nem coleta do mesmo salmo nas leituras de salmo. */
+export function mainReadingPsalmNumbers(readings: BiblicalReading[]): Set<number> {
+  const numbers = new Set<number>();
+  for (const reading of readings) {
+    if (reading.kind !== 'lecionario') continue;
+    for (const n of reading.psalmNumbers || []) numbers.add(n);
+  }
+  return numbers;
 }
 
 function mapFamilySectionMeta(title: string): {
@@ -645,10 +775,54 @@ function mapFamilySectionMeta(title: string): {
   };
 }
 
-function buildFamilyOfficeSteps(office: Office): LiturgicalFlowStep[] {
+function buildFamilyOfficeSteps(office: Office, chronological = false): LiturgicalFlowStep[] {
   return office.sections.map((sec, idx) => {
     const meta = mapFamilySectionMeta(sec.title);
     const isWordBlock = meta.key === 'palavra';
+    if (chronological) {
+      // Fase 23: no modo cronológico, a Palavra segue o plano
+      // cronológico (rubrica própria, sem coleta nem trecho
+      // confessional da semana), a Iluminação é a oração geral e a
+      // reflexão usa as perguntas gerais, como nos demais ofícios.
+      if (isWordBlock) {
+        return {
+          stepNumber: idx + 1,
+          key: meta.key,
+          title: 'BLOCO DE LEITURAS DA PALAVRA',
+          symbol: meta.symbol,
+          rubric: PALAVRA_RUBRIC_CRONOLOGICO,
+          content: '',
+        };
+      }
+      if (meta.key === 'lectio') {
+        return {
+          stepNumber: idx + 1,
+          key: meta.key,
+          title: sec.title,
+          symbol: meta.symbol,
+          rubric: STEP_META.lectio.defaultRubric,
+          content: LECTIO_DIVINA_GERAL_CRONOLOGICO,
+        };
+      }
+      if (meta.key === 'iluminacao') {
+        return {
+          stepNumber: idx + 1,
+          key: meta.key,
+          title: sec.title,
+          symbol: meta.symbol,
+          rubric: meta.rubric,
+          content: STANDARD_LITURGICAL_FALLBACKS.iluminacao,
+        };
+      }
+      return {
+        stepNumber: idx + 1,
+        key: meta.key,
+        title: sec.title,
+        symbol: meta.symbol,
+        rubric: meta.rubric,
+        content: cleanChronologicalResidue(sec.content),
+      };
+    }
     return {
       stepNumber: idx + 1,
       key: meta.key,
@@ -660,26 +834,73 @@ function buildFamilyOfficeSteps(office: Office): LiturgicalFlowStep[] {
   });
 }
 
+/**
+ * Fase 23 — limpeza do modo cronológico nos textos próprios do
+ * ofício: retira linhas de instrução que apontam para o lecionário
+ * (leituras ou salmo do dia no lecionário, salmos do plano, coleta do
+ * dia), porque no modo cronológico quem manda é o plano cronológico.
+ * Só linhas de instrução (rubrica entre colchetes, item com marcador
+ * ou frase com verbo de consulta) são retiradas; o restante do texto
+ * do ofício fica como está.
+ */
+function cleanChronologicalResidue(text: string): string {
+  const kept = text.split('\n').filter((line) => {
+    const t = line.trim();
+    if (!t) return true;
+    const mentionsLectionary =
+      /lecionário|plano de (?:2|dois) meses|salmo da (?:manhã|noite) indicado|coleta do dia/i.test(t);
+    if (!mentionsLectionary) return true;
+    const isInstruction =
+      t.startsWith('[') ||
+      t.startsWith('•') ||
+      t.startsWith('●') ||
+      /\b(?:leia|consulte|consultar|conferir|escolha|indicado|correspondente)\b/i.test(t);
+    return !isInstruction;
+  });
+  return kept
+    .join('\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
+/**
+ * No modo cronológico, o Salmo 121 do Ofício do Meio-Dia passa a ser
+ * a leitura do salmo próprio no passo da Palavra (texto integral da
+ * Bíblia local, com link para ouvir e coleta). A citação embutida no
+ * texto do ofício sai daqui para o salmo não aparecer duas vezes; as
+ * sugestões alternativas de salmos do ofício ficam onde estão.
+ */
+function stripEmbeddedMiddayPsalm121(text: string): string {
+  return text
+    .replace(/\d+\.\s*LEITURA DE SALMO\s*\nSalmo 121:\s*"[^"]*"\s*/i, '')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
 export function buildStructuredOfficeFlow(
   office: Office,
   options?: {
     bundle?: DailyOfficeLectionaryBundle | null;
     bibleDataset?: LocalBibleDataset | null;
-    /** Fase 6 — modo cronológico (ver `resolveOfficeReadings`): só muda
-     * o rótulo das leituras primárias; o resto do fluxo não muda. */
+    /** Modo cronológico (Fase 23, limpeza completa): leituras do plano
+     * cronológico sem salmos do plano de dois meses, Iluminação com a
+     * oração geral, Lectio com as perguntas gerais e rubrica da
+     * Palavra sem anunciar a coleta ausente. Invocação, Confissão,
+     * Afirmação de Fé, Pai Nosso e Intercessão ficam como estão. */
     chronological?: boolean;
   }
 ): StructuredLiturgicalOffice {
+  const chronological = options?.chronological ?? false;
   const readings = resolveOfficeReadings(
     options?.bundle ?? null,
     options?.bibleDataset ?? null,
-    { chronological: options?.chronological ?? false }
+    { chronological, officeId: office.id }
   );
 
   if (office.group === 'familia') {
     return {
       office,
-      steps: buildFamilyOfficeSteps(office),
+      steps: buildFamilyOfficeSteps(office, chronological),
       hasEmbeddedDecalogue: false,
       readings,
     };
@@ -694,31 +915,41 @@ export function buildStructuredOfficeFlow(
 
   const buckets = splitIntoLiturgicalBuckets(rawCombined);
 
-  const invocacaoText = cleanPlaceholderLines(
+  // Fase 23: no modo cronológico, os textos próprios do ofício
+  // passam ainda pela limpeza de resíduos do lecionário; a Iluminação
+  // usa a oração geral e a Lectio usa as perguntas gerais, para
+  // nenhuma parte falar das leituras da semana.
+  const cleanStepText = (text: string): string =>
+    chronological ? cleanChronologicalResidue(cleanPlaceholderLines(text)) : cleanPlaceholderLines(text);
+
+  const invocacaoText = cleanStepText(
     buckets.invocacao ||
       'Ó Deus Trino — Pai, Filho e Espírito Santo — aqui nos aquietamos diante da Tua presença santa para render-Te louvor e adoração. Amém.'
   );
 
-  const confissaoText = cleanPlaceholderLines(
+  let confissaoText = cleanStepText(
     buckets.confissao ||
       'Senhor, Deus misericordioso, confessamos diante de Ti que temos pecado em pensamentos, palavras e ações. Perdoa-nos por amor de Jesus Cristo e renova-nos pelo Teu Espírito Santo. Amém.'
   );
+  if (chronological && office.id === 'oficio-meio-dia') {
+    confissaoText = stripEmbeddedMiddayPsalm121(confissaoText);
+  }
 
   const hasEmbeddedDecalogue = /1\|\s*Não\s+terás\s+outros\s+deuses/i.test(confissaoText);
 
-  const iluminacaoText = cleanPlaceholderLines(
-    buckets.iluminacao || STANDARD_LITURGICAL_FALLBACKS.iluminacao
-  );
+  const iluminacaoText = chronological
+    ? STANDARD_LITURGICAL_FALLBACKS.iluminacao
+    : cleanPlaceholderLines(buckets.iluminacao || STANDARD_LITURGICAL_FALLBACKS.iluminacao);
 
-  const lectioText = normalizeLectioText(
-    buckets.lectio || STANDARD_LITURGICAL_FALLBACKS.lectioDivina
-  );
+  const lectioText = chronological
+    ? LECTIO_DIVINA_GERAL_CRONOLOGICO
+    : normalizeLectioText(buckets.lectio || STANDARD_LITURGICAL_FALLBACKS.lectioDivina);
 
-  const credoText = cleanPlaceholderLines(
+  const credoText = cleanStepText(
     buckets.credo || STANDARD_LITURGICAL_FALLBACKS.credoApostolico
   );
 
-  let paiNossoText = cleanPlaceholderLines(buckets['pai-nosso'] || '');
+  let paiNossoText = cleanStepText(buckets['pai-nosso'] || '');
   if (
     !paiNossoText ||
     /^[•●\-\s]*(?:Oração\s+do\s+)?Pai\s+Nosso\.?$/i.test(paiNossoText) ||
@@ -727,7 +958,7 @@ export function buildStructuredOfficeFlow(
     paiNossoText = STANDARD_LITURGICAL_FALLBACKS.paiNosso;
   }
 
-  const intercessaoText = cleanPlaceholderLines(
+  const intercessaoText = cleanStepText(
     buckets.intercessao || STANDARD_LITURGICAL_FALLBACKS.intercessaoEnvio
   );
 
@@ -753,6 +984,19 @@ export function buildStructuredOfficeFlow(
     intercessao: intercessaoText,
   };
 
+  // Fase 23 (textos repetidos): a rubrica da Palavra acompanha o
+  // modo — no cronológico não anuncia a coleta ausente; nos ofícios
+  // curtos não anuncia os salmos do plano nem os documentos da fé,
+  // que não aparecem; e quando o dia não tem coleta registrada, a
+  // coleta sai da rubrica também no modo do lecionário.
+  const palavraRubric = chronological
+    ? PALAVRA_RUBRIC_CRONOLOGICO
+    : isShortOfficeId(office.id)
+    ? PALAVRA_RUBRIC_CURTO
+    : options?.bundle && !options.bundle.coleta
+    ? PALAVRA_RUBRIC_SEM_COLETA
+    : STEP_META.palavra.defaultRubric;
+
   const steps: LiturgicalFlowStep[] = order.map((key) => {
     const meta = STEP_META[key];
     return {
@@ -760,7 +1004,7 @@ export function buildStructuredOfficeFlow(
       key,
       title: meta.title,
       symbol: meta.symbol,
-      rubric: meta.defaultRubric,
+      rubric: key === 'palavra' ? palavraRubric : meta.defaultRubric,
       content: contentMap[key],
     };
   });

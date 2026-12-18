@@ -16,8 +16,8 @@ import { SUPLICA_POR_SANTIDADE } from './confessionalLinks';
 import { CuratedHymn, OfficeFixedHymn, OfficeMomentHymn, PSALMS_PLAYLIST_URL } from './hymnLinks';
 import { DailyOfficeLectionaryBundle } from './lectionaryDetails';
 import { LiturgicalDayInfo } from './liturgicalCalendar';
-import { isShortOfficeId, StructuredLiturgicalOffice } from './liturgicalFlow';
-import { LiturgiaComumResolucao, getTemaCentralDoMes, resolverLinkHino } from './liturgiaComum';
+import { dedupePsalmReadings, isShortOfficeId, StructuredLiturgicalOffice } from './liturgicalFlow';
+import { LiturgiaComumResolucao, getTemaCentralDoMes, resolverLinksHino } from './liturgiaComum';
 import { OFERTORIO_HINOS_HNC, OFERTORIO_REFERENCIAS } from '../data/liturgiaComum';
 import {
   BENCAOS_ROTACAO,
@@ -80,7 +80,14 @@ export function formatSungPsalmLinks(
 export function formatBiblicalReading(
   reading: BiblicalReading,
   sungPsalmContextId?: string,
-  options?: { includePsalmCollects?: boolean; includeSungPsalmLinks?: boolean }
+  options?: {
+    includePsalmCollects?: boolean;
+    includeSungPsalmLinks?: boolean;
+    /** Fase 23: salmos cuja coleta e link já apareceram numa leitura
+     * anterior do mesmo ofício — não repetir (o mesmo salmo aparece
+     * uma vez só). */
+    excludePsalmNumbers?: ReadonlySet<number>;
+  }
 ): string {
   const lines: string[] = [`${reading.label}: ${reading.referenceText}`];
   if (reading.available && reading.verses.length > 0) {
@@ -91,11 +98,16 @@ export function formatBiblicalReading(
   }
   if (options?.includePsalmCollects !== false && reading.psalmCollects) {
     for (const col of reading.psalmCollects) {
+      if (options?.excludePsalmNumbers?.has(col.psalm)) continue;
       lines.push(`Coleta (Salmo ${col.psalm}): ${cleanLiturgicalMarkup(col.collect)}`);
     }
   }
   if (options?.includeSungPsalmLinks !== false) {
-    lines.push(...formatSungPsalmLinks(reading.referenceText, sungPsalmContextId));
+    const links = resolveSungPsalmsFromReferenceText(
+      reading.referenceText,
+      sungPsalmContextId
+    ).filter((item) => !options?.excludePsalmNumbers?.has(item.psalm.psalm));
+    lines.push(...links.map(formatSungPsalmLinkLine));
   }
   return lines.join('\n');
 }
@@ -180,11 +192,15 @@ export function buildOfficePlainText(input: OfficePlainTextInput): string {
     parts.push(`${fixedHymn.sectionTitle.toUpperCase()}: ${fixedHymn.linkLabel} (${fixedHymn.url})`);
     parts.push('');
   }
-  if (dailyOfficeHymn) {
+  // Fase 23: no modo cronológico ficam o hino fixo do ofício e os
+  // cânticos fixos dos momentos; o hino do dia por estação e o salmo
+  // cantado do ofício não entram (o salmo cantado aparece junto da
+  // leitura, quando a leitura cita um salmo).
+  if (dailyOfficeHymn && !isChronological) {
     parts.push(`HINO DO DIA: ${dailyOfficeHymn.title} — ${dailyOfficeHymn.origin} (${dailyOfficeHymn.url})`);
     parts.push('');
   }
-  if (dailyOfficeSungPsalm) {
+  if (dailyOfficeSungPsalm && !isChronological) {
     parts.push(
       `SALMO CANTADO DESTE OFÍCIO: Sl ${dailyOfficeSungPsalm.psalm}${
         dailyOfficeSungPsalm.stanza ? `.${dailyOfficeSungPsalm.stanza}` : ''
@@ -212,8 +228,13 @@ export function buildOfficePlainText(input: OfficePlainTextInput): string {
 
       if (officeBundle) {
         // Linha de contexto do painel (como na tela, variante embutida).
+        // Fase 23: no modo cronológico, só o dia do plano, sem ano de
+        // ciclo nem estação — e "leitura cronológica" é dita uma vez
+        // só, no cabeçalho da cópia.
         parts.push(
-          `${officeBundle.contextTitle} · ${dayInfo.formattedDate} · Ano ${dayInfo.liturgicalYear} (Ciclo Diário ${dayInfo.dailyCycleYear})`
+          isChronological
+            ? officeBundle.contextTitle
+            : `${officeBundle.contextTitle} · ${dayInfo.formattedDate} · Ano ${dayInfo.liturgicalYear} (Ciclo Diário ${dayInfo.dailyCycleYear})`
         );
         if (officeBundle.coleta && !isChronological) parts.push(`Coleta:\n${cleanLiturgicalMarkup(officeBundle.coleta)}\n`);
 
@@ -222,10 +243,16 @@ export function buildOfficePlainText(input: OfficePlainTextInput): string {
           // as leituras do lecionário E os salmos da manhã e da noite com o
           // texto integral. Na tela o painel ordena os salmos pela hora do
           // dia (à noite, o salmo da noite vem primeiro); a cópia faz igual.
-          const lectionaryReadings = structuredFlow.readings.filter((r) => r.kind === 'lecionario');
-          const psalmReadings = structuredFlow.readings.filter((r) => r.kind === 'salmo');
+          // Fase 23: no modo cronológico não há salmos do plano — as
+          // leituras de salmo são só o salmo próprio do ofício, quando
+          // ele tem um, já sem repetir salmo da leitura do dia.
+          const dedupedReadings = dedupePsalmReadings(structuredFlow.readings);
+          const lectionaryReadings = dedupedReadings.filter((r) => r.kind === 'lecionario');
+          const psalmReadings = dedupedReadings.filter((r) => r.kind === 'salmo');
           const morningPsalms = psalmReadings.filter((r) => r.label.includes('Manhã'));
-          const eveningPsalms = psalmReadings.filter((r) => !r.label.includes('Manhã'));
+          const eveningPsalms = psalmReadings.filter(
+            (r) => r.label.includes('Noite')
+          );
           const otherPsalms = psalmReadings.filter(
             (r) => !morningPsalms.includes(r) && !eveningPsalms.includes(r)
           );
@@ -239,20 +266,36 @@ export function buildOfficePlainText(input: OfficePlainTextInput): string {
           // na cópia; nos outros ofícios entram sempre (na tela ficam
           // atrás da seta expansível, mas a cópia inclui o conteúdo
           // expansível, como já faz com as leituras secundárias e com a
-          // Súplica por Santidade).
-          for (const reading of [...lectionaryReadings, ...(isShortOffice ? [] : orderedPsalms)]) {
+          // Súplica por Santidade). No modo cronológico o salmo próprio
+          // do ofício entra sempre, inclusive nos ofícios curtos.
+          const seenPsalmNumbers = new Set<number>();
+          const readingsToPrint = [
+            ...lectionaryReadings,
+            ...(isShortOffice && !isChronological ? [] : orderedPsalms),
+          ];
+          for (const reading of readingsToPrint) {
             // O painel passa o id da entrada do lecionário só para as
             // leituras do lecionário (ex.: substituto de Sl 29 na Epifania 1);
-            // as leituras de salmo resolvem sem contexto.
+            // as leituras de salmo resolvem sem contexto. No modo
+            // cronológico nenhum substituto do lecionário entra: o
+            // link só aparece quando o salmo vem da leitura do dia ou
+            // do salmo próprio do ofício.
             const contextId =
-              reading.kind === 'lecionario' ? officeBundle.entry.id : undefined;
-            parts.push(formatBiblicalReading(reading, contextId));
+              reading.kind === 'lecionario' && !isChronological
+                ? officeBundle.entry.id
+                : undefined;
+            parts.push(
+              formatBiblicalReading(reading, contextId, {
+                excludePsalmNumbers: seenPsalmNumbers,
+              })
+            );
+            for (const n of reading.psalmNumbers || []) seenPsalmNumbers.add(n);
             parts.push('');
           }
 
           // "Outras leituras do ciclo": na tela ficam atrás de um botão
           // expansível no painel; na cópia entram sempre, com texto integral.
-          if (officeBundle.secondaryReadings && officeBundle.secondaryReadingsLabel) {
+          if (!isChronological && officeBundle.secondaryReadings && officeBundle.secondaryReadingsLabel) {
             const secondaryResolved = resolveReadingListFromText(
               bibleDataset,
               officeBundle.secondaryReadings,
@@ -262,7 +305,12 @@ export function buildOfficePlainText(input: OfficePlainTextInput): string {
             if (secondaryResolved.length > 0) {
               parts.push(`Outras leituras do ciclo (${officeBundle.secondaryReadingsLabel}):`);
               for (const reading of secondaryResolved) {
-                parts.push(formatBiblicalReading(reading, officeBundle.entry.id));
+                parts.push(
+                  formatBiblicalReading(reading, officeBundle.entry.id, {
+                    excludePsalmNumbers: seenPsalmNumbers,
+                  })
+                );
+                for (const n of reading.psalmNumbers || []) seenPsalmNumbers.add(n);
                 parts.push('');
               }
             }
@@ -273,11 +321,15 @@ export function buildOfficePlainText(input: OfficePlainTextInput): string {
           if (officeBundle.primaryReadings) {
             parts.push(
               isChronological
-                ? `Leitura Bíblia em ordem cronológica: ${officeBundle.primaryReadings}`
+                ? `Leitura do dia: ${officeBundle.primaryReadings}`
                 : `Leituras do Lecionário (${officeBundle.readingsLabel}): ${officeBundle.primaryReadings}`
             );
           }
-          if (!isShortOffice) {
+          if (isChronological) {
+            if (officeBundle.salmoDoOficio) {
+              parts.push(`Salmo do ofício: ${officeBundle.salmoDoOficio}`);
+            }
+          } else if (!isShortOffice) {
             parts.push(
               `Leitura do Salmo: Manhã: ${officeBundle.psalmMorning} · Noite: ${officeBundle.psalmEvening} (${PSALMS_PLAYLIST_URL})`
             );
@@ -285,16 +337,26 @@ export function buildOfficePlainText(input: OfficePlainTextInput): string {
           parts.push(TEXTO_BIBLICO_INDISPONIVEL);
         }
         if (officeBundle.catechism) {
-          parts.push(`Catecismo:\n${cleanLiturgicalMarkup(officeBundle.catechism)}`);
+          parts.push(
+            isChronological
+              ? `Pequeno Catecismo Reformado:\n${cleanLiturgicalMarkup(officeBundle.catechism)}`
+              : `Catecismo:\n${cleanLiturgicalMarkup(officeBundle.catechism)}`
+          );
         }
-        if (officeBundle.confession && !isShortOffice) {
+        if (officeBundle.confession && !isShortOffice && !isChronological) {
           parts.push(`Documento Confessional:\n${cleanLiturgicalMarkup(officeBundle.confession)}`);
         }
         if (officeBundle.responsiveReading && !isShortOffice && !isChronological) {
           parts.push(`Leitura Responsiva:\n${cleanLiturgicalMarkup(officeBundle.responsiveReading)}`);
         }
       } else {
-        parts.push(cleanLiturgicalMarkup('[*Abra as Escrituras Sagradas seguindo o Lecionário Reformado e o Saltério do dia.*]'));
+        parts.push(
+          cleanLiturgicalMarkup(
+            isChronological
+              ? '[*Abra as Escrituras Sagradas e leia a leitura do dia do plano cronológico.*]'
+              : '[*Abra as Escrituras Sagradas seguindo o Lecionário Reformado e o Saltério do dia.*]'
+          )
+        );
       }
     } else {
       if (step.rubric) parts.push(cleanLiturgicalMarkup(step.rubric));
@@ -430,13 +492,16 @@ export function buildOfficeMainPartsPlainText(input: OfficePlainTextInput): stri
       parts.push(`Coleta da semana:\n${cleanLiturgicalMarkup(officeBundle.coleta)}\n`);
     }
     const mainReadings = structuredFlow.readings.filter((r) => r.kind === 'lecionario');
-    if (mainReadings.length > 0) {
-      parts.push(
-        isChronological
-          ? 'Leitura Bíblia em ordem cronológica:'
-          : `${officeBundle.readingsLabel}:`
-      );
-      for (const reading of mainReadings) {
+    // Fase 23: no modo cronológico, o salmo próprio do ofício faz
+    // parte das leituras principais (no modo do lecionário ele já
+    // aparece dentro do texto do próprio ofício).
+    const ownPsalmReadings = isChronological
+      ? dedupePsalmReadings(structuredFlow.readings).filter((r) => r.kind === 'salmo')
+      : [];
+    const readingsToPrint = [...mainReadings, ...ownPsalmReadings];
+    if (readingsToPrint.length > 0) {
+      parts.push(isChronological ? 'Leitura do dia:' : `${officeBundle.readingsLabel}:`);
+      for (const reading of readingsToPrint) {
         parts.push(
           formatBiblicalReading(reading, undefined, {
             includePsalmCollects: false,
@@ -448,7 +513,7 @@ export function buildOfficeMainPartsPlainText(input: OfficePlainTextInput): stri
     } else if (officeBundle.primaryReadings) {
       parts.push(
         isChronological
-          ? `Leitura Bíblia em ordem cronológica: ${officeBundle.primaryReadings}`
+          ? `Leitura do dia: ${officeBundle.primaryReadings}`
           : `${officeBundle.readingsLabel}: ${officeBundle.primaryReadings}`
       );
       parts.push(TEXTO_BIBLICO_INDISPONIVEL);
@@ -473,6 +538,58 @@ export function buildOfficeMainPartsPlainText(input: OfficePlainTextInput): stri
   }
 
   return parts.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+
+/**
+ * Texto para narração do ofício: só o texto litúrgico e bíblico, na
+ * ordem do ofício, sem links de hino ou cântico. Regras que espelham
+ * a tela: sem a coleta nem a leitura responsiva no modo cronológico;
+ * sem o trecho confessional e a leitura responsiva nos ofícios
+ * curtos; nas leituras, só as principais (os salmos adicionais do
+ * plano de dois meses ficam de fora em todos os ofícios) e sem a
+ * Súplica por Santidade. Fase 23: no modo cronológico a narração
+ * segue a mesma limpeza da tela — leitura do dia do plano, salmo
+ * próprio do ofício quando houver, perguntas gerais da Lectio e a
+ * pergunta do Pequeno Catecismo Reformado, sem coleta do dia,
+ * salmos do plano, catecismo nem documento da semana.
+ */
+export function buildOfficeSpeechText(input: OfficePlainTextInput): string {
+  const { office, structuredFlow, officeBundle, leituraCronologica } = input;
+  const isShortOffice = isShortOfficeId(office.id);
+  const isChronological = leituraCronologica != null;
+
+  const parts = [office.title];
+  if (office.subtitle) parts.push(office.subtitle);
+  for (const step of structuredFlow.steps) {
+    parts.push(`${step.title}.`);
+    if (step.key === 'palavra' && officeBundle) {
+      if (officeBundle.coleta && !isChronological) parts.push(officeBundle.coleta);
+      const speechReadings = dedupePsalmReadings(structuredFlow.readings).filter(
+        (r) => r.kind === 'lecionario' || (isChronological && r.kind === 'salmo')
+      );
+      for (const reading of speechReadings) {
+        parts.push(`${reading.label}: ${reading.referenceText}`);
+        if (reading.available && reading.verses.length > 0) {
+          parts.push(reading.verses.map((v) => `${v.verse} ${v.text}`).join(' '));
+          parts.push(POST_READING_LITURGICAL_RESPONSE);
+        }
+      }
+      if (officeBundle.catechism) parts.push(officeBundle.catechism);
+      if (officeBundle.confession && !isShortOffice && !isChronological) {
+        parts.push(officeBundle.confession);
+      }
+      if (officeBundle.responsiveReading && !isShortOffice && !isChronological) {
+        parts.push(officeBundle.responsiveReading);
+      }
+    } else {
+      parts.push(
+        step.key === 'confissao'
+          ? stripInlineSuplicaPorSantidade(step.content)
+          : step.content
+      );
+    }
+  }
+  return parts.join('\n');
 }
 
 export interface LiturgiaComumPlainTextInput {
@@ -656,10 +773,14 @@ export function buildLiturgiaComumPlainText(input: LiturgiaComumPlainTextInput):
   } else {
     for (const h of domingo.hinos) {
       const rotulo = h.startsWith('Cântico:') ? 'Cântico' : 'Hino sugerido';
-      const link = resolverLinkHino(h);
+      // Fase 23 — mesmos links da tela: CSC por correspondência explícita
+      // (dois links nas entradas com dois cânticos) e NC já existente.
+      const links = resolverLinksHino(domingo.ordem, h);
       parts.push(
-        link
-          ? `${rotulo}: ${h} — Ouvir NC ${link.numero}: ${link.url}`
+        links.length > 0
+          ? `${rotulo}: ${h} — ${links
+              .map((l) => `Ouvir ${l.rotulo}: ${l.url}`)
+              .join('; ')}`
           : `${rotulo}: ${h} — sem link verificado`
       );
     }

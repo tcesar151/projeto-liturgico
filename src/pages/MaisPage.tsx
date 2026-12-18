@@ -27,7 +27,9 @@ import { ConfessionalDocReader } from '../components/ConfessionalDocReader';
 import { FirebaseLoginButton } from '../components/FirebaseLoginButton';
 import { ProdutividadeView } from '../components/ProdutividadeView';
 import { LiturgicalGuideView } from '../components/LiturgicalGuideView';
-import { BibleRefText, LiturgicalText } from '../components/LiturgicalMark';
+import { BibleRefText, LiturgicalText, getProseTextClass } from '../components/LiturgicalMark';
+import { SupportProject } from '../components/SupportProject';
+import { CancioneiroView } from '../components/CancioneiroView';
 import { LiturgicalSymbolIcon } from '../components/LiturgicalSymbols';
 import { PsalmCollectCard } from '../components/PsalmCollectCard';
 import { FontSizeOption, MaisSection, ThemePreference, useAppState } from '../context/AppStateContext';
@@ -401,6 +403,12 @@ export const MaisPage: React.FC = () => {
         icon: BookOpenText,
       },
       {
+        id: 'cancioneiro',
+        title: 'Cânticos do Cancioneiro',
+        desc: 'Sugestões de cânticos por tema, com links para ouvir',
+        icon: Music,
+      },
+      {
         id: 'produtividade',
         title: 'Produtividade & Oração',
         desc: 'Planejamento da semana, hábitos, pessoas e motivos de oração, resolução espiritual e plano de evangelização pessoal',
@@ -607,7 +615,7 @@ export const MaisPage: React.FC = () => {
             <h2 className="text-xl sm:text-2xl font-bold text-stone-950 dark:text-stone-50">
               Confissões, Catecismos e Credos — Texto Integral
             </h2>
-            <p className="text-sm text-stone-600 dark:text-stone-400">
+            <p className={`${getProseTextClass(fontSize)} text-stone-800 dark:text-stone-200`}>
               Textos históricos dos séculos XVI–XVII e declarações modernas de fé, disponíveis offline no
               app — toque num documento para ler por capítulo, artigo ou
               pergunta. Os credos ecumênicos (Apostólico, Niceno, Atanasiano
@@ -646,7 +654,7 @@ export const MaisPage: React.FC = () => {
                       <h4 className="text-base font-bold text-stone-950 dark:text-stone-50">
                         {d.title}
                       </h4>
-                      <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400">
+                      <p className="text-sm text-stone-700 dark:text-stone-300">
                         {d.subtitle} · {d.sections.length}{' '}
                         {d.sections.length === 1 ? 'secção' : 'secções'} ·
                         offline
@@ -764,7 +772,7 @@ export const MaisPage: React.FC = () => {
           'Os mesmos temas da fé, em várias confissões reformadas — com a referência exata de cada trecho.'
         )}
 
-        <p className="text-sm text-stone-600 dark:text-stone-400 max-w-2xl">
+        <p className={`${getProseTextClass(fontSize)} text-stone-800 dark:text-stone-200 max-w-2xl`}>
           Cada tópico reúne trechos de várias confissões, catecismos e credos
           sobre o mesmo tema. Os trechos são citações curtas dos textos
           antigos (séculos XVI–XVII), disponíveis offline no app — toque em
@@ -792,18 +800,18 @@ export const MaisPage: React.FC = () => {
                     key={`${ex.docId}-${ex.sectionId}`}
                     className="rounded-xl border border-stone-200/70 dark:border-slate-800/70 bg-stone-50 dark:bg-slate-900/50 p-4 space-y-2"
                   >
-                    <p className="font-serif text-sm sm:text-base text-stone-800 dark:text-stone-200 leading-relaxed">
-                      “{ex.quote}”
-                    </p>
+                    <div className="font-serif">
+                      <LiturgicalText content={`“${ex.quote}”`} fontSize={fontSize} />
+                    </div>
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-xs font-bold text-stone-500 dark:text-stone-400">
+                      <span className="text-sm font-bold text-stone-700 dark:text-stone-300">
                         {ex.ref}
                       </span>
                       <button
                         onClick={() =>
                           abrirDocumentoConfessional(ex.docId, ex.sectionId)
                         }
-                        className="text-xs font-bold text-stone-700 dark:text-stone-300 underline decoration-stone-400/75 underline-offset-2 hover:text-amber-800 dark:hover:text-amber-300"
+                        className="text-sm font-bold text-stone-800 dark:text-stone-200 underline decoration-stone-500/80 underline-offset-2 hover:text-amber-800 dark:hover:text-amber-300 min-h-[44px] inline-flex items-center px-2 -mx-2"
                       >
                         Ler o texto integral
                       </button>
@@ -829,15 +837,10 @@ export const MaisPage: React.FC = () => {
           'Como o culto cristão é ordenado segundo a Bíblia e a tradição reformada.'
         )}
 
-        <p className="text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
-          O culto público é um encontro real e pactual entre o Deus Trino e o
-          seu povo. Mais do que uma reunião entre irmãos ou um evento para
-          despertar emoções, trata-se de um diálogo sagrado: Deus fala conosco
-          por meio da sua Palavra e nos alimenta espiritualmente pelos
-          sacramentos, enquanto nós respondemos a Ele com louvor, confissão,
-          oração e obediência. Os doze princípios abaixo, em quatro blocos,
-          explicam os pilares que sustentam a nossa adoração.
-        </p>
+        <LiturgicalText
+          content="O culto público é um encontro real e pactual entre o Deus Trino e o seu povo. Mais do que uma reunião entre irmãos ou um evento para despertar emoções, trata-se de um diálogo sagrado: Deus fala conosco por meio da sua Palavra e nos alimenta espiritualmente pelos sacramentos, enquanto nós respondemos a Ele com louvor, confissão, oração e obediência. Os doze princípios abaixo, em quatro blocos, explicam os pilares que sustentam a nossa adoração."
+          fontSize={fontSize}
+        />
 
         {/* Fase 22 — sumário com âncoras para cada princípio */}
         <nav
@@ -862,9 +865,9 @@ export const MaisPage: React.FC = () => {
                             .getElementById(`principio-${n}`)
                             ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
                         }
-                        className="text-left text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-[#0F2A44] dark:hover:text-sky-300 transition-colors"
+                        className="text-left text-sm sm:text-base font-medium text-stone-800 dark:text-stone-200 hover:text-[#0F2A44] dark:hover:text-sky-300 transition-colors min-h-[44px] flex items-start py-2"
                       >
-                        <span className="font-bold text-stone-400 dark:text-stone-500">{n}. </span>
+                        <span className="font-bold text-[#8A6D1B] dark:text-[#C9A227]">{n}.&nbsp;</span>
                         {item.title}
                       </button>
                     </li>
@@ -887,25 +890,21 @@ export const MaisPage: React.FC = () => {
                 <section
                   key={sec.title}
                   id={`principio-${n}`}
-                  className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-5 sm:p-6 space-y-2 scroll-mt-20 odr-sombra-suave"
+                  className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-5 sm:p-6 space-y-3.5 scroll-mt-20 odr-sombra-suave"
                 >
-                  <p className="text-[11px] uppercase tracking-[0.14em] font-bold text-stone-400 dark:text-stone-500">
+                  <p className="text-xs uppercase tracking-[0.14em] font-bold text-[#8A6D1B] dark:text-[#C9A227]">
                     Princípio {n}
                   </p>
                   <h3 className="font-serif text-lg font-bold text-stone-950 dark:text-stone-50">
                     {sec.title}
                   </h3>
-                  {sec.body.split('\n\n').map((paragrafo, idx) => (
-                    <p
-                      key={idx}
-                      className="text-sm text-stone-600 dark:text-stone-400 leading-relaxed"
-                    >
-                      {paragrafo}
-                    </p>
-                  ))}
-                  <p className="text-xs text-stone-500 dark:text-stone-400 pt-1">
-                    Referências bíblicas:{' '}
-                    <BibleRefText text={sec.refs} />
+                  <LiturgicalText content={sec.body} fontSize={fontSize} />
+                  <p className={`${getProseTextClass(fontSize)} text-stone-700 dark:text-stone-300 pt-2`}>
+                    <span className="font-bold">Referências bíblicas:</span>{' '}
+                    <BibleRefText
+                      text={sec.refs}
+                      linkClassName="underline decoration-stone-500/80 dark:decoration-stone-400/80 underline-offset-2 text-stone-900 dark:text-stone-100 hover:text-amber-800 dark:hover:text-amber-300 hover:decoration-amber-600/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/70 rounded-sm transition-colors font-semibold inline-block px-1 py-1 -my-1"
+                    />
                   </p>
                 </section>
               );
@@ -913,15 +912,11 @@ export const MaisPage: React.FC = () => {
           </div>
         ))}
 
-        <p className="text-xs text-stone-500 dark:text-stone-400 leading-relaxed">
-          Fontes: Guia Litúrgico Reformado, Diretório para a Adoração Pública,
-          capítulos I, II e V, o texto “Liturgia: um serviço santo a Deus” e as
-          Instruções para o Culto Familiar; Manual de Culto das IERB (2024),
-          modelos de ordem de culto, orações, cores litúrgicas, ano eclesiástico
-          e simbologias. Os textos acima foram escritos com palavras próprias a
-          partir dessas fontes, para maior clareza. As referências confessionais
-          são nomeadas com exatidão, sem alterar os textos confessionais do
-          aplicativo.
+        <p className="text-sm sm:text-base text-stone-700 dark:text-stone-300 leading-relaxed">
+          Fontes: Guia Litúrgico Reformado (Diretório para a Adoração
+          Pública, capítulos I, II e V; “Liturgia: um serviço santo a Deus”;
+          Instruções para o Culto Familiar) e Manual de Culto das IERB
+          (2024).
         </p>
 
         {/* Fase 22 — caminho de volta para a Liturgia Comum */}
@@ -1902,9 +1897,7 @@ export const MaisPage: React.FC = () => {
             Nota explicativa
           </h2>
           {CATECISMO_NOTA_EXPLICATIVA.map((par, i) => (
-            <p key={i} className="text-sm text-stone-700 dark:text-stone-300 leading-relaxed">
-              {par}
-            </p>
+            <LiturgicalText key={i} content={par} fontSize={fontSize} />
           ))}
         </div>
 
@@ -1916,16 +1909,20 @@ export const MaisPage: React.FC = () => {
             {parte.perguntas.map((q) => (
               <article
                 key={q.numero}
-                className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-4 sm:p-5 space-y-2"
+                className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-5 sm:p-6 space-y-3.5"
               >
-                <h3 className="text-base font-bold text-stone-950 dark:text-stone-50">
-                  {q.numero}. {q.pergunta}
+                <h3 className="font-serif text-lg sm:text-xl font-bold text-stone-950 dark:text-stone-50 leading-snug">
+                  <span className="text-[#8A6D1B] dark:text-[#C9A227]">{q.numero}.</span>{' '}
+                  {q.pergunta}
                 </h3>
-                <p className="text-sm text-stone-700 dark:text-stone-300 leading-relaxed">{q.resposta}</p>
+                <LiturgicalText content={q.resposta} fontSize={fontSize} />
                 {q.referencias && (
-                  <p className="text-xs text-stone-500 dark:text-stone-400">
-                    Referências bíblicas:{' '}
-                    <BibleRefText text={q.referencias} />
+                  <p className={`${getProseTextClass(fontSize)} text-stone-700 dark:text-stone-300 pt-1`}>
+                    <span className="font-bold">Referências bíblicas:</span>{' '}
+                    <BibleRefText
+                      text={q.referencias}
+                      linkClassName="underline decoration-stone-500/80 dark:decoration-stone-400/80 underline-offset-2 text-stone-900 dark:text-stone-100 hover:text-amber-800 dark:hover:text-amber-300 hover:decoration-amber-600/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/70 rounded-sm transition-colors font-semibold inline-block px-1 py-1 -my-1"
+                    />
                   </p>
                 )}
               </article>
@@ -1935,7 +1932,7 @@ export const MaisPage: React.FC = () => {
 
         <section className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-[#F7F4EC]/80 dark:bg-[#111A27] p-4 sm:p-5 space-y-2">
           <h2 className="font-serif text-lg font-bold text-stone-900 dark:text-stone-100">Conclusão</h2>
-          <p className="text-sm text-stone-700 dark:text-stone-300 leading-relaxed">{CATECISMO_CONCLUSAO}</p>
+          <LiturgicalText content={CATECISMO_CONCLUSAO} fontSize={fontSize} />
         </section>
 
         <section className="space-y-2">
@@ -1944,15 +1941,24 @@ export const MaisPage: React.FC = () => {
           </h2>
           <ul className="space-y-1">
             {CATECISMO_REFERENCIAS_BIBLIOGRAFICAS.map((r, i) => (
-              <li key={i} className="text-xs text-stone-500 dark:text-stone-400 leading-relaxed">
+              <li key={i} className="text-sm text-stone-700 dark:text-stone-300 leading-relaxed">
                 • {r}
               </li>
             ))}
           </ul>
-          <p className="text-xs text-stone-500 dark:text-stone-400 pt-2">
+          <p className="text-sm text-stone-700 dark:text-stone-300 pt-2">
             Fonte: Planner Escritura e Vida 2027 (Tiago Cesar), p. 225–235.
           </p>
         </section>
+      </div>
+    );
+  }
+
+  // --- CÂNTICOS DO CANCIONEIRO (Fase 23) ---
+  if (maisSection === 'cancioneiro') {
+    return (
+      <div className="space-y-6 pb-8">
+        <CancioneiroView onBack={() => setMaisSection('menu')} />
       </div>
     );
   }
@@ -2131,6 +2137,9 @@ export const MaisPage: React.FC = () => {
           </div>
           <ExternalLink className="w-4 h-4 text-stone-400 shrink-0" />
         </a>
+
+        {/* Fase 23 — cartão de apoio também dentro do Sobre */}
+        <SupportProject />
       </div>
     );
   }

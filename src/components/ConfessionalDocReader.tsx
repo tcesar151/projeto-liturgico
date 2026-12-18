@@ -69,7 +69,7 @@ export const ConfessionalDocReader: React.FC<{
       </button>
 
       <header className="pb-4 border-b border-stone-200/80 dark:border-slate-800/80 space-y-1">
-        <div className="text-xs uppercase tracking-[0.14em] text-stone-500 dark:text-stone-400 font-bold">
+        <div className="text-xs uppercase tracking-[0.14em] text-[#8A6D1B] dark:text-[#C9A227] font-bold">
           {CATEGORY_LABELS[doc.category] || 'Documento'} · Texto integral offline
         </div>
         <h1 className="font-serif text-2xl sm:text-3xl font-bold text-stone-950 dark:text-stone-50">
@@ -79,7 +79,7 @@ export const ConfessionalDocReader: React.FC<{
           {doc.subtitle}
         </p>
         {doc.note && (
-          <p className="text-xs text-stone-500 dark:text-stone-400 pt-1">
+          <p className="text-sm text-stone-700 dark:text-stone-300 pt-1">
             Nota: {doc.note}
           </p>
         )}
@@ -105,7 +105,7 @@ export const ConfessionalDocReader: React.FC<{
         <div className="space-y-2">
           <label
             htmlFor="confessional-section-select"
-            className="block text-xs font-bold uppercase tracking-[0.12em] text-stone-500 dark:text-stone-400"
+            className="block text-xs font-bold uppercase tracking-[0.12em] text-stone-700 dark:text-stone-300"
           >
             {doc.sections.length} secções — ir para:
           </label>
@@ -149,7 +149,7 @@ export const ConfessionalDocReader: React.FC<{
         <LiturgicalText content={section.text} fontSize={fontSize} serifProse />
       </div>
 
-      <p className="text-xs text-stone-500 dark:text-stone-400">
+      <p className="text-sm text-stone-700 dark:text-stone-300">
         Fonte: {doc.source}. Texto disponível offline no app.
       </p>
     </div>

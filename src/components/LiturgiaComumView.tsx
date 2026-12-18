@@ -10,7 +10,7 @@ import {
   getOracaoIluminacao,
   getTemaCentralDoMes,
   proximoDomingo,
-  resolverLinkHino,
+  resolverLinksHino,
   resolverLiturgiaComum,
 } from '../lib/liturgiaComum';
 import { getLiturgicalInfo } from '../lib/liturgicalCalendar';
@@ -86,33 +86,43 @@ const Secao: React.FC<{
   </section>
 );
 
-const SugestaoHino: React.FC<{ texto: string; rotulo: string }> = ({
-  texto,
-  rotulo,
-}) => {
-  const link = resolverLinkHino(texto);
+const SugestaoHino: React.FC<{
+  texto: string;
+  rotulo: string;
+  domingoOrdem: number;
+}> = ({ texto, rotulo, domingoOrdem }) => {
+  // Fase 23 — links por correspondência explícita (CSC) ou link NC já
+  // existente; sugestões com dois cânticos mostram os dois links.
+  const links = resolverLinksHino(domingoOrdem, texto);
   return (
     <div className="space-y-1.5">
       <div className="text-sm text-stone-800 dark:text-stone-200">
         <span className="font-bold">{rotulo}: </span>
         {texto}
       </div>
-      {link ? (
-        <a
-          href={link.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-stone-700 dark:text-stone-300 hover:text-amber-800 dark:hover:text-amber-300 transition-colors"
-        >
-          <Music className="w-3.5 h-3.5 shrink-0 text-stone-500 dark:text-stone-400" />
-          <span className="underline decoration-stone-400/75 underline-offset-2">
-            Ouvir NC {link.numero}
-          </span>
-          <span className="font-normal text-stone-500 dark:text-stone-400">
-            (um dos hinos sugeridos)
-          </span>
-          <ExternalLink className="w-3 h-3 shrink-0 opacity-75" />
-        </a>
+      {links.length > 0 ? (
+        <div className="flex flex-col items-start gap-1.5">
+          {links.map((link) => (
+            <a
+              key={link.url}
+              href={link.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-stone-700 dark:text-stone-300 hover:text-amber-800 dark:hover:text-amber-300 transition-colors"
+            >
+              <Music className="w-3.5 h-3.5 shrink-0 text-stone-500 dark:text-stone-400" />
+              <span className="underline decoration-stone-400/75 underline-offset-2">
+                Ouvir {link.rotulo}
+              </span>
+              {link.fonte === 'NC' && (
+                <span className="font-normal text-stone-500 dark:text-stone-400">
+                  (um dos hinos sugeridos)
+                </span>
+              )}
+              <ExternalLink className="w-3 h-3 shrink-0 opacity-75" />
+            </a>
+          ))}
+        </div>
       ) : (
         <div className="text-xs text-stone-500 dark:text-stone-400">
           sem link verificado
@@ -624,10 +634,20 @@ export const LiturgiaComumView: React.FC<{ initialDate?: Date }> = ({
         ) : (
           <div className="space-y-4">
             {hinos.map((h) => (
-              <SugestaoHino key={h} texto={h} rotulo="Hino sugerido" />
+              <SugestaoHino
+                key={h}
+                texto={h}
+                rotulo="Hino sugerido"
+                domingoOrdem={domingo.ordem}
+              />
             ))}
             {canticos.map((c) => (
-              <SugestaoHino key={c} texto={c} rotulo="Cântico" />
+              <SugestaoHino
+                key={c}
+                texto={c}
+                rotulo="Cântico"
+                domingoOrdem={domingo.ordem}
+              />
             ))}
           </div>
         )}

@@ -400,3 +400,16 @@ export function getDiaCronologico(date: Date): number {
   const diaDoAno = Math.floor((date.getTime() - inicioAno.getTime()) / 86400000);
   return Math.min(365, Math.max(1, diaDoAno));
 }
+
+/**
+ * Fase 23 — pergunta do Pequeno Catecismo Reformado do ofício
+ * cronológico: rotação pelo dia do plano, percorrendo as 26
+ * perguntas ao longo do ano. O dia 1 traz a pergunta 1, o dia 26 a
+ * pergunta 26, o dia 27 volta à pergunta 1, e assim por diante
+ * (índice `(dia - 1) mod 26`).
+ */
+export function getNumeroPerguntaPequenoCatecismo(dia: number, totalPerguntas: number): number {
+  if (totalPerguntas <= 0) return 1;
+  const diaSeguro = Math.min(365, Math.max(1, Math.floor(dia) || 1));
+  return ((diaSeguro - 1) % totalPerguntas) + 1;
+}

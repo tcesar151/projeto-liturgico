@@ -3,7 +3,7 @@ import { ReflexaoDiaria } from '../data/reflexoesDiarias';
 import { POST_READING_LITURGICAL_RESPONSE } from './bibleRepository';
 import { SUPLICA_POR_SANTIDADE } from './confessionalLinks';
 import { DailyOfficeLectionaryBundle } from './lectionaryDetails';
-import { StructuredLiturgicalOffice } from './liturgicalFlow';
+import { dedupePsalmReadings, mainReadingPsalmNumbers, StructuredLiturgicalOffice } from './liturgicalFlow';
 
 // Fase 20 — modo Scroll: leitura por deslize, um trecho por cartão, no
 // espírito do BibleScroll. Este módulo só monta os cartões a partir dos
@@ -145,7 +145,11 @@ function chunkVerses(verses: ResolvedBibleVerse[]): ResolvedBibleVerse[][] {
   return chunks;
 }
 
-function readingCards(reading: BiblicalReading, titlePrefix: string): ScrollCard[] {
+function readingCards(
+  reading: BiblicalReading,
+  titlePrefix: string,
+  excludePsalmNumbers?: ReadonlySet<number>
+): ScrollCard[] {
   const cards: ScrollCard[] = [];
   const isPsalm = reading.kind === 'salmo' || (reading.psalmNumbers?.length ?? 0) > 0;
 
@@ -184,6 +188,9 @@ function readingCards(reading: BiblicalReading, titlePrefix: string): ScrollCard
 
   if (reading.psalmCollects) {
     for (const col of reading.psalmCollects) {
+      // Fase 23: o mesmo salmo aparece uma vez só — sem repetir a
+      // coleta de um salmo que já veio numa leitura principal.
+      if (excludePsalmNumbers?.has(col.psalm)) continue;
       cards.push({
         id: `coleta-${reading.id}-${col.psalm}`,
         kind: 'coleta-salmo',
@@ -276,7 +283,9 @@ export function buildOfficeScrollCards(
         pushTextCards(
           'palavra-sem-lecionario',
           step.title,
-          '[*Abra as Escrituras Sagradas seguindo o Lecionário Reformado e o Saltério do dia.*]'
+          isChronologicalOffice
+            ? '[*Abra as Escrituras Sagradas e leia a leitura do dia do plano cronológico.*]'
+            : '[*Abra as Escrituras Sagradas seguindo o Lecionário Reformado e o Saltério do dia.*]'
         );
         continue;
       }
@@ -287,8 +296,15 @@ export function buildOfficeScrollCards(
 
       // Leituras adicionais dos salmos somente daquele turno: à noite,
       // os salmos da noite; de manhã (e ao meio-dia), os da manhã.
-      const turnPsalms = flow.readings.filter((r) => {
+      // Fase 23: no modo cronológico não há salmos do plano — as
+      // leituras de salmo são só o salmo próprio do ofício, quando
+      // ele tem um. Nos dois modos, um salmo já presente nas
+      // leituras principais não se repete.
+      const dedupedReadings = dedupePsalmReadings(flow.readings);
+      const mainPsalms = mainReadingPsalmNumbers(flow.readings);
+      const turnPsalms = dedupedReadings.filter((r) => {
         if (r.kind !== 'salmo') return false;
+        if (isChronologicalOffice) return true;
         const isMorning = r.label.includes('Manhã');
         return activeTimeOfDay === 'noite' ? !isMorning : isMorning;
       });
@@ -296,20 +312,29 @@ export function buildOfficeScrollCards(
         cards.push(
           ...readingCards(
             reading,
-            `Leitura do Salmo · ${activeTimeOfDay === 'noite' ? 'Noite' : 'Manhã'}`
+            isChronologicalOffice
+              ? 'Salmo do ofício'
+              : `Leitura do Salmo · ${activeTimeOfDay === 'noite' ? 'Noite' : 'Manhã'}`,
+            mainPsalms
           )
         );
       }
 
       // Leituras bíblicas completas do turno.
-      for (const reading of flow.readings.filter((r) => r.kind === 'lecionario')) {
+      for (const reading of dedupedReadings.filter((r) => r.kind === 'lecionario')) {
         cards.push(...readingCards(reading, reading.label));
       }
 
       if (bundle.catechism) {
-        pushTextCards('catecismo', 'Catecismo (Pergunta & Resposta)', bundle.catechism);
+        pushTextCards(
+          'catecismo',
+          isChronologicalOffice
+            ? 'Pequeno Catecismo Reformado'
+            : 'Catecismo (Pergunta & Resposta)',
+          bundle.catechism
+        );
       }
-      if (bundle.confession && !isShortOffice) {
+      if (bundle.confession && !isShortOffice && !isChronologicalOffice) {
         pushTextCards('documento-confessional', 'Documento Confessional', bundle.confession);
       }
       if (bundle.responsiveReading && !isShortOffice && !isChronologicalOffice) {

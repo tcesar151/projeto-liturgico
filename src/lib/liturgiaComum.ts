@@ -14,6 +14,7 @@ import {
   getLiturgicalYearLetter,
 } from './liturgicalCalendar';
 import { NOVO_CANTICO_URLS } from './hymnLinks';
+import { CANCIONEIRO_SECOES } from '../data/cancioneiro';
 import { getDailyLectionaryBundle } from './lectionaryDetails';
 import {
   COLETAS_ILUMINACAO,
@@ -341,15 +342,130 @@ export function getLeiturasLecionario(data: Date): {
 }
 
 /**
- * Resolve o link de um hino sugerido pelo Guia.
+ * Fase 23 — correspondência explícita entre sugestões da Liturgia Comum e
+ * cânticos do Cancioneiro Salmos e Cânticos (CSC). Chave: "ordem|texto da
+ * sugestão"; valor: números CSC conferidos domingo a domingo no relatório
+ * de casamento (fase23-casamento-liturgia-comum). O link CSC entra SOMENTE
+ * por esta tabela — nunca pela busca de números, para um número CSC não
+ * receber link do Novo Cântico por coincidência (ex.: NC 280 ≠ CSC 280).
+ * Título e URL vêm do cancioneiro (src/data/cancioneiro.ts), fonte única.
+ * Entradas com dois cânticos (domingos 50 e 53) trazem dois números.
+ */
+const CORRESPONDENCIA_CSC_LITURGIA_COMUM: Record<string, string[]> = {
+  "1|Cântico: Jesus é o Rei da Glória (101 CSC)": ["101"],
+  "2|Cântico: Redenção (CSC 168)": ["168"],
+  "3|Cântico: Geração de adoradores (CSC 192)": ["192"],
+  "4|Cântico: Renova-me (CSC 207)": ["207"],
+  "6|Cântico: Buscai Primeiro (CSC 241)": ["241"],
+  "7|Cântico: Consagração (CSC 243)": ["243"],
+  "8|Cântico: Oferta de Amor (CSC 253)": ["253"],
+  "9|Cântico: Ajuntamento (CSC 227)": ["227"],
+  "10|Cântico: Este é Meu Respirar (CSC 219)": ["219"],
+  "11|Cântico: Coração Igual ao Teu (CSC 189)": ["189"],
+  "12|Cântico: Igreja Presente (CSC 264)": ["264"],
+  "13|Cântico: A Tua Palavra é Semente (CSC 280)": ["280"],
+  "15|Cântico: Pão da Vida (CSC 130)": ["130"],
+  "16|Cântico: Verdadeiro Adorador (CSC 205)": ["205"],
+  "17|Cântico: Redenção (CSC 168)": ["168"],
+  "18|Cântico: Salvador maravilhoso": ["107"],
+  "19|“Este é Meu Respirar” (CSC 219)": ["219"],
+  "20|“Vem Entre Nós Morar” (CSC 240A)": ["240A"],
+  "21|Cântico: Disponível em tuas mãos (CSC 245)": ["245"],
+  "22|Cântico: Jesus Virá- CSC 140": ["140"],
+  "23|Cântico: “O Espírito de Deus Está Aqui” (CSC 154B)": ["154B"],
+  "24|Cântico: “Pai de amor” (CSC 53)": ["53"],
+  "25|Cântico: Ide e Pregai (CSC 262)": ["262"],
+  "26|Cântico: “Buscai Primeiro”- CSC 241.": ["241"],
+  "27|Cântico: Espírito Enche a Minha Vida (CSC 152)": ["152"],
+  "28|Cântico: Eu Me Rendo (CSC 251)": ["251"],
+  "29|Cântico: Aliança — 228 CSC": ["228"],
+  "30|Em Adoração (CSC 247)": ["247"],
+  "31|Igreja Presente (CSC 264)": ["264"],
+  "32|Hino da UPA (CSC 261)": ["261"],
+  "33|Vaso Novo (CSC 259)": ["259"],
+  "34|Família (CSC 240)": ["240"],
+  "35|Ide e Pregai (CSC 262)": ["262"],
+  "36|Ide e Pregai (CSC 262)": ["262"],
+  "37|Cântico: Ide e Pregai (CSC 262)": ["262"],
+  "38|Cântico: Nosso Deus é soberano (CSC 73)": ["73"],
+  "39|Cântico: Tu és soberano (CSC 81)": ["81"],
+  "40|Cântico: A Bíblia É (CSC 279A)": ["279A"],
+  "41|Cânticos: Brilhar Por Ti (CSC 186)": ["186"],
+  "42|Cântico: Ó Quão Grande esse Nome é (CSC 102)": ["102"],
+  "43|Cântico: Celebrai com Júbilo (Salmo 100) (CSC 34).": ["34"],
+  "44|Cântico: A Tua Palavra é semente (CSC 280).": ["280"],
+  "45|Cântico: Hino da Reforma Protestante (CSC 267)": ["267"],
+  "46|Cântico: Maranata (CSC 138).": ["138"],
+  "47|Cântico: Corpo e Família (CSC 236).": ["236"],
+  "48|Cântico: Livre acesso (CSC- 194)": ["194"],
+  "49|Cântico: Jesus é o Rei da Glória (CSC 101).": ["101"],
+  "50|Cânticos: Te Agradeço (CSC 145): Vem de Ti, Senhor (CSC 146).": ["145", "146"],
+  "51|Cântico: O Verbo (CSC 114).": ["114"],
+  "52|Cântico: Brilha Jesus (CSC 188).": ["188"],
+  "53|Cântico: Sola Scriptura (CSC 279); Gênesis (CSC 123).": ["279", "123"],
+  "54|Cântico: Minh'alma Engrandece ao Senhor (CSC 61).": ["61"],
+  "55|Cântico: Nasceu o Salvador (CSC 124A).": ["124A"],
+};
+
+const CANTICO_CSC_POR_NUMERO: Record<string, { titulo: string; youtube: string }> =
+  Object.fromEntries(
+    CANCIONEIRO_SECOES.flatMap((s) => s.canticos).map((c) => [
+      c.numero,
+      { titulo: c.titulo, youtube: c.youtube },
+    ])
+  );
+
+export interface LinkSugestaoHino {
+  fonte: 'NC' | 'CSC';
+  /** Rótulo do link: "NC 44" ou "CSC 101 — Jesus é o Rei da Glória". */
+  rotulo: string;
+  url: string;
+}
+
+/**
+ * Resolve os links de uma sugestão da Liturgia Comum: primeiro a
+ * correspondência explícita CSC (domingo + texto); sem ela, o link do
+ * Novo Cântico já existente (resolverLinkHino). Sugestões CSC fora da
+ * tabela e faixas NC sem casamento ficam sem link.
+ */
+export function resolverLinksHino(
+  domingoOrdem: number,
+  sugestao: string
+): LinkSugestaoHino[] {
+  const numeros = CORRESPONDENCIA_CSC_LITURGIA_COMUM[`${domingoOrdem}|${sugestao}`];
+  if (numeros) {
+    return numeros.flatMap((numero) => {
+      const cantico = CANTICO_CSC_POR_NUMERO[numero];
+      return cantico
+        ? [
+            {
+              fonte: 'CSC' as const,
+              rotulo: `CSC ${numero} — ${cantico.titulo}`,
+              url: cantico.youtube,
+            },
+          ]
+        : [];
+    });
+  }
+  const nc = resolverLinkHino(sugestao);
+  return nc ? [{ fonte: 'NC' as const, rotulo: `NC ${nc.numero}`, url: nc.url }] : [];
+}
+
+/**
+ * Resolve o link do Novo Cântico de um hino sugerido pelo Guia.
  * As sugestões do Guia são faixas (ex.: "Jesus Salvador (38–44)").
  * Reutiliza SOMENTE links já existentes no app (NOVO_CANTICO_URLS);
  * sem link verificado, devolve null — nunca inventa URL.
+ * Fase 23: sugestão que menciona CSC nunca entra nesta busca (número CSC
+ * não é número do Novo Cântico), e números de salmo ("Salmo 100") também
+ * não contam como número de hino.
  */
 export function resolverLinkHino(
   sugestao: string
 ): { numero: number; url: string } | null {
-  const numeros = Array.from(sugestao.matchAll(/\d{1,3}/g)).map((m) =>
+  if (/\bCSC\b/i.test(sugestao)) return null;
+  const semSalmo = sugestao.replace(/Salmo\s+\d{1,3}/gi, '');
+  const numeros = Array.from(semSalmo.matchAll(/\d{1,3}/g)).map((m) =>
     Number(m[0])
   );
   for (const n of numeros) {

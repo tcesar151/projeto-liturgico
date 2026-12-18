@@ -267,7 +267,7 @@ export const LiturgicalGuideView: React.FC = () => {
           <h2 className="text-xl sm:text-2xl font-bold text-stone-950 dark:text-stone-50 tracking-tight">
             O Ciclo da Fé
           </h2>
-          <p className="text-sm text-stone-600 dark:text-stone-400">
+          <p className="text-sm sm:text-base text-stone-700 dark:text-stone-300 leading-relaxed">
             Cada estação litúrgica focaliza um momento decisivo da pessoa e da obra de Jesus Cristo.
           </p>
         </div>
@@ -328,7 +328,7 @@ export const LiturgicalGuideView: React.FC = () => {
           <h2 className="text-xl sm:text-2xl font-bold text-stone-950 dark:text-stone-50 tracking-tight">
             O Significado das Cores Litúrgicas
           </h2>
-          <p className="text-sm text-stone-600 dark:text-stone-400">
+          <p className="text-sm sm:text-base text-stone-700 dark:text-stone-300 leading-relaxed">
             As cores não são ornamentos arbitrários; elas sinalizam visivelmente a atitude devocional de cada estação.
           </p>
         </div>
@@ -370,7 +370,7 @@ export const LiturgicalGuideView: React.FC = () => {
           <h3 className="text-base sm:text-lg font-bold text-stone-950 dark:text-stone-50">
             Pronto para explorar o Lecionário e os Ofícios?
           </h3>
-          <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400">
+          <p className="text-sm text-stone-700 dark:text-stone-300 leading-relaxed">
             Consulte as leituras diárias e semanais em sintonia com o ano cristão.
           </p>
         </div>

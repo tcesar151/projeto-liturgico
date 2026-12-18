@@ -511,6 +511,31 @@ export const HojePage: React.FC = () => {
             </section>
           )}
 
+          {/* Cartão próprio da Liturgia Comum Presbiteriana (Fase 22, marca 4B):
+              logo abaixo do cartão da estação; o atalho em Atalhos Rápidos
+              continua existindo. */}
+          <button
+            type="button"
+            onClick={() => {
+              setActiveTab('mais');
+              setMaisSection('liturgia-comum');
+            }}
+            className={`w-full text-left rounded-2xl border-2 ${seasonTheme.borderAccentClass} bg-white dark:bg-[#111A27] shadow-md dark:shadow-[0_4px_14px_rgba(0,0,0,0.55)] p-5 sm:p-6 flex items-center gap-4 transition-colors`}
+          >
+            <span className={`shrink-0 w-12 h-12 rounded-full border-2 ${seasonTheme.borderAccentClass} flex items-center justify-center`}>
+              <BookOpen className={`w-6 h-6 ${seasonTheme.textAccentClass}`} />
+            </span>
+            <span className="flex-1">
+              <span className="block font-serif text-lg sm:text-xl font-bold text-stone-950 dark:text-stone-50 leading-snug">
+                Liturgia Comum Presbiteriana
+              </span>
+              <span className="block text-xs sm:text-sm font-bold text-stone-600 dark:text-stone-400 leading-snug">
+                A liturgia deste domingo, pronta para conduzir o culto
+              </span>
+            </span>
+            <ArrowRight className={`w-5 h-5 shrink-0 ${seasonTheme.textAccentClass}`} />
+          </button>
+
           {/* Daily Lectionary Readings, Catechism / Confession & Responsive Reading */}
           {dailyBundle && (
             <DailyLectionaryPanel

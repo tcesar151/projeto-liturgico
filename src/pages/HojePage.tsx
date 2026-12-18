@@ -186,7 +186,28 @@ export const HojePage: React.FC = () => {
   const [oficioInfoOpen, setOficioInfoOpen] = useState(false);
   // Fase 8 — "Dúvidas comuns" (por que seguir uma liturgia?).
   const [duvidasOpen, setDuvidasOpen] = useState(false);
-  const [atalhosOpen, setAtalhosOpen] = useState(false);
+  // Ajuste da Fase 22 (18/12/2026) — Atalhos Rápidos nascem expandidos
+  // na tela inicial, com destaque e contraste. Se a pessoa recolher
+  // manualmente, a escolha fica salva e é respeitada nas próximas
+  // visitas; sem escolha salva, o padrão é expandido.
+  const [atalhosOpen, setAtalhosOpen] = useState<boolean>(() => {
+    try {
+      const salvo = window.localStorage.getItem('oficio-atalhos-rapidos-aberto');
+      return salvo === null ? true : salvo === '1';
+    } catch {
+      return true;
+    }
+  });
+  const alternarAtalhos = () => {
+    setAtalhosOpen((v) => {
+      try {
+        window.localStorage.setItem('oficio-atalhos-rapidos-aberto', v ? '0' : '1');
+      } catch {
+        // Sem armazenamento disponível, vale só o estado da tela.
+      }
+      return !v;
+    });
+  };
   // Fase 14 — tela dedicada da Reflexão do dia, aberta pelo botão
   // "Ler reflexão de hoje" (a reflexão não fica expandida na tela
   // inicial; o padrão é o mesmo dos ofícios, com volta própria).
@@ -267,18 +288,21 @@ export const HojePage: React.FC = () => {
           {/* Fase 8 — linha discreta acima do cartão do ofício do dia:
               "O que é um ofício?" à esquerda, "Dúvidas comuns" à direita.
               Os dois cabem lado a lado também no mobile. */}
+          {/* Ajuste da Fase 22 (18/12/2026) — os dois botões superiores
+              ganham fundo, borda e sombra mais escura, com contraste
+              forte nos modos claro e escuro, para ficarem bem visíveis. */}
           <div className="flex items-center justify-between gap-2 -mb-1">
             <button
               type="button"
               onClick={() => setOficioInfoOpen(true)}
-              className="text-xs sm:text-sm font-medium text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200 underline decoration-stone-300 dark:decoration-slate-600 underline-offset-4 transition-colors min-h-[32px] px-1 whitespace-nowrap"
+              className="min-h-[38px] px-3.5 rounded-full border border-stone-400 dark:border-slate-500 bg-white dark:bg-slate-800 shadow-[0_3px_8px_rgba(28,25,23,0.35)] dark:shadow-[0_3px_10px_rgba(0,0,0,0.65)] text-xs sm:text-sm font-bold text-stone-900 dark:text-stone-50 hover:bg-stone-100 dark:hover:bg-slate-700 transition-colors whitespace-nowrap"
             >
               O que é um ofício?
             </button>
             <button
               type="button"
               onClick={() => setDuvidasOpen(true)}
-              className="text-xs sm:text-sm font-medium text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200 underline decoration-stone-300 dark:decoration-slate-600 underline-offset-4 transition-colors min-h-[32px] px-1 whitespace-nowrap"
+              className="min-h-[38px] px-3.5 rounded-full border border-stone-400 dark:border-slate-500 bg-white dark:bg-slate-800 shadow-[0_3px_8px_rgba(28,25,23,0.35)] dark:shadow-[0_3px_10px_rgba(0,0,0,0.65)] text-xs sm:text-sm font-bold text-stone-900 dark:text-stone-50 hover:bg-stone-100 dark:hover:bg-slate-700 transition-colors whitespace-nowrap"
             >
               Dúvidas comuns
             </button>
@@ -498,19 +522,20 @@ export const HojePage: React.FC = () => {
             />
           )}
 
-          {/* Quick Shortcuts Strip — colapsável para a página respirar;
-              nenhum atalho foi removido, apenas agrupado atrás do botão. */}
-          <div>
+          {/* Quick Shortcuts Strip — ajuste da Fase 22 (18/12/2026):
+              expandido por padrão, dentro de um cartão com contraste
+              forte nos modos claro e escuro; nenhum atalho foi removido. */}
+          <div className="rounded-2xl border-2 border-stone-300 dark:border-slate-600 bg-white dark:bg-[#111A27] shadow-md dark:shadow-[0_4px_14px_rgba(0,0,0,0.55)] p-4 sm:p-5">
             <button
               type="button"
-              onClick={() => setAtalhosOpen((v) => !v)}
+              onClick={alternarAtalhos}
               aria-expanded={atalhosOpen}
               className="w-full min-h-[44px] flex items-center justify-between gap-2 text-left"
             >
-              <span className="text-xs uppercase tracking-[0.14em] text-stone-500 dark:text-stone-400 font-bold">
+              <span className="text-sm uppercase tracking-[0.14em] text-stone-950 dark:text-stone-50 font-extrabold">
                 Atalhos Rápidos
               </span>
-              <span className="inline-flex items-center gap-1 text-xs font-bold text-stone-500 dark:text-stone-400">
+              <span className="inline-flex items-center gap-1 text-xs font-bold text-stone-700 dark:text-stone-300">
                 <span>{atalhosOpen ? 'Recolher' : 'Ver atalhos'}</span>
                 <ChevronDown
                   className={`w-4 h-4 transition-transform ${atalhosOpen ? 'rotate-180' : ''}`}
@@ -518,20 +543,20 @@ export const HojePage: React.FC = () => {
               </span>
             </button>
             {atalhosOpen && (
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-1">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-2">
               <button
                 onClick={() => {
                   setSelectedPrayerId(todayDailyPrayer.id);
                   setActiveTab('oracoes');
                 }}
-                className="min-h-[84px] p-4 rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] hover:border-stone-300 dark:hover:border-slate-700 text-left transition-colors flex flex-col justify-between"
+                className="min-h-[84px] p-4 rounded-2xl border-2 border-stone-300 dark:border-slate-500 bg-[#F7F4EC] dark:bg-slate-800/80 shadow-sm dark:shadow-[0_2px_8px_rgba(0,0,0,0.5)] hover:border-stone-400 dark:hover:border-slate-400 text-left transition-colors flex flex-col justify-between"
               >
                 <HandHeart className={`w-5 h-5 ${seasonTheme.textAccentClass}`} />
                 <div>
                   <span className="block text-sm font-bold text-stone-900 dark:text-stone-100 leading-snug">
                     Orações Diárias
                   </span>
-                  <span className="block text-[11px] font-bold text-stone-500 dark:text-stone-400 leading-snug">
+                  <span className="block text-[11px] font-bold text-stone-700 dark:text-stone-300 leading-snug">
                     #{todayDailyPrayer.number} {liturgicalToday.weekdayName}
                   </span>
                 </div>
@@ -542,14 +567,14 @@ export const HojePage: React.FC = () => {
                   setSelectedPsalm(firstPsalmNumber);
                   setActiveTab('salmos');
                 }}
-                className="min-h-[84px] p-4 rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] hover:border-stone-300 dark:hover:border-slate-700 text-left transition-colors flex flex-col justify-between"
+                className="min-h-[84px] p-4 rounded-2xl border-2 border-stone-300 dark:border-slate-500 bg-[#F7F4EC] dark:bg-slate-800/80 shadow-sm dark:shadow-[0_2px_8px_rgba(0,0,0,0.5)] hover:border-stone-400 dark:hover:border-slate-400 text-left transition-colors flex flex-col justify-between"
               >
                 <Sparkles className={`w-5 h-5 ${seasonTheme.textAccentClass}`} />
                 <div>
                   <span className="block text-sm font-bold text-stone-900 dark:text-stone-100 leading-snug">
                     Coletas
                   </span>
-                  <span className="block text-[11px] font-bold text-stone-500 dark:text-stone-400 leading-snug">
+                  <span className="block text-[11px] font-bold text-stone-700 dark:text-stone-300 leading-snug">
                     Salmos 1 a 150
                   </span>
                 </div>
@@ -560,14 +585,14 @@ export const HojePage: React.FC = () => {
                   setActiveTab('mais');
                   setMaisSection('credos');
                 }}
-                className="min-h-[84px] p-4 rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] hover:border-stone-300 dark:hover:border-slate-700 text-left transition-colors flex flex-col justify-between"
+                className="min-h-[84px] p-4 rounded-2xl border-2 border-stone-300 dark:border-slate-500 bg-[#F7F4EC] dark:bg-slate-800/80 shadow-sm dark:shadow-[0_2px_8px_rgba(0,0,0,0.5)] hover:border-stone-400 dark:hover:border-slate-400 text-left transition-colors flex flex-col justify-between"
               >
                 <ScrollText className={`w-5 h-5 ${seasonTheme.textAccentClass}`} />
                 <div>
                   <span className="block text-sm font-bold text-stone-900 dark:text-stone-100 leading-snug">
                     Credos
                   </span>
-                  <span className="block text-[11px] font-bold text-stone-500 dark:text-stone-400 leading-snug">
+                  <span className="block text-[11px] font-bold text-stone-700 dark:text-stone-300 leading-snug">
                     Afirmações de Fé
                   </span>
                 </div>
@@ -578,14 +603,14 @@ export const HojePage: React.FC = () => {
                   setActiveTab('mais');
                   setMaisSection('entendendo-calendario');
                 }}
-                className="min-h-[84px] p-4 rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] hover:border-stone-300 dark:hover:border-slate-700 text-left transition-colors flex flex-col justify-between"
+                className="min-h-[84px] p-4 rounded-2xl border-2 border-stone-300 dark:border-slate-500 bg-[#F7F4EC] dark:bg-slate-800/80 shadow-sm dark:shadow-[0_2px_8px_rgba(0,0,0,0.5)] hover:border-stone-400 dark:hover:border-slate-400 text-left transition-colors flex flex-col justify-between"
               >
                 <Calendar className={`w-5 h-5 ${seasonTheme.textAccentClass}`} />
                 <div>
                   <span className="block text-sm font-bold text-stone-900 dark:text-stone-100 leading-snug">
                     Ano Cristão
                   </span>
-                  <span className="block text-[11px] font-bold text-stone-500 dark:text-stone-400 leading-snug">
+                  <span className="block text-[11px] font-bold text-stone-700 dark:text-stone-300 leading-snug">
                     Ciclo e cores
                   </span>
                 </div>
@@ -596,14 +621,14 @@ export const HojePage: React.FC = () => {
                   setActiveTab('mais');
                   setMaisSection('liturgia-comum');
                 }}
-                className="min-h-[84px] p-4 rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] hover:border-stone-300 dark:hover:border-slate-700 text-left transition-colors flex flex-col justify-between"
+                className="min-h-[84px] p-4 rounded-2xl border-2 border-stone-300 dark:border-slate-500 bg-[#F7F4EC] dark:bg-slate-800/80 shadow-sm dark:shadow-[0_2px_8px_rgba(0,0,0,0.5)] hover:border-stone-400 dark:hover:border-slate-400 text-left transition-colors flex flex-col justify-between"
               >
                 <BookOpen className={`w-5 h-5 ${seasonTheme.textAccentClass}`} />
                 <div>
                   <span className="block text-sm font-bold text-stone-900 dark:text-stone-100 leading-snug">
                     Liturgia Comum Presbiteriana
                   </span>
-                  <span className="block text-[11px] font-bold text-stone-500 dark:text-stone-400 leading-snug">
+                  <span className="block text-[11px] font-bold text-stone-700 dark:text-stone-300 leading-snug">
                     A liturgia deste domingo
                   </span>
                 </div>
@@ -614,14 +639,14 @@ export const HojePage: React.FC = () => {
                   abrirOficiosTab('cronologico');
                   setActiveTab('oficios');
                 }}
-                className="min-h-[84px] p-4 rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] hover:border-stone-300 dark:hover:border-slate-700 text-left transition-colors flex flex-col justify-between"
+                className="min-h-[84px] p-4 rounded-2xl border-2 border-stone-300 dark:border-slate-500 bg-[#F7F4EC] dark:bg-slate-800/80 shadow-sm dark:shadow-[0_2px_8px_rgba(0,0,0,0.5)] hover:border-stone-400 dark:hover:border-slate-400 text-left transition-colors flex flex-col justify-between"
               >
                 <BookOpenText className={`w-5 h-5 ${seasonTheme.textAccentClass}`} />
                 <div>
                   <span className="block text-sm font-bold text-stone-900 dark:text-stone-100 leading-snug">
                     Ofícios com leitura cronológica
                   </span>
-                  <span className="block text-[11px] font-bold text-stone-500 dark:text-stone-400 leading-snug">
+                  <span className="block text-[11px] font-bold text-stone-700 dark:text-stone-300 leading-snug">
                     A Bíblia toda em um ano
                   </span>
                 </div>

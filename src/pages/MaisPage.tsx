@@ -103,41 +103,97 @@ const COMP_CREDOS_JA_LISTADOS = new Set([
 // congregacional e salmodia inclusiva; credos, confissões e catecismos.
 // Novas referências: Neemias 8:8; Colossenses 3:16; Efésios 5:19;
 // Judas 1:3; 2 Timóteo 1:13-14; Salmo 96:9; 1 Coríntios 10:16.
-const PRINCIPIOS_LITURGIA: { title: string; body: string; refs: string }[] = [
+// Fase 22 — 12 princípios em quatro blocos, textos escritos com
+// palavras próprias a partir do Guia Litúrgico Reformado (Diretório
+// para a Adoração Pública, capítulos I, II e V; "Liturgia: um serviço
+// santo a Deus"; Instruções para o Culto Familiar) e do Manual de
+// Culto das IERB (2024), nos modelos de culto, nas orações, nas cores
+// e no ano eclesiástico. Sem ordens de celebração e sem costumes
+// locais. Referências bíblicas clicáveis na ARA; referências
+// confessionais nomeadas sem alterar os textos confessionais.
+const PRINCIPIOS_LITURGIA: {
+  bloco: string;
+  itens: { title: string; body: string; refs: string }[];
+}[] = [
   {
-    title: 'Um encontro da aliança com Deus',
-    body: 'Quando a igreja se reúne, ela vai além de uma simples atividade social. Apresentamo-nos diante do Deus vivo, que prometeu habitar no meio do seu povo. Toda a ordem do culto funciona como uma conversa de aliança: Deus toma a iniciativa ao nos chamar à sua presença e falar conosco; nós, capacitados pelo Espírito Santo, respondemos a Ele em adoração.',
-    refs: 'Hebreus 10:25; Efésios 2:18',
+    bloco: 'Fundamentos',
+    itens: [
+      {
+        title: 'Um encontro da aliança com Deus',
+        body: 'O culto público não é uma reunião comum nem um espetáculo religioso. É um encontro real entre o Deus vivo e o seu povo, dentro da aliança que Ele mesmo estabeleceu. Deus toma sempre a iniciativa: convoca a igreja, acolhe os que chegam, purifica os corações pela confissão e pelo perdão, consagra o povo pela sua Palavra, alimenta-o à sua mesa e o envia de volta ao mundo com a sua bênção. Em cada um desses momentos, Cristo é o Mediador que nos apresenta ao Pai, e o Espírito Santo é quem torna o culto vivo, aplicando ao coração aquilo que é lido, pregado, cantado e recebido nos sacramentos.\n\nPor isso, a ordem do culto tem a forma de um diálogo. Deus fala, e a igreja responde; Deus dá, e a igreja recebe com fé e gratidão. Quem participa assim não assiste de fora: entra na presença do Rei, ouve a sua voz, confessa os pecados, recebe o perdão, senta-se à mesa e sai abençoado para viver a semana diante de Deus.',
+        refs: 'Hebreus 10:25; Efésios 2:18; Hebreus 12:22-24',
+      },
+      {
+        title: 'Adoração guiada pela Bíblia',
+        body: 'Somente Deus tem o direito de dizer como deseja ser adorado. Na tradição reformada, esse cuidado recebe o nome de Princípio Regulador do Culto: os elementos do culto, aquilo que a igreja faz diante de Deus, precisam ter base clara nas Escrituras. A leitura e a pregação da Palavra, a oração, o cântico, os sacramentos e as ofertas não nasceram da criatividade humana; foram ordenados por Deus para o bem do seu povo.\n\nIsso não significa rigidez em tudo. As circunstâncias do culto, como o horário, o lugar, a língua e a melodia de um cântico, são ordenadas com prudência e decência, conforme o que edifica a congregação. A diferença é importante: nos elementos, obedecemos; nas circunstâncias, agimos com sabedoria. Assim, a igreja é protegida de modismos e de tradições vazias, e a liberdade verdadeira aparece onde Deus a colocou, dentro da sua Palavra.',
+        refs: 'João 4:23-24; Deuteronômio 12:32; 1 Coríntios 14:40',
+      },
+      {
+        title: 'O Dia do Senhor',
+        body: 'Deus reservou um dia em cada sete para o descanso santo e para o culto do seu povo. No Antigo Testamento, esse dia era o sábado; com a ressurreição de Cristo, a igreja passou a se reunir no primeiro dia da semana, o Dia do Senhor. Nele, deixamos de lado os trabalhos comuns, não por preguiça, mas para nos dedicarmos a Deus, à sua Palavra e uns aos outros. O descanso também é um presente: ele nos lembra de que o mundo é sustentado por Deus, e não pelo nosso esforço.\n\nGuardar o Dia do Senhor pede preparo. Arrumar a casa, deixar as tarefas adiantadas e dormir bem na véspera ajuda a chegar ao culto com o coração disposto. No domingo, cabem o culto público, a leitura e a meditação na Palavra, o convívio com os irmãos e as obras de misericórdia e de necessidade, como cuidar de um enfermo. Assim, o dia inteiro, e não só uma hora dele, é santificado para o Senhor.',
+        refs: 'Êxodo 20:8-11; Marcos 2:27-28; Atos 20:7; Hebreus 10:25',
+      },
+    ],
   },
   {
-    title: 'Adoração guiada pela Bíblia',
-    body: 'Somente Deus tem o direito de dizer como deseja ser adorado. Na tradição reformada, chamamos isso de Princípio Regulador do Culto: evitamos inventar modas ou depender da criatividade humana para agradar a Deus. Tudo o que fazemos no culto tem base clara nas Escrituras. Isso protege a igreja contra tradições vazias e garante que nossa adoração seja sincera, em espírito e em verdade.',
-    refs: 'João 4:23-24; Deuteronômio 12:32',
+    bloco: 'Os elementos do culto',
+    itens: [
+      {
+        title: 'Centrado nos meios de graça e na pregação expositiva',
+        body: 'Deus fortalece a fé do seu povo por instrumentos simples que Ele mesmo instituiu, chamados meios de graça: a Palavra lida e pregada, a oração e os sacramentos. A leitura pública das Escrituras é a voz de Deus falando à congregação, e por isso a igreja lê a Bíblia de forma ampla e equilibrada ao longo do ano, com o auxílio do lecionário, para ouvir todo o conselho de Deus, e não apenas os trechos preferidos. A Lei de Deus também é lida: ela funciona como espelho, mostrando o nosso pecado, e como guia, mostrando o caminho da gratidão.\n\nO centro da proclamação é a pregação expositiva, em que o pastor explica o sentido do texto bíblico e o aplica ao coração da igreja, anunciando Cristo em toda a Escritura. A pregação fiel não entretém nem impressiona; ela confronta, consola e alimenta. É pela Palavra pregada que a fé nasce e cresce, e é diante dela que o povo responde com confissão, cântico e obediência.',
+        refs: 'Atos 2:42; Neemias 8:8; Romanos 10:17; 2 Timóteo 4:2',
+      },
+      {
+        title: 'A oração da igreja',
+        body: 'A oração atravessa o culto inteiro. Começamos invocando o nome de Deus, confessamos os pecados depois de ouvir a sua Lei, pedimos iluminação para entender a Palavra, intercedemos pela igreja, pelas autoridades, pelos enfermos e por todos os homens, e oramos juntos o Pai Nosso, a oração que o próprio Senhor ensinou. A oração pública é a voz da congregação inteira, e por isso quem ora em nome de todos deve falar com clareza e simplicidade, para que cada pessoa possa acompanhar e dizer o seu Amém com entendimento.\n\nA tradição reformada aprendeu com Calvino quatro cuidados para orar bem: reverência diante da majestade de Deus, sinceridade de quem reconhece a própria necessidade, confiança posta somente na bondade de Deus, e não em nós mesmos, e esperança firme de ser ouvido. Orar assim, no culto e em casa, forma um povo que depende de Deus em tudo e que aprende a pedir, agradecer e interceder com as palavras da própria Escritura.',
+        refs: 'Mateus 6:9-13; 1 Timóteo 2:1-2; Salmo 51:17; Hebreus 4:16',
+      },
+      {
+        title: 'Cântico congregacional e salmodia inclusiva',
+        body: 'No culto reformado, quem canta é a congregação inteira. A voz unida da igreja é o principal instrumento, e os músicos servem a essa voz, sustentando o canto do povo em vez de substituí-lo. Cantamos os Salmos bíblicos, o hinário inspirado por Deus, que coloca nos nossos lábios palavras para cada estação da vida cristã, do louvor ao lamento. Junto deles, cantamos hinos históricos e cânticos fiéis às Escrituras. Essa prática é a salmodia inclusiva: os Salmos têm o lugar de honra, sem excluir os demais cânticos que ensinam a verdade.\n\nA igreja antiga também nos deixou os cânticos ordinários da liturgia, como o Kyrie, o Gloria, o Sanctus e o Agnus Dei, e o Saltério de Genebra incluiu cânticos tirados da própria Bíblia, como o Cântico de Simeão e os Dez Mandamentos. Para escolher o que cantar, olhamos o texto antes da melodia: a letra precisa ser verdadeira, clara e edificante, e a música precisa servir às palavras e caber na voz do povo. Assim, cantando, a igreja ensina e admoesta a si mesma com a verdade do Evangelho.',
+        refs: 'Colossenses 3:16; Efésios 5:19; Salmo 95:1-2',
+      },
+      {
+        title: 'Enraizado nos credos, confissões e catecismos',
+        body: 'A fé cristã tem história e solidez. Por isso, a igreja confessa junta os credos antigos, como o Credo Apostólico e o Credo Niceno, e aprende com as confissões e os catecismos da Reforma, como Westminster e Heidelberg. No culto, a confissão corporativa da fé coloca nos lábios de todos a mesma verdade, e a leitura e o ensino do catecismo formam a congregação com doutrina clara, pergunta a pergunta, semana após semana.\n\nEsses documentos não substituem a Bíblia. Eles funcionam como mapas fiéis que resumem o ensino das Escrituras, unem a nossa voz à dos cristãos de todos os séculos e protegem a igreja contra erros e modismos passageiros. No lar, o catecismo ajuda os pais a ensinar os filhos com palavras certas e curtas. Uma igreja enraizada assim sabe o que crê, sabe por que crê e consegue dar razão da sua esperança com mansidão.',
+        refs: 'Judas 1:3; 2 Timóteo 1:13-14; Romanos 10:9-10',
+      },
+      {
+        title: 'A Ceia do Senhor toda semana',
+        body: 'Palavra e sacramento caminham juntos. Os sacramentos são sinais e selos da promessa de Deus: sinais, porque mostram visivelmente a graça anunciada na Palavra; selos, porque confirmam essa promessa ao coração de quem crê. A eficácia deles não está no ato humano de administrá-los, nem em quem os recebe por costume, mas na promessa de Deus e na obra do Espírito Santo, que une os eleitos a Cristo e os alimenta pela fé, como ensinam o Catecismo Menor de Westminster, na pergunta 91, e a Confissão Escocesa. O batismo, por sua vez, é o sinal da aliança aplicado uma só vez, e a sua força repousa na graça de Deus, não na mão de quem batiza.\n\nPor isso, buscamos celebrar a Ceia do Senhor todos os domingos, como a igreja dos apóstolos fazia. No culto, ouvimos o Evangelho na pregação e o recebemos visivelmente no pão e no vinho. A mesa semanal renova a nossa comunhão com Cristo e uns com os outros, e nos lembra de que a vida cristã é sustentada por Deus, domingo após domingo, até o dia em que cearemos com Ele no seu Reino.',
+        refs: 'Atos 20:7; 1 Coríntios 10:16; 1 Coríntios 11:23-26; Mateus 28:19',
+      },
+    ],
   },
   {
-    title: 'Centrado nos meios de graça e na pregação expositiva',
-    body: 'Deus fortalece a nossa fé por meio de instrumentos simples e visíveis que Ele mesmo instituiu, chamados de meios de graça: a leitura e a pregação da Palavra, a oração e os sacramentos (Batismo e Santa Ceia). O ponto central da proclamação é a pregação expositiva, em que o pastor explica com fidelidade o sentido real do texto bíblico e o aplica ao coração da igreja, permitindo que o próprio Deus fale e confronte o seu povo pela Escritura.',
-    refs: 'Atos 2:42; Neemias 8:8; Romanos 10:17',
+    bloco: 'Ordem, tempo e espaço',
+    itens: [
+      {
+        title: 'Reverente, ordenado e sobriamente belo',
+        body: 'Deus é santo e majestoso, e por isso entramos na sua presença com reverência, alegria e gratidão. A ordem do culto expressa essa reverência: cada momento tem o seu lugar, o diálogo entre Deus e o povo se alterna com calma, e todos participam ativamente, lendo, orando, cantando e respondendo com o Amém. Nada é feito para distrair; tudo é feito para que a Palavra seja ouvida com clareza e o coração seja conduzido a Deus.\n\nO mesmo cuidado aparece no espaço do culto. Buscamos uma beleza sóbria, digna e acolhedora, sem ostentação: o púlpito com a Bíblia, a mesa da comunhão e a pia batismal ficam visíveis, porque apontam para a Palavra e para os sacramentos, o centro do encontro. A simplicidade e a ordem do ambiente servem à adoração, e não a si mesmas. Assim, o culto inteiro, do primeiro cântico à bênção final, forma um povo reverente, atento e cheio de alegria santa.',
+        refs: 'Salmo 96:9; Hebreus 12:28; 1 Coríntios 14:40',
+      },
+      {
+        title: 'O ano cristão e as cores litúrgicas',
+        body: 'A igreja conta o tempo de um jeito próprio. O ano cristão percorre a história da redenção ao longo dos meses: o Advento nos prepara para a vinda de Cristo, o Natal celebra o seu nascimento, a Epifania mostra o Salvador às nações, a Quaresma nos chama ao arrependimento, a Páscoa proclama a ressurreição, o Pentecostes celebra a descida do Espírito, e o Tempo Comum nos faz crescer na vida ordinária da fé. Seguindo esse caminho ano após ano, o povo de Deus medita em todo o conselho de Deus, e o tempo comum da vida é santificado pela memória das obras de Cristo.\n\nAs cores litúrgicas acompanham esse caminho e ensinam sem palavras. O branco e o dourado marcam as grandes festas de Cristo, como o Natal e a Páscoa. O roxo, e o azul-marinho usado no Advento, falam de preparação, penitência e esperança vigilante. O verde é a cor do crescimento no Tempo Comum. O vermelho lembra o Espírito Santo e o testemunho dos mártires. O preto aparece nos dias de luto, como a Sexta-feira Santa. Quem aprende as cores aprende a ler o ano da igreja com os olhos.',
+        refs: 'Lucas 4:16-21; Romanos 14:5-6; Colossenses 2:16-17',
+      },
+    ],
   },
   {
-    title: 'Cântico congregacional e salmodia inclusiva',
-    body: 'Na adoração reformada, o louvor musical pertence à igreja inteira, e a voz unida da congregação é o principal instrumento do culto. Cantamos com alegria e entendimento tanto os Salmos bíblicos, o hinário inspirado por Deus que expressa todas as emoções da vida cristã, quanto hinos históricos e cânticos espirituais fiéis às Escrituras. Essa prática, conhecida como salmodia inclusiva, faz de todos os presentes participantes do louvor, para glorificar a Deus e edificar uns aos outros com a verdade do Evangelho.',
-    refs: 'Colossenses 3:16; Efésios 5:19',
-  },
-  {
-    title: 'Enraizado nos credos, confissões e catecismos',
-    body: 'A fé cristã possui história e solidez doutrinária. Por isso, utilizamos constantemente os credos antigos da Igreja (como o Credo Apostólico e o Niceno) e os catecismos e confissões da Reforma (como Westminster e Heidelberg) tanto no culto quanto na vida diária e no lar. Longe de substituírem a Bíblia, esses documentos funcionam como mapas seguros que resumem o ensino bíblico, unem nossa voz aos cristãos de todos os séculos e protegem a igreja contra erros e modismos passageiros.',
-    refs: 'Judas 1:3; 2 Timóteo 1:13-14',
-  },
-  {
-    title: 'Reverente, ordenado e sobriamente belo',
-    body: 'Nosso Deus é santo e majestoso; por isso, entramos em sua presença com reverência, alegria e gratidão. A liturgia organiza o culto com decência, calma e harmonia, fazendo de cada membro um participante ativo nas leituras, orações e cânticos. Esse mesmo cuidado estende-se ao ambiente físico do culto: buscamos uma beleza sóbria, digna e acolhedora, livre de ostentação ou distrações visuais, onde a simplicidade e a ordem apontam toda a atenção para a glória de Cristo e para a pregação da Palavra.',
-    refs: 'Salmo 96:9; Hebreus 12:28; 1 Coríntios 14:40',
-  },
-  {
-    title: 'A Ceia do Senhor toda semana',
-    body: 'Na tradição reformada clássica, Palavra e Sacramento caminham juntos. Muito além de uma lembrança distante do passado, a Santa Ceia é um meio real pelo qual o Espírito Santo nos une a Cristo e nutre nossa alma pela fé. Por isso, buscamos restaurar a prática bíblica de celebrar a Mesa do Senhor todos os domingos. Assim, o culto se completa: ouvimos o Evangelho na pregação e o recebemos visivelmente no pão e no vinho, renovando nossa aliança com Deus e nossa comunhão como irmãos.',
-    refs: 'Atos 20:7; 1 Coríntios 10:16',
+    bloco: 'A vida da igreja',
+    itens: [
+      {
+        title: 'Crianças, famílias e o culto no lar',
+        body: 'As crianças da aliança pertencem ao povo de Deus e têm lugar no culto público. Elas ouvem a Palavra, aprendem os cânticos, veem os sacramentos e crescem dentro da vida da igreja, assentadas com as suas famílias. Longe de serem um incômodo, as crianças no culto são um sinal de que a fé é transmitida de geração em geração, como Deus ordenou ao seu povo desde o princípio.\n\nEm casa, o culto doméstico continua o que o culto público começou. Ele é simples e constante: uma leitura da Bíblia, um salmo ou hino, algumas perguntas do catecismo e oração, em poucos minutos, todos os dias. O culto no lar não substitui o culto público, nem compete com ele; ele prepara a família para o domingo e prolonga o domingo pela semana. Pais que oram e leem com os filhos plantam a Palavra no coração deles, e a casa inteira aprende a viver diante de Deus.',
+        refs: 'Deuteronômio 6:6-7; Salmo 78:4; Efésios 6:4; Mateus 19:14',
+      },
+      {
+        title: 'Ofertas, misericórdia e envio',
+        body: 'A oferta faz parte da adoração. Quando entregamos os dízimos e as ofertas, reconhecemos que tudo o que temos vem de Deus e devolvemos a Ele, com alegria e gratidão, uma parte do que recebemos. A oferta não é um pagamento nem um intervalo no culto: é um ato de culto, que sustenta a obra da igreja e ensina o coração a não se apegar às riquezas. Junto dela, a igreja também socorre os necessitados, porque a misericórdia com o próximo anda de mãos dadas com a adoração a Deus.\n\nO culto termina com o envio. Depois de ouvir a Palavra e de se alimentar à mesa, o povo recebe a bênção e é enviado de volta à semana, para viver a fé em casa, no trabalho e na cidade. A bênção não é uma despedida comum: é a palavra de Deus colocada sobre o seu povo, que sai guardado por Ele. Assim, o culto do domingo se prolonga em serviço, misericórdia e testemunho até o próximo Dia do Senhor.',
+        refs: '2 Coríntios 9:7; Números 6:24-26; 2 Coríntios 13:13; Miqueias 6:8',
+      },
+    ],
   },
 ];
 
@@ -674,6 +730,26 @@ export const MaisPage: React.FC = () => {
           'Liturgia Comum Presbiteriana',
           'A liturgia deste domingo, do Guia Litúrgico Reformado — leituras, catecismo, hinos, confissão e envio.'
         )}
+
+        {/* Fase 22 — atalho para os Princípios de Liturgia */}
+        <button
+          type="button"
+          onClick={() => setMaisSection('principios-liturgia')}
+          className="w-full max-w-2xl min-h-[52px] rounded-2xl border border-stone-300/90 dark:border-slate-700 bg-white dark:bg-[#111A27] px-5 py-3 flex items-center gap-3.5 text-left odr-sombra-suave odr-toque"
+        >
+          <span className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-[#0F2A44]/8 dark:bg-sky-950/60 text-[#0F2A44] dark:text-sky-300 shrink-0">
+            <Compass className="w-5 h-5" />
+          </span>
+          <span className="min-w-0">
+            <span className="block text-sm sm:text-base font-bold text-stone-950 dark:text-stone-50 leading-snug">
+              Conhecer os Princípios de Liturgia
+            </span>
+            <span className="block text-xs sm:text-sm text-stone-500 dark:text-stone-400 leading-snug">
+              Por que o culto é ordenado assim
+            </span>
+          </span>
+        </button>
+
         <LiturgiaComumView />
       </div>
     );
@@ -742,8 +818,10 @@ export const MaisPage: React.FC = () => {
     );
   }
 
-  // --- PRINCÍPIOS DE LITURGIA (Fase 6) ---
+  // --- PRINCÍPIOS DE LITURGIA (Fase 6; ampliado na Fase 22) ---
   if (maisSection === 'principios-liturgia') {
+    let numeroSumario = 0;
+    let numeroCorpo = 0;
     return (
       <div className="space-y-6 pb-8 max-w-2xl">
         {renderBackHeader(
@@ -757,40 +835,113 @@ export const MaisPage: React.FC = () => {
           despertar emoções, trata-se de um diálogo sagrado: Deus fala conosco
           por meio da sua Palavra e nos alimenta espiritualmente pelos
           sacramentos, enquanto nós respondemos a Ele com louvor, confissão,
-          oração e obediência. Os princípios abaixo, inspirados no Guia
-          Litúrgico Reformado, explicam os pilares que sustentam a nossa
-          adoração.
+          oração e obediência. Os doze princípios abaixo, em quatro blocos,
+          explicam os pilares que sustentam a nossa adoração.
         </p>
 
-        <div className="space-y-4">
-          {PRINCIPIOS_LITURGIA.map((sec) => (
-            <section
-              key={sec.title}
-              className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-5 sm:p-6 space-y-2"
-            >
-              <h2 className="font-serif text-lg font-bold text-stone-950 dark:text-stone-50">
-                {sec.title}
-              </h2>
-              <p className="text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
-                {sec.body}
+        {/* Fase 22 — sumário com âncoras para cada princípio */}
+        <nav
+          aria-label="Sumário dos Princípios de Liturgia"
+          className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-5 sm:p-6 space-y-4 odr-sombra-suave"
+        >
+          {PRINCIPIOS_LITURGIA.map((bloco) => (
+            <div key={bloco.bloco} className="space-y-1.5">
+              <p className="text-xs uppercase tracking-[0.14em] font-bold text-[#0F2A44] dark:text-sky-300">
+                {bloco.bloco}
               </p>
-              <p className="text-xs text-stone-500 dark:text-stone-400">
-                Referências bíblicas:{' '}
-                <BibleRefText text={sec.refs} />
-              </p>
-            </section>
+              <ul className="space-y-1">
+                {bloco.itens.map((item) => {
+                  numeroSumario += 1;
+                  const n = numeroSumario;
+                  return (
+                    <li key={item.title}>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          document
+                            .getElementById(`principio-${n}`)
+                            ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                        }
+                        className="text-left text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-[#0F2A44] dark:hover:text-sky-300 transition-colors"
+                      >
+                        <span className="font-bold text-stone-400 dark:text-stone-500">{n}. </span>
+                        {item.title}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
           ))}
-        </div>
+        </nav>
+
+        {PRINCIPIOS_LITURGIA.map((bloco) => (
+          <div key={bloco.bloco} className="space-y-4">
+            <h2 className="font-serif text-xl font-bold text-[#0F2A44] dark:text-sky-200 pt-2">
+              {bloco.bloco}
+            </h2>
+            {bloco.itens.map((sec) => {
+              numeroCorpo += 1;
+              const n = numeroCorpo;
+              return (
+                <section
+                  key={sec.title}
+                  id={`principio-${n}`}
+                  className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-5 sm:p-6 space-y-2 scroll-mt-20 odr-sombra-suave"
+                >
+                  <p className="text-[11px] uppercase tracking-[0.14em] font-bold text-stone-400 dark:text-stone-500">
+                    Princípio {n}
+                  </p>
+                  <h3 className="font-serif text-lg font-bold text-stone-950 dark:text-stone-50">
+                    {sec.title}
+                  </h3>
+                  {sec.body.split('\n\n').map((paragrafo, idx) => (
+                    <p
+                      key={idx}
+                      className="text-sm text-stone-600 dark:text-stone-400 leading-relaxed"
+                    >
+                      {paragrafo}
+                    </p>
+                  ))}
+                  <p className="text-xs text-stone-500 dark:text-stone-400 pt-1">
+                    Referências bíblicas:{' '}
+                    <BibleRefText text={sec.refs} />
+                  </p>
+                </section>
+              );
+            })}
+          </div>
+        ))}
 
         <p className="text-xs text-stone-500 dark:text-stone-400 leading-relaxed">
-          Fontes: Guia Litúrgico Reformado — Diretório para a Adoração
-          Pública (baseado no diretório da Orthodox Presbyterian Church –
-          OPC), cap. I, “Os princípios do culto público” (pp. 22–30), e cap.
-          II, “Os elementos do culto público ordinário” (pp. 31–34),
-          incluindo a secção sobre a frequência eucarística no Dia do Senhor
-          (p. 33); Apresentação (p. 4). Os princípios seguem o Guia, com o
-          texto reescrito para maior clareza.
+          Fontes: Guia Litúrgico Reformado, Diretório para a Adoração Pública,
+          capítulos I, II e V, o texto “Liturgia: um serviço santo a Deus” e as
+          Instruções para o Culto Familiar; Manual de Culto das IERB (2024),
+          modelos de ordem de culto, orações, cores litúrgicas, ano eclesiástico
+          e simbologias. Os textos acima foram escritos com palavras próprias a
+          partir dessas fontes, para maior clareza. As referências confessionais
+          são nomeadas com exatidão, sem alterar os textos confessionais do
+          aplicativo.
         </p>
+
+        {/* Fase 22 — caminho de volta para a Liturgia Comum */}
+        <button
+          type="button"
+          onClick={() => setMaisSection('liturgia-comum')}
+          className="w-full min-h-[52px] rounded-2xl bg-[#0F2A44] hover:bg-[#143354] dark:bg-[#143354] dark:hover:bg-[#1A4066] text-[#F7F3EB] px-5 py-3 flex items-center gap-3.5 text-left transition-colors odr-sombra-suave odr-toque"
+        >
+          <span className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-white/10 ring-1 ring-[#C9A227]/60 shrink-0">
+            <BookOpenText className="w-5 h-5" />
+          </span>
+          <span className="min-w-0">
+            <span className="block text-sm sm:text-base font-bold leading-snug">
+              Ver a Liturgia Comum Presbiteriana
+            </span>
+            <span className="block text-xs sm:text-sm text-[#F7F3EB]/80 leading-snug">
+              Os princípios em prática, na liturgia deste domingo
+            </span>
+          </span>
+        </button>
       </div>
     );
   }

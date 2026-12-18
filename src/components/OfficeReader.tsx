@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import {
   ArrowLeft,
   BookOpenCheck,
+  BookOpenText,
   Check,
   ChevronDown,
   ChevronUp,
@@ -140,11 +141,15 @@ const SungPsalmInlineLinks: React.FC<{ referenceText: string }> = ({ referenceTe
 export const OfficeReader: React.FC<{
   office: Office;
   onBack: () => void;
+  // Fase 22 — atalho para abrir este mesmo ofício com a leitura
+  // cronológica. Só é passado nos ofícios com leitura do lecionário;
+  // dentro do modo Scroll o atalho não aparece.
+  onOpenChronological?: () => void;
   /** Fase 5 — modo cronológico: quando presente, as leituras bíblicas do
    * ofício seguem o plano cronológico do Planner (lectio continua) em
    * vez do lecionário; o resto do ofício não muda. */
   leituraCronologica?: { dia: number; leitura: string } | null;
-}> = ({ office, onBack, leituraCronologica = null }) => {
+}> = ({ office, onBack, leituraCronologica = null, onOpenChronological }) => {
   const {
     readingMode,
     setReadingMode,
@@ -703,19 +708,47 @@ export const OfficeReader: React.FC<{
         type="button"
         onClick={() => setScrollOpen(true)}
         disabled={bibleLoading}
-        className="w-full max-w-2xl min-h-[56px] rounded-2xl bg-stone-900 hover:bg-stone-800 dark:bg-stone-100 dark:hover:bg-white text-stone-50 dark:text-stone-900 px-5 py-3.5 flex items-center gap-3.5 text-left transition-colors disabled:opacity-50"
+        className="w-full max-w-2xl min-h-[56px] rounded-2xl text-white px-5 py-3.5 flex items-center gap-3.5 text-left transition-colors disabled:opacity-50 odr-sombra-suave odr-toque"
+        style={{ backgroundColor: seasonTheme.primaryHex }}
       >
-        <Layers className="w-6 h-6 shrink-0" />
+        <span className="inline-flex items-center justify-center w-11 h-11 rounded-full bg-white/15 ring-1 ring-[#C9A227]/60 shrink-0">
+          <Layers className="w-6 h-6" />
+        </span>
         <span className="min-w-0">
           <span className="block text-base sm:text-lg font-bold leading-snug">
             Ativar modo Scroll
           </span>
-          <span className="block text-xs sm:text-sm opacity-80 leading-snug">
+          <span className="block text-xs sm:text-sm text-white/85 leading-snug">
             Leia o ofício por partes, deslizando: leituras completas, salmos do turno e a
             Súplica por Santidade.
           </span>
         </span>
       </button>
+
+      {/* Fase 22 — atalho para o mesmo ofício com a leitura
+          cronológica, só nos ofícios com leitura do lecionário e fora
+          do modo Scroll. Botão secundário, abaixo do Scroll. */}
+      {!isChronologicalOffice && officeBundle && onOpenChronological && (
+        <button
+          type="button"
+          onClick={onOpenChronological}
+          className="w-full max-w-2xl min-h-[52px] rounded-2xl border border-stone-300/90 dark:border-slate-700 bg-white dark:bg-[#111A27] px-5 py-3 flex items-center gap-3.5 text-left odr-sombra-suave odr-toque"
+        >
+          <span
+            className={`inline-flex items-center justify-center w-10 h-10 rounded-full ${seasonTheme.softBgClass} ${seasonTheme.textAccentClass} shrink-0`}
+          >
+            <BookOpenText className="w-5 h-5" />
+          </span>
+          <span className="min-w-0">
+            <span className="block text-sm sm:text-base font-bold text-stone-950 dark:text-stone-50 leading-snug">
+              Ler este ofício com a leitura cronológica
+            </span>
+            <span className="block text-xs sm:text-sm text-stone-500 dark:text-stone-400 leading-snug">
+              A Bíblia toda em um ano, no lugar das leituras do lecionário.
+            </span>
+          </span>
+        </button>
+      )}
 
       {/* Fixed Morning/Evening Chant/Hymn Card */}
       {fixedHymn && (

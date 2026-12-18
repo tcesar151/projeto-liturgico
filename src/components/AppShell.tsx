@@ -63,29 +63,34 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
       {/* Desktop Left Sidebar (hidden in Reading Mode) */}
       {!readingMode && (
         <aside className="hidden lg:flex lg:flex-col lg:w-68 lg:fixed lg:inset-y-0 border-r border-stone-200/80 dark:border-slate-800/80 bg-[#F7F4EC]/95 dark:bg-[#0E1622]/95 backdrop-blur-sm z-30">
-          <div className="px-6 pt-7 pb-5 border-b border-stone-200/70 dark:border-slate-800/70">
+          {/* Fase 22 — faixa da marca: azul-marinho, logo do aplicativo
+              e filete dourado, com a estação logo abaixo. */}
+          <div className="bg-[#0F2A44] dark:bg-[#0B1E33] px-6 pt-7 pb-5">
             <button
               onClick={() => setActiveTab('hoje')}
-              className="flex items-center gap-3 text-left group w-full"
+              className="flex items-center gap-3 text-left group w-full odr-toque"
+              aria-label="Ofício Diário Reformado, ir para a tela inicial"
             >
-              <div className={`p-2 rounded-xl ${seasonTheme.softBgClass} ${seasonTheme.textAccentClass}`}>
-                <LiturgicalSymbolIcon symbol="cruz-celta" className="w-6 h-6" />
-              </div>
+              <img
+                src="/logo-oficio.png"
+                alt=""
+                className="w-11 h-11 rounded-xl ring-1 ring-[#C9A227]/60 shrink-0"
+              />
               <div>
-                <span className="block text-lg font-bold leading-tight tracking-tight text-stone-900 dark:text-stone-50">
+                <span className="block font-serif text-lg font-bold leading-tight tracking-tight text-[#F7F3EB]">
                   Ofício Diário
                 </span>
-                <span className="block text-[11px] uppercase tracking-[0.16em] text-stone-500 dark:text-stone-400 font-bold">
+                <span className="block text-[11px] uppercase tracking-[0.16em] text-[#C9A227] font-bold">
                   Reformado
                 </span>
               </div>
             </button>
 
             {/* Current Liturgical Season Strip */}
-            <div className="mt-5 pt-4 border-t border-stone-200/60 dark:border-slate-800/60">
-              <div className="flex items-center gap-2 text-xs text-stone-600 dark:text-stone-300 font-bold">
+            <div className="mt-5 pt-4 border-t border-white/10">
+              <div className="flex items-center gap-2 text-xs text-[#F7F3EB] font-bold">
                 <ColorSwatchDot colorId={liturgicalToday.colorId} size="sm" />
-                <span className={seasonTheme.textAccentClass}>
+                <span className="text-[#C9A227]">
                   <LiturgicalSymbolIcon
                     symbol={getSeasonSymbol(liturgicalToday.season, liturgicalToday.seasonalOfficeId)}
                     className="w-3.5 h-3.5"
@@ -93,11 +98,12 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                 </span>
                 <span className="truncate">{liturgicalToday.seasonName}</span>
               </div>
-              <p className="mt-1 text-[11px] font-bold text-stone-500 dark:text-stone-400">
+              <p className="mt-1 text-[11px] font-bold text-[#F7F3EB]/60">
                 {liturgicalToday.colorName} · Ano {liturgicalToday.liturgicalYear}
               </p>
             </div>
           </div>
+          <div className="odr-filete-dourado" aria-hidden="true" />
 
           {/* Search trigger */}
           <div className="px-4 pt-4">
@@ -189,15 +195,18 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
 
       {/* Mobile Compact Top Header (52px, hidden in Reading Mode) */}
       {!readingMode && (
-        <header className="lg:hidden sticky top-0 z-30 h-[52px] bg-[#FBF9F5]/90 dark:bg-[#0B111A]/90 backdrop-blur-md border-b border-stone-200/70 dark:border-slate-800/80 px-3 flex items-center justify-between">
+        <header className="lg:hidden sticky top-0 z-30 h-[56px] bg-[#0F2A44]/97 dark:bg-[#0B1E33]/97 backdrop-blur-md border-b border-[#C9A227]/50 px-3 flex items-center justify-between">
           <button
             onClick={() => setActiveTab('hoje')}
-            className="flex items-center gap-2 min-h-[44px] px-1 text-left"
+            className="flex items-center gap-2.5 min-h-[44px] px-1 text-left odr-toque"
+            aria-label="Ofício Diário Reformado, ir para a tela inicial"
           >
-            <span className={seasonTheme.textAccentClass}>
-              <LiturgicalSymbolIcon symbol="cruz-celta" className="w-5 h-5" />
-            </span>
-            <span className="text-[16px] font-bold tracking-tight text-stone-900 dark:text-stone-50 truncate">
+            <img
+              src="/logo-oficio.png"
+              alt=""
+              className="w-8 h-8 rounded-lg ring-1 ring-[#C9A227]/60 shrink-0"
+            />
+            <span className="font-serif text-[16px] font-bold tracking-tight text-[#F7F3EB] truncate">
               Ofício Diário Reformado
             </span>
           </button>
@@ -206,14 +215,14 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
             <button
               onClick={() => setSearchOpen(true)}
               aria-label="Buscar"
-              className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-stone-600 dark:text-stone-300 hover:bg-stone-200/50 dark:hover:bg-slate-800/60 transition-colors"
+              className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-[#F7F3EB]/85 hover:bg-white/10 transition-colors"
             >
               <Search className="w-[19px] h-[19px]" />
             </button>
             <button
               onClick={cycleTheme}
               aria-label="Alternar tema claro ou escuro"
-              className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-stone-600 dark:text-stone-300 hover:bg-stone-200/50 dark:hover:bg-slate-800/60 transition-colors"
+              className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-[#F7F3EB]/85 hover:bg-white/10 transition-colors"
             >
               {isDarkActive ? <Moon className="w-[18px] h-[18px]" /> : <Sun className="w-[18px] h-[18px]" />}
             </button>
@@ -251,13 +260,20 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                 <button
                   key={item.id}
                   onClick={() => setActiveTab(item.id)}
-                  className={`flex min-w-0 flex-col items-center justify-center min-h-[48px] px-0.5 transition-colors ${
+                  aria-current={active ? 'page' : undefined}
+                  className={`flex min-w-0 flex-col items-center justify-center min-h-[48px] px-0.5 transition-colors odr-toque ${
                     active
                       ? `${seasonTheme.textAccentClass}`
                       : 'text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200'
                   }`}
                 >
-                  <Icon className={`w-[20px] h-[20px] shrink-0 ${active ? 'stroke-[2.25]' : 'stroke-[1.75]'}`} />
+                  <span
+                    className={`inline-flex items-center justify-center rounded-full px-3 py-0.5 transition-colors ${
+                      active ? seasonTheme.softBgClass : ''
+                    }`}
+                  >
+                    <Icon className={`w-[20px] h-[20px] shrink-0 ${active ? 'stroke-[2.25]' : 'stroke-[1.75]'}`} />
+                  </span>
                   <span className={`w-full truncate text-center text-[10px] leading-tight mt-1 ${active ? 'font-semibold' : 'font-medium'}`}>
                     {item.label}
                   </span>

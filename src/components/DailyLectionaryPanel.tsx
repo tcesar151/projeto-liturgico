@@ -167,6 +167,12 @@ export const DailyLectionaryPanel: React.FC<DailyLectionaryPanelProps> = ({
   const [leiturasOpen, setLeiturasOpen] = useState(!isHojeVariant);
   const [salmoOpen, setSalmoOpen] = useState(!isHojeVariant);
   const [responsivaOpen, setResponsivaOpen] = useState(!isHojeVariant);
+  // Ajuste da Fase 22 (18/12/2026) — na tela inicial, o Bloco de
+  // Leituras da Palavra inteiro nasce recolhido: o cabeçalho (título,
+  // data e ano) fica visível com a indicação de expandir, e todo o
+  // conteúdo (coleta, leituras, salmo, catecismo, confissão e leitura
+  // responsiva) aparece ao toque. Nos ofícios, continua aberto.
+  const [blocoOpen, setBlocoOpen] = useState(!isHojeVariant);
 
   const seasonTheme = SEASON_THEMES[dayInfo.colorId];
   const isEmbedded = variant === 'embedded';
@@ -274,6 +280,37 @@ export const DailyLectionaryPanel: React.FC<DailyLectionaryPanelProps> = ({
     <section aria-label="Bloco de Leituras da Palavra" className={wrapperClass}>
       {/* Header (omitted/compacted when embedded directly under Step 04 heading) */}
       {!isEmbedded ? (
+        isHojeVariant ? (
+          <button
+            type="button"
+            onClick={() => setBlocoOpen((v) => !v)}
+            aria-expanded={blocoOpen}
+            className={`w-full text-left min-h-[44px] ${blocoOpen ? 'pb-3.5 border-b border-stone-200/80 dark:border-slate-800/80' : ''}`}
+          >
+            <span className="flex items-start justify-between gap-3">
+              <span className="min-w-0">
+                <span
+                  className={`text-xs uppercase tracking-[0.14em] font-bold flex items-center gap-2 ${seasonTheme.textAccentClass}`}
+                >
+                  <LiturgicalSymbolIcon symbol="biblia-aberta" className="w-4 h-4 shrink-0" />
+                  <span>Lecionário Reformado · {bundle.contextTitle}</span>
+                </span>
+                <span className="block text-xl sm:text-2xl font-bold text-stone-950 dark:text-stone-50 mt-1.5 tracking-tight">
+                  Bloco de Leituras da Palavra
+                </span>
+                <span className="block text-xs sm:text-sm font-bold text-stone-600 dark:text-stone-400 mt-0.5 capitalize">
+                  {dayInfo.formattedDate} · Ano {dayInfo.liturgicalYear} (Ciclo Diário {dayInfo.dailyCycleYear})
+                </span>
+              </span>
+              <span className="inline-flex items-center gap-1 text-xs font-bold text-stone-700 dark:text-stone-300 shrink-0 pt-1">
+                <span>{blocoOpen ? 'Recolher' : 'Expandir'}</span>
+                <ChevronDown
+                  className={`w-4 h-4 transition-transform ${blocoOpen ? 'rotate-180' : ''}`}
+                />
+              </span>
+            </span>
+          </button>
+        ) : (
         <div className="pb-3.5 border-b border-stone-200/80 dark:border-slate-800/80">
           <div
             className={`text-xs uppercase tracking-[0.14em] font-bold flex items-center gap-2 ${seasonTheme.textAccentClass}`}
@@ -288,6 +325,7 @@ export const DailyLectionaryPanel: React.FC<DailyLectionaryPanelProps> = ({
             {dayInfo.formattedDate} · Ano {dayInfo.liturgicalYear} (Ciclo Diário {dayInfo.dailyCycleYear})
           </p>
         </div>
+        )
       ) : (
         <div className="text-xs sm:text-sm font-bold text-stone-600 dark:text-stone-400 capitalize">
           {bundle.contextTitle} · {dayInfo.formattedDate} · Ano {dayInfo.liturgicalYear} (Ciclo Diário{' '}
@@ -295,6 +333,8 @@ export const DailyLectionaryPanel: React.FC<DailyLectionaryPanelProps> = ({
         </div>
       )}
 
+      {(!isHojeVariant || blocoOpen) && (
+        <>
       {/* 1. Coleta do Dia / Estação Litúrgica */}
       {bundle.coleta && (
         <div className="space-y-2.5 rounded-xl border border-stone-200/75 dark:border-slate-800/80 bg-white/85 dark:bg-slate-900/45 p-4 sm:p-5">
@@ -552,6 +592,8 @@ export const DailyLectionaryPanel: React.FC<DailyLectionaryPanelProps> = ({
             />
           )}
         </div>
+      )}
+        </>
       )}
     </section>
   );

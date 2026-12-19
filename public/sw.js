@@ -47,12 +47,16 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
 
   // Navegação: tenta a rede primeiro; sem rede, usa a página em cache.
+  // Só a página inicial do aplicativo atualiza o cache de '/index.html':
+  // páginas estáticas como /privacidade/ não podem sobrescrever o aplicativo.
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          const copy = response.clone();
-          caches.open(CACHE_VERSION).then((cache) => cache.put('/index.html', copy));
+          if (url.pathname === '/' || url.pathname === '/index.html') {
+            const copy = response.clone();
+            caches.open(CACHE_VERSION).then((cache) => cache.put('/index.html', copy));
+          }
           return response;
         })
         .catch(() =>

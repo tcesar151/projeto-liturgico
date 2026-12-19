@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Política de Privacidade · Ofício Diário Reformado</title>
+    <meta
+      name="description"
+      content="Política de privacidade do aplicativo Ofício Diário Reformado: quais dados o aplicativo usa, para quê, e o que ele não faz."
+    />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#0F2A44" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0d1520" />
+    <link rel="icon" href="/icon-192.png" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --fundo: #f7f3eb;
+        --texto: #1c2733;
+        --titulo: #0f2a44;
+        --suave: #5a6572;
+        --linha: #c9a227;
+        --cartao: #fffdf8;
+        --borda: #e3dcc9;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --fundo: #0d1520;
+          --texto: #e8e2d5;
+          --titulo: #e6cf8f;
+          --suave: #a9b2bd;
+          --linha: #c9a227;
+          --cartao: #14202f;
+          --borda: #2a3a4d;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--fundo);
+        color: var(--texto);
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 19px;
+        line-height: 1.65;
+      }
+      main {
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 32px 22px 56px;
+      }
+      header {
+        text-align: center;
+        margin-bottom: 28px;
+      }
+      header img {
+        width: 72px;
+        height: 72px;
+        border-radius: 16px;
+      }
+      header .app {
+        margin: 10px 0 0;
+        font-size: 16px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--suave);
+      }
+      h1 {
+        margin: 18px 0 6px;
+        font-size: 32px;
+        line-height: 1.25;
+        color: var(--titulo);
+      }
+      .vigencia {
+        margin: 0 0 18px;
+        font-size: 16px;
+        color: var(--suave);
+      }
+      .regua {
+        border: 0;
+        border-top: 3px solid var(--linha);
+        width: 72px;
+        margin: 0 auto 26px;
+      }
+      h2 {
+        margin: 30px 0 8px;
+        font-size: 23px;
+        line-height: 1.35;
+        color: var(--titulo);
+      }
+      p {
+        margin: 0 0 14px;
+      }
+      ul {
+        margin: 0 0 14px;
+        padding-left: 24px;
+      }
+      li {
+        margin-bottom: 6px;
+      }
+      a {
+        color: var(--titulo);
+        text-decoration-color: var(--linha);
+        text-underline-offset: 3px;
+      }
+      .resumo {
+        background: var(--cartao);
+        border: 1px solid var(--borda);
+        border-radius: 12px;
+        padding: 18px 20px 6px;
+        margin-bottom: 8px;
+      }
+      footer {
+        margin-top: 40px;
+        padding-top: 20px;
+        border-top: 1px solid var(--borda);
+        text-align: center;
+        font-size: 17px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <img src="/icon-192.png" alt="Ícone do aplicativo Ofício Diário Reformado" />
+        <p class="app">Ofício Diário Reformado</p>
+        <h1>Política de Privacidade</h1>
+        <p class="vigencia">Vigente desde 19 de dezembro de 2026 · Última atualização: 19 de dezembro de 2026</p>
+        <hr class="regua" />
+      </header>
+
+      <p>
+        O aplicativo Ofício Diário Reformado é um devocional litúrgico gratuito, mantido por Tiago Cesar. Esta
+        política explica, em linguagem simples, quais dados o aplicativo usa, para quê, e o que ele não faz.
+      </p>
+
+      <h2>Resumo</h2>
+      <div class="resumo">
+        <ul>
+          <li>O aplicativo funciona sem cadastro. Você pode usar tudo sem entrar com conta nenhuma.</li>
+          <li>Não há anúncios, não vendemos dados e não rastreamos você para publicidade.</li>
+          <li>Alguns recursos opcionais usam serviços do Google e da Vercel, descritos abaixo.</li>
+        </ul>
+      </div>
+
+      <h2>Dados que ficam no seu aparelho</h2>
+      <p>O aplicativo guarda no próprio aparelho, para funcionar sem internet e lembrar suas preferências:</p>
+      <ul>
+        <li>suas preferências de leitura, como tamanho da fonte e modo claro ou escuro;</li>
+        <li>seu progresso de leitura e hábitos marcados;</li>
+        <li>áudios de narração já gerados, guardados em cache para tocar de novo sem gastar internet.</li>
+      </ul>
+      <p>Esses dados ficam no seu aparelho. Apagar os dados do aplicativo nas configurações do Android remove essas informações.</p>
+
+      <h2>Login com Google (opcional)</h2>
+      <p>Se você quiser sincronizar suas informações entre aparelhos, pode entrar com sua conta do Google. Nesse caso:</p>
+      <ul>
+        <li>o login é feito pelo Firebase Authentication, serviço do Google;</li>
+        <li>recebemos apenas o identificador da sua conta e o e-mail associado, usados para reconhecer você ao sincronizar;</li>
+        <li>
+          a sincronização guarda no Firebase (Google Cloud) os dados da aba Produtividade que você mesmo registrou:
+          hábitos, planejamento semanal, motivos de oração e resoluções;
+        </li>
+        <li>cada usuário só acessa os próprios dados. As regras do banco permitem leitura e escrita apenas ao dono da conta.</li>
+      </ul>
+      <p>Se você nunca entrar com o Google, nenhum desses dados sai do seu aparelho.</p>
+
+      <h2>Narração das leituras</h2>
+      <p>
+        Quando você toca em ouvir um ofício, o texto das leituras é enviado ao serviço Google Cloud Text-to-Speech,
+        que devolve o áudio narrado. O texto enviado é o das leituras bíblicas e dos ofícios, sem dados pessoais
+        seus. O áudio gerado pode ficar guardado no seu aparelho para as próximas audições. Se o serviço estiver
+        indisponível, o aplicativo usa a voz do próprio aparelho.
+      </p>
+
+      <h2>Contagem de acessos</h2>
+      <p>
+        Usamos o Vercel Web Analytics para saber quantas pessoas abrem o aplicativo, de que país e em que tipo de
+        aparelho. Essa contagem não usa cookies de publicidade, não identifica você pessoalmente e não monta perfil
+        de uso. Ela serve apenas para entendermos se o aplicativo está chegando a quem precisa dele. Acessos feitos
+        sem internet não são contados.
+      </p>
+
+      <h2>Links externos</h2>
+      <p>O aplicativo tem links para fora dele:</p>
+      <ul>
+        <li>vídeos de salmos e cânticos no YouTube;</li>
+        <li>páginas de compra dos livros do autor, em livrarias e plataformas de venda;</li>
+        <li>a chave Pix de apoio voluntário ao projeto, para quem quiser contribuir.</li>
+      </ul>
+      <p>
+        Ao tocar nesses links, você passa a usar esses outros serviços, que têm suas próprias políticas de
+        privacidade. O apoio por Pix é voluntário e feito fora do aplicativo, no seu banco. Não recebemos dados do
+        seu cartão nem da sua conta bancária.
+      </p>
+
+      <h2>Crianças</h2>
+      <p>
+        O aplicativo é um devocional cristão de leitura e oração, sem conteúdo impróprio. Ele não coleta dados de
+        crianças de forma intencional. O login com Google segue as regras de idade da própria conta do Google.
+      </p>
+
+      <h2>Seus direitos</h2>
+      <p>Você pode, a qualquer momento:</p>
+      <ul>
+        <li>usar o aplicativo sem login;</li>
+        <li>sair da conta do Google dentro do aplicativo;</li>
+        <li>apagar os dados locais nas configurações do Android;</li>
+        <li>pedir a exclusão dos dados sincronizados, escrevendo para o e-mail de contato abaixo.</li>
+      </ul>
+
+      <h2>Contato</h2>
+      <p>
+        Responsável pelo aplicativo: Tiago Cesar<br />
+        E-mail: <a href="mailto:tcesar151@gmail.com">tcesar151@gmail.com</a>
+      </p>
+
+      <h2>Mudanças nesta política</h2>
+      <p>
+        Se esta política mudar, a nova versão será publicada nesta mesma página, com a data de atualização. Mudanças
+        importantes serão avisadas dentro do aplicativo.
+      </p>
+
+      <footer>
+        <a href="/">Abrir o aplicativo Ofício Diário Reformado</a>
+      </footer>
+    </main>
+  </body>
+</html>

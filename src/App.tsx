@@ -5,6 +5,7 @@
 
 import React, { useEffect } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
+import { Analytics } from '@vercel/analytics/react';
 import { AppShell } from './components/AppShell';
 import { BibleReferenceModal } from './components/BibleReferenceModal';
 import { SearchModal } from './components/SearchModal';
@@ -53,7 +54,7 @@ export default function App() {
   return (
     <AppStateProvider>
       <MainView />
+      <Analytics />
     </AppStateProvider>
   );
 }
-

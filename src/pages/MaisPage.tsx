@@ -2140,6 +2140,37 @@ export const MaisPage: React.FC = () => {
 
         {/* Fase 23 — cartão de apoio também dentro do Sobre */}
         <SupportProject />
+
+        {/* Play Store — privacidade e exclusão de conta acessíveis no app */}
+        <a
+          href="/privacidade/"
+          className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] hover:border-stone-400 dark:hover:border-slate-600 p-5 sm:p-6 flex items-center justify-between gap-4 transition-colors"
+        >
+          <div className="min-w-0">
+            <div className="font-serif text-base sm:text-lg font-bold text-stone-950 dark:text-stone-50">
+              Política de privacidade
+            </div>
+            <p className="text-xs sm:text-sm text-stone-500 dark:text-stone-400 mt-0.5">
+              Quais dados o aplicativo usa e para quê.
+            </p>
+          </div>
+          <ExternalLink className="w-4 h-4 text-stone-400 shrink-0" />
+        </a>
+
+        <a
+          href="/exclusao-de-conta/"
+          className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] hover:border-stone-400 dark:hover:border-slate-600 p-5 sm:p-6 flex items-center justify-between gap-4 transition-colors"
+        >
+          <div className="min-w-0">
+            <div className="font-serif text-base sm:text-lg font-bold text-stone-950 dark:text-stone-50">
+              Excluir minha conta e meus dados
+            </div>
+            <p className="text-xs sm:text-sm text-stone-500 dark:text-stone-400 mt-0.5">
+              Como pedir a exclusão da conta e dos dados sincronizados.
+            </p>
+          </div>
+          <ExternalLink className="w-4 h-4 text-stone-400 shrink-0" />
+        </a>
       </div>
     );
   }

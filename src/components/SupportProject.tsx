@@ -1,9 +1,12 @@
 import React, { useState } from 'react';
-import { BookOpen, Check, Copy, ExternalLink, HandHeart } from 'lucide-react';
+import { BookOpen, Check, ChevronDown, Copy, ExternalLink, HandHeart, Smartphone, Users } from 'lucide-react';
 import { useAppState } from '../context/AppStateContext';
 
 export const BOOKS_LINK = 'https://linktr.ee/tcesar151';
 export const PIX_KEY = '8d11dad6-f06e-4468-ab5b-7f9b78326abb';
+export const TESTERS_GROUP_LINK = 'https://groups.google.com/g/testadores-ofcio-dirio';
+export const PLAY_TEST_LINK = 'https://play.google.com/apps/testing/app.oficiodiario.reformado';
+export const FRIEND_PROJECT_LINK = 'https://institutophilipschaff.vercel.app/#inicio';
 
 /**
  * Seção discreta "Apoie o Projeto Litúrgico Reformado", exibida na página
@@ -12,6 +15,7 @@ export const PIX_KEY = '8d11dad6-f06e-4468-ab5b-7f9b78326abb';
 export const SupportProject: React.FC = () => {
   const { copyText } = useAppState();
   const [copied, setCopied] = useState(false);
+  const [showTester, setShowTester] = useState(false);
 
   const handleCopyPix = async () => {
     await copyText(PIX_KEY, 'Chave Pix copiada');
@@ -45,6 +49,70 @@ export const SupportProject: React.FC = () => {
           <BookOpen className="w-4 h-4 shrink-0" />
           <span>Adquirir os livros</span>
           <ExternalLink className="w-3.5 h-3.5 opacity-75" />
+        </a>
+      </div>
+
+
+      <div className="pt-1 space-y-3">
+        <button
+          type="button"
+          onClick={() => setShowTester((v) => !v)}
+          aria-expanded={showTester}
+          className="w-full min-h-[52px] px-5 rounded-2xl bg-[#C0663F] hover:bg-[#A85534] text-white text-sm sm:text-base font-bold inline-flex items-center justify-center gap-2 shadow-sm transition-colors"
+        >
+          <Smartphone className="w-5 h-5 shrink-0" />
+          <span>Torne-se um testador na Playstore</span>
+          <ChevronDown className={`w-5 h-5 shrink-0 transition-transform ${showTester ? 'rotate-180' : ''}`} />
+        </button>
+
+        {showTester && (
+          <div className="rounded-2xl border border-[#C9A227]/50 bg-white/80 dark:bg-[#0D1520]/70 px-4 py-4 space-y-3 text-xs sm:text-sm text-stone-700 dark:text-stone-200 leading-relaxed">
+            <p>
+              Para o aplicativo ser lançado na Play Store, o Google exige pelo menos{' '}
+              <strong>12 testadores participando do teste fechado por 14 dias seguidos</strong>.
+              Você não precisa usar o aplicativo todos os dias. Só precisa entrar no teste e
+              não sair durante esse período. É uma ajuda simples e muito importante.
+            </p>
+            <p className="font-bold text-stone-900 dark:text-stone-50">São dois passos, nesta ordem:</p>
+            <ol className="list-decimal pl-5 space-y-2">
+              <li>
+                Entre no grupo de testadores, usando a{' '}
+                <strong>mesma conta do Google que está na sua Play Store</strong>:{' '}
+                <a href={TESTERS_GROUP_LINK} target="_blank" rel="noopener noreferrer" className="font-bold underline break-all">
+                  {TESTERS_GROUP_LINK}
+                </a>
+              </li>
+              <li>
+                Depois aceite participar do teste e baixe o aplicativo:{' '}
+                <a href={PLAY_TEST_LINK} target="_blank" rel="noopener noreferrer" className="font-bold underline break-all">
+                  {PLAY_TEST_LINK}
+                </a>
+              </li>
+            </ol>
+            <p>
+              <strong>Se der erro na primeira tentativa, não se preocupe.</strong> Isso acontece
+              com frequência, mesmo com tudo certo. Confira se a primeira etapa realmente deu
+              certo, ou seja, se você entrou no grupo com a mesma conta da Play Store. Depois
+              espere alguns minutos e tente instalar de novo. Se o segundo link disser que o
+              aplicativo não está disponível, quase sempre é porque a entrada no grupo ainda não
+              foi reconhecida ou foi feita com outra conta.
+            </p>
+            <p>
+              Se o erro persistir por muito tempo, mande mensagem para o autor contando qual erro
+              apareceu, de preferência com print da tela. Muito obrigado pela ajuda.
+            </p>
+          </div>
+        )}
+
+        <a
+          href={FRIEND_PROJECT_LINK}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="w-full min-h-[48px] px-5 rounded-2xl border border-stone-300 dark:border-slate-600 bg-white dark:bg-slate-900/50 text-stone-800 dark:text-stone-100 text-sm font-bold inline-flex items-center justify-center gap-2 hover:border-[#C9A227] transition-colors"
+        >
+          <Users className="w-5 h-5 shrink-0" />
+          <span>Conheça o projeto de um amigo</span>
+          <ExternalLink className="w-4 h-4 opacity-75" />
         </a>
       </div>
 

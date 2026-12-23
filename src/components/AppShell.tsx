@@ -56,13 +56,13 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
     <div
       className={`min-h-screen transition-colors duration-300 ${
         readingMode
-          ? 'bg-[#FAF6EE] dark:bg-[#090E16]'
-          : 'bg-[#FBF9F5] dark:bg-[#0B111A]'
-      } text-stone-900 dark:text-stone-100`}
+          ? 'bg-[#F6F1E6] dark:bg-[#0D1520]'
+          : 'bg-[#F6F1E6] dark:bg-[#0D1520]'
+      } text-stone-900 dark:text-[#F4EFE4]`}
     >
       {/* Desktop Left Sidebar (hidden in Reading Mode) */}
       {!readingMode && (
-        <aside className="hidden lg:flex lg:flex-col lg:w-68 lg:fixed lg:inset-y-0 border-r border-stone-200/80 dark:border-slate-800/80 bg-[#F7F4EC]/95 dark:bg-[#0E1622]/95 backdrop-blur-sm z-30">
+        <aside className="hidden lg:flex lg:flex-col lg:w-68 lg:fixed lg:inset-y-0 border-r border-stone-200/80 dark:border-slate-800/80 bg-[#F9F6EE]/95 dark:bg-[#142030]/95 backdrop-blur-sm z-30">
           {/* Fase 22 — faixa da marca: azul-marinho, logo do aplicativo
               e filete dourado, com a estação logo abaixo. */}
           <div className="bg-[#0F2A44] dark:bg-[#0B1E33] px-6 pt-7 pb-5">
@@ -109,13 +109,13 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
           <div className="px-4 pt-4">
             <button
               onClick={() => setSearchOpen(true)}
-              className="w-full min-h-[44px] px-3.5 rounded-xl border border-stone-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/60 text-stone-500 dark:text-stone-400 hover:border-stone-300 dark:hover:border-slate-700 hover:text-stone-800 dark:hover:text-stone-200 transition-colors flex items-center justify-between text-sm"
+              className="w-full min-h-[44px] px-3.5 rounded-xl border border-stone-200 dark:border-slate-800 bg-white/80 dark:bg-[#0D1520]/60 text-stone-500 dark:text-[#BDB3A1] hover:border-stone-300 dark:hover:border-slate-700 hover:text-stone-800 dark:hover:text-stone-200 transition-colors flex items-center justify-between text-sm"
             >
               <span className="flex items-center gap-2.5">
                 <Search className="w-4 h-4 shrink-0" />
                 <span>Buscar no livro…</span>
               </span>
-              <kbd className="text-[11px] font-mono text-stone-400 dark:text-stone-500">/</kbd>
+              <kbd className="text-[11px] font-mono text-stone-400 dark:text-[#F4EFE4]0">/</kbd>
             </button>
           </div>
 
@@ -131,7 +131,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                   className={`w-full min-h-[46px] px-3.5 rounded-xl flex items-center gap-3 text-sm font-medium transition-all whitespace-nowrap ${
                     active
                       ? `${seasonTheme.softBgClass} ${seasonTheme.textAccentClass}`
-                      : 'text-stone-600 dark:text-stone-400 hover:bg-stone-200/50 dark:hover:bg-slate-800/50 hover:text-stone-900 dark:hover:text-stone-100'
+                      : 'text-stone-600 dark:text-[#BDB3A1] hover:bg-stone-200/50 dark:hover:bg-[#1B2B40]/50 hover:text-stone-900 dark:hover:text-stone-100'
                   }`}
                 >
                   <Icon className="w-[18px] h-[18px] shrink-0" />
@@ -141,7 +141,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
             })}
 
             <div className="pt-4 mt-4 border-t border-stone-200/70 dark:border-slate-800/70 space-y-1">
-              <p className="px-3.5 pb-1 text-[11px] uppercase tracking-widest text-stone-400 dark:text-stone-500 font-bold">
+              <p className="px-3.5 pb-1 text-[11px] uppercase tracking-widest text-stone-400 dark:text-[#F4EFE4]0 font-bold">
                 Acesso Direto
               </p>
               <button
@@ -149,7 +149,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                   setActiveTab('mais');
                   setMaisSection('calendario');
                 }}
-                className="w-full min-h-[42px] px-3.5 rounded-xl flex items-center gap-3 text-sm font-medium text-stone-600 dark:text-stone-400 hover:bg-stone-200/50 dark:hover:bg-slate-800/50 transition-colors"
+                className="w-full min-h-[42px] px-3.5 rounded-xl flex items-center gap-3 text-sm font-medium text-stone-600 dark:text-[#BDB3A1] hover:bg-stone-200/50 dark:hover:bg-[#1B2B40]/50 transition-colors"
               >
                 <Calendar className="w-4 h-4 shrink-0" />
                 <span>Calendário Litúrgico</span>
@@ -159,7 +159,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                   setActiveTab('mais');
                   setMaisSection('entendendo-calendario');
                 }}
-                className="w-full min-h-[42px] px-3.5 rounded-xl flex items-center gap-3 text-sm font-medium text-stone-600 dark:text-stone-400 hover:bg-stone-200/50 dark:hover:bg-slate-800/50 transition-colors"
+                className="w-full min-h-[42px] px-3.5 rounded-xl flex items-center gap-3 text-sm font-medium text-stone-600 dark:text-[#BDB3A1] hover:bg-stone-200/50 dark:hover:bg-[#1B2B40]/50 transition-colors"
               >
                 <BookOpenText className="w-4 h-4 shrink-0" />
                 <span>Entendendo o Calendário</span>
@@ -169,7 +169,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                   setActiveTab('mais');
                   setMaisSection('lecionario');
                 }}
-                className="w-full min-h-[42px] px-3.5 rounded-xl flex items-center gap-3 text-sm font-medium text-stone-600 dark:text-stone-400 hover:bg-stone-200/50 dark:hover:bg-slate-800/50 transition-colors"
+                className="w-full min-h-[42px] px-3.5 rounded-xl flex items-center gap-3 text-sm font-medium text-stone-600 dark:text-[#BDB3A1] hover:bg-stone-200/50 dark:hover:bg-[#1B2B40]/50 transition-colors"
               >
                 <Compass className="w-4 h-4 shrink-0" />
                 <span>Lecionário Reformado</span>
@@ -181,7 +181,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
           <div className="px-4 py-4 border-t border-stone-200/70 dark:border-slate-800/70 flex items-center justify-between">
             <button
               onClick={cycleTheme}
-              className="min-h-[44px] px-3 rounded-xl flex items-center gap-2 text-xs font-medium text-stone-600 dark:text-stone-400 hover:bg-stone-200/50 dark:hover:bg-slate-800/50 transition-colors"
+              className="min-h-[44px] px-3 rounded-xl flex items-center gap-2 text-xs font-medium text-stone-600 dark:text-[#BDB3A1] hover:bg-stone-200/50 dark:hover:bg-[#1B2B40]/50 transition-colors"
               title="Alternar tema"
             >
               {isDarkActive ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
@@ -250,7 +250,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
       {!readingMode && (
         <nav
           aria-label="Navegação móvel"
-          className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#FBF9F5]/95 dark:bg-[#0B111A]/95 backdrop-blur-md border-t border-stone-200/80 dark:border-slate-800/80 pb-safe"
+          className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#F6F1E6]/95 dark:bg-[#0D1520]/95 backdrop-blur-md border-t border-stone-200/80 dark:border-slate-800/80 pb-safe"
         >
           <div className="grid grid-cols-6 items-center h-14 max-w-lg mx-auto">
             {NAV_ITEMS.map((item) => {
@@ -264,7 +264,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                   className={`flex min-w-0 flex-col items-center justify-center min-h-[48px] px-0.5 transition-colors odr-toque ${
                     active
                       ? `${seasonTheme.textAccentClass}`
-                      : 'text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200'
+                      : 'text-stone-500 dark:text-[#BDB3A1] hover:text-stone-800 dark:hover:text-stone-200'
                   }`}
                 >
                   <span

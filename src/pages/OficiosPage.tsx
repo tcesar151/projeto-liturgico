@@ -145,13 +145,13 @@ export const OficiosPage: React.FC = () => {
         key={office.id}
         className={`rounded-2xl border ${
           isCurrentWeek
-            ? `${seasonTheme.borderAccentClass} bg-white dark:bg-[#111A27]`
-            : 'border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27]'
+            ? `${seasonTheme.borderAccentClass} bg-white dark:bg-[#142030]`
+            : 'border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#142030]'
         } p-4 sm:p-5 flex flex-col justify-between gap-4 hover:border-stone-300 dark:hover:border-slate-700 transition-colors`}
       >
         <div>
           <div className="flex items-start justify-between gap-2">
-            <div className="flex items-center gap-2 text-[11px] uppercase tracking-wider text-stone-500 dark:text-stone-400 font-bold">
+            <div className="flex items-center gap-2 text-[11px] uppercase tracking-wider text-stone-500 dark:text-[#BDB3A1] font-bold">
               <span className={seasonTheme.textAccentClass}>
                 <LiturgicalSymbolIcon
                   symbol={getOfficeSymbol(office, liturgicalToday)}
@@ -181,11 +181,11 @@ export const OficiosPage: React.FC = () => {
             </button>
           </div>
 
-          <h3 className="text-lg sm:text-xl font-bold text-stone-950 dark:text-stone-50 mt-1.5 leading-snug">
+          <h3 className="text-lg sm:text-xl font-bold text-stone-950 dark:text-[#F4EFE4] mt-1.5 leading-snug">
             {office.title}
           </h3>
 
-          <p className="text-xs text-stone-500 dark:text-stone-400 mt-1.5">
+          <p className="text-xs text-stone-500 dark:text-[#BDB3A1] mt-1.5">
             8 momentos litúrgicos
             {readDone && (
               <span className="inline-flex items-center gap-1 ml-2 text-emerald-700 dark:text-emerald-400 font-medium">
@@ -198,14 +198,14 @@ export const OficiosPage: React.FC = () => {
         <div className="flex items-center gap-2 pt-2 border-t border-stone-100 dark:border-slate-800/70">
           <button
             onClick={() => openOffice(office.id, false)}
-            className="flex-1 min-h-[44px] px-3.5 rounded-xl bg-[#F7F4EC] dark:bg-slate-900/70 hover:bg-[#EFEADF] dark:hover:bg-slate-800 text-xs sm:text-sm font-medium text-stone-900 dark:text-stone-100 flex items-center justify-between transition-colors"
+            className="flex-1 min-h-[44px] px-3.5 rounded-xl bg-[#F9F6EE] dark:bg-[#0D1520]/70 hover:bg-[#F6F1E6] dark:hover:bg-[#1B2B40] text-xs sm:text-sm font-medium text-stone-900 dark:text-[#F4EFE4] flex items-center justify-between transition-colors"
           >
             <span>Abrir ofício</span>
             <ArrowRight className="w-4 h-4" />
           </button>
           <button
             onClick={() => openOffice(office.id, true)}
-            className="min-h-[44px] px-3.5 rounded-xl border border-stone-200 dark:border-slate-700 hover:border-stone-400 text-xs font-medium text-stone-700 dark:text-stone-300 whitespace-nowrap"
+            className="min-h-[44px] px-3.5 rounded-xl border border-stone-200 dark:border-slate-700 hover:border-stone-400 text-xs font-medium text-stone-700 dark:text-[#D8D0C0] whitespace-nowrap"
           >
             Iniciar leitura
           </button>
@@ -217,13 +217,16 @@ export const OficiosPage: React.FC = () => {
   return (
     <div className="space-y-6 pb-8">
       <header>
-        <div className="text-xs uppercase tracking-[0.14em] text-stone-500 dark:text-stone-400 font-bold">
+        <div className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.14em] text-stone-500 dark:text-[#BDB3A1] font-bold">
+          <span className="text-[#9A7B14] dark:text-[#C9A227]">
+            <LiturgicalSymbolIcon symbol="calice-pao" className="w-5 h-5" />
+          </span>
           Liturgia Devocional
         </div>
-        <h1 className="font-serif text-2xl sm:text-3xl font-bold text-stone-950 dark:text-stone-50 mt-1">
+        <h1 className="font-serif text-2xl sm:text-3xl font-bold text-stone-950 dark:text-[#F4EFE4] mt-1">
           Ofícios Litúrgicos
         </h1>
-        <p className="text-sm text-stone-600 dark:text-stone-400 mt-1">
+        <p className="text-sm text-stone-600 dark:text-[#BDB3A1] mt-1">
           Ofícios estruturados para o ritmo diário, dias da semana, família e estações do ano cristão.
         </p>
       </header>
@@ -244,8 +247,8 @@ export const OficiosPage: React.FC = () => {
             onClick={() => setTab(id)}
             className={`min-h-[44px] px-4 rounded-t-xl text-sm font-medium whitespace-nowrap transition-colors border-b-2 ${
               tab === id
-                ? `border-stone-900 dark:border-stone-100 text-stone-950 dark:text-stone-50`
-                : 'border-transparent text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200'
+                ? `border-stone-900 dark:border-stone-100 text-stone-950 dark:text-[#F4EFE4]`
+                : 'border-transparent text-stone-500 dark:text-[#BDB3A1] hover:text-stone-800 dark:hover:text-stone-200'
             }`}
           >
             {label}
@@ -259,7 +262,7 @@ export const OficiosPage: React.FC = () => {
           <section>
             <div className="flex items-center gap-2 mb-4">
               <BookOpen className="w-4 h-4 text-stone-500" />
-              <h2 className="font-serif text-xl font-bold text-stone-900 dark:text-stone-100">
+              <h2 className="font-serif text-xl font-bold text-stone-900 dark:text-[#F4EFE4]">
                 Ofícios Diários
               </h2>
             </div>
@@ -271,7 +274,7 @@ export const OficiosPage: React.FC = () => {
           <section>
             <div className="flex items-center gap-2 mb-4">
               <Users className="w-4 h-4 text-stone-500" />
-              <h2 className="font-serif text-xl font-bold text-stone-900 dark:text-stone-100">
+              <h2 className="font-serif text-xl font-bold text-stone-900 dark:text-[#F4EFE4]">
                 Culto Familiar e Pequenos Grupos
               </h2>
             </div>
@@ -293,7 +296,7 @@ export const OficiosPage: React.FC = () => {
             return (
               <section key={wg.id} className="space-y-3">
                 <div className="flex items-baseline justify-between border-b border-stone-200/70 dark:border-slate-800/70 pb-2">
-                  <h2 className="font-serif text-lg sm:text-xl font-bold text-stone-900 dark:text-stone-100">
+                  <h2 className="font-serif text-lg sm:text-xl font-bold text-stone-900 dark:text-[#F4EFE4]">
                     {wg.label}
                     {isToday && (
                       <span className={`ml-2 text-xs font-sans font-bold uppercase tracking-wider ${seasonTheme.textAccentClass}`}>
@@ -301,7 +304,7 @@ export const OficiosPage: React.FC = () => {
                       </span>
                     )}
                   </h2>
-                  <span className="text-xs font-bold text-stone-500 dark:text-stone-400">{wg.theme}</span>
+                  <span className="text-xs font-bold text-stone-500 dark:text-[#BDB3A1]">{wg.theme}</span>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {items.map(renderOfficeCard)}
@@ -323,7 +326,7 @@ export const OficiosPage: React.FC = () => {
                 className={`min-h-[40px] px-3.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-colors flex items-center gap-2 ${
                   seasonFilter === sf.id
                     ? 'bg-stone-900 text-stone-50 dark:bg-stone-100 dark:text-stone-900'
-                    : 'border border-stone-200 dark:border-slate-800 bg-white dark:bg-slate-900/50 text-stone-600 dark:text-stone-400 hover:border-stone-400'
+                    : 'border border-stone-200 dark:border-slate-800 bg-white dark:bg-[#0D1520]/50 text-stone-600 dark:text-[#BDB3A1] hover:border-stone-400'
                 }`}
               >
                 {sf.id === liturgicalToday.season && (
@@ -343,11 +346,11 @@ export const OficiosPage: React.FC = () => {
       {/* Tab: Leitura Cronológica (Fase 5) */}
       {tab === 'cronologico' && (
         <div className="space-y-6">
-          <section className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-4 sm:p-5 space-y-3">
-            <h2 className="font-serif text-xl font-bold text-stone-900 dark:text-stone-100">
+          <section className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#142030] p-4 sm:p-5 space-y-3">
+            <h2 className="font-serif text-xl font-bold text-stone-900 dark:text-[#F4EFE4]">
               Ofícios com leitura cronológica
             </h2>
-            <p className="text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
+            <p className="text-sm text-stone-600 dark:text-[#BDB3A1] leading-relaxed">
               A mesma estrutura do ofício, mas as leituras bíblicas seguem o plano anual do
               Planner Escritura e Vida — a Bíblia toda em um ano, por ordem dos eventos
               (lectio continua), em vez das leituras do lecionário. Ao finalizar Gênesis,
@@ -362,7 +365,7 @@ export const OficiosPage: React.FC = () => {
               >
                 ← Dia anterior
               </button>
-              <label className="flex items-center gap-2 text-sm font-bold text-stone-700 dark:text-stone-300">
+              <label className="flex items-center gap-2 text-sm font-bold text-stone-700 dark:text-[#D8D0C0]">
                 Dia
                 <input
                   type="number"
@@ -373,7 +376,7 @@ export const OficiosPage: React.FC = () => {
                     const v = Number(e.target.value);
                     if (Number.isFinite(v)) setCronologicoDia(Math.min(365, Math.max(1, v)));
                   }}
-                  className="w-20 min-h-[44px] px-3 rounded-xl border border-stone-200 dark:border-slate-700 bg-[#FBF9F5] dark:bg-slate-900 text-sm tabular-nums text-center"
+                  className="w-20 min-h-[44px] px-3 rounded-xl border border-stone-200 dark:border-slate-700 bg-[#F6F1E6] dark:bg-[#0D1520] text-sm tabular-nums text-center"
                 />
                 de 365
               </label>
@@ -392,14 +395,14 @@ export const OficiosPage: React.FC = () => {
               </button>
             </div>
             {leituraCronologica && (
-              <p className="text-sm font-bold text-stone-900 dark:text-stone-100">
+              <p className="text-sm font-bold text-stone-900 dark:text-[#F4EFE4]">
                 Dia {leituraCronologica.dia}: {leituraCronologica.leitura}
               </p>
             )}
           </section>
 
           <section className="space-y-3">
-            <h2 className="font-serif text-xl font-bold text-stone-900 dark:text-stone-100">
+            <h2 className="font-serif text-xl font-bold text-stone-900 dark:text-[#F4EFE4]">
               Escolha o ofício
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -414,12 +417,12 @@ export const OficiosPage: React.FC = () => {
                   <button
                     key={id}
                     onClick={() => setCronologicoOfficeId(id)}
-                    className="p-5 rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] hover:border-stone-400 text-left space-y-1"
+                    className="p-5 rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#142030] hover:border-stone-400 text-left space-y-1"
                   >
-                    <span className="block font-serif text-lg font-bold text-stone-950 dark:text-stone-50">
+                    <span className="block font-serif text-lg font-bold text-stone-950 dark:text-[#F4EFE4]">
                       {label}
                     </span>
-                    <span className="block text-xs text-stone-500 dark:text-stone-400">
+                    <span className="block text-xs text-stone-500 dark:text-[#BDB3A1]">
                       {office.title} — Dia {cronologicoDia}: {leituraCronologica?.leitura}
                     </span>
                   </button>
@@ -434,14 +437,14 @@ export const OficiosPage: React.FC = () => {
       {tab === 'favoritos' && (
         <div>
           {myFavoriteOffices.length === 0 ? (
-            <div className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-8 text-center space-y-3">
-              <span className="mx-auto w-12 h-12 rounded-full bg-[#F7F4EC] dark:bg-slate-900/70 flex items-center justify-center">
+            <div className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#142030] p-8 text-center space-y-3">
+              <span className="mx-auto w-12 h-12 rounded-full bg-[#F9F6EE] dark:bg-[#0D1520]/70 flex items-center justify-center">
                 <Heart className="w-5 h-5 text-amber-700 dark:text-amber-400" />
               </span>
-              <p className="font-serif text-lg sm:text-xl font-bold text-stone-900 dark:text-stone-100 leading-snug">
+              <p className="font-serif text-lg sm:text-xl font-bold text-stone-900 dark:text-[#F4EFE4] leading-snug">
                 Os seus ofícios favoritos moram aqui
               </p>
-              <p className="text-sm text-stone-500 dark:text-stone-400 leading-relaxed max-w-md mx-auto">
+              <p className="text-sm text-stone-500 dark:text-[#BDB3A1] leading-relaxed max-w-md mx-auto">
                 Ainda não há nenhum ofício salvo. Quando encontrar um ofício de que
                 goste, toque no coração dele e ele ficará guardado aqui, sempre à
                 mão para os seus momentos de oração.
@@ -456,7 +459,7 @@ export const OficiosPage: React.FC = () => {
                 </button>
                 <button
                   onClick={() => setTab('diarios')}
-                  className="min-h-[48px] px-5 rounded-xl border border-stone-200 dark:border-slate-700 hover:border-stone-400 text-sm font-medium text-stone-800 dark:text-stone-200 flex items-center justify-center gap-2 transition-colors"
+                  className="min-h-[48px] px-5 rounded-xl border border-stone-200 dark:border-slate-700 hover:border-stone-400 text-sm font-medium text-stone-800 dark:text-[#D8D0C0] flex items-center justify-center gap-2 transition-colors"
                 >
                   <span>Explorar os ofícios diários</span>
                   <ArrowRight className="w-4 h-4" />

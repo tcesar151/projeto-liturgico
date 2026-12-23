@@ -68,22 +68,22 @@ const ExpandableOfficeSection: React.FC<{
   onToggle: () => void;
   children: React.ReactNode;
 }> = ({ symbol, accentClassName, title, subtitle, expanded, onToggle, children }) => (
-  <div className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-[#F7F4EC]/80 dark:bg-[#111A27] overflow-hidden">
+  <div className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-[#F9F6EE]/80 dark:bg-[#142030] overflow-hidden">
     <button
       type="button"
       onClick={onToggle}
       aria-expanded={expanded}
-      className="w-full min-h-[52px] px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-stone-200/35 dark:hover:bg-slate-800/40 transition-colors"
+      className="w-full min-h-[52px] px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-stone-200/35 dark:hover:bg-[#1B2B40]/40 transition-colors"
     >
       <div className="flex items-center gap-3 min-w-0">
         <span className={`${accentClassName} shrink-0`}>
           <LiturgicalSymbolIcon symbol={symbol} className="w-5 h-5" />
         </span>
         <div className="min-w-0">
-          <span className="block text-sm sm:text-base font-bold text-stone-950 dark:text-stone-50">
+          <span className="block text-sm sm:text-base font-bold text-stone-950 dark:text-[#F4EFE4]">
             {title}
           </span>
-          <span className="block text-xs text-stone-500 dark:text-stone-400">{subtitle}</span>
+          <span className="block text-xs text-stone-500 dark:text-[#BDB3A1]">{subtitle}</span>
         </div>
       </div>
       {expanded ? (
@@ -125,20 +125,20 @@ const SungPsalmInlineLinks: React.FC<{
           href={psalm.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-start sm:items-center gap-1.5 text-xs font-bold text-stone-800 dark:text-stone-200 hover:text-amber-800 dark:hover:text-amber-300 transition-colors"
+          className="inline-flex items-start sm:items-center gap-1.5 text-xs font-bold text-stone-800 dark:text-[#D8D0C0] hover:text-amber-800 dark:hover:text-amber-300 transition-colors"
         >
-          <Music className="w-3.5 h-3.5 shrink-0 mt-0.5 sm:mt-0 text-stone-500 dark:text-stone-400" />
+          <Music className="w-3.5 h-3.5 shrink-0 mt-0.5 sm:mt-0 text-stone-500 dark:text-[#BDB3A1]" />
           <span className="leading-snug">
             <span>Ouvir salmo: </span>
             <span className="underline decoration-stone-400/75 underline-offset-2">
               Sl {psalm.psalm}
               {psalm.stanza ? `.${psalm.stanza}` : ''} — {psalm.title}
             </span>{' '}
-            <span className="font-normal text-stone-500 dark:text-stone-400">
+            <span className="font-normal text-stone-500 dark:text-[#BDB3A1]">
               ({psalm.origin})
             </span>
             {substituteNote && (
-              <span className="font-normal text-stone-500 dark:text-stone-400">
+              <span className="font-normal text-stone-500 dark:text-[#BDB3A1]">
                 {' '}· {substituteNote}
               </span>
             )}
@@ -587,7 +587,7 @@ export const OfficeReader: React.FC<{
       <div
         className={`${
           readingMode
-            ? 'sticky top-0 z-30 -mx-5 sm:-mx-8 px-5 sm:px-8 py-3 bg-[#FAF6EE]/95 dark:bg-[#090E16]/95 backdrop-blur-md border-b border-stone-200/70 dark:border-slate-800/80'
+            ? 'sticky top-0 z-30 -mx-5 sm:-mx-8 px-5 sm:px-8 py-3 bg-[#F6F1E6]/95 dark:bg-[#0D1520]/95 backdrop-blur-md border-b border-stone-200/70 dark:border-slate-800/80'
             : 'flex flex-wrap items-center justify-between gap-3'
         } flex items-center justify-between`}
       >
@@ -596,7 +596,7 @@ export const OfficeReader: React.FC<{
             if (readingMode) setReadingMode(false);
             else onBack();
           }}
-          className="min-h-[44px] px-3 -ml-3 rounded-xl flex items-center gap-2 text-sm font-medium text-stone-700 dark:text-stone-300 hover:bg-stone-200/50 dark:hover:bg-slate-800/60 transition-colors"
+          className="min-h-[44px] px-3 -ml-3 rounded-xl flex items-center gap-2 text-sm font-medium text-stone-700 dark:text-[#D8D0C0] hover:bg-stone-200/50 dark:hover:bg-[#1B2B40]/60 transition-colors"
         >
           <ArrowLeft className="w-4 h-4 shrink-0" />
           <span>{readingMode ? 'Sair do modo leitura' : 'Voltar aos ofícios'}</span>
@@ -609,7 +609,7 @@ export const OfficeReader: React.FC<{
                 onClick={() => adjustFont(-1)}
                 disabled={fontSize === 'sm'}
                 aria-label="Diminuir fonte"
-                className="min-h-[40px] px-2.5 text-xs font-bold text-stone-700 dark:text-stone-300 disabled:opacity-35 hover:bg-stone-200/50 dark:hover:bg-slate-800"
+                className="min-h-[40px] px-2.5 text-xs font-bold text-stone-700 dark:text-[#D8D0C0] disabled:opacity-35 hover:bg-stone-200/50 dark:hover:bg-[#1B2B40]"
               >
                 A-
               </button>
@@ -617,7 +617,7 @@ export const OfficeReader: React.FC<{
                 onClick={() => adjustFont(1)}
                 disabled={fontSize === 'xl'}
                 aria-label="Aumentar fonte"
-                className="min-h-[40px] px-2.5 text-sm font-bold text-stone-700 dark:text-stone-300 disabled:opacity-35 hover:bg-stone-200/50 dark:hover:bg-slate-800 border-l border-stone-200 dark:border-slate-800"
+                className="min-h-[40px] px-2.5 text-sm font-bold text-stone-700 dark:text-[#D8D0C0] disabled:opacity-35 hover:bg-stone-200/50 dark:hover:bg-[#1B2B40] border-l border-stone-200 dark:border-slate-800"
               >
                 A+
               </button>
@@ -629,7 +629,7 @@ export const OfficeReader: React.FC<{
             className={`min-h-[44px] px-3.5 rounded-xl flex items-center gap-2 text-xs sm:text-sm font-bold transition-colors whitespace-nowrap ${
               readingMode
                 ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900'
-                : 'border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900/60 text-stone-800 dark:text-stone-200 hover:border-stone-400'
+                : 'border border-stone-200 dark:border-slate-700 bg-white dark:bg-[#0D1520]/60 text-stone-800 dark:text-[#D8D0C0] hover:border-stone-400'
             }`}
           >
             {readingMode ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -645,18 +645,18 @@ export const OfficeReader: React.FC<{
             <LiturgicalSymbolIcon symbol={headerSymbol} className="w-6 h-6" />
           </div>
           <div className="min-w-0">
-            <div className="text-xs uppercase tracking-[0.14em] text-stone-500 dark:text-stone-400 font-bold">
+            <div className="text-xs uppercase tracking-[0.14em] text-stone-500 dark:text-[#BDB3A1] font-bold">
               {office.group === 'estacao' && 'Ofício da Estação Litúrgica'}
               {office.group === 'diario' && 'Ofício Litúrgico Diário'}
               {office.group === 'semana' && 'Ofício por Dia da Semana'}
               {office.group === 'familia' && 'Devoção Comunitária e Familiar'}
               {!isChronologicalOffice && office.liturgicalColor && ` · Cor: ${office.liturgicalColor}`}
             </div>
-            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-stone-950 dark:text-stone-50 mt-1.5 tracking-tight">
+            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-stone-950 dark:text-[#F4EFE4] mt-1.5 tracking-tight">
               {office.title}
             </h1>
             {office.subtitle && (
-              <p className="text-sm sm:text-base font-bold text-stone-600 dark:text-stone-400 mt-1.5">
+              <p className="text-sm sm:text-base font-bold text-stone-600 dark:text-[#BDB3A1] mt-1.5">
                 {office.subtitle}
               </p>
             )}
@@ -670,7 +670,7 @@ export const OfficeReader: React.FC<{
             className={`min-h-[44px] px-4 rounded-xl flex items-center gap-2 text-xs sm:text-sm font-bold transition-colors whitespace-nowrap ${
               readDone
                 ? 'bg-emerald-700 text-white dark:bg-emerald-600'
-                : 'border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900/50 text-stone-700 dark:text-stone-200 hover:border-stone-400'
+                : 'border border-stone-200 dark:border-slate-700 bg-white dark:bg-[#0D1520]/50 text-stone-700 dark:text-[#D8D0C0] hover:border-stone-400'
             }`}
           >
             {readDone ? <Check className="w-4 h-4" /> : <BookOpenCheck className="w-4 h-4" />}
@@ -682,7 +682,7 @@ export const OfficeReader: React.FC<{
             className={`min-h-[44px] px-3.5 rounded-xl border flex items-center gap-2 text-xs sm:text-sm font-bold transition-colors whitespace-nowrap ${
               isFav
                 ? `${seasonTheme.softBgClass} ${seasonTheme.borderAccentClass} ${seasonTheme.textAccentClass}`
-                : 'border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900/50 text-stone-700 dark:text-stone-300 hover:border-stone-400'
+                : 'border-stone-200 dark:border-slate-700 bg-white dark:bg-[#0D1520]/50 text-stone-700 dark:text-[#D8D0C0] hover:border-stone-400'
             }`}
           >
             <Heart className={`w-4 h-4 ${isFav ? 'fill-current' : ''}`} />
@@ -725,7 +725,7 @@ export const OfficeReader: React.FC<{
         {/* Fase 5 — modo cronológico: aviso claro de que as leituras
             seguem o plano do Planner, não o lecionário do dia. */}
         {leituraCronologica && (
-          <div className="mt-5 rounded-2xl border border-amber-600/30 dark:border-amber-700/40 bg-amber-500/10 dark:bg-amber-950/40 px-4 py-3 text-sm text-stone-700 dark:text-stone-300">
+          <div className="mt-5 rounded-2xl border border-amber-600/30 dark:border-amber-700/40 bg-amber-500/10 dark:bg-amber-950/40 px-4 py-3 text-sm text-stone-700 dark:text-[#D8D0C0]">
             <span className="font-bold">Ofício com leitura cronológica — Dia {leituraCronologica.dia}: </span>
             {leituraCronologica.leitura}. Lectio continua do Planner Escritura e Vida, em vez das
             leituras do lecionário.
@@ -738,7 +738,7 @@ export const OfficeReader: React.FC<{
             <button
               key={st.key}
               onClick={() => scrollToStep(st.stepNumber)}
-              className="px-3 py-1.5 rounded-lg text-xs font-bold text-stone-600 dark:text-stone-400 hover:text-stone-950 dark:hover:text-stone-50 hover:bg-stone-200/50 dark:hover:bg-slate-800/60 whitespace-nowrap transition-colors"
+              className="px-3 py-1.5 rounded-lg text-xs font-bold text-stone-600 dark:text-[#BDB3A1] hover:text-stone-950 dark:hover:text-stone-50 hover:bg-stone-200/50 dark:hover:bg-[#1B2B40]/60 whitespace-nowrap transition-colors"
             >
               {st.stepNumber}. {st.title.split('(')[0].trim()}
             </button>
@@ -778,7 +778,7 @@ export const OfficeReader: React.FC<{
         <button
           type="button"
           onClick={onOpenChronological}
-          className="w-full max-w-2xl min-h-[52px] rounded-2xl border border-stone-300/90 dark:border-slate-700 bg-white dark:bg-[#111A27] px-5 py-3 flex items-center gap-3.5 text-left odr-sombra-suave odr-toque"
+          className="w-full max-w-2xl min-h-[52px] rounded-2xl border border-stone-300/90 dark:border-slate-700 bg-white dark:bg-[#142030] px-5 py-3 flex items-center gap-3.5 text-left odr-sombra-suave odr-toque"
         >
           <span
             className={`inline-flex items-center justify-center w-10 h-10 rounded-full ${seasonTheme.softBgClass} ${seasonTheme.textAccentClass} shrink-0`}
@@ -786,10 +786,10 @@ export const OfficeReader: React.FC<{
             <BookOpenText className="w-5 h-5" />
           </span>
           <span className="min-w-0">
-            <span className="block text-sm sm:text-base font-bold text-stone-950 dark:text-stone-50 leading-snug">
+            <span className="block text-sm sm:text-base font-bold text-stone-950 dark:text-[#F4EFE4] leading-snug">
               Ler este ofício com a leitura cronológica
             </span>
-            <span className="block text-xs sm:text-sm text-stone-500 dark:text-stone-400 leading-snug">
+            <span className="block text-xs sm:text-sm text-stone-500 dark:text-[#BDB3A1] leading-snug">
               A Bíblia toda em um ano, no lugar das leituras do lecionário.
             </span>
           </span>
@@ -800,14 +800,14 @@ export const OfficeReader: React.FC<{
       {fixedHymn && (
         <section
           aria-label={fixedHymn.sectionTitle}
-          className="max-w-2xl rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+          className="max-w-2xl rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#142030] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
         >
           <div className="space-y-1">
             <div className={`flex items-center gap-2 text-xs uppercase tracking-[0.12em] font-bold ${seasonTheme.textAccentClass}`}>
               <Music className="w-4 h-4 shrink-0" />
               <span>{fixedHymn.sectionTitle}</span>
             </div>
-            <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400">
+            <p className="text-xs sm:text-sm text-stone-600 dark:text-[#BDB3A1]">
               {fixedHymn.description}
             </p>
           </div>
@@ -827,7 +827,7 @@ export const OfficeReader: React.FC<{
       {dailyOfficeHymn && (
         <section
           aria-label="Hino sugerido para este ofício"
-          className="max-w-2xl rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-[#F7F4EC]/75 dark:bg-[#111A27] px-4 py-3.5 sm:px-5 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+          className="max-w-2xl rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-[#F9F6EE]/75 dark:bg-[#142030] px-4 py-3.5 sm:px-5 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
         >
           <div className="min-w-0 space-y-0.5">
             <div className={`flex items-center gap-2 text-[11px] uppercase tracking-[0.12em] font-bold ${seasonTheme.textAccentClass}`}>
@@ -836,10 +836,10 @@ export const OfficeReader: React.FC<{
                 {office.group === 'estacao' ? 'Hino do Tempo Litúrgico' : 'Hino Devocional do Dia'}
               </span>
             </div>
-            <p className="text-sm font-bold text-stone-950 dark:text-stone-50 leading-snug">
+            <p className="text-sm font-bold text-stone-950 dark:text-[#F4EFE4] leading-snug">
               {dailyOfficeHymn.title}
             </p>
-            <p className="text-xs text-stone-600 dark:text-stone-400">
+            <p className="text-xs text-stone-600 dark:text-[#BDB3A1]">
               {dailyOfficeHymn.origin}
             </p>
           </div>
@@ -847,7 +847,7 @@ export const OfficeReader: React.FC<{
             href={dailyOfficeHymn.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="min-h-[40px] px-3.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900/60 hover:border-stone-400 text-xs sm:text-sm font-bold text-stone-900 dark:text-stone-100 inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+            className="min-h-[40px] px-3.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-[#0D1520]/60 hover:border-stone-400 text-xs sm:text-sm font-bold text-stone-900 dark:text-[#F4EFE4] inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
           >
             <span>Ouvir hino do dia</span>
             <ExternalLink className="w-3.5 h-3.5 shrink-0 opacity-75" />
@@ -859,7 +859,7 @@ export const OfficeReader: React.FC<{
       {visibleDailyOfficeSungPsalm && (
         <section
           aria-label="Salmo cantado sugerido para este ofício"
-          className="max-w-2xl rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-[#F7F4EC]/75 dark:bg-[#111A27] px-4 py-3.5 sm:px-5 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+          className="max-w-2xl rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-[#F9F6EE]/75 dark:bg-[#142030] px-4 py-3.5 sm:px-5 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
         >
           <div className="min-w-0 space-y-0.5">
             <div className={`flex items-center gap-2 text-[11px] uppercase tracking-[0.12em] font-bold ${seasonTheme.textAccentClass}`}>
@@ -874,12 +874,12 @@ export const OfficeReader: React.FC<{
                   : 'Salmo Cantado da Noite (LOC)'}
               </span>
             </div>
-            <p className="text-sm font-bold text-stone-950 dark:text-stone-50 leading-snug">
+            <p className="text-sm font-bold text-stone-950 dark:text-[#F4EFE4] leading-snug">
               Sl {visibleDailyOfficeSungPsalm.psalm}
               {visibleDailyOfficeSungPsalm.stanza ? `.${visibleDailyOfficeSungPsalm.stanza}` : ''} —{' '}
               {visibleDailyOfficeSungPsalm.title}
             </p>
-            <p className="text-xs text-stone-600 dark:text-stone-400">
+            <p className="text-xs text-stone-600 dark:text-[#BDB3A1]">
               {visibleDailyOfficeSungPsalm.origin}
             </p>
           </div>
@@ -887,7 +887,7 @@ export const OfficeReader: React.FC<{
             href={visibleDailyOfficeSungPsalm.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="min-h-[40px] px-3.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900/60 hover:border-stone-400 text-xs sm:text-sm font-bold text-stone-900 dark:text-stone-100 inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+            className="min-h-[40px] px-3.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-[#0D1520]/60 hover:border-stone-400 text-xs sm:text-sm font-bold text-stone-900 dark:text-[#F4EFE4] inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
           >
             <span>Ouvir salmo deste ofício</span>
             <ExternalLink className="w-3.5 h-3.5 shrink-0 opacity-75" />
@@ -901,23 +901,23 @@ export const OfficeReader: React.FC<{
       {office.musicLinks && office.musicLinks.length > 0 && (
         <section
           aria-label="Cante o catecismo com os seus filhos"
-          className="max-w-2xl rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-[#F7F4EC]/75 dark:bg-[#111A27] p-4 sm:p-5 space-y-2.5"
+          className="max-w-2xl rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-[#F9F6EE]/75 dark:bg-[#142030] p-4 sm:p-5 space-y-2.5"
         >
-          <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.12em] font-bold text-stone-500 dark:text-stone-400">
+          <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.12em] font-bold text-stone-500 dark:text-[#BDB3A1]">
             <Music className="w-3.5 h-3.5 shrink-0" />
             <span>Cante o catecismo com os seus filhos</span>
           </div>
           <div className="space-y-2">
             {office.musicLinks.map((m) => (
               <div key={m.url} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <p className="text-sm font-bold text-stone-950 dark:text-stone-50 leading-snug min-w-0">
+                <p className="text-sm font-bold text-stone-950 dark:text-[#F4EFE4] leading-snug min-w-0">
                   {m.title}
                 </p>
                 <a
                   href={m.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="min-h-[40px] px-3.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900/60 hover:border-stone-400 text-xs sm:text-sm font-bold text-stone-900 dark:text-stone-100 inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+                  className="min-h-[40px] px-3.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-[#0D1520]/60 hover:border-stone-400 text-xs sm:text-sm font-bold text-stone-900 dark:text-[#F4EFE4] inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
                 >
                   <span>Ouvir no YouTube</span>
                   <ExternalLink className="w-3.5 h-3.5 shrink-0 opacity-75" />
@@ -944,10 +944,10 @@ export const OfficeReader: React.FC<{
                 >
                   <LiturgicalSymbolIcon symbol={step.symbol} className="w-4 h-4" />
                 </span>
-                <span className="text-xs font-mono tabular-nums text-stone-400 dark:text-stone-500 font-bold">
+                <span className="text-xs font-mono tabular-nums text-stone-400 dark:text-[#F4EFE4]0 font-bold">
                   {String(step.stepNumber).padStart(2, '0')}
                 </span>
-                <h2 className="text-xl sm:text-2xl font-bold text-stone-950 dark:text-stone-50 tracking-tight">
+                <h2 className="text-xl sm:text-2xl font-bold text-stone-950 dark:text-[#F4EFE4] tracking-tight">
                   {step.title}
                 </h2>
               </div>
@@ -963,7 +963,7 @@ export const OfficeReader: React.FC<{
             {step.key === 'palavra' ? (
               panelBundle ? (
                 <>
-                  <div className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-[#F7F4EC]/75 dark:bg-[#111A27] p-4 sm:p-6">
+                  <div className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-[#F9F6EE]/75 dark:bg-[#142030] p-4 sm:p-6">
                     <DailyLectionaryPanel
                       dayInfo={liturgicalToday}
                       bundle={panelBundle}
@@ -1111,22 +1111,22 @@ export const OfficeReader: React.FC<{
                 {/* Step 2 Extra Option: Súplica por Santidade (Êxodo 20.3-17).
                     Fase 6 — nos ofícios curtos o cartão não é exibido. */}
                 {step.key === 'confissao' && !isShortOffice && (
-                  <div className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-[#F7F4EC]/80 dark:bg-[#111A27] overflow-hidden">
+                  <div className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-[#F9F6EE]/80 dark:bg-[#142030] overflow-hidden">
                     <button
                       type="button"
                       onClick={() => setShowSuplicaSantidade((v) => !v)}
                       aria-expanded={showSuplicaSantidade}
-                      className="w-full min-h-[52px] px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-stone-200/35 dark:hover:bg-slate-800/40 transition-colors"
+                      className="w-full min-h-[52px] px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-stone-200/35 dark:hover:bg-[#1B2B40]/40 transition-colors"
                     >
                       <div className="flex items-center gap-3 min-w-0">
                         <span className={`${seasonTheme.textAccentClass} shrink-0`}>
                           <LiturgicalSymbolIcon symbol="sarca-ardente" className="w-5 h-5" />
                         </span>
                         <div className="min-w-0">
-                          <span className="block text-sm sm:text-base font-bold text-stone-950 dark:text-stone-50">
+                          <span className="block text-sm sm:text-base font-bold text-stone-950 dark:text-[#F4EFE4]">
                             Opção de Confissão: Súplica por Santidade (Êxodo 20.3-17)
                           </span>
-                          <span className="block text-xs text-stone-500 dark:text-stone-400">
+                          <span className="block text-xs text-stone-500 dark:text-[#BDB3A1]">
                             Oração guiada pelos Dez Mandamentos e súplica de gratidão
                           </span>
                         </div>
@@ -1141,7 +1141,7 @@ export const OfficeReader: React.FC<{
                     {showSuplicaSantidade && (
                       <div className="px-4 sm:px-6 pb-6 pt-3 border-t border-stone-200/70 dark:border-slate-800/80 space-y-4">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <h3 className="text-base sm:text-lg font-bold text-stone-950 dark:text-stone-50">
+                          <h3 className="text-base sm:text-lg font-bold text-stone-950 dark:text-[#F4EFE4]">
                             {SUPLICA_POR_SANTIDADE.title} (
                             <BibleRefText text={SUPLICA_POR_SANTIDADE.referenceText} />)
                           </h3>
@@ -1160,11 +1160,11 @@ export const OfficeReader: React.FC<{
                               key={item.number}
                               className="flex items-start gap-3 py-2 border-b border-stone-200/60 dark:border-slate-800/70 last:border-b-0"
                             >
-                              <span className="text-xs sm:text-sm font-bold tabular-nums text-stone-500 dark:text-stone-400 pt-0.5 shrink-0 min-w-[26px]">
+                              <span className="text-xs sm:text-sm font-bold tabular-nums text-stone-500 dark:text-[#BDB3A1] pt-0.5 shrink-0 min-w-[26px]">
                                 {item.number}|
                               </span>
-                              <div className="space-y-1 text-sm sm:text-base leading-relaxed text-stone-800 dark:text-stone-200">
-                                <p className="font-bold text-stone-950 dark:text-stone-50">
+                              <div className="space-y-1 text-sm sm:text-base leading-relaxed text-stone-800 dark:text-[#D8D0C0]">
+                                <p className="font-bold text-stone-950 dark:text-[#F4EFE4]">
                                   {item.commandment}
                                 </p>
                                 <p>{item.prayer}</p>
@@ -1189,22 +1189,22 @@ export const OfficeReader: React.FC<{
                 {step.key === 'credo' &&
                   ofereceCredoApostolico &&
                   !step.content.includes('Creio em Deus Pai, Todo-poderoso') && (
-                    <div className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-[#F7F4EC]/80 dark:bg-[#111A27] overflow-hidden">
+                    <div className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-[#F9F6EE]/80 dark:bg-[#142030] overflow-hidden">
                       <button
                         type="button"
                         onClick={() => setShowCredoApostolico((v) => !v)}
                         aria-expanded={showCredoApostolico}
-                        className="w-full min-h-[52px] px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-stone-200/35 dark:hover:bg-slate-800/40 transition-colors"
+                        className="w-full min-h-[52px] px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-stone-200/35 dark:hover:bg-[#1B2B40]/40 transition-colors"
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           <span className={`${seasonTheme.textAccentClass} shrink-0`}>
                             <LiturgicalSymbolIcon symbol="cruz-celta" className="w-5 h-5" />
                           </span>
                           <div className="min-w-0">
-                            <span className="block text-sm sm:text-base font-bold text-stone-950 dark:text-stone-50">
+                            <span className="block text-sm sm:text-base font-bold text-stone-950 dark:text-[#F4EFE4]">
                               Opção: recitar o Credo Apostólico
                             </span>
-                            <span className="block text-xs text-stone-500 dark:text-stone-400">
+                            <span className="block text-xs text-stone-500 dark:text-[#BDB3A1]">
                               Afirmação de fé — Credo Apostólico, texto integral
                             </span>
                           </div>
@@ -1236,7 +1236,7 @@ export const OfficeReader: React.FC<{
                       setActiveTab('mais');
                       setMaisSection('credos');
                     }}
-                    className="text-xs font-bold text-stone-700 dark:text-stone-300 underline decoration-stone-400/75 underline-offset-2 hover:text-amber-800 dark:hover:text-amber-300 text-left"
+                    className="text-xs font-bold text-stone-700 dark:text-[#D8D0C0] underline decoration-stone-400/75 underline-offset-2 hover:text-amber-800 dark:hover:text-amber-300 text-left"
                   >
                     Ver outros documentos confessionais (texto integral, offline)
                   </button>
@@ -1248,14 +1248,14 @@ export const OfficeReader: React.FC<{
             {step.key === 'credo' && hymnAfterAffirmation && (
               <section
                 aria-label={hymnAfterAffirmation.sectionTitle}
-                className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#142030] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
               >
                 <div className="space-y-1">
                   <div className={`flex items-center gap-2 text-xs uppercase tracking-[0.12em] font-bold ${seasonTheme.textAccentClass}`}>
                     <Music className="w-4 h-4 shrink-0" />
                     <span>{hymnAfterAffirmation.sectionTitle}</span>
                   </div>
-                  <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400">
+                  <p className="text-xs sm:text-sm text-stone-600 dark:text-[#BDB3A1]">
                     {hymnAfterAffirmation.description}
                   </p>
                 </div>
@@ -1275,14 +1275,14 @@ export const OfficeReader: React.FC<{
             {step.key === 'pai-nosso' && hymnAfterPaiNosso && (
               <section
                 aria-label={hymnAfterPaiNosso.sectionTitle}
-                className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#142030] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
               >
                 <div className="space-y-1">
                   <div className={`flex items-center gap-2 text-xs uppercase tracking-[0.12em] font-bold ${seasonTheme.textAccentClass}`}>
                     <Music className="w-4 h-4 shrink-0" />
                     <span>{hymnAfterPaiNosso.sectionTitle}</span>
                   </div>
-                  <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400">
+                  <p className="text-xs sm:text-sm text-stone-600 dark:text-[#BDB3A1]">
                     {hymnAfterPaiNosso.description}
                   </p>
                 </div>
@@ -1320,7 +1320,7 @@ export const OfficeReader: React.FC<{
             setReadingMode(false);
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
-          className="min-h-[44px] px-4 rounded-xl text-sm font-bold text-stone-600 dark:text-stone-400 hover:bg-stone-200/50 dark:hover:bg-slate-800/60"
+          className="min-h-[44px] px-4 rounded-xl text-sm font-bold text-stone-600 dark:text-[#BDB3A1] hover:bg-stone-200/50 dark:hover:bg-[#1B2B40]/60"
         >
           Voltar ao topo
         </button>

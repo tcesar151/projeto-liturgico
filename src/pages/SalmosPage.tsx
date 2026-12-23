@@ -13,6 +13,7 @@ import {
 import { BiblicalReadingCard } from '../components/BiblicalReadingCard';
 import { BibleRefText } from '../components/LiturgicalMark';
 import { PsalmCollectCard } from '../components/PsalmCollectCard';
+import { LiturgicalSymbolIcon } from '../components/LiturgicalSymbols';
 import { useAppState } from '../context/AppStateContext';
 import {
   PSALM_COLLECTS,
@@ -127,22 +128,22 @@ export const SalmosPage: React.FC = () => {
       <div className="space-y-6 pb-8 max-w-2xl">
         <button
           onClick={() => setSelectedPsalm(null)}
-          className="min-h-[44px] px-3 -ml-3 rounded-xl flex items-center gap-2 text-sm font-medium text-stone-700 dark:text-stone-300 hover:bg-stone-200/50 dark:hover:bg-slate-800/60"
+          className="min-h-[44px] px-3 -ml-3 rounded-xl flex items-center gap-2 text-sm font-medium text-stone-700 dark:text-[#D8D0C0] hover:bg-stone-200/50 dark:hover:bg-[#1B2B40]/60"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Voltar aos Salmos</span>
         </button>
 
         <header className="pb-5 border-b border-stone-200/80 dark:border-slate-800/80">
-          <div className="text-xs uppercase tracking-[0.14em] text-stone-500 dark:text-stone-400 font-bold">
+          <div className="text-xs uppercase tracking-[0.14em] text-stone-500 dark:text-[#BDB3A1] font-bold">
             Saltério & Coleta
           </div>
-          <h1 className="font-serif text-3xl sm:text-4xl font-bold text-stone-950 dark:text-stone-50 mt-1">
+          <h1 className="font-serif text-3xl sm:text-4xl font-bold text-stone-950 dark:text-[#F4EFE4] mt-1">
             Salmo {activeCollect.psalm}
           </h1>
 
           {relatedThemes.length > 0 && (
-            <p className="text-xs sm:text-sm text-stone-500 dark:text-stone-400 mt-2">
+            <p className="text-xs sm:text-sm text-stone-500 dark:text-[#BDB3A1] mt-2">
               Temas: {relatedThemes.map((t) => t.theme).join(' · ')}
             </p>
           )}
@@ -153,7 +154,7 @@ export const SalmosPage: React.FC = () => {
               className={`min-h-[44px] px-4 rounded-xl text-xs sm:text-sm font-medium flex items-center gap-2 ${
                 readDone
                   ? 'bg-emerald-700 text-white dark:bg-emerald-600'
-                  : 'border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900/50 text-stone-700 dark:text-stone-200'
+                  : 'border border-stone-200 dark:border-slate-700 bg-white dark:bg-[#0D1520]/50 text-stone-700 dark:text-[#D8D0C0]'
               }`}
             >
               <Check className="w-4 h-4" />
@@ -165,7 +166,7 @@ export const SalmosPage: React.FC = () => {
               className={`min-h-[44px] px-3.5 rounded-xl border text-xs sm:text-sm font-medium flex items-center gap-1.5 ${
                 isFav
                   ? 'border-amber-600/30 bg-amber-500/10 text-amber-800 dark:text-amber-300'
-                  : 'border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900/50 text-stone-700 dark:text-stone-300'
+                  : 'border-stone-200 dark:border-slate-700 bg-white dark:bg-[#0D1520]/50 text-stone-700 dark:text-[#D8D0C0]'
               }`}
             >
               <Heart className={`w-4 h-4 ${isFav ? 'fill-current' : ''}`} />
@@ -179,7 +180,7 @@ export const SalmosPage: React.FC = () => {
                   `Coleta do Salmo ${activeCollect.psalm} copiada`
                 )
               }
-              className="min-h-[44px] px-3.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900/50 text-xs sm:text-sm font-medium text-stone-700 dark:text-stone-300 flex items-center gap-1.5"
+              className="min-h-[44px] px-3.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-[#0D1520]/50 text-xs sm:text-sm font-medium text-stone-700 dark:text-[#D8D0C0] flex items-center gap-1.5"
             >
               <Copy className="w-4 h-4" />
               <span>Copiar</span>
@@ -187,7 +188,7 @@ export const SalmosPage: React.FC = () => {
 
             <button
               onClick={() => shareText(activeCollect.title, activeCollect.collect)}
-              className="min-h-[44px] px-3.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900/50 text-xs sm:text-sm font-medium text-stone-700 dark:text-stone-300 flex items-center gap-1.5"
+              className="min-h-[44px] px-3.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-[#0D1520]/50 text-xs sm:text-sm font-medium text-stone-700 dark:text-[#D8D0C0] flex items-center gap-1.5"
             >
               <Share2 className="w-4 h-4" />
               <span>Compartilhar</span>
@@ -217,9 +218,9 @@ export const SalmosPage: React.FC = () => {
           return (
             <section
               aria-label="Salmo cantado"
-              className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-[#F7F4EC]/75 dark:bg-[#111A27] p-4 sm:p-5 space-y-2.5"
+              className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-[#F9F6EE]/75 dark:bg-[#142030] p-4 sm:p-5 space-y-2.5"
             >
-              <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.12em] font-bold text-stone-500 dark:text-stone-400">
+              <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.12em] font-bold text-stone-500 dark:text-[#BDB3A1]">
                 <Music className="w-3.5 h-3.5 shrink-0" />
                 <span>Ouvir salmo cantado</span>
               </div>
@@ -230,16 +231,16 @@ export const SalmosPage: React.FC = () => {
                     href={sung.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group flex flex-wrap items-center justify-between gap-2 rounded-xl border border-stone-200/80 dark:border-slate-700 bg-white dark:bg-slate-900/60 hover:border-stone-400 px-3.5 py-2.5 text-xs sm:text-sm transition-colors"
+                    className="group flex flex-wrap items-center justify-between gap-2 rounded-xl border border-stone-200/80 dark:border-slate-700 bg-white dark:bg-[#0D1520]/60 hover:border-stone-400 px-3.5 py-2.5 text-xs sm:text-sm transition-colors"
                   >
-                    <span className="text-stone-800 dark:text-stone-200 leading-snug">
-                      <span className="font-bold text-stone-950 dark:text-stone-50">
+                    <span className="text-stone-800 dark:text-[#D8D0C0] leading-snug">
+                      <span className="font-bold text-stone-950 dark:text-[#F4EFE4]">
                         Sl {sung.psalm}
                         {sung.stanza ? `.${sung.stanza}` : ''} — {sung.title}
                       </span>{' '}
-                      <span className="text-stone-500 dark:text-stone-400">({sung.origin})</span>
+                      <span className="text-stone-500 dark:text-[#BDB3A1]">({sung.origin})</span>
                     </span>
-                    <span className="inline-flex items-center gap-1 font-bold text-stone-900 dark:text-stone-100 group-hover:text-amber-800 dark:group-hover:text-amber-300 shrink-0">
+                    <span className="inline-flex items-center gap-1 font-bold text-stone-900 dark:text-[#F4EFE4] group-hover:text-amber-800 dark:group-hover:text-amber-300 shrink-0">
                       <span className="underline decoration-stone-400/75 underline-offset-2">
                         Ouvir no YouTube
                       </span>
@@ -253,7 +254,7 @@ export const SalmosPage: React.FC = () => {
         })()}
 
         {/* Coleta do Salmo immediately after the Psalm text (somente leitura) */}
-        <section className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-6 sm:p-7">
+        <section className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#142030] p-6 sm:p-7">
           <PsalmCollectCard
             psalm={activeCollect.psalm}
             collectText={activeCollect.collect}
@@ -265,13 +266,13 @@ export const SalmosPage: React.FC = () => {
 
         {/* Related Novo Cântico hymns if any */}
         {relatedHymns.length > 0 && (
-          <section className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-5 space-y-2">
+          <section className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#142030] p-5 space-y-2">
             <div className="flex items-center gap-2 text-xs uppercase tracking-wider text-stone-500 font-bold">
               <Music className="w-4 h-4" />
               <span>Hinário Novo Cântico</span>
             </div>
             {relatedHymns.map((h) => (
-              <p key={h.hymn} className="text-sm text-stone-700 dark:text-stone-300">
+              <p key={h.hymn} className="text-sm text-stone-700 dark:text-[#D8D0C0]">
                 <span className="font-bold">
                   <BibleRefText text={h.hymn} includeGenericNovoCantico />
                 </span>{' '}
@@ -288,7 +289,7 @@ export const SalmosPage: React.FC = () => {
             onClick={() => {
               setSelectedPsalm(activeCollect.psalm - 1);
             }}
-            className="min-h-[44px] px-4 rounded-xl border border-stone-200 dark:border-slate-800 text-sm font-medium disabled:opacity-35 hover:bg-stone-100 dark:hover:bg-slate-800"
+            className="min-h-[44px] px-4 rounded-xl border border-stone-200 dark:border-slate-800 text-sm font-medium disabled:opacity-35 hover:bg-stone-100 dark:hover:bg-[#1B2B40]"
           >
             ← Salmo {activeCollect.psalm - 1 || 1}
           </button>
@@ -297,7 +298,7 @@ export const SalmosPage: React.FC = () => {
             onClick={() => {
               setSelectedPsalm(activeCollect.psalm + 1);
             }}
-            className="min-h-[44px] px-4 rounded-xl border border-stone-200 dark:border-slate-800 text-sm font-medium disabled:opacity-35 hover:bg-stone-100 dark:hover:bg-slate-800"
+            className="min-h-[44px] px-4 rounded-xl border border-stone-200 dark:border-slate-800 text-sm font-medium disabled:opacity-35 hover:bg-stone-100 dark:hover:bg-[#1B2B40]"
           >
             Salmo {Math.min(150, activeCollect.psalm + 1)} →
           </button>
@@ -309,13 +310,16 @@ export const SalmosPage: React.FC = () => {
   return (
     <div className="space-y-6 pb-8">
       <header>
-        <div className="text-xs uppercase tracking-[0.14em] text-stone-500 dark:text-stone-400 font-bold">
+        <div className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.14em] text-stone-500 dark:text-[#BDB3A1] font-bold">
+          <span className="text-[#9A7B14] dark:text-[#C9A227]">
+            <LiturgicalSymbolIcon symbol="harpa-salterio" className="w-5 h-5" />
+          </span>
           Saltério Cristão
         </div>
-        <h1 className="font-serif text-2xl sm:text-3xl font-bold text-stone-950 dark:text-stone-50 mt-1">
+        <h1 className="font-serif text-2xl sm:text-3xl font-bold text-stone-950 dark:text-[#F4EFE4] mt-1">
           Salmos & Coletas
         </h1>
-        <p className="text-sm text-stone-600 dark:text-stone-400 mt-1">
+        <p className="text-sm text-stone-600 dark:text-[#BDB3A1] mt-1">
           Plano de leitura em dois meses, índice temático e orações (coletas) baseadas nos 150 Salmos.
         </p>
         <div className="mt-2.5">
@@ -323,7 +327,7 @@ export const SalmosPage: React.FC = () => {
             href={PSALMS_PLAYLIST_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold underline decoration-stone-400/80 underline-offset-2 text-stone-900 dark:text-stone-100 hover:text-amber-800 dark:hover:text-amber-300 transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold underline decoration-stone-400/80 underline-offset-2 text-stone-900 dark:text-[#F4EFE4] hover:text-amber-800 dark:hover:text-amber-300 transition-colors"
           >
             <Music className="w-4 h-4 shrink-0" />
             <span>Aprenda a cantar os salmos</span>
@@ -346,8 +350,8 @@ export const SalmosPage: React.FC = () => {
             onClick={() => setTab(id)}
             className={`min-h-[44px] px-4 rounded-t-xl text-sm font-medium whitespace-nowrap border-b-2 transition-colors ${
               tab === id
-                ? 'border-stone-900 dark:border-stone-100 text-stone-950 dark:text-stone-50'
-                : 'border-transparent text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200'
+                ? 'border-stone-900 dark:border-stone-100 text-stone-950 dark:text-[#F4EFE4]'
+                : 'border-transparent text-stone-500 dark:text-[#BDB3A1] hover:text-stone-800 dark:hover:text-stone-200'
             }`}
           >
             {label}
@@ -366,7 +370,7 @@ export const SalmosPage: React.FC = () => {
                 className={`min-h-[42px] px-4 rounded-xl text-sm font-medium transition-colors ${
                   planMonth === m
                     ? 'bg-stone-900 text-stone-50 dark:bg-stone-100 dark:text-stone-900'
-                    : 'border border-stone-200 dark:border-slate-800 bg-white dark:bg-[#111A27] text-stone-600 dark:text-stone-400'
+                    : 'border border-stone-200 dark:border-slate-800 bg-white dark:bg-[#142030] text-stone-600 dark:text-[#BDB3A1]'
                 }`}
               >
                 Mês {m} {liturgicalToday.psalmPlanMonth === m && '· Atual'}
@@ -389,14 +393,14 @@ export const SalmosPage: React.FC = () => {
               return (
                 <div
                   key={`${row.month}-${row.day}`}
-                  className={`rounded-2xl border p-4 bg-white dark:bg-[#111A27] ${
+                  className={`rounded-2xl border p-4 bg-white dark:bg-[#142030] ${
                     isTodayRow
                       ? 'border-stone-900 dark:border-stone-200'
                       : 'border-stone-200/80 dark:border-slate-800'
                   }`}
                 >
                   <div className="flex items-center justify-between mb-3">
-                    <span className="font-serif text-base font-bold text-stone-950 dark:text-stone-50 tabular-nums">
+                    <span className="font-serif text-base font-bold text-stone-950 dark:text-[#F4EFE4] tabular-nums">
                       Dia {row.day}
                       {isTodayRow && (
                         <span className="ml-2 text-xs font-sans font-bold text-amber-700 dark:text-amber-400">
@@ -413,7 +417,7 @@ export const SalmosPage: React.FC = () => {
                           Manhã
                         </span>
                         <div className="flex flex-wrap gap-1.5 mt-0.5">
-                          <span className="font-medium text-stone-800 dark:text-stone-200">
+                          <span className="font-medium text-stone-800 dark:text-[#D8D0C0]">
                             <BibleRefText text={row.morning} />
                           </span>
                           {mNums.map((n) => (
@@ -446,7 +450,7 @@ export const SalmosPage: React.FC = () => {
                           Noite
                         </span>
                         <div className="flex flex-wrap gap-1.5 mt-0.5">
-                          <span className="font-medium text-stone-800 dark:text-stone-200">
+                          <span className="font-medium text-stone-800 dark:text-[#D8D0C0]">
                             <BibleRefText text={row.evening} />
                           </span>
                           {eNums.map((n) => (
@@ -483,14 +487,14 @@ export const SalmosPage: React.FC = () => {
       {/* Tab 2: Coletas 1-150 */}
       {tab === 'coletas' && (
         <div className="space-y-4">
-          <div className="flex items-center gap-2.5 px-4 min-h-[48px] rounded-2xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-[#111A27]">
+          <div className="flex items-center gap-2.5 px-4 min-h-[48px] rounded-2xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-[#142030]">
             <Search className="w-4 h-4 text-stone-400 shrink-0" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Buscar por número do Salmo (ex: 23, 91, 139) ou palavra na coleta…"
-              className="w-full bg-transparent text-sm text-stone-900 dark:text-stone-100 placeholder:text-stone-400 focus:outline-none py-2.5"
+              className="w-full bg-transparent text-sm text-stone-900 dark:text-[#F4EFE4] placeholder:text-stone-400 focus:outline-none py-2.5"
             />
             {searchQuery && (
               <button
@@ -514,22 +518,22 @@ export const SalmosPage: React.FC = () => {
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') setSelectedPsalm(col.psalm);
                   }}
-                  className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-4 sm:p-5 hover:border-stone-400 dark:hover:border-slate-600 transition-colors cursor-pointer flex flex-col justify-between gap-3"
+                  className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#142030] p-4 sm:p-5 hover:border-stone-400 dark:hover:border-slate-600 transition-colors cursor-pointer flex flex-col justify-between gap-3"
                 >
                   <div>
                     <div className="flex items-center justify-between">
-                      <span className="font-serif text-lg font-bold text-stone-950 dark:text-stone-50 tabular-nums">
+                      <span className="font-serif text-lg font-bold text-stone-950 dark:text-[#F4EFE4] tabular-nums">
                         Salmo {col.psalm}
                       </span>
                       {isFav && (
                         <Heart className="w-4 h-4 fill-current text-amber-600 dark:text-amber-400" />
                       )}
                     </div>
-                    <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400 mt-2 line-clamp-3 leading-relaxed">
+                    <p className="text-xs sm:text-sm text-stone-600 dark:text-[#BDB3A1] mt-2 line-clamp-3 leading-relaxed">
                       {col.collect}
                     </p>
                   </div>
-                  <span className="text-xs font-medium text-stone-500 dark:text-stone-400">
+                  <span className="text-xs font-medium text-stone-500 dark:text-[#BDB3A1]">
                     Ler coleta e referência →
                   </span>
                 </div>
@@ -543,10 +547,10 @@ export const SalmosPage: React.FC = () => {
       {tab === 'tematico' && (
         <div className="space-y-8">
           <section className="space-y-3">
-            <h2 className="font-serif text-xl font-bold text-stone-950 dark:text-stone-50">
+            <h2 className="font-serif text-xl font-bold text-stone-950 dark:text-[#F4EFE4]">
               Índice Temático dos Salmos
             </h2>
-            <p className="text-xs sm:text-sm text-stone-500 dark:text-stone-400">
+            <p className="text-xs sm:text-sm text-stone-500 dark:text-[#BDB3A1]">
               Toque em qualquer Salmo para abrir sua coleta correspondente.
             </p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -555,12 +559,12 @@ export const SalmosPage: React.FC = () => {
                 return (
                   <div
                     key={t.theme}
-                    className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-4 space-y-2"
+                    className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#142030] p-4 space-y-2"
                   >
-                    <h3 className="font-serif text-base font-bold text-stone-900 dark:text-stone-100 capitalize">
+                    <h3 className="font-serif text-base font-bold text-stone-900 dark:text-[#F4EFE4] capitalize">
                       {t.theme.toLowerCase()}
                     </h3>
-                    <p className="text-xs text-stone-500 dark:text-stone-400 tabular-nums">
+                    <p className="text-xs text-stone-500 dark:text-[#BDB3A1] tabular-nums">
                       <BibleRefText text={`Salmos ${t.psalms}`} />
                     </p>
                     <div className="flex flex-wrap gap-1.5 pt-1">
@@ -568,7 +572,7 @@ export const SalmosPage: React.FC = () => {
                         <button
                           key={n}
                           onClick={() => setSelectedPsalm(n)}
-                          className="min-h-[34px] px-2.5 rounded-lg bg-[#F7F4EC] dark:bg-slate-800 hover:bg-stone-200 dark:hover:bg-slate-700 text-xs font-medium tabular-nums text-stone-800 dark:text-stone-200 transition-colors"
+                          className="min-h-[34px] px-2.5 rounded-lg bg-[#F9F6EE] dark:bg-[#1B2B40] hover:bg-stone-200 dark:hover:bg-[#1B2B40] text-xs font-medium tabular-nums text-stone-800 dark:text-[#D8D0C0] transition-colors"
                         >
                           Sl {n}
                         </button>
@@ -581,7 +585,7 @@ export const SalmosPage: React.FC = () => {
           </section>
 
           <section className="space-y-3">
-            <h2 className="font-serif text-xl font-bold text-stone-950 dark:text-stone-50">
+            <h2 className="font-serif text-xl font-bold text-stone-950 dark:text-[#F4EFE4]">
               Hinos do Hinário Novo Cântico Baseados em Salmos
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -590,16 +594,16 @@ export const SalmosPage: React.FC = () => {
                 return (
                   <div
                     key={h.hymn}
-                    className="min-h-[56px] p-4 rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] hover:border-stone-400 flex items-center justify-between gap-2 transition-colors"
+                    className="min-h-[56px] p-4 rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#142030] hover:border-stone-400 flex items-center justify-between gap-2 transition-colors"
                   >
                     <div>
-                      <div className="text-sm font-bold text-stone-900 dark:text-stone-100">
+                      <div className="text-sm font-bold text-stone-900 dark:text-[#F4EFE4]">
                         <BibleRefText text={h.hymn} includeGenericNovoCantico />
                       </div>
                       <button
                         type="button"
                         onClick={() => n && setSelectedPsalm(n)}
-                        className="text-xs font-bold text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 text-left mt-0.5"
+                        className="text-xs font-bold text-stone-500 dark:text-[#BDB3A1] hover:text-stone-900 dark:hover:text-stone-100 text-left mt-0.5"
                       >
                         {h.psalm} · Ver coleta →
                       </button>

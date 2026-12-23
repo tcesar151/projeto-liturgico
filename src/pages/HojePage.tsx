@@ -1003,6 +1003,55 @@ export const HojePage: React.FC = () => {
                 litúrgico: ele indica o que ler em cada domingo e em cada dia da
                 semana, seguindo as estações do ano cristão.
               </p>
+              <h3 className="font-bold text-stone-950 dark:text-[#F4EFE4] pt-2">
+                Por que orar com ofícios?
+              </h3>
+              <p>
+                Porque nem todos os dias temos palavras, ânimo ou clareza para
+                orar sozinhos. Nos dias bons, o ofício aprofunda a oração. Nos
+                dias cansados, ele carrega você: a igreja de muitos séculos
+                ora com você e por você, com salmos, confissão, leituras e
+                orações já preparadas. Daniel orava três vezes ao dia, e os
+                salmos marcavam as horas do povo de Deus. Orar com forma não
+                apaga a oração espontânea. Ela ensina a orar, como Jesus
+                ensinou os discípulos com o Pai Nosso, e depois você continua
+                com as suas próprias palavras.
+              </p>
+              <p>
+                O ofício também protege a devoção de virar só pedidos. Ele
+                começa ouvindo a Deus, confessa o pecado, recebe o perdão,
+                escuta a Palavra, afirma a fé e só então apresenta as
+                necessidades. É a ordem do Evangelho aplicada ao dia comum.
+              </p>
+              <h3 className="font-bold text-stone-950 dark:text-[#F4EFE4] pt-2">
+                Dicas práticas para começar
+              </h3>
+              <p>
+                Comece com um só momento do dia, manhã ou noite, e com o
+                ofício curto. Cinco a dez minutos, no mesmo horário, valem
+                mais do que um plano grande abandonado na segunda semana.
+              </p>
+              <p>
+                Leia em voz alta quando puder. A voz ajuda a atenção e faz a
+                Palavra ser ouvida, não só vista. Se estiver cansado, ouça a
+                narração das leituras e acompanhe com os olhos ou de olhos
+                fechados.
+              </p>
+              <p>
+                Não tente compensar dias perdidos. Se falhar, volte no dia de
+                hoje, sem culpa. O ofício é uma mesa posta todos os dias, não
+                uma dívida que acumula.
+              </p>
+              <p>
+                Termine sempre com uma oração sua, breve e sincera, trazendo a
+                sua vida real diante de Deus: a família, o trabalho, a dor e
+                a gratidão daquele dia. A forma conduz, o coração responde.
+              </p>
+              <p>
+                Em família, encurte sem medo: um salmo, uma leitura breve, uma
+                pergunta e uma oração por pessoa já formam um culto doméstico
+                cheio de vida.
+              </p>
             </div>
 
             <div className="px-4 sm:px-6 py-4 border-t border-stone-200/80 dark:border-slate-800">

@@ -40,7 +40,7 @@ import {
   LITURGICAL_COLORS_INFO,
 } from '../components/LiturgicalGuideView';
 import { SupportProject } from '../components/SupportProject';
-import { getSeasonSymbol, LiturgicalSymbolIcon } from '../components/LiturgicalSymbols';
+import { getSeasonSymbol, LiturgicalSymbolIcon, LiturgicalTrail } from '../components/LiturgicalSymbols';
 import { PsalmCollectCard } from '../components/PsalmCollectCard';
 import { ReflexaoDoDia } from '../components/ReflexaoDoDia';
 import { ReflexaoReader } from '../components/ReflexaoReader';
@@ -245,8 +245,8 @@ export const HojePage: React.FC = () => {
     <div className="space-y-7 pb-6">
       {/* Date & Liturgical Season Header */}
       <header className="space-y-2">
-        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs sm:text-sm text-stone-500 dark:text-stone-400">
-          <span className="capitalize font-bold text-stone-700 dark:text-stone-300">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs sm:text-sm text-stone-500 dark:text-[#BDB3A1]">
+          <span className="capitalize font-bold text-stone-700 dark:text-[#D8D0C0]">
             {liturgicalToday.formattedDate}
           </span>
         </div>
@@ -262,17 +262,17 @@ export const HojePage: React.FC = () => {
           <span className={`text-sm font-bold ${seasonTheme.textAccentClass}`}>
             {liturgicalToday.seasonName}
           </span>
-          <span className="text-stone-400 dark:text-stone-600">·</span>
-          <span className="text-xs sm:text-sm font-bold text-stone-600 dark:text-stone-400">
+          <span className="text-stone-400 dark:text-[#BDB3A1]">·</span>
+          <span className="text-xs sm:text-sm font-bold text-stone-600 dark:text-[#BDB3A1]">
             Cor litúrgica: {liturgicalToday.colorName}
           </span>
-          <span className="text-stone-400 dark:text-stone-600">·</span>
-          <span className="text-xs sm:text-sm font-bold text-stone-600 dark:text-stone-400">
+          <span className="text-stone-400 dark:text-[#BDB3A1]">·</span>
+          <span className="text-xs sm:text-sm font-bold text-stone-600 dark:text-[#BDB3A1]">
             Ano {liturgicalToday.liturgicalYear}
           </span>
           {liturgicalToday.isBibleSunday && (
             <>
-              <span className="text-stone-400 dark:text-stone-600">·</span>
+              <span className="text-stone-400 dark:text-[#BDB3A1]">·</span>
               <span className={`text-xs sm:text-sm font-bold ${seasonTheme.textAccentClass}`}>
                 Dia da Bíblia (2º Domingo de Dezembro)
               </span>
@@ -295,21 +295,23 @@ export const HojePage: React.FC = () => {
             <button
               type="button"
               onClick={() => setOficioInfoOpen(true)}
-              className="min-h-[38px] px-3.5 rounded-full border border-stone-400 dark:border-slate-500 bg-white dark:bg-slate-800 shadow-[0_3px_8px_rgba(28,25,23,0.35)] dark:shadow-[0_3px_10px_rgba(0,0,0,0.65)] text-xs sm:text-sm font-bold text-stone-900 dark:text-stone-50 hover:bg-stone-100 dark:hover:bg-slate-700 transition-colors whitespace-nowrap"
+              className="min-h-[40px] px-4 rounded-full border border-[#C9A227] bg-[#0F2A44] dark:bg-[#C9A227] shadow-[0_3px_10px_rgba(15,42,68,0.35)] text-xs sm:text-sm font-extrabold text-[#F7F3EB] dark:text-[#0D1520] hover:bg-[#143354] dark:hover:bg-[#D8B84A] transition-colors whitespace-nowrap inline-flex items-center gap-1.5"
             >
+              <LiturgicalSymbolIcon symbol="cruz-huguenote" className="w-4 h-4 text-[#C9A227] dark:text-[#0D1520]" />
               O que é um ofício?
             </button>
             <button
               type="button"
               onClick={() => setDuvidasOpen(true)}
-              className="min-h-[38px] px-3.5 rounded-full border border-stone-400 dark:border-slate-500 bg-white dark:bg-slate-800 shadow-[0_3px_8px_rgba(28,25,23,0.35)] dark:shadow-[0_3px_10px_rgba(0,0,0,0.65)] text-xs sm:text-sm font-bold text-stone-900 dark:text-stone-50 hover:bg-stone-100 dark:hover:bg-slate-700 transition-colors whitespace-nowrap"
+              className="min-h-[40px] px-4 rounded-full border border-[#C9A227] bg-[#0F2A44] dark:bg-[#C9A227] shadow-[0_3px_10px_rgba(15,42,68,0.35)] text-xs sm:text-sm font-extrabold text-[#F7F3EB] dark:text-[#0D1520] hover:bg-[#143354] dark:hover:bg-[#D8B84A] transition-colors whitespace-nowrap inline-flex items-center gap-1.5"
             >
+              <LiturgicalSymbolIcon symbol="ancora" className="w-4 h-4 text-[#C9A227] dark:text-[#0D1520]" />
               Dúvidas comuns
             </button>
           </div>
 
           <div
-            className={`rounded-2xl border ${seasonTheme.borderAccentClass} bg-white dark:bg-[#111A27] p-6 sm:p-10 shadow-sm`}
+            className={`rounded-2xl border ${seasonTheme.borderAccentClass} bg-white dark:bg-[#142030] p-6 sm:p-10 shadow-sm`}
           >
             <div className="flex items-center justify-between gap-3">
               <div className={`inline-flex items-center gap-2 text-xs uppercase tracking-[0.14em] font-bold ${seasonTheme.textAccentClass}`}>
@@ -322,7 +324,7 @@ export const HojePage: React.FC = () => {
                 className={`min-h-[38px] px-3 rounded-lg flex items-center gap-1.5 text-xs font-medium transition-colors ${
                   primaryOfficeRead
                     ? 'bg-emerald-700 text-white dark:bg-emerald-600'
-                    : 'text-stone-500 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-slate-800'
+                    : 'text-stone-500 dark:text-[#BDB3A1] hover:bg-stone-100 dark:hover:bg-[#1B2B40]'
                 }`}
               >
                 <Check className="w-3.5 h-3.5" />
@@ -330,13 +332,16 @@ export const HojePage: React.FC = () => {
               </button>
             </div>
 
-            <h1 className="font-serif text-2xl sm:text-3xl lg:text-[34px] font-bold text-stone-950 dark:text-stone-50 mt-3 leading-tight tracking-tight">
+            <h1 className="font-serif text-2xl sm:text-3xl lg:text-[34px] font-bold text-stone-950 dark:text-[#F4EFE4] mt-3 leading-tight tracking-tight">
               {suggestedSeasonalOffice.title}
             </h1>
 
-            <p className="text-sm sm:text-base text-stone-600 dark:text-stone-400 mt-2.5 leading-relaxed">
+            <p className="text-sm sm:text-base text-stone-600 dark:text-[#BDB3A1] mt-2.5 leading-relaxed">
               Ofício litúrgico da estação preparado para o momento devocional de hoje, com acolhida, confissão, escuta da Palavra, meditação e oração.
             </p>
+
+            {/* Renovação PR1 — mini trilha do fluxo do ofício */}
+            <LiturgicalTrail className="mt-4" />
 
             {/* Primary Big CTA */}
             <div className="mt-8 flex flex-col sm:flex-row gap-3">
@@ -351,7 +356,7 @@ export const HojePage: React.FC = () => {
 
               <button
                 onClick={() => openOffice(suggestedSeasonalOffice.id, true)}
-                className="min-h-[52px] px-5 rounded-xl border border-stone-200 dark:border-slate-700 bg-transparent hover:bg-stone-100/70 dark:hover:bg-slate-800/60 text-stone-800 dark:text-stone-200 font-medium text-sm flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
+                className="min-h-[52px] px-5 rounded-xl border border-stone-200 dark:border-slate-700 bg-transparent hover:bg-stone-100/70 dark:hover:bg-[#1B2B40]/60 text-stone-800 dark:text-[#D8D0C0] font-medium text-sm flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
               >
                 <span>Modo leitura</span>
               </button>
@@ -364,17 +369,17 @@ export const HojePage: React.FC = () => {
                   href={dailyHymns.hoje.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group inline-flex items-start sm:items-center gap-2.5 text-xs sm:text-sm text-stone-700 dark:text-stone-300 hover:text-amber-800 dark:hover:text-amber-300 transition-colors"
+                  className="group inline-flex items-start sm:items-center gap-2.5 text-xs sm:text-sm text-stone-700 dark:text-[#D8D0C0] hover:text-amber-800 dark:hover:text-amber-300 transition-colors"
                 >
                   <Music className={`w-4 h-4 shrink-0 mt-0.5 sm:mt-0 ${seasonTheme.textAccentClass}`} />
                   <span className="leading-snug">
-                    <span className="font-bold text-stone-900 dark:text-stone-100 group-hover:text-amber-800 dark:group-hover:text-amber-300">
+                    <span className="font-bold text-stone-900 dark:text-[#F4EFE4] group-hover:text-amber-800 dark:group-hover:text-amber-300">
                       Ouvir hino do dia:
                     </span>{' '}
                     <span className="underline decoration-stone-400/75 underline-offset-2 font-medium">
                       {dailyHymns.hoje.title}
                     </span>{' '}
-                    <span className="text-stone-500 dark:text-stone-400">
+                    <span className="text-stone-500 dark:text-[#BDB3A1]">
                       ({dailyHymns.hoje.origin})
                     </span>
                   </span>
@@ -388,11 +393,11 @@ export const HojePage: React.FC = () => {
                     href={dailySungPsalms.hoje.psalm.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group inline-flex items-start sm:items-center gap-2.5 text-xs sm:text-sm text-stone-700 dark:text-stone-300 hover:text-amber-800 dark:hover:text-amber-300 transition-colors"
+                    className="group inline-flex items-start sm:items-center gap-2.5 text-xs sm:text-sm text-stone-700 dark:text-[#D8D0C0] hover:text-amber-800 dark:hover:text-amber-300 transition-colors"
                   >
                     <Music className={`w-4 h-4 shrink-0 mt-0.5 sm:mt-0 ${seasonTheme.textAccentClass}`} />
                     <span className="leading-snug">
-                      <span className="font-bold text-stone-900 dark:text-stone-100 group-hover:text-amber-800 dark:group-hover:text-amber-300">
+                      <span className="font-bold text-stone-900 dark:text-[#F4EFE4] group-hover:text-amber-800 dark:group-hover:text-amber-300">
                         Ouvir salmo do dia:
                       </span>{' '}
                       <span className="underline decoration-stone-400/75 underline-offset-2 font-medium">
@@ -402,11 +407,11 @@ export const HojePage: React.FC = () => {
                           : ''}{' '}
                         — {dailySungPsalms.hoje.psalm.title}
                       </span>{' '}
-                      <span className="text-stone-500 dark:text-stone-400">
+                      <span className="text-stone-500 dark:text-[#BDB3A1]">
                         ({dailySungPsalms.hoje.psalm.origin})
                       </span>
                       {dailySungPsalms.hoje.substituteNote && (
-                        <span className="text-stone-500 dark:text-stone-400">
+                        <span className="text-stone-500 dark:text-[#BDB3A1]">
                           {' '}· {dailySungPsalms.hoje.substituteNote}
                         </span>
                       )}
@@ -421,14 +426,14 @@ export const HojePage: React.FC = () => {
             <div className="mt-6 pt-5 border-t border-stone-200/70 dark:border-slate-800/80 grid grid-cols-1 sm:grid-cols-2 gap-3">
               <button
                 onClick={() => openOffice(suggestedDailyOffice.id, false)}
-                className="min-h-[56px] p-3.5 rounded-xl bg-[#F7F4EC] dark:bg-slate-900/60 hover:bg-[#EFEADF] dark:hover:bg-slate-800/80 text-left transition-colors flex items-center justify-between gap-2"
+                className="min-h-[56px] p-3.5 rounded-xl bg-[#F9F6EE] dark:bg-[#0D1520]/60 hover:bg-[#F6F1E6] dark:hover:bg-[#1B2B40]/80 text-left transition-colors flex items-center justify-between gap-2"
               >
                 <div className="min-w-0">
-                  <div className="text-[11px] uppercase tracking-wider text-stone-500 dark:text-stone-400 font-bold flex items-center gap-1.5">
+                  <div className="text-[11px] uppercase tracking-wider text-stone-500 dark:text-[#BDB3A1] font-bold flex items-center gap-1.5">
                     <Clock className="w-3 h-3" />
                     <span>Ofício por horário</span>
                   </div>
-                  <div className="text-sm font-bold text-stone-900 dark:text-stone-100 leading-snug mt-0.5">
+                  <div className="text-sm font-bold text-stone-900 dark:text-[#F4EFE4] leading-snug mt-0.5">
                     {suggestedDailyOffice.title}
                   </div>
                 </div>
@@ -438,13 +443,13 @@ export const HojePage: React.FC = () => {
               {suggestedWeekdayOffice && (
                 <button
                   onClick={() => openOffice(suggestedWeekdayOffice.id, false)}
-                  className="min-h-[56px] p-3.5 rounded-xl bg-[#F7F4EC] dark:bg-slate-900/60 hover:bg-[#EFEADF] dark:hover:bg-slate-800/80 text-left transition-colors flex items-center justify-between gap-2"
+                  className="min-h-[56px] p-3.5 rounded-xl bg-[#F9F6EE] dark:bg-[#0D1520]/60 hover:bg-[#F6F1E6] dark:hover:bg-[#1B2B40]/80 text-left transition-colors flex items-center justify-between gap-2"
                 >
                   <div className="min-w-0">
-                    <div className="text-[11px] uppercase tracking-wider text-stone-500 dark:text-stone-400 font-bold">
+                    <div className="text-[11px] uppercase tracking-wider text-stone-500 dark:text-[#BDB3A1] font-bold">
                       {liturgicalToday.weekdayName}
                     </div>
-                    <div className="text-sm font-bold text-stone-900 dark:text-stone-100 leading-snug mt-0.5">
+                    <div className="text-sm font-bold text-stone-900 dark:text-[#F4EFE4] leading-snug mt-0.5">
                       {suggestedWeekdayOffice.subtitle}
                     </div>
                   </div>
@@ -467,7 +472,7 @@ export const HojePage: React.FC = () => {
           {seasonStage && (
             <section
               aria-label={`Estação litúrgica atual: ${liturgicalToday.seasonName}`}
-              className={`rounded-2xl border ${seasonTheme.borderAccentClass} bg-white dark:bg-[#111A27] p-5 sm:p-6 space-y-3`}
+              className={`rounded-2xl border ${seasonTheme.borderAccentClass} bg-white dark:bg-[#142030] p-5 sm:p-6 space-y-3`}
             >
               <div className="flex flex-wrap items-center gap-2.5">
                 <ColorSwatchDot colorId={liturgicalToday.colorId} size="md" />
@@ -475,23 +480,23 @@ export const HojePage: React.FC = () => {
                   <LiturgicalSymbolIcon symbol={seasonStage.symbol} className="w-4 h-4" />
                   <span>Estamos no {liturgicalToday.seasonName}</span>
                 </span>
-                <span className="text-xs sm:text-sm font-bold text-stone-600 dark:text-stone-400">
+                <span className="text-xs sm:text-sm font-bold text-stone-600 dark:text-[#BDB3A1]">
                   {seasonStage.period} · Cor litúrgica: {liturgicalToday.colorName}
                 </span>
               </div>
 
-              <p className="text-sm sm:text-base text-stone-700 dark:text-stone-300 leading-relaxed">
+              <p className="text-sm sm:text-base text-stone-700 dark:text-[#D8D0C0] leading-relaxed">
                 {seasonStage.summary}
               </p>
-              <p className="text-xs sm:text-sm leading-relaxed text-stone-600 dark:text-stone-400">
-                <strong className="font-bold text-stone-800 dark:text-stone-200">
+              <p className="text-xs sm:text-sm leading-relaxed text-stone-600 dark:text-[#BDB3A1]">
+                <strong className="font-bold text-stone-800 dark:text-[#D8D0C0]">
                   Foco na Redenção:{' '}
                 </strong>
                 {seasonStage.redemptionFocus}
               </p>
               {seasonColorInfo && (
-                <p className="text-xs sm:text-sm leading-relaxed text-stone-600 dark:text-stone-400">
-                  <strong className="font-bold text-stone-800 dark:text-stone-200">
+                <p className="text-xs sm:text-sm leading-relaxed text-stone-600 dark:text-[#BDB3A1]">
+                  <strong className="font-bold text-stone-800 dark:text-[#D8D0C0]">
                     {seasonColorInfo.title}:{' '}
                   </strong>
                   {seasonColorInfo.meaning}
@@ -503,7 +508,7 @@ export const HojePage: React.FC = () => {
                   setActiveTab('mais');
                   setMaisSection('entendendo-calendario');
                 }}
-                className="min-h-[40px] px-3.5 rounded-xl bg-[#F7F4EC] dark:bg-slate-900/70 hover:bg-[#EFEADF] dark:hover:bg-slate-800 text-xs sm:text-sm font-bold text-stone-800 dark:text-stone-200 inline-flex items-center gap-2 transition-colors"
+                className="min-h-[40px] px-3.5 rounded-xl bg-[#F9F6EE] dark:bg-[#0D1520]/70 hover:bg-[#F6F1E6] dark:hover:bg-[#1B2B40] text-xs sm:text-sm font-bold text-stone-800 dark:text-[#D8D0C0] inline-flex items-center gap-2 transition-colors"
               >
                 <span>Entender o calendário litúrgico</span>
                 <ArrowRight className="w-4 h-4" />
@@ -520,16 +525,16 @@ export const HojePage: React.FC = () => {
               setActiveTab('mais');
               setMaisSection('liturgia-comum');
             }}
-            className={`w-full text-left rounded-2xl border-2 ${seasonTheme.borderAccentClass} bg-white dark:bg-[#111A27] shadow-md dark:shadow-[0_4px_14px_rgba(0,0,0,0.55)] p-5 sm:p-6 flex items-center gap-4 transition-colors`}
+            className={`w-full text-left rounded-2xl border ${seasonTheme.borderAccentClass} bg-white dark:bg-[#142030] odr-sombra-suave p-5 sm:p-6 flex items-center gap-4 transition-colors`}
           >
-            <span className={`shrink-0 w-12 h-12 rounded-full border-2 ${seasonTheme.borderAccentClass} flex items-center justify-center`}>
+            <span className={`shrink-0 w-12 h-12 rounded-full border ${seasonTheme.borderAccentClass} flex items-center justify-center`}>
               <BookOpen className={`w-6 h-6 ${seasonTheme.textAccentClass}`} />
             </span>
             <span className="flex-1">
-              <span className="block font-serif text-lg sm:text-xl font-bold text-stone-950 dark:text-stone-50 leading-snug">
+              <span className="block font-serif text-lg sm:text-xl font-bold text-stone-950 dark:text-[#F4EFE4] leading-snug">
                 Liturgia Comum Presbiteriana
               </span>
-              <span className="block text-xs sm:text-sm font-bold text-stone-600 dark:text-stone-400 leading-snug">
+              <span className="block text-xs sm:text-sm font-bold text-stone-600 dark:text-[#BDB3A1] leading-snug">
                 A liturgia deste domingo, pronta para conduzir o culto
               </span>
             </span>
@@ -550,17 +555,17 @@ export const HojePage: React.FC = () => {
           {/* Quick Shortcuts Strip — ajuste da Fase 22 (18/12/2026):
               expandido por padrão, dentro de um cartão com contraste
               forte nos modos claro e escuro; nenhum atalho foi removido. */}
-          <div className="rounded-2xl border-2 border-stone-300 dark:border-slate-600 bg-white dark:bg-[#111A27] shadow-md dark:shadow-[0_4px_14px_rgba(0,0,0,0.55)] p-4 sm:p-5">
+          <div className="rounded-2xl border border-stone-300 dark:border-slate-600 bg-white dark:bg-[#142030] odr-sombra-suave p-4 sm:p-5">
             <button
               type="button"
               onClick={alternarAtalhos}
               aria-expanded={atalhosOpen}
               className="w-full min-h-[44px] flex items-center justify-between gap-2 text-left"
             >
-              <span className="text-sm uppercase tracking-[0.14em] text-stone-950 dark:text-stone-50 font-extrabold">
+              <span className="text-sm uppercase tracking-[0.14em] text-stone-950 dark:text-[#F4EFE4] font-extrabold">
                 Atalhos Rápidos
               </span>
-              <span className="inline-flex items-center gap-1 text-xs font-bold text-stone-700 dark:text-stone-300">
+              <span className="inline-flex items-center gap-1 text-xs font-bold text-stone-700 dark:text-[#D8D0C0]">
                 <span>{atalhosOpen ? 'Recolher' : 'Ver atalhos'}</span>
                 <ChevronDown
                   className={`w-4 h-4 transition-transform ${atalhosOpen ? 'rotate-180' : ''}`}
@@ -574,14 +579,14 @@ export const HojePage: React.FC = () => {
                   setSelectedPrayerId(todayDailyPrayer.id);
                   setActiveTab('oracoes');
                 }}
-                className="min-h-[84px] p-4 rounded-2xl border-2 border-stone-300 dark:border-slate-500 bg-[#F7F4EC] dark:bg-slate-800/80 shadow-sm dark:shadow-[0_2px_8px_rgba(0,0,0,0.5)] hover:border-stone-400 dark:hover:border-slate-400 text-left transition-colors flex flex-col justify-between"
+                className="min-h-[84px] p-4 rounded-2xl border border-stone-300 dark:border-slate-500 bg-[#F9F6EE] dark:bg-[#1B2B40]/80 shadow-sm dark:shadow-[0_2px_8px_rgba(0,0,0,0.5)] hover:border-stone-400 dark:hover:border-slate-400 text-left transition-colors flex flex-col justify-between"
               >
                 <HandHeart className={`w-5 h-5 ${seasonTheme.textAccentClass}`} />
                 <div>
-                  <span className="block text-sm font-bold text-stone-900 dark:text-stone-100 leading-snug">
+                  <span className="block text-sm font-bold text-stone-900 dark:text-[#F4EFE4] leading-snug">
                     Orações Diárias
                   </span>
-                  <span className="block text-[11px] font-bold text-stone-700 dark:text-stone-300 leading-snug">
+                  <span className="block text-[11px] font-bold text-stone-700 dark:text-[#D8D0C0] leading-snug">
                     #{todayDailyPrayer.number} {liturgicalToday.weekdayName}
                   </span>
                 </div>
@@ -592,14 +597,14 @@ export const HojePage: React.FC = () => {
                   setSelectedPsalm(firstPsalmNumber);
                   setActiveTab('salmos');
                 }}
-                className="min-h-[84px] p-4 rounded-2xl border-2 border-stone-300 dark:border-slate-500 bg-[#F7F4EC] dark:bg-slate-800/80 shadow-sm dark:shadow-[0_2px_8px_rgba(0,0,0,0.5)] hover:border-stone-400 dark:hover:border-slate-400 text-left transition-colors flex flex-col justify-between"
+                className="min-h-[84px] p-4 rounded-2xl border border-stone-300 dark:border-slate-500 bg-[#F9F6EE] dark:bg-[#1B2B40]/80 shadow-sm dark:shadow-[0_2px_8px_rgba(0,0,0,0.5)] hover:border-stone-400 dark:hover:border-slate-400 text-left transition-colors flex flex-col justify-between"
               >
                 <Sparkles className={`w-5 h-5 ${seasonTheme.textAccentClass}`} />
                 <div>
-                  <span className="block text-sm font-bold text-stone-900 dark:text-stone-100 leading-snug">
+                  <span className="block text-sm font-bold text-stone-900 dark:text-[#F4EFE4] leading-snug">
                     Coletas
                   </span>
-                  <span className="block text-[11px] font-bold text-stone-700 dark:text-stone-300 leading-snug">
+                  <span className="block text-[11px] font-bold text-stone-700 dark:text-[#D8D0C0] leading-snug">
                     Salmos 1 a 150
                   </span>
                 </div>
@@ -610,14 +615,14 @@ export const HojePage: React.FC = () => {
                   setActiveTab('mais');
                   setMaisSection('credos');
                 }}
-                className="min-h-[84px] p-4 rounded-2xl border-2 border-stone-300 dark:border-slate-500 bg-[#F7F4EC] dark:bg-slate-800/80 shadow-sm dark:shadow-[0_2px_8px_rgba(0,0,0,0.5)] hover:border-stone-400 dark:hover:border-slate-400 text-left transition-colors flex flex-col justify-between"
+                className="min-h-[84px] p-4 rounded-2xl border border-stone-300 dark:border-slate-500 bg-[#F9F6EE] dark:bg-[#1B2B40]/80 shadow-sm dark:shadow-[0_2px_8px_rgba(0,0,0,0.5)] hover:border-stone-400 dark:hover:border-slate-400 text-left transition-colors flex flex-col justify-between"
               >
                 <ScrollText className={`w-5 h-5 ${seasonTheme.textAccentClass}`} />
                 <div>
-                  <span className="block text-sm font-bold text-stone-900 dark:text-stone-100 leading-snug">
+                  <span className="block text-sm font-bold text-stone-900 dark:text-[#F4EFE4] leading-snug">
                     Credos
                   </span>
-                  <span className="block text-[11px] font-bold text-stone-700 dark:text-stone-300 leading-snug">
+                  <span className="block text-[11px] font-bold text-stone-700 dark:text-[#D8D0C0] leading-snug">
                     Afirmações de Fé
                   </span>
                 </div>
@@ -628,14 +633,14 @@ export const HojePage: React.FC = () => {
                   setActiveTab('mais');
                   setMaisSection('entendendo-calendario');
                 }}
-                className="min-h-[84px] p-4 rounded-2xl border-2 border-stone-300 dark:border-slate-500 bg-[#F7F4EC] dark:bg-slate-800/80 shadow-sm dark:shadow-[0_2px_8px_rgba(0,0,0,0.5)] hover:border-stone-400 dark:hover:border-slate-400 text-left transition-colors flex flex-col justify-between"
+                className="min-h-[84px] p-4 rounded-2xl border border-stone-300 dark:border-slate-500 bg-[#F9F6EE] dark:bg-[#1B2B40]/80 shadow-sm dark:shadow-[0_2px_8px_rgba(0,0,0,0.5)] hover:border-stone-400 dark:hover:border-slate-400 text-left transition-colors flex flex-col justify-between"
               >
                 <Calendar className={`w-5 h-5 ${seasonTheme.textAccentClass}`} />
                 <div>
-                  <span className="block text-sm font-bold text-stone-900 dark:text-stone-100 leading-snug">
+                  <span className="block text-sm font-bold text-stone-900 dark:text-[#F4EFE4] leading-snug">
                     Ano Cristão
                   </span>
-                  <span className="block text-[11px] font-bold text-stone-700 dark:text-stone-300 leading-snug">
+                  <span className="block text-[11px] font-bold text-stone-700 dark:text-[#D8D0C0] leading-snug">
                     Ciclo e cores
                   </span>
                 </div>
@@ -646,14 +651,14 @@ export const HojePage: React.FC = () => {
                   setActiveTab('mais');
                   setMaisSection('liturgia-comum');
                 }}
-                className="min-h-[84px] p-4 rounded-2xl border-2 border-stone-300 dark:border-slate-500 bg-[#F7F4EC] dark:bg-slate-800/80 shadow-sm dark:shadow-[0_2px_8px_rgba(0,0,0,0.5)] hover:border-stone-400 dark:hover:border-slate-400 text-left transition-colors flex flex-col justify-between"
+                className="min-h-[84px] p-4 rounded-2xl border border-stone-300 dark:border-slate-500 bg-[#F9F6EE] dark:bg-[#1B2B40]/80 shadow-sm dark:shadow-[0_2px_8px_rgba(0,0,0,0.5)] hover:border-stone-400 dark:hover:border-slate-400 text-left transition-colors flex flex-col justify-between"
               >
                 <BookOpen className={`w-5 h-5 ${seasonTheme.textAccentClass}`} />
                 <div>
-                  <span className="block text-sm font-bold text-stone-900 dark:text-stone-100 leading-snug">
+                  <span className="block text-sm font-bold text-stone-900 dark:text-[#F4EFE4] leading-snug">
                     Liturgia Comum Presbiteriana
                   </span>
-                  <span className="block text-[11px] font-bold text-stone-700 dark:text-stone-300 leading-snug">
+                  <span className="block text-[11px] font-bold text-stone-700 dark:text-[#D8D0C0] leading-snug">
                     A liturgia deste domingo
                   </span>
                 </div>
@@ -664,14 +669,14 @@ export const HojePage: React.FC = () => {
                   abrirOficiosTab('cronologico');
                   setActiveTab('oficios');
                 }}
-                className="min-h-[84px] p-4 rounded-2xl border-2 border-stone-300 dark:border-slate-500 bg-[#F7F4EC] dark:bg-slate-800/80 shadow-sm dark:shadow-[0_2px_8px_rgba(0,0,0,0.5)] hover:border-stone-400 dark:hover:border-slate-400 text-left transition-colors flex flex-col justify-between"
+                className="min-h-[84px] p-4 rounded-2xl border border-stone-300 dark:border-slate-500 bg-[#F9F6EE] dark:bg-[#1B2B40]/80 shadow-sm dark:shadow-[0_2px_8px_rgba(0,0,0,0.5)] hover:border-stone-400 dark:hover:border-slate-400 text-left transition-colors flex flex-col justify-between"
               >
                 <BookOpenText className={`w-5 h-5 ${seasonTheme.textAccentClass}`} />
                 <div>
-                  <span className="block text-sm font-bold text-stone-900 dark:text-stone-100 leading-snug">
+                  <span className="block text-sm font-bold text-stone-900 dark:text-[#F4EFE4] leading-snug">
                     Ofícios com leitura cronológica
                   </span>
-                  <span className="block text-[11px] font-bold text-stone-700 dark:text-stone-300 leading-snug">
+                  <span className="block text-[11px] font-bold text-stone-700 dark:text-[#D8D0C0] leading-snug">
                     A Bíblia toda em um ano
                   </span>
                 </div>
@@ -684,9 +689,9 @@ export const HojePage: React.FC = () => {
         {/* Right Column: Salmo do Dia + Coleta + Lecionário */}
         <aside className="lg:col-span-5 space-y-5">
           {/* Salmo do Dia */}
-          <div className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-5 sm:p-6">
+          <div className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#142030] p-5 sm:p-6">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs uppercase tracking-[0.14em] text-stone-500 dark:text-stone-400 font-bold">
+              <span className="text-xs uppercase tracking-[0.14em] text-stone-500 dark:text-[#BDB3A1] font-bold">
                 Salmo do Dia · Mês {liturgicalToday.psalmPlanMonth}, Dia {liturgicalToday.psalmPlanDay.day}
               </span>
               <button
@@ -694,7 +699,7 @@ export const HojePage: React.FC = () => {
                 className={`min-h-[36px] px-2.5 rounded-lg flex items-center gap-1 text-xs font-medium transition-colors ${
                   psalmReadDone
                     ? 'bg-emerald-700 text-white dark:bg-emerald-600'
-                    : 'text-stone-500 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-slate-800'
+                    : 'text-stone-500 dark:text-[#BDB3A1] hover:bg-stone-100 dark:hover:bg-[#1B2B40]'
                 }`}
               >
                 <Check className="w-3.5 h-3.5" />
@@ -703,15 +708,15 @@ export const HojePage: React.FC = () => {
             </div>
 
             <div className="mt-3 flex items-baseline justify-between gap-3">
-              <h3 className="font-serif text-xl sm:text-2xl font-bold text-stone-950 dark:text-stone-50">
+              <h3 className="font-serif text-xl sm:text-2xl font-bold text-stone-950 dark:text-[#F4EFE4]">
                 <BibleRefText text={dailyPsalmSlot} />
               </h3>
-              <span className="text-xs font-bold text-stone-500 dark:text-stone-400 whitespace-nowrap">
+              <span className="text-xs font-bold text-stone-500 dark:text-[#BDB3A1] whitespace-nowrap">
                 {timeOfDay === 'noite' ? 'Leitura da Noite' : 'Leitura da Manhã'}
               </span>
             </div>
 
-            <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
+            <p className="mt-1 text-xs text-stone-500 dark:text-[#BDB3A1]">
               <span className="font-bold">Manhã: </span>
               <BibleRefText text={liturgicalToday.psalmPlanDay.morning} />
               {' · '}
@@ -724,7 +729,7 @@ export const HojePage: React.FC = () => {
                 href={PSALMS_PLAYLIST_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold underline decoration-stone-400/80 underline-offset-2 text-stone-900 dark:text-stone-100 hover:text-amber-800 dark:hover:text-amber-300 transition-colors"
+                className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold underline decoration-stone-400/80 underline-offset-2 text-stone-900 dark:text-[#F4EFE4] hover:text-amber-800 dark:hover:text-amber-300 transition-colors"
               >
                 <Music className="w-3.5 h-3.5 shrink-0" />
                 <span>Aprenda a cantar os salmos</span>
@@ -739,16 +744,16 @@ export const HojePage: React.FC = () => {
                       href={psalm.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-start sm:items-center gap-1.5 text-xs font-bold text-stone-800 dark:text-stone-200 hover:text-amber-800 dark:hover:text-amber-300 transition-colors"
+                      className="inline-flex items-start sm:items-center gap-1.5 text-xs font-bold text-stone-800 dark:text-[#D8D0C0] hover:text-amber-800 dark:hover:text-amber-300 transition-colors"
                     >
-                      <Music className="w-3.5 h-3.5 shrink-0 mt-0.5 sm:mt-0 text-stone-500 dark:text-stone-400" />
+                      <Music className="w-3.5 h-3.5 shrink-0 mt-0.5 sm:mt-0 text-stone-500 dark:text-[#BDB3A1]" />
                       <span className="leading-snug">
                         <span>Ouvir salmo: </span>
                         <span className="underline decoration-stone-400/75 underline-offset-2">
                           Sl {psalm.psalm}
                           {psalm.stanza ? `.${psalm.stanza}` : ''} — {psalm.title}
                         </span>{' '}
-                        <span className="font-normal text-stone-500 dark:text-stone-400">
+                        <span className="font-normal text-stone-500 dark:text-[#BDB3A1]">
                           ({psalm.origin})
                         </span>
                       </span>
@@ -778,7 +783,7 @@ export const HojePage: React.FC = () => {
                 setSelectedPsalm(firstPsalmNumber);
                 setActiveTab('salmos');
               }}
-              className="mt-4 w-full min-h-[44px] px-4 rounded-xl bg-[#F7F4EC] dark:bg-slate-900/70 hover:bg-[#EFEADF] dark:hover:bg-slate-800 text-sm font-medium text-stone-800 dark:text-stone-200 flex items-center justify-between transition-colors"
+              className="mt-4 w-full min-h-[44px] px-4 rounded-xl bg-[#F9F6EE] dark:bg-[#0D1520]/70 hover:bg-[#F6F1E6] dark:hover:bg-[#1B2B40] text-sm font-medium text-stone-800 dark:text-[#D8D0C0] flex items-center justify-between transition-colors"
             >
               <span>Abrir plano e coletas dos Salmos</span>
               <ArrowRight className="w-4 h-4" />
@@ -787,15 +792,15 @@ export const HojePage: React.FC = () => {
 
           {/* Lecionário da Semana */}
           {lectionaryEntry && (
-            <div className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-5 sm:p-6">
-              <div className="text-xs uppercase tracking-[0.14em] text-stone-500 dark:text-stone-400 font-bold">
+            <div className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#142030] p-5 sm:p-6">
+              <div className="text-xs uppercase tracking-[0.14em] text-stone-500 dark:text-[#BDB3A1] font-bold">
                 Lecionário Reformado · Ano {liturgicalToday.liturgicalYear}
               </div>
-              <h3 className="font-serif text-lg sm:text-xl font-bold text-stone-950 dark:text-stone-50 mt-2">
+              <h3 className="font-serif text-lg sm:text-xl font-bold text-stone-950 dark:text-[#F4EFE4] mt-2">
                 {lectionaryEntry.weekTitle}
               </h3>
               {lectionaryEntry.dateWindow && (
-                <p className="text-xs font-bold text-stone-500 dark:text-stone-400 mt-0.5">
+                <p className="text-xs font-bold text-stone-500 dark:text-[#BDB3A1] mt-0.5">
                   {lectionaryEntry.dateWindow}
                 </p>
               )}
@@ -826,7 +831,7 @@ export const HojePage: React.FC = () => {
                   <>
                     {sunText && (
                       <div className="mt-3 space-y-3">
-                        <p className="text-xs sm:text-sm text-stone-700 dark:text-stone-300 leading-relaxed">
+                        <p className="text-xs sm:text-sm text-stone-700 dark:text-[#D8D0C0] leading-relaxed">
                           <span className="font-bold">Leituras Dominicais: </span>
                           <BibleRefText text={sunText} />
                         </p>
@@ -848,7 +853,7 @@ export const HojePage: React.FC = () => {
                         href={dailyHymns.lecionario.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-start gap-1.5 text-xs font-bold text-stone-800 dark:text-stone-200 hover:text-amber-800 dark:hover:text-amber-300 transition-colors"
+                        className="inline-flex items-start gap-1.5 text-xs font-bold text-stone-800 dark:text-[#D8D0C0] hover:text-amber-800 dark:hover:text-amber-300 transition-colors"
                       >
                         <Music className={`w-3.5 h-3.5 shrink-0 mt-0.5 ${seasonTheme.textAccentClass}`} />
                         <span className="leading-snug">
@@ -856,7 +861,7 @@ export const HojePage: React.FC = () => {
                           <span className="underline decoration-stone-400/75 underline-offset-2">
                             {dailyHymns.lecionario.title}
                           </span>{' '}
-                          <span className="font-normal text-stone-500 dark:text-stone-400">
+                          <span className="font-normal text-stone-500 dark:text-[#BDB3A1]">
                             ({dailyHymns.lecionario.origin})
                           </span>
                         </span>
@@ -869,7 +874,7 @@ export const HojePage: React.FC = () => {
                             href={sundaySungPsalm.psalm.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-start gap-1.5 text-xs font-bold text-stone-800 dark:text-stone-200 hover:text-amber-800 dark:hover:text-amber-300 transition-colors"
+                            className="inline-flex items-start gap-1.5 text-xs font-bold text-stone-800 dark:text-[#D8D0C0] hover:text-amber-800 dark:hover:text-amber-300 transition-colors"
                           >
                             <Music className={`w-3.5 h-3.5 shrink-0 mt-0.5 ${seasonTheme.textAccentClass}`} />
                             <span className="leading-snug">
@@ -881,11 +886,11 @@ export const HojePage: React.FC = () => {
                                   : ''}{' '}
                                 — {sundaySungPsalm.psalm.title}
                               </span>{' '}
-                              <span className="font-normal text-stone-500 dark:text-stone-400">
+                              <span className="font-normal text-stone-500 dark:text-[#BDB3A1]">
                                 ({sundaySungPsalm.psalm.origin})
                               </span>
                               {sundaySungPsalm.substituteNote && (
-                                <span className="font-normal text-stone-500 dark:text-stone-400">
+                                <span className="font-normal text-stone-500 dark:text-[#BDB3A1]">
                                   {' '}· {sundaySungPsalm.substituteNote}
                                 </span>
                               )}
@@ -904,7 +909,7 @@ export const HojePage: React.FC = () => {
                   setActiveTab('mais');
                   setMaisSection('lecionario');
                 }}
-                className="mt-4 w-full min-h-[44px] px-4 rounded-xl border border-stone-200 dark:border-slate-700 hover:border-stone-400 text-sm font-medium text-stone-800 dark:text-stone-200 flex items-center justify-between transition-colors"
+                className="mt-4 w-full min-h-[44px] px-4 rounded-xl border border-stone-200 dark:border-slate-700 hover:border-stone-400 text-sm font-medium text-stone-800 dark:text-[#D8D0C0] flex items-center justify-between transition-colors"
               >
                 <span>Ver lecionário e leituras diárias</span>
                 <ArrowRight className="w-4 h-4" />
@@ -915,16 +920,16 @@ export const HojePage: React.FC = () => {
       </div>
 
       {/* Instagram Editorial Banner */}
-      <aside className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-[#F7F4EC]/80 dark:bg-[#111A27] px-5 py-4 sm:px-6 sm:py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <aside className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-[#F9F6EE]/80 dark:bg-[#142030] px-5 py-4 sm:px-6 sm:py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-start sm:items-center gap-3">
           <Instagram className={`w-5 h-5 shrink-0 mt-0.5 sm:mt-0 ${seasonTheme.textAccentClass}`} />
-          <p className="text-xs sm:text-sm text-stone-700 dark:text-stone-300 leading-relaxed">
+          <p className="text-xs sm:text-sm text-stone-700 dark:text-[#D8D0C0] leading-relaxed">
             Siga{' '}
             <a
               href={INSTAGRAM_HANDLE_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="font-bold underline decoration-stone-400/80 underline-offset-2 text-stone-950 dark:text-stone-50 hover:text-amber-800 dark:hover:text-amber-300 transition-colors"
+              className="font-bold underline decoration-stone-400/80 underline-offset-2 text-stone-950 dark:text-[#F4EFE4] hover:text-amber-800 dark:hover:text-amber-300 transition-colors"
             >
               @reformado.tradicional
             </a>{' '}
@@ -935,7 +940,7 @@ export const HojePage: React.FC = () => {
           href={INSTAGRAM_HANDLE_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="min-h-[40px] px-4 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900/60 hover:border-stone-400 text-xs font-bold text-stone-900 dark:text-stone-100 inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+          className="min-h-[40px] px-4 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-[#0D1520]/60 hover:border-stone-400 text-xs font-bold text-stone-900 dark:text-[#F4EFE4] inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
         >
           <span>Seguir no Instagram</span>
           <ExternalLink className="w-3.5 h-3.5 opacity-75" />
@@ -958,13 +963,13 @@ export const HojePage: React.FC = () => {
           onClick={() => setOficioInfoOpen(false)}
         >
           <div
-            className="w-full max-w-lg bg-[#FBF9F5] dark:bg-[#111A27] border border-stone-200 dark:border-slate-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[86vh]"
+            className="w-full max-w-lg bg-[#F6F1E6] dark:bg-[#142030] border border-stone-200 dark:border-slate-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[86vh]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3.5 border-b border-stone-200/80 dark:border-slate-800">
               <div className="flex items-center gap-2.5 min-w-0">
-                <BookOpen className="w-4 h-4 text-stone-600 dark:text-stone-300 shrink-0" />
-                <h2 className="text-base sm:text-lg font-bold text-stone-950 dark:text-stone-50 leading-snug">
+                <BookOpen className="w-4 h-4 text-stone-600 dark:text-[#D8D0C0] shrink-0" />
+                <h2 className="text-base sm:text-lg font-bold text-stone-950 dark:text-[#F4EFE4] leading-snug">
                   O que é um ofício?
                 </h2>
               </div>
@@ -972,13 +977,13 @@ export const HojePage: React.FC = () => {
                 type="button"
                 onClick={() => setOficioInfoOpen(false)}
                 aria-label="Fechar explicação"
-                className="min-h-[38px] min-w-[38px] flex items-center justify-center rounded-xl text-stone-500 hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-200/60 dark:hover:bg-slate-800"
+                className="min-h-[38px] min-w-[38px] flex items-center justify-center rounded-xl text-stone-500 hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-200/60 dark:hover:bg-[#1B2B40]"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="overflow-y-auto p-4 sm:p-6 space-y-3.5 text-sm sm:text-base text-stone-700 dark:text-stone-300 leading-relaxed">
+            <div className="overflow-y-auto p-4 sm:p-6 space-y-3.5 text-sm sm:text-base text-stone-700 dark:text-[#D8D0C0] leading-relaxed">
               <p>
                 O ofício diário é uma ordem de oração e leitura da Bíblia que guia
                 você por diferentes momentos do dia — manhã, meio-dia e noite.

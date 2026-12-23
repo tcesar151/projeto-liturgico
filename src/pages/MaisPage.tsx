@@ -226,20 +226,20 @@ const LectionaryPsalmExtras: React.FC<{
               href={psalm.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-start sm:items-center gap-1.5 text-xs font-bold text-stone-800 dark:text-stone-200 hover:text-amber-800 dark:hover:text-amber-300 transition-colors"
+              className="inline-flex items-start sm:items-center gap-1.5 text-xs font-bold text-stone-800 dark:text-[#D8D0C0] hover:text-amber-800 dark:hover:text-amber-300 transition-colors"
             >
-              <Music className="w-3.5 h-3.5 shrink-0 mt-0.5 sm:mt-0 text-stone-500 dark:text-stone-400" />
+              <Music className="w-3.5 h-3.5 shrink-0 mt-0.5 sm:mt-0 text-stone-500 dark:text-[#BDB3A1]" />
               <span className="leading-snug">
                 <span>{sungPrefix}: </span>
                 <span className="underline decoration-stone-400/75 underline-offset-2">
                   Sl {psalm.psalm}
                   {psalm.stanza ? `.${psalm.stanza}` : ''} — {psalm.title}
                 </span>{' '}
-                <span className="font-normal text-stone-500 dark:text-stone-400">
+                <span className="font-normal text-stone-500 dark:text-[#BDB3A1]">
                   ({psalm.origin})
                 </span>
                 {substituteNote && (
-                  <span className="font-normal text-stone-500 dark:text-stone-400">
+                  <span className="font-normal text-stone-500 dark:text-[#BDB3A1]">
                     {' '}· {substituteNote}
                   </span>
                 )}
@@ -346,15 +346,15 @@ export const MaisPage: React.FC = () => {
           setSelectedGuideId(null);
           setMaisSection('menu');
         }}
-        className="min-h-[44px] px-3 -ml-3 rounded-xl flex items-center gap-2 text-sm font-medium text-stone-700 dark:text-stone-300 hover:bg-stone-200/50 dark:hover:bg-slate-800/60"
+        className="min-h-[44px] px-3 -ml-3 rounded-xl flex items-center gap-2 text-sm font-medium text-stone-700 dark:text-[#D8D0C0] hover:bg-stone-200/50 dark:hover:bg-[#1B2B40]/60"
       >
         <ArrowLeft className="w-4 h-4" />
         <span>Voltar ao menu Mais</span>
       </button>
-      <h1 className="font-serif text-2xl sm:text-3xl font-bold text-stone-950 dark:text-stone-50">
+      <h1 className="font-serif text-2xl sm:text-3xl font-bold text-stone-950 dark:text-[#F4EFE4]">
         {title}
       </h1>
-      {subtitle && <p className="text-sm font-bold text-stone-600 dark:text-stone-400">{subtitle}</p>}
+      {subtitle && <p className="text-sm font-bold text-stone-600 dark:text-[#BDB3A1]">{subtitle}</p>}
     </div>
   );
 
@@ -461,13 +461,16 @@ export const MaisPage: React.FC = () => {
     return (
       <div className="space-y-6 pb-8">
         <header>
-          <div className="text-xs uppercase tracking-[0.14em] text-stone-500 dark:text-stone-400 font-bold">
+          <div className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.14em] text-stone-500 dark:text-[#BDB3A1] font-bold">
+            <span className="text-[#9A7B14] dark:text-[#C9A227]">
+              <LiturgicalSymbolIcon symbol="cinco-solas" className="w-5 h-5" />
+            </span>
             Recursos e Acervo Completo
           </div>
-          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-stone-950 dark:text-stone-50 mt-1">
+          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-stone-950 dark:text-[#F4EFE4] mt-1">
             Mais Recursos
           </h1>
-          <p className="text-sm text-stone-600 dark:text-stone-400 mt-1">
+          <p className="text-sm text-stone-600 dark:text-[#BDB3A1] mt-1">
             Credos históricos, modelos litúrgicos, lecionário reformado, calendário e preferências.
           </p>
         </header>
@@ -479,17 +482,17 @@ export const MaisPage: React.FC = () => {
               <button
                 key={it.id}
                 onClick={() => setMaisSection(it.id)}
-                className="min-h-[82px] p-4 sm:p-5 rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] hover:border-stone-400 dark:hover:border-slate-600 text-left flex items-center justify-between gap-4 transition-colors"
+                className="min-h-[82px] p-4 sm:p-5 rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#142030] hover:border-stone-400 dark:hover:border-slate-600 text-left flex items-center justify-between gap-4 transition-colors"
               >
                 <div className="flex items-start gap-3.5 min-w-0">
-                  <div className="p-2.5 rounded-xl bg-[#F7F4EC] dark:bg-slate-900 text-stone-700 dark:text-stone-300 shrink-0">
+                  <div className="p-2.5 rounded-xl bg-[#F9F6EE] dark:bg-[#0D1520] text-stone-700 dark:text-[#D8D0C0] shrink-0">
                     <Icon className="w-5 h-5" />
                   </div>
                   <div className="min-w-0">
-                    <h2 className="font-serif text-base sm:text-lg font-bold text-stone-950 dark:text-stone-50">
+                    <h2 className="font-serif text-base sm:text-lg font-bold text-stone-950 dark:text-[#F4EFE4]">
                       {it.title}
                     </h2>
-                    <p className="text-xs sm:text-sm text-stone-500 dark:text-stone-400 mt-0.5 line-clamp-2">
+                    <p className="text-xs sm:text-sm text-stone-500 dark:text-[#BDB3A1] mt-0.5 line-clamp-2">
                       {it.desc}
                     </p>
                   </div>
@@ -527,14 +530,14 @@ export const MaisPage: React.FC = () => {
         <div className="space-y-6 pb-8 max-w-2xl">
           <button
             onClick={() => setSelectedCreedId(null)}
-            className="min-h-[44px] px-3 -ml-3 rounded-xl flex items-center gap-2 text-sm font-medium text-stone-700 dark:text-stone-300 hover:bg-stone-200/50 dark:hover:bg-slate-800/60"
+            className="min-h-[44px] px-3 -ml-3 rounded-xl flex items-center gap-2 text-sm font-medium text-stone-700 dark:text-[#D8D0C0] hover:bg-stone-200/50 dark:hover:bg-[#1B2B40]/60"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Voltar aos Credos</span>
           </button>
 
           <header className="pb-4 border-b border-stone-200/80 dark:border-slate-800/80">
-            <h1 className="font-serif text-2xl sm:text-3xl font-bold text-stone-950 dark:text-stone-50">
+            <h1 className="font-serif text-2xl sm:text-3xl font-bold text-stone-950 dark:text-[#F4EFE4]">
               {activeCreed.title}
             </h1>
             <div className="mt-4 flex flex-wrap gap-2">
@@ -580,7 +583,7 @@ export const MaisPage: React.FC = () => {
               className={`min-h-[40px] px-3.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap ${
                 creedCat === k
                   ? 'bg-stone-900 text-stone-50 dark:bg-stone-100 dark:text-stone-900'
-                  : 'border border-stone-200 dark:border-slate-800 bg-white dark:bg-[#111A27] text-stone-600 dark:text-stone-400'
+                  : 'border border-stone-200 dark:border-slate-800 bg-white dark:bg-[#142030] text-stone-600 dark:text-[#BDB3A1]'
               }`}
             >
               {lbl}
@@ -593,12 +596,12 @@ export const MaisPage: React.FC = () => {
             <button
               key={c.id}
               onClick={() => setSelectedCreedId(c.id)}
-              className="p-5 rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] hover:border-stone-400 text-left space-y-2 transition-colors"
+              className="p-5 rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#142030] hover:border-stone-400 text-left space-y-2 transition-colors"
             >
-              <h3 className="text-lg font-bold text-stone-950 dark:text-stone-50">
+              <h3 className="text-lg font-bold text-stone-950 dark:text-[#F4EFE4]">
                 {c.title}
               </h3>
-              <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400 line-clamp-2">
+              <p className="text-xs sm:text-sm text-stone-600 dark:text-[#BDB3A1] line-clamp-2">
                 {c.content}
               </p>
             </button>
@@ -608,14 +611,14 @@ export const MaisPage: React.FC = () => {
         {/* Fase 4 — Documentos Confessionais (texto integral, offline) */}
         <section className="pt-4 border-t border-stone-200/80 dark:border-slate-800/80 space-y-4">
           <div className="space-y-1">
-            <div className="flex items-center gap-2 text-xs uppercase tracking-[0.14em] text-stone-500 dark:text-stone-400 font-bold">
+            <div className="flex items-center gap-2 text-xs uppercase tracking-[0.14em] text-stone-500 dark:text-[#BDB3A1] font-bold">
               <LiturgicalSymbolIcon symbol="cruz-celta" className="w-4 h-4 shrink-0" />
               <span>Documentos Confessionais (offline)</span>
             </div>
-            <h2 className="text-xl sm:text-2xl font-bold text-stone-950 dark:text-stone-50">
+            <h2 className="text-xl sm:text-2xl font-bold text-stone-950 dark:text-[#F4EFE4]">
               Confissões, Catecismos e Credos — Texto Integral
             </h2>
-            <p className={`${getProseTextClass(fontSize)} text-stone-800 dark:text-stone-200`}>
+            <p className={`${getProseTextClass(fontSize)} text-stone-800 dark:text-[#D8D0C0]`}>
               Textos históricos dos séculos XVI–XVII e declarações modernas de fé, disponíveis offline no
               app — toque num documento para ler por capítulo, artigo ou
               pergunta. Os credos ecumênicos (Apostólico, Niceno, Atanasiano
@@ -638,7 +641,7 @@ export const MaisPage: React.FC = () => {
             if (docs.length === 0) return null;
             return (
               <div key={cat} className="space-y-2.5">
-                <h3 className="text-sm font-bold uppercase tracking-[0.1em] text-stone-700 dark:text-stone-300 pt-2">
+                <h3 className="text-sm font-bold uppercase tracking-[0.1em] text-stone-700 dark:text-[#D8D0C0] pt-2">
                   {label}
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
@@ -649,12 +652,12 @@ export const MaisPage: React.FC = () => {
                         setSelectedDocId(d.id);
                         setSelectedDocSectionId(null);
                       }}
-                      className="p-5 rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] hover:border-stone-400 text-left space-y-2 transition-colors"
+                      className="p-5 rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#142030] hover:border-stone-400 text-left space-y-2 transition-colors"
                     >
-                      <h4 className="text-base font-bold text-stone-950 dark:text-stone-50">
+                      <h4 className="text-base font-bold text-stone-950 dark:text-[#F4EFE4]">
                         {d.title}
                       </h4>
-                      <p className="text-sm text-stone-700 dark:text-stone-300">
+                      <p className="text-sm text-stone-700 dark:text-[#D8D0C0]">
                         {d.subtitle} · {d.sections.length}{' '}
                         {d.sections.length === 1 ? 'secção' : 'secções'} ·
                         offline
@@ -670,14 +673,14 @@ export const MaisPage: React.FC = () => {
         {/* External Confessional Documents in Portuguese */}
         <section className="pt-4 border-t border-stone-200/80 dark:border-slate-800/80 space-y-4">
           <div className="space-y-1">
-            <div className="flex items-center gap-2 text-xs uppercase tracking-[0.14em] text-stone-500 dark:text-stone-400 font-bold">
+            <div className="flex items-center gap-2 text-xs uppercase tracking-[0.14em] text-stone-500 dark:text-[#BDB3A1] font-bold">
               <LiturgicalSymbolIcon symbol="cruz-celta" className="w-4 h-4 shrink-0" />
               <span>Biblioteca Confessional Reformada</span>
             </div>
-            <h2 className="text-xl sm:text-2xl font-bold text-stone-950 dark:text-stone-50">
+            <h2 className="text-xl sm:text-2xl font-bold text-stone-950 dark:text-[#F4EFE4]">
               Documentos ainda não disponíveis offline
             </h2>
-            <p className="text-sm text-stone-600 dark:text-stone-400">
+            <p className="text-sm text-stone-600 dark:text-[#BDB3A1]">
               Links externos confiáveis para leitura integral de documentos
               que ainda não estão disponíveis em texto integral offline no
               aplicativo. Os documentos já presentes acima, na secção
@@ -689,13 +692,13 @@ export const MaisPage: React.FC = () => {
             {CONFESSIONAL_DOCUMENT_GROUPS.map((group) => (
               <div
                 key={group.id}
-                className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-5 space-y-3"
+                className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#142030] p-5 space-y-3"
               >
                 <div>
-                  <h3 className="text-lg font-bold text-stone-950 dark:text-stone-50">
+                  <h3 className="text-lg font-bold text-stone-950 dark:text-[#F4EFE4]">
                     {group.title}
                   </h3>
-                  <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400 mt-1 leading-relaxed">
+                  <p className="text-xs sm:text-sm text-stone-600 dark:text-[#BDB3A1] mt-1 leading-relaxed">
                     {group.description}
                   </p>
                 </div>
@@ -707,13 +710,13 @@ export const MaisPage: React.FC = () => {
                       href={lnk.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[#F7F4EC] dark:bg-slate-900/70 hover:bg-[#EFEADF] dark:hover:bg-slate-800 flex items-center justify-between gap-3 transition-colors group"
+                      className="min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[#F9F6EE] dark:bg-[#0D1520]/70 hover:bg-[#F6F1E6] dark:hover:bg-[#1B2B40] flex items-center justify-between gap-3 transition-colors group"
                     >
                       <div className="min-w-0">
-                        <span className="block text-sm font-bold text-stone-900 dark:text-stone-100 group-hover:text-amber-800 dark:group-hover:text-amber-300 transition-colors">
+                        <span className="block text-sm font-bold text-stone-900 dark:text-[#F4EFE4] group-hover:text-amber-800 dark:group-hover:text-amber-300 transition-colors">
                           {lnk.title}
                         </span>
-                        <span className="block text-xs text-stone-500 dark:text-stone-400 truncate">
+                        <span className="block text-xs text-stone-500 dark:text-[#BDB3A1] truncate">
                           {lnk.subtitle}
                         </span>
                       </div>
@@ -743,16 +746,16 @@ export const MaisPage: React.FC = () => {
         <button
           type="button"
           onClick={() => setMaisSection('principios-liturgia')}
-          className="w-full max-w-2xl min-h-[52px] rounded-2xl border border-stone-300/90 dark:border-slate-700 bg-white dark:bg-[#111A27] px-5 py-3 flex items-center gap-3.5 text-left odr-sombra-suave odr-toque"
+          className="w-full max-w-2xl min-h-[52px] rounded-2xl border border-stone-300/90 dark:border-slate-700 bg-white dark:bg-[#142030] px-5 py-3 flex items-center gap-3.5 text-left odr-sombra-suave odr-toque"
         >
           <span className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-[#0F2A44]/8 dark:bg-sky-950/60 text-[#0F2A44] dark:text-sky-300 shrink-0">
             <Compass className="w-5 h-5" />
           </span>
           <span className="min-w-0">
-            <span className="block text-sm sm:text-base font-bold text-stone-950 dark:text-stone-50 leading-snug">
+            <span className="block text-sm sm:text-base font-bold text-stone-950 dark:text-[#F4EFE4] leading-snug">
               Conhecer os Princípios de Liturgia
             </span>
-            <span className="block text-xs sm:text-sm text-stone-500 dark:text-stone-400 leading-snug">
+            <span className="block text-xs sm:text-sm text-stone-500 dark:text-[#BDB3A1] leading-snug">
               Por que o culto é ordenado assim
             </span>
           </span>
@@ -772,7 +775,7 @@ export const MaisPage: React.FC = () => {
           'Os mesmos temas da fé, em várias confissões reformadas — com a referência exata de cada trecho.'
         )}
 
-        <p className={`${getProseTextClass(fontSize)} text-stone-800 dark:text-stone-200 max-w-2xl`}>
+        <p className={`${getProseTextClass(fontSize)} text-stone-800 dark:text-[#D8D0C0] max-w-2xl`}>
           Cada tópico reúne trechos de várias confissões, catecismos e credos
           sobre o mesmo tema. Os trechos são citações curtas dos textos
           antigos (séculos XVI–XVII), disponíveis offline no app — toque em
@@ -783,13 +786,13 @@ export const MaisPage: React.FC = () => {
           {HARMONIA_TOPICOS.map((topico) => (
             <section
               key={topico.id}
-              className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-5 sm:p-6 space-y-4"
+              className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#142030] p-5 sm:p-6 space-y-4"
             >
               <div>
-                <h2 className="font-serif text-lg sm:text-xl font-bold text-stone-950 dark:text-stone-50">
+                <h2 className="font-serif text-lg sm:text-xl font-bold text-stone-950 dark:text-[#F4EFE4]">
                   {topico.title}
                 </h2>
-                <p className="text-sm text-stone-600 dark:text-stone-400 mt-1">
+                <p className="text-sm text-stone-600 dark:text-[#BDB3A1] mt-1">
                   {topico.intro}
                 </p>
               </div>
@@ -798,20 +801,20 @@ export const MaisPage: React.FC = () => {
                 {topico.excerpts.map((ex) => (
                   <div
                     key={`${ex.docId}-${ex.sectionId}`}
-                    className="rounded-xl border border-stone-200/70 dark:border-slate-800/70 bg-stone-50 dark:bg-slate-900/50 p-4 space-y-2"
+                    className="rounded-xl border border-stone-200/70 dark:border-slate-800/70 bg-stone-50 dark:bg-[#0D1520]/50 p-4 space-y-2"
                   >
                     <div className="font-serif">
                       <LiturgicalText content={`“${ex.quote}”`} fontSize={fontSize} />
                     </div>
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-sm font-bold text-stone-700 dark:text-stone-300">
+                      <span className="text-sm font-bold text-stone-700 dark:text-[#D8D0C0]">
                         {ex.ref}
                       </span>
                       <button
                         onClick={() =>
                           abrirDocumentoConfessional(ex.docId, ex.sectionId)
                         }
-                        className="text-sm font-bold text-stone-800 dark:text-stone-200 underline decoration-stone-500/80 underline-offset-2 hover:text-amber-800 dark:hover:text-amber-300 min-h-[44px] inline-flex items-center px-2 -mx-2"
+                        className="text-sm font-bold text-stone-800 dark:text-[#D8D0C0] underline decoration-stone-500/80 underline-offset-2 hover:text-amber-800 dark:hover:text-amber-300 min-h-[44px] inline-flex items-center px-2 -mx-2"
                       >
                         Ler o texto integral
                       </button>
@@ -845,7 +848,7 @@ export const MaisPage: React.FC = () => {
         {/* Fase 22 — sumário com âncoras para cada princípio */}
         <nav
           aria-label="Sumário dos Princípios de Liturgia"
-          className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-5 sm:p-6 space-y-4 odr-sombra-suave"
+          className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#142030] p-5 sm:p-6 space-y-4 odr-sombra-suave"
         >
           {PRINCIPIOS_LITURGIA.map((bloco) => (
             <div key={bloco.bloco} className="space-y-1.5">
@@ -865,7 +868,7 @@ export const MaisPage: React.FC = () => {
                             .getElementById(`principio-${n}`)
                             ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
                         }
-                        className="text-left text-sm sm:text-base font-medium text-stone-800 dark:text-stone-200 hover:text-[#0F2A44] dark:hover:text-sky-300 transition-colors min-h-[44px] flex items-start py-2"
+                        className="text-left text-sm sm:text-base font-medium text-stone-800 dark:text-[#D8D0C0] hover:text-[#0F2A44] dark:hover:text-sky-300 transition-colors min-h-[44px] flex items-start py-2"
                       >
                         <span className="font-bold text-[#8A6D1B] dark:text-[#C9A227]">{n}.&nbsp;</span>
                         {item.title}
@@ -890,20 +893,20 @@ export const MaisPage: React.FC = () => {
                 <section
                   key={sec.title}
                   id={`principio-${n}`}
-                  className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-5 sm:p-6 space-y-3.5 scroll-mt-20 odr-sombra-suave"
+                  className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#142030] p-5 sm:p-6 space-y-3.5 scroll-mt-20 odr-sombra-suave"
                 >
                   <p className="text-xs uppercase tracking-[0.14em] font-bold text-[#8A6D1B] dark:text-[#C9A227]">
                     Princípio {n}
                   </p>
-                  <h3 className="font-serif text-lg font-bold text-stone-950 dark:text-stone-50">
+                  <h3 className="font-serif text-lg font-bold text-stone-950 dark:text-[#F4EFE4]">
                     {sec.title}
                   </h3>
                   <LiturgicalText content={sec.body} fontSize={fontSize} />
-                  <p className={`${getProseTextClass(fontSize)} text-stone-700 dark:text-stone-300 pt-2`}>
+                  <p className={`${getProseTextClass(fontSize)} text-stone-700 dark:text-[#D8D0C0] pt-2`}>
                     <span className="font-bold">Referências bíblicas:</span>{' '}
                     <BibleRefText
                       text={sec.refs}
-                      linkClassName="underline decoration-stone-500/80 dark:decoration-stone-400/80 underline-offset-2 text-stone-900 dark:text-stone-100 hover:text-amber-800 dark:hover:text-amber-300 hover:decoration-amber-600/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/70 rounded-sm transition-colors font-semibold inline-block px-1 py-1 -my-1"
+                      linkClassName="underline decoration-stone-500/80 dark:decoration-stone-400/80 underline-offset-2 text-stone-900 dark:text-[#F4EFE4] hover:text-amber-800 dark:hover:text-amber-300 hover:decoration-amber-600/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/70 rounded-sm transition-colors font-semibold inline-block px-1 py-1 -my-1"
                     />
                   </p>
                 </section>
@@ -912,7 +915,7 @@ export const MaisPage: React.FC = () => {
           </div>
         ))}
 
-        <p className="text-sm sm:text-base text-stone-700 dark:text-stone-300 leading-relaxed">
+        <p className="text-sm sm:text-base text-stone-700 dark:text-[#D8D0C0] leading-relaxed">
           Fontes: Guia Litúrgico Reformado (Diretório para a Adoração
           Pública, capítulos I, II e V; “Liturgia: um serviço santo a Deus”;
           Instruções para o Culto Familiar) e Manual de Culto das IERB
@@ -955,35 +958,35 @@ export const MaisPage: React.FC = () => {
         <div className="space-y-6 pb-10 max-w-2xl">
           <button
             onClick={() => setSelectedLiturgyId(null)}
-            className="min-h-[44px] px-3 -ml-3 rounded-xl flex items-center gap-2 text-sm font-medium text-stone-700 dark:text-stone-300 hover:bg-stone-200/50 dark:hover:bg-slate-800/60"
+            className="min-h-[44px] px-3 -ml-3 rounded-xl flex items-center gap-2 text-sm font-medium text-stone-700 dark:text-[#D8D0C0] hover:bg-stone-200/50 dark:hover:bg-[#1B2B40]/60"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Voltar aos Modelos de Liturgia</span>
           </button>
 
           <header className="pb-5 border-b border-stone-200/80 dark:border-slate-800/80 space-y-2">
-            <div className="text-xs uppercase tracking-[0.14em] font-bold text-stone-500 dark:text-stone-400">
+            <div className="text-xs uppercase tracking-[0.14em] font-bold text-stone-500 dark:text-[#BDB3A1]">
               {LITURGY_CATEGORY_LABELS[activeLit.category]}
             </div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-stone-950 dark:text-stone-50 tracking-tight">
+            <h1 className="text-2xl sm:text-3xl font-bold text-stone-950 dark:text-[#F4EFE4] tracking-tight">
               {activeLit.title}
             </h1>
             {activeLit.subtitle && (
-              <p className="text-sm font-bold text-stone-600 dark:text-stone-400">
+              <p className="text-sm font-bold text-stone-600 dark:text-[#BDB3A1]">
                 {activeLit.subtitle}
               </p>
             )}
             <div className="pt-2 flex flex-wrap gap-2">
               <button
                 onClick={() => copyText(copyPayload, 'Liturgia copiada')}
-                className="min-h-[42px] px-3.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900/50 text-xs font-bold text-stone-700 dark:text-stone-200 flex items-center gap-1.5 hover:border-stone-400"
+                className="min-h-[42px] px-3.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-[#0D1520]/50 text-xs font-bold text-stone-700 dark:text-[#D8D0C0] flex items-center gap-1.5 hover:border-stone-400"
               >
                 <Copy className="w-3.5 h-3.5" />
                 <span>Copiar</span>
               </button>
               <button
                 onClick={() => shareText(activeLit.title, copyPayload)}
-                className="min-h-[42px] px-3.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900/50 text-xs font-bold text-stone-700 dark:text-stone-200 flex items-center gap-1.5 hover:border-stone-400"
+                className="min-h-[42px] px-3.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-[#0D1520]/50 text-xs font-bold text-stone-700 dark:text-[#D8D0C0] flex items-center gap-1.5 hover:border-stone-400"
               >
                 <Share2 className="w-3.5 h-3.5" />
                 <span>Compartilhar</span>
@@ -1000,7 +1003,7 @@ export const MaisPage: React.FC = () => {
                     key={sec.id}
                     className="pt-4 pb-1.5 border-b border-stone-300/70 dark:border-slate-700/70"
                   >
-                    <h2 className="text-sm uppercase tracking-[0.12em] font-bold text-stone-700 dark:text-stone-300">
+                    <h2 className="text-sm uppercase tracking-[0.12em] font-bold text-stone-700 dark:text-[#D8D0C0]">
                       {sec.title}
                     </h2>
                   </div>
@@ -1026,7 +1029,7 @@ export const MaisPage: React.FC = () => {
               return (
                 <section
                   key={sec.id}
-                  className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-5 sm:p-6 space-y-4"
+                  className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#142030] p-5 sm:p-6 space-y-4"
                 >
                   {!showSingleTitleMatch && (
                     <header
@@ -1034,10 +1037,10 @@ export const MaisPage: React.FC = () => {
                         sec.content ? 'pb-3 border-b border-stone-200/65 dark:border-slate-800/75' : ''
                       }`}
                     >
-                      <span className="text-xs font-mono tabular-nums font-bold text-stone-400 dark:text-stone-500 shrink-0">
+                      <span className="text-xs font-mono tabular-nums font-bold text-stone-400 dark:text-[#F4EFE4]0 shrink-0">
                         {String(cardCounter).padStart(2, '0')}
                       </span>
-                      <h2 className="text-base sm:text-lg font-bold text-stone-950 dark:text-stone-50 tracking-tight">
+                      <h2 className="text-base sm:text-lg font-bold text-stone-950 dark:text-[#F4EFE4] tracking-tight">
                         {sec.title}
                       </h2>
                     </header>
@@ -1053,17 +1056,17 @@ export const MaisPage: React.FC = () => {
                             href={suggestedHymn.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="group inline-flex items-start sm:items-center gap-2 text-xs sm:text-sm text-stone-700 dark:text-stone-300 hover:text-amber-800 dark:hover:text-amber-300 transition-colors"
+                            className="group inline-flex items-start sm:items-center gap-2 text-xs sm:text-sm text-stone-700 dark:text-[#D8D0C0] hover:text-amber-800 dark:hover:text-amber-300 transition-colors"
                           >
-                            <Music className="w-3.5 h-3.5 shrink-0 mt-0.5 sm:mt-0 text-stone-500 dark:text-stone-400 group-hover:text-amber-700 dark:group-hover:text-amber-300" />
+                            <Music className="w-3.5 h-3.5 shrink-0 mt-0.5 sm:mt-0 text-stone-500 dark:text-[#BDB3A1] group-hover:text-amber-700 dark:group-hover:text-amber-300" />
                             <span className="leading-snug">
-                              <span className="font-bold text-stone-900 dark:text-stone-100">
+                              <span className="font-bold text-stone-900 dark:text-[#F4EFE4]">
                                 Hino sugerido:
                               </span>{' '}
                               <span className="underline decoration-stone-400/75 underline-offset-2 font-medium">
                                 {suggestedHymn.title}
                               </span>{' '}
-                              <span className="text-stone-500 dark:text-stone-400">
+                              <span className="text-stone-500 dark:text-[#BDB3A1]">
                                 ({suggestedHymn.origin})
                               </span>
                             </span>
@@ -1078,11 +1081,11 @@ export const MaisPage: React.FC = () => {
                             href={suggestedPsalm.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="group inline-flex items-start sm:items-center gap-2 text-xs sm:text-sm text-stone-700 dark:text-stone-300 hover:text-amber-800 dark:hover:text-amber-300 transition-colors"
+                            className="group inline-flex items-start sm:items-center gap-2 text-xs sm:text-sm text-stone-700 dark:text-[#D8D0C0] hover:text-amber-800 dark:hover:text-amber-300 transition-colors"
                           >
-                            <Music className="w-3.5 h-3.5 shrink-0 mt-0.5 sm:mt-0 text-stone-500 dark:text-stone-400 group-hover:text-amber-700 dark:group-hover:text-amber-300" />
+                            <Music className="w-3.5 h-3.5 shrink-0 mt-0.5 sm:mt-0 text-stone-500 dark:text-[#BDB3A1] group-hover:text-amber-700 dark:group-hover:text-amber-300" />
                             <span className="leading-snug">
-                              <span className="font-bold text-stone-900 dark:text-stone-100">
+                              <span className="font-bold text-stone-900 dark:text-[#F4EFE4]">
                                 Salmo sugerido:
                               </span>{' '}
                               <span className="underline decoration-stone-400/75 underline-offset-2 font-medium">
@@ -1090,7 +1093,7 @@ export const MaisPage: React.FC = () => {
                                 {suggestedPsalm.stanza ? `.${suggestedPsalm.stanza}` : ''} —{' '}
                                 {suggestedPsalm.title}
                               </span>{' '}
-                              <span className="text-stone-500 dark:text-stone-400">
+                              <span className="text-stone-500 dark:text-[#BDB3A1]">
                                 ({suggestedPsalm.origin})
                               </span>
                             </span>
@@ -1133,7 +1136,7 @@ export const MaisPage: React.FC = () => {
               className={`min-h-[40px] px-3.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap ${
                 liturgyCat === k
                   ? 'bg-stone-900 text-stone-50 dark:bg-stone-100 dark:text-stone-900'
-                  : 'border border-stone-200 dark:border-slate-800 bg-white dark:bg-[#111A27] text-stone-600 dark:text-stone-400'
+                  : 'border border-stone-200 dark:border-slate-800 bg-white dark:bg-[#142030] text-stone-600 dark:text-[#BDB3A1]'
               }`}
             >
               {lbl}
@@ -1146,16 +1149,16 @@ export const MaisPage: React.FC = () => {
             <button
               key={lit.id}
               onClick={() => setSelectedLiturgyId(lit.id)}
-              className="p-5 rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] hover:border-stone-400 dark:hover:border-slate-600 text-left flex items-center justify-between gap-3 transition-colors"
+              className="p-5 rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#142030] hover:border-stone-400 dark:hover:border-slate-600 text-left flex items-center justify-between gap-3 transition-colors"
             >
               <div className="min-w-0 space-y-1">
-                <div className="text-[11px] uppercase tracking-[0.12em] font-bold text-stone-500 dark:text-stone-400">
+                <div className="text-[11px] uppercase tracking-[0.12em] font-bold text-stone-500 dark:text-[#BDB3A1]">
                   {LITURGY_CATEGORY_LABELS[lit.category]}
                 </div>
-                <h3 className="text-base sm:text-lg font-bold text-stone-950 dark:text-stone-50 tracking-tight">
+                <h3 className="text-base sm:text-lg font-bold text-stone-950 dark:text-[#F4EFE4] tracking-tight">
                   {lit.title}
                 </h3>
-                <p className="text-xs text-stone-500 dark:text-stone-400 line-clamp-2 leading-relaxed">
+                <p className="text-xs text-stone-500 dark:text-[#BDB3A1] line-clamp-2 leading-relaxed">
                   {lit.subtitle || lit.content}
                 </p>
               </div>
@@ -1213,7 +1216,7 @@ export const MaisPage: React.FC = () => {
               className={`min-h-[40px] px-3.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap ${
                 lectSeason === k
                   ? 'bg-stone-900 text-stone-50 dark:bg-stone-100 dark:text-stone-900'
-                  : 'border border-stone-200 dark:border-slate-800 bg-white dark:bg-[#111A27] text-stone-600 dark:text-stone-400'
+                  : 'border border-stone-200 dark:border-slate-800 bg-white dark:bg-[#142030] text-stone-600 dark:text-[#BDB3A1]'
               }`}
             >
               {lbl}
@@ -1239,18 +1242,18 @@ export const MaisPage: React.FC = () => {
                   className={`w-full p-4 rounded-xl border text-left transition-colors ${
                     selected
                       ? 'border-stone-900 dark:border-stone-100 bg-white dark:bg-[#162131]'
-                      : 'border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] hover:border-stone-400'
+                      : 'border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#142030] hover:border-stone-400'
                   }`}
                 >
-                  <div className="text-[11px] uppercase tracking-wider text-stone-500 dark:text-stone-400 font-bold">
+                  <div className="text-[11px] uppercase tracking-wider text-stone-500 dark:text-[#BDB3A1] font-bold">
                     {item.color}
                     {isTodayWeek && ' · Semana Atual'}
                   </div>
-                  <div className="font-serif text-base font-bold text-stone-950 dark:text-stone-50 mt-0.5">
+                  <div className="font-serif text-base font-bold text-stone-950 dark:text-[#F4EFE4] mt-0.5">
                     {item.weekTitle}
                   </div>
                   {item.dateWindow && (
-                    <div className="text-xs font-bold text-stone-500 dark:text-stone-400 mt-0.5">
+                    <div className="text-xs font-bold text-stone-500 dark:text-[#BDB3A1] mt-0.5">
                       {item.dateWindow}
                     </div>
                   )}
@@ -1281,34 +1284,34 @@ export const MaisPage: React.FC = () => {
                     liturgicalToday.liturgicalYear
                   );
                   return (
-                    <div className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-5 sm:p-7 space-y-3">
-                      <div className="text-xs uppercase tracking-wider text-stone-500 dark:text-stone-400 font-bold">
+                    <div className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#142030] p-5 sm:p-7 space-y-3">
+                      <div className="text-xs uppercase tracking-wider text-stone-500 dark:text-[#BDB3A1] font-bold">
                         Cor litúrgica: {activeLect.color}
                       </div>
-                      <h2 className="font-serif text-2xl font-bold text-stone-950 dark:text-stone-50">
+                      <h2 className="font-serif text-2xl font-bold text-stone-950 dark:text-[#F4EFE4]">
                         {activeLect.weekTitle}
                       </h2>
                       {activeLect.dateWindow && (
-                        <p className="text-xs font-bold text-stone-500 dark:text-stone-400">
+                        <p className="text-xs font-bold text-stone-500 dark:text-[#BDB3A1]">
                           {activeLect.dateWindow}
                         </p>
                       )}
                       {activeLect.id === currentBibleSunday.lectionaryId && (
-                        <p className="text-xs font-bold text-stone-700 dark:text-stone-300">
+                        <p className="text-xs font-bold text-stone-700 dark:text-[#D8D0C0]">
                           Dia da Bíblia em {currentBibleSunday.year}: {currentBibleSunday.day} de dezembro (2º Domingo de Dezembro)
                         </p>
                       )}
 
                       <div className="pt-3 border-t border-stone-200/70 dark:border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div className="min-w-0 space-y-0.5">
-                          <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.12em] font-bold text-stone-500 dark:text-stone-400">
+                          <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.12em] font-bold text-stone-500 dark:text-[#BDB3A1]">
                             <Music className="w-3.5 h-3.5 shrink-0" />
                             <span>Hino sugerido para o domingo</span>
                           </div>
-                          <p className="text-sm font-bold text-stone-900 dark:text-stone-100 leading-snug">
+                          <p className="text-sm font-bold text-stone-900 dark:text-[#F4EFE4] leading-snug">
                             {lectHymn.title}
                           </p>
-                          <p className="text-xs text-stone-500 dark:text-stone-400">
+                          <p className="text-xs text-stone-500 dark:text-[#BDB3A1]">
                             {lectHymn.origin}
                           </p>
                         </div>
@@ -1316,7 +1319,7 @@ export const MaisPage: React.FC = () => {
                           href={lectHymn.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="min-h-[40px] px-3.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-[#F7F4EC] dark:bg-slate-900/60 hover:border-stone-400 text-xs sm:text-sm font-bold text-stone-900 dark:text-stone-100 inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+                          className="min-h-[40px] px-3.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-[#F9F6EE] dark:bg-[#0D1520]/60 hover:border-stone-400 text-xs sm:text-sm font-bold text-stone-900 dark:text-[#F4EFE4] inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
                         >
                           <span>Ouvir hino</span>
                           <ExternalLink className="w-3.5 h-3.5 shrink-0 opacity-75" />
@@ -1326,20 +1329,20 @@ export const MaisPage: React.FC = () => {
                       {lectSundaySungPsalm && (
                         <div className="pt-3 border-t border-stone-200/70 dark:border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                           <div className="min-w-0 space-y-0.5">
-                            <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.12em] font-bold text-stone-500 dark:text-stone-400">
+                            <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.12em] font-bold text-stone-500 dark:text-[#BDB3A1]">
                               <Music className="w-3.5 h-3.5 shrink-0" />
                               <span>
                                 Salmo cantado do domingo (Ano {liturgicalToday.liturgicalYear})
                               </span>
                             </div>
-                            <p className="text-sm font-bold text-stone-900 dark:text-stone-100 leading-snug">
+                            <p className="text-sm font-bold text-stone-900 dark:text-[#F4EFE4] leading-snug">
                               Sl {lectSundaySungPsalm.psalm.psalm}
                               {lectSundaySungPsalm.psalm.stanza
                                 ? `.${lectSundaySungPsalm.psalm.stanza}`
                                 : ''}{' '}
                               — {lectSundaySungPsalm.psalm.title}
                             </p>
-                            <p className="text-xs text-stone-500 dark:text-stone-400">
+                            <p className="text-xs text-stone-500 dark:text-[#BDB3A1]">
                               {lectSundaySungPsalm.psalm.origin}
                               {lectSundaySungPsalm.substituteNote
                                 ? ` · ${lectSundaySungPsalm.substituteNote}`
@@ -1350,7 +1353,7 @@ export const MaisPage: React.FC = () => {
                             href={lectSundaySungPsalm.psalm.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="min-h-[40px] px-3.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-[#F7F4EC] dark:bg-slate-900/60 hover:border-stone-400 text-xs sm:text-sm font-bold text-stone-900 dark:text-stone-100 inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+                            className="min-h-[40px] px-3.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-[#F9F6EE] dark:bg-[#0D1520]/60 hover:border-stone-400 text-xs sm:text-sm font-bold text-stone-900 dark:text-[#F4EFE4] inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
                           >
                             <span>Ouvir salmo do domingo</span>
                             <ExternalLink className="w-3.5 h-3.5 shrink-0 opacity-75" />
@@ -1373,16 +1376,16 @@ export const MaisPage: React.FC = () => {
                     <section
                       key={block.id}
                       aria-label={block.title}
-                      className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-5 sm:p-7 space-y-5"
+                      className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#142030] p-5 sm:p-7 space-y-5"
                     >
                       {(subDays.length > 1 || block.subtitle) && (
                         <header className="pb-3.5 border-b border-stone-200/75 dark:border-slate-800/80">
                           {block.subtitle && (
-                            <div className="text-[11px] uppercase tracking-[0.14em] font-bold text-stone-500 dark:text-stone-400">
+                            <div className="text-[11px] uppercase tracking-[0.14em] font-bold text-stone-500 dark:text-[#BDB3A1]">
                               {block.subtitle}
                             </div>
                           )}
-                          <h3 className="text-lg sm:text-xl font-bold text-stone-950 dark:text-stone-50 mt-0.5 tracking-tight">
+                          <h3 className="text-lg sm:text-xl font-bold text-stone-950 dark:text-[#F4EFE4] mt-0.5 tracking-tight">
                             {block.title}
                           </h3>
                         </header>
@@ -1390,8 +1393,8 @@ export const MaisPage: React.FC = () => {
 
                       {/* 1. Coleta */}
                       {d.coleta && (
-                        <div className="space-y-2 rounded-xl border border-stone-200/75 dark:border-slate-800/80 bg-[#F7F4EC]/70 dark:bg-slate-900/45 p-4 sm:p-5">
-                          <h4 className="text-xs uppercase tracking-[0.12em] font-bold text-stone-950 dark:text-stone-50">
+                        <div className="space-y-2 rounded-xl border border-stone-200/75 dark:border-slate-800/80 bg-[#F9F6EE]/70 dark:bg-[#0D1520]/45 p-4 sm:p-5">
+                          <h4 className="text-xs uppercase tracking-[0.12em] font-bold text-stone-950 dark:text-[#F4EFE4]">
                             Coleta
                           </h4>
                           <LiturgicalText content={d.coleta} fontSize={fontSize} />
@@ -1400,18 +1403,18 @@ export const MaisPage: React.FC = () => {
 
                       {/* 2. Leituras do Domingo / Dia Festivo */}
                       {hasTopReadings && (
-                        <div className="space-y-3 rounded-xl border border-stone-200/75 dark:border-slate-800/80 bg-[#F7F4EC]/45 dark:bg-slate-900/35 p-4 sm:p-5">
-                          <h4 className="text-xs uppercase tracking-[0.12em] font-bold text-stone-950 dark:text-stone-50">
+                        <div className="space-y-3 rounded-xl border border-stone-200/75 dark:border-slate-800/80 bg-[#F9F6EE]/45 dark:bg-[#0D1520]/35 p-4 sm:p-5">
+                          <h4 className="text-xs uppercase tracking-[0.12em] font-bold text-stone-950 dark:text-[#F4EFE4]">
                             {subDays.length > 1
                               ? `Leituras de ${block.title}`
                               : 'Leituras do Domingo / Celebração'}
                           </h4>
 
-                          <div className="space-y-2.5 text-sm sm:text-base leading-relaxed text-stone-800 dark:text-stone-200">
+                          <div className="space-y-2.5 text-sm sm:text-base leading-relaxed text-stone-800 dark:text-[#D8D0C0]">
                             {d.anoA && (
-                              <div className="rounded-lg bg-white/85 dark:bg-slate-900/60 border border-stone-200/60 dark:border-slate-800/70 px-3.5 py-2.5">
+                              <div className="rounded-lg bg-white/85 dark:bg-[#0D1520]/60 border border-stone-200/60 dark:border-slate-800/70 px-3.5 py-2.5">
                                 <div>
-                                  <span className="font-bold text-stone-950 dark:text-stone-50 mr-1.5">
+                                  <span className="font-bold text-stone-950 dark:text-[#F4EFE4] mr-1.5">
                                     Ano A:
                                   </span>
                                   <BibleRefText text={d.anoA} />
@@ -1425,9 +1428,9 @@ export const MaisPage: React.FC = () => {
                               </div>
                             )}
                             {d.anoB && (
-                              <div className="rounded-lg bg-white/85 dark:bg-slate-900/60 border border-stone-200/60 dark:border-slate-800/70 px-3.5 py-2.5">
+                              <div className="rounded-lg bg-white/85 dark:bg-[#0D1520]/60 border border-stone-200/60 dark:border-slate-800/70 px-3.5 py-2.5">
                                 <div>
-                                  <span className="font-bold text-stone-950 dark:text-stone-50 mr-1.5">
+                                  <span className="font-bold text-stone-950 dark:text-[#F4EFE4] mr-1.5">
                                     Ano B:
                                   </span>
                                   <BibleRefText text={d.anoB} />
@@ -1441,9 +1444,9 @@ export const MaisPage: React.FC = () => {
                               </div>
                             )}
                             {d.anoC && (
-                              <div className="rounded-lg bg-white/85 dark:bg-slate-900/60 border border-stone-200/60 dark:border-slate-800/70 px-3.5 py-2.5">
+                              <div className="rounded-lg bg-white/85 dark:bg-[#0D1520]/60 border border-stone-200/60 dark:border-slate-800/70 px-3.5 py-2.5">
                                 <div>
-                                  <span className="font-bold text-stone-950 dark:text-stone-50 mr-1.5">
+                                  <span className="font-bold text-stone-950 dark:text-[#F4EFE4] mr-1.5">
                                     Ano C:
                                   </span>
                                   <BibleRefText text={d.anoC} />
@@ -1457,7 +1460,7 @@ export const MaisPage: React.FC = () => {
                               </div>
                             )}
                             {d.genericReadings && !d.anoA && !d.anoB && !d.anoC && (
-                              <div className="rounded-lg bg-white/85 dark:bg-slate-900/60 border border-stone-200/60 dark:border-slate-800/70 px-3.5 py-2.5 space-y-1.5">
+                              <div className="rounded-lg bg-white/85 dark:bg-[#0D1520]/60 border border-stone-200/60 dark:border-slate-800/70 px-3.5 py-2.5 space-y-1.5">
                                 {d.genericReadings.split('\n').map((line, lIdx) => (
                                   <div key={lIdx}>
                                     <BibleRefText text={line} />
@@ -1478,7 +1481,7 @@ export const MaisPage: React.FC = () => {
                       {/* 3. Trecho do Catecismo (destaque visual) */}
                       {d.catechism && (
                         <div className="space-y-2.5 rounded-xl border border-amber-300/75 dark:border-amber-800/60 bg-[#FBF7EB] dark:bg-amber-950/20 p-4 sm:p-5">
-                          <h4 className="text-xs uppercase tracking-[0.12em] font-bold text-stone-950 dark:text-stone-50">
+                          <h4 className="text-xs uppercase tracking-[0.12em] font-bold text-stone-950 dark:text-[#F4EFE4]">
                             Trecho do Catecismo
                           </h4>
                           <LiturgicalText content={d.catechism} fontSize={fontSize} />
@@ -1487,8 +1490,8 @@ export const MaisPage: React.FC = () => {
 
                       {/* 4. Trecho do Documento Confessional (destaque visual) */}
                       {d.confession && (
-                        <div className="space-y-2.5 rounded-xl border border-stone-300/85 dark:border-slate-700/85 bg-[#F8FAFC] dark:bg-slate-900/65 p-4 sm:p-5">
-                          <h4 className="text-xs uppercase tracking-[0.12em] font-bold text-stone-950 dark:text-stone-50">
+                        <div className="space-y-2.5 rounded-xl border border-stone-300/85 dark:border-slate-700/85 bg-[#F8FAFC] dark:bg-[#0D1520]/65 p-4 sm:p-5">
+                          <h4 className="text-xs uppercase tracking-[0.12em] font-bold text-stone-950 dark:text-[#F4EFE4]">
                             Trecho do Documento Confessional
                           </h4>
                           <LiturgicalText content={d.confession} fontSize={fontSize} />
@@ -1498,7 +1501,7 @@ export const MaisPage: React.FC = () => {
                       {/* 5. Leitura Responsiva (completa) */}
                       {d.responsiveReading && (
                         <div className="space-y-2.5 pt-2 border-t border-stone-200/70 dark:border-slate-800/75">
-                          <h4 className="text-xs uppercase tracking-[0.12em] font-bold text-stone-950 dark:text-stone-50">
+                          <h4 className="text-xs uppercase tracking-[0.12em] font-bold text-stone-950 dark:text-[#F4EFE4]">
                             Leitura Responsiva
                           </h4>
                           <LiturgicalText content={d.responsiveReading} fontSize={fontSize} />
@@ -1508,7 +1511,7 @@ export const MaisPage: React.FC = () => {
                       {/* 6. Leituras da Semana (Segunda a Sábado — Ano 1 e Ano 2 separados) */}
                       {weekdayItems.length > 0 && (
                         <div className="space-y-3 pt-3 border-t border-stone-200/75 dark:border-slate-800/80">
-                          <h4 className="text-xs uppercase tracking-[0.12em] font-bold text-stone-950 dark:text-stone-50">
+                          <h4 className="text-xs uppercase tracking-[0.12em] font-bold text-stone-950 dark:text-[#F4EFE4]">
                             Leituras da Semana (Ciclo Diário: Ano 1 e Ano 2)
                           </h4>
 
@@ -1516,17 +1519,17 @@ export const MaisPage: React.FC = () => {
                             {weekdayItems.map((wd) => (
                               <div
                                 key={wd.weekdayId}
-                                className="rounded-xl border border-stone-200/80 dark:border-slate-800 bg-[#FAF8F4] dark:bg-slate-900/45 p-4 space-y-2.5"
+                                className="rounded-xl border border-stone-200/80 dark:border-slate-800 bg-[#FAF8F4] dark:bg-[#0D1520]/45 p-4 space-y-2.5"
                               >
-                                <h5 className="text-sm font-bold text-stone-950 dark:text-stone-50">
+                                <h5 className="text-sm font-bold text-stone-950 dark:text-[#F4EFE4]">
                                   {wd.weekdayLabel}
                                 </h5>
 
                                 <div className="grid grid-cols-1 gap-2">
                                   {wd.ano1 && (
-                                    <div className="rounded-lg bg-white dark:bg-slate-900/75 border border-stone-200/70 dark:border-slate-800 px-3 py-2 text-xs sm:text-sm leading-relaxed text-stone-800 dark:text-stone-200">
+                                    <div className="rounded-lg bg-white dark:bg-[#0D1520]/75 border border-stone-200/70 dark:border-slate-800 px-3 py-2 text-xs sm:text-sm leading-relaxed text-stone-800 dark:text-[#D8D0C0]">
                                       <div>
-                                        <span className="inline-block text-[11px] uppercase tracking-wider font-bold text-stone-950 dark:text-stone-50 mr-2">
+                                        <span className="inline-block text-[11px] uppercase tracking-wider font-bold text-stone-950 dark:text-[#F4EFE4] mr-2">
                                           Ano 1:
                                         </span>
                                         <BibleRefText text={wd.ano1} />
@@ -1541,9 +1544,9 @@ export const MaisPage: React.FC = () => {
                                   )}
 
                                   {wd.ano2 && (
-                                    <div className="rounded-lg bg-white dark:bg-slate-900/75 border border-stone-200/70 dark:border-slate-800 px-3 py-2 text-xs sm:text-sm leading-relaxed text-stone-800 dark:text-stone-200">
+                                    <div className="rounded-lg bg-white dark:bg-[#0D1520]/75 border border-stone-200/70 dark:border-slate-800 px-3 py-2 text-xs sm:text-sm leading-relaxed text-stone-800 dark:text-[#D8D0C0]">
                                       <div>
-                                        <span className="inline-block text-[11px] uppercase tracking-wider font-bold text-stone-950 dark:text-stone-50 mr-2">
+                                        <span className="inline-block text-[11px] uppercase tracking-wider font-bold text-stone-950 dark:text-[#F4EFE4] mr-2">
                                           Ano 2:
                                         </span>
                                         <BibleRefText text={wd.ano2} />
@@ -1567,7 +1570,7 @@ export const MaisPage: React.FC = () => {
                 })}
               </div>
             ) : (
-              <div className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-8 text-center text-sm text-stone-500">
+              <div className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#142030] p-8 text-center text-sm text-stone-500">
                 Selecione uma semana do lecionário à esquerda para ler as referências e confissões.
               </div>
             )}
@@ -1620,14 +1623,14 @@ export const MaisPage: React.FC = () => {
         <div className="space-y-6 pb-8 max-w-2xl">
           <button
             onClick={() => setSelectedGuideId(null)}
-            className="min-h-[44px] px-3 -ml-3 rounded-xl flex items-center gap-2 text-sm font-medium text-stone-700 dark:text-stone-300 hover:bg-stone-200/50 dark:hover:bg-slate-800/60"
+            className="min-h-[44px] px-3 -ml-3 rounded-xl flex items-center gap-2 text-sm font-medium text-stone-700 dark:text-[#D8D0C0] hover:bg-stone-200/50 dark:hover:bg-[#1B2B40]/60"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Voltar aos Guias</span>
           </button>
 
           <header className="pb-4 border-b border-stone-200/80 dark:border-slate-800/80">
-            <h1 className="font-serif text-2xl sm:text-3xl font-bold text-stone-950 dark:text-stone-50">
+            <h1 className="font-serif text-2xl sm:text-3xl font-bold text-stone-950 dark:text-[#F4EFE4]">
               {activeGuide.title}
             </h1>
           </header>
@@ -1637,17 +1640,17 @@ export const MaisPage: React.FC = () => {
           {guideHymn && (
             <section
               aria-label="Hino sugerido para este momento"
-              className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-[#F7F4EC]/75 dark:bg-[#111A27] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+              className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-[#F9F6EE]/75 dark:bg-[#142030] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
             >
               <div className="min-w-0 space-y-0.5">
-                <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.12em] font-bold text-stone-500 dark:text-stone-400">
+                <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.12em] font-bold text-stone-500 dark:text-[#BDB3A1]">
                   <Music className="w-3.5 h-3.5 shrink-0" />
                   <span>Hino sugerido para este momento</span>
                 </div>
-                <p className="text-sm font-bold text-stone-950 dark:text-stone-50 leading-snug">
+                <p className="text-sm font-bold text-stone-950 dark:text-[#F4EFE4] leading-snug">
                   {guideHymn.title}
                 </p>
-                <p className="text-xs text-stone-600 dark:text-stone-400">
+                <p className="text-xs text-stone-600 dark:text-[#BDB3A1]">
                   {guideHymn.origin}
                 </p>
               </div>
@@ -1655,7 +1658,7 @@ export const MaisPage: React.FC = () => {
                 href={guideHymn.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="min-h-[40px] px-3.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900/60 hover:border-stone-400 text-xs sm:text-sm font-bold text-stone-900 dark:text-stone-100 inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+                className="min-h-[40px] px-3.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-[#0D1520]/60 hover:border-stone-400 text-xs sm:text-sm font-bold text-stone-900 dark:text-[#F4EFE4] inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
               >
                 <span>Ouvir hino</span>
                 <ExternalLink className="w-3.5 h-3.5 shrink-0 opacity-75" />
@@ -1666,22 +1669,22 @@ export const MaisPage: React.FC = () => {
           {activeGuide.musicLinks && activeGuide.musicLinks.length > 0 && (
             <section
               aria-label="Música sugerida para este momento"
-              className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-[#F7F4EC]/75 dark:bg-[#111A27] p-4 sm:p-5 space-y-2.5"
+              className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-[#F9F6EE]/75 dark:bg-[#142030] p-4 sm:p-5 space-y-2.5"
             >
-              <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.12em] font-bold text-stone-500 dark:text-stone-400">
+              <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.12em] font-bold text-stone-500 dark:text-[#BDB3A1]">
                 <Music className="w-3.5 h-3.5 shrink-0" />
                 <span>Música sugerida para este momento</span>
               </div>
               {activeGuide.musicLinks.map((m) => (
                 <div key={m.url} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <p className="text-sm font-bold text-stone-950 dark:text-stone-50 leading-snug min-w-0">
+                  <p className="text-sm font-bold text-stone-950 dark:text-[#F4EFE4] leading-snug min-w-0">
                     {m.title}
                   </p>
                   <a
                     href={m.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="min-h-[40px] px-3.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900/60 hover:border-stone-400 text-xs sm:text-sm font-bold text-stone-900 dark:text-stone-100 inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+                    className="min-h-[40px] px-3.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-[#0D1520]/60 hover:border-stone-400 text-xs sm:text-sm font-bold text-stone-900 dark:text-[#F4EFE4] inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
                   >
                     <span>Ouvir música</span>
                     <ExternalLink className="w-3.5 h-3.5 shrink-0 opacity-75" />
@@ -1694,9 +1697,9 @@ export const MaisPage: React.FC = () => {
           {guideSungPsalms.length > 0 && (
             <section
               aria-label="Salmos cantados sugeridos para este momento"
-              className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-[#F7F4EC]/75 dark:bg-[#111A27] p-4 sm:p-5 space-y-2.5"
+              className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-[#F9F6EE]/75 dark:bg-[#142030] p-4 sm:p-5 space-y-2.5"
             >
-              <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.12em] font-bold text-stone-500 dark:text-stone-400">
+              <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.12em] font-bold text-stone-500 dark:text-[#BDB3A1]">
                 <Music className="w-3.5 h-3.5 shrink-0" />
                 <span>
                   {guideSungPsalms.length > 1
@@ -1711,15 +1714,15 @@ export const MaisPage: React.FC = () => {
                       href={p.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-start sm:items-center gap-1.5 text-xs sm:text-sm font-bold text-stone-800 dark:text-stone-200 hover:text-amber-800 dark:hover:text-amber-300 transition-colors"
+                      className="inline-flex items-start sm:items-center gap-1.5 text-xs sm:text-sm font-bold text-stone-800 dark:text-[#D8D0C0] hover:text-amber-800 dark:hover:text-amber-300 transition-colors"
                     >
-                      <Music className="w-3.5 h-3.5 shrink-0 mt-0.5 sm:mt-0 text-stone-500 dark:text-stone-400" />
+                      <Music className="w-3.5 h-3.5 shrink-0 mt-0.5 sm:mt-0 text-stone-500 dark:text-[#BDB3A1]" />
                       <span className="leading-snug">
                         <span className="underline decoration-stone-400/75 underline-offset-2">
                           Sl {p.psalm}
                           {p.stanza ? `.${p.stanza}` : ''} — {p.title}
                         </span>{' '}
-                        <span className="font-normal text-stone-500 dark:text-stone-400">
+                        <span className="font-normal text-stone-500 dark:text-[#BDB3A1]">
                           ({p.origin})
                         </span>
                       </span>
@@ -1747,16 +1750,16 @@ export const MaisPage: React.FC = () => {
         )}
 
         <section className="space-y-3">
-          <h2 className="font-serif text-xl font-bold text-stone-900 dark:text-stone-100">
+          <h2 className="font-serif text-xl font-bold text-stone-900 dark:text-[#F4EFE4]">
             Ofícios para o Lar e Comunidade
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <button
               onClick={() => openOffice('oficio-culto-familiar', false)}
-              className="p-5 rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] hover:border-stone-400 text-left flex items-center justify-between"
+              className="p-5 rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#142030] hover:border-stone-400 text-left flex items-center justify-between"
             >
               <div>
-                <h3 className="font-serif text-lg font-bold text-stone-950 dark:text-stone-50">
+                <h3 className="font-serif text-lg font-bold text-stone-950 dark:text-[#F4EFE4]">
                   Ofício Devocional para Culto Familiar
                 </h3>
                 <p className="text-xs font-bold text-stone-500 mt-1">Ordem completa para a família</p>
@@ -1766,10 +1769,10 @@ export const MaisPage: React.FC = () => {
 
             <button
               onClick={() => openOffice('oficio-pequenos-grupos', false)}
-              className="p-5 rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] hover:border-stone-400 text-left flex items-center justify-between"
+              className="p-5 rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#142030] hover:border-stone-400 text-left flex items-center justify-between"
             >
               <div>
-                <h3 className="font-serif text-lg font-bold text-stone-950 dark:text-stone-50">
+                <h3 className="font-serif text-lg font-bold text-stone-950 dark:text-[#F4EFE4]">
                   Ofício para Pequenos Grupos
                 </h3>
                 <p className="text-xs font-bold text-stone-500 mt-1">Grupos de pastoreio e familiares</p>
@@ -1780,7 +1783,7 @@ export const MaisPage: React.FC = () => {
         </section>
 
         <section className="space-y-3">
-          <h2 className="font-serif text-xl font-bold text-stone-900 dark:text-stone-100">
+          <h2 className="font-serif text-xl font-bold text-stone-900 dark:text-[#F4EFE4]">
             Instruções e Prática Devocional
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -1788,19 +1791,19 @@ export const MaisPage: React.FC = () => {
               <button
                 key={g.id}
                 onClick={() => setSelectedGuideId(g.id)}
-                className="p-5 rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] hover:border-stone-400 text-left space-y-1.5"
+                className="p-5 rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#142030] hover:border-stone-400 text-left space-y-1.5"
               >
-                <h3 className="font-serif text-lg font-bold text-stone-950 dark:text-stone-50">
+                <h3 className="font-serif text-lg font-bold text-stone-950 dark:text-[#F4EFE4]">
                   {g.title}
                 </h3>
-                <p className="text-xs text-stone-500 dark:text-stone-400 line-clamp-2">{g.content}</p>
+                <p className="text-xs text-stone-500 dark:text-[#BDB3A1] line-clamp-2">{g.content}</p>
               </button>
             ))}
           </div>
         </section>
 
         <section className="space-y-3">
-          <h2 className="font-serif text-xl font-bold text-stone-900 dark:text-stone-100">
+          <h2 className="font-serif text-xl font-bold text-stone-900 dark:text-[#F4EFE4]">
             Guia Devocional de Leituras Bíblicas por Momento
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -1811,26 +1814,26 @@ export const MaisPage: React.FC = () => {
               return (
                 <div
                   key={g.id}
-                  className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] hover:border-stone-400 transition-colors flex flex-col justify-between overflow-hidden"
+                  className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#142030] hover:border-stone-400 transition-colors flex flex-col justify-between overflow-hidden"
                 >
                   <button
                     onClick={() => setSelectedGuideId(g.id)}
                     className="p-4 text-left space-y-1 flex-1"
                   >
-                    <h3 className="font-serif text-base font-bold text-stone-950 dark:text-stone-50">
+                    <h3 className="font-serif text-base font-bold text-stone-950 dark:text-[#F4EFE4]">
                       {g.title}
                     </h3>
-                    <p className="text-xs text-stone-500 dark:text-stone-400 line-clamp-2">{g.content}</p>
+                    <p className="text-xs text-stone-500 dark:text-[#BDB3A1] line-clamp-2">{g.content}</p>
                   </button>
                   {(gHymn || gPrimaryPsalm || (g.musicLinks && g.musicLinks.length > 0)) && (
-                    <div className="px-4 py-2.5 border-t border-stone-100 dark:border-slate-800/75 bg-[#FAF8F4] dark:bg-slate-900/40 space-y-1.5">
+                    <div className="px-4 py-2.5 border-t border-stone-100 dark:border-slate-800/75 bg-[#FAF8F4] dark:bg-[#0D1520]/40 space-y-1.5">
                       {gHymn && (
                         <div>
                           <a
                             href={gHymn.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 text-xs font-bold text-stone-700 dark:text-stone-300 hover:text-amber-800 dark:hover:text-amber-300 transition-colors"
+                            className="inline-flex items-center gap-1.5 text-xs font-bold text-stone-700 dark:text-[#D8D0C0] hover:text-amber-800 dark:hover:text-amber-300 transition-colors"
                           >
                             <Music className="w-3.5 h-3.5 shrink-0 text-stone-500" />
                             <span className="underline decoration-stone-400/70 underline-offset-2 truncate">
@@ -1846,7 +1849,7 @@ export const MaisPage: React.FC = () => {
                             href={gPrimaryPsalm.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 text-xs font-bold text-stone-700 dark:text-stone-300 hover:text-amber-800 dark:hover:text-amber-300 transition-colors"
+                            className="inline-flex items-center gap-1.5 text-xs font-bold text-stone-700 dark:text-[#D8D0C0] hover:text-amber-800 dark:hover:text-amber-300 transition-colors"
                           >
                             <Music className="w-3.5 h-3.5 shrink-0 text-stone-500" />
                             <span className="underline decoration-stone-400/70 underline-offset-2 truncate">
@@ -1864,7 +1867,7 @@ export const MaisPage: React.FC = () => {
                             href={m.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 text-xs font-bold text-stone-700 dark:text-stone-300 hover:text-amber-800 dark:hover:text-amber-300 transition-colors"
+                            className="inline-flex items-center gap-1.5 text-xs font-bold text-stone-700 dark:text-[#D8D0C0] hover:text-amber-800 dark:hover:text-amber-300 transition-colors"
                           >
                             <Music className="w-3.5 h-3.5 shrink-0 text-stone-500" />
                             <span className="underline decoration-stone-400/70 underline-offset-2 truncate">
@@ -1893,7 +1896,7 @@ export const MaisPage: React.FC = () => {
         {renderBackHeader(CATECISMO_TITULO, CATECISMO_SUBTITULO)}
 
         <div className="rounded-2xl border border-amber-600/30 dark:border-amber-700/40 bg-amber-500/10 dark:bg-amber-950/40 p-4 sm:p-5 space-y-2">
-          <h2 className="font-serif text-base font-bold text-stone-900 dark:text-stone-100">
+          <h2 className="font-serif text-base font-bold text-stone-900 dark:text-[#F4EFE4]">
             Nota explicativa
           </h2>
           {CATECISMO_NOTA_EXPLICATIVA.map((par, i) => (
@@ -1903,25 +1906,25 @@ export const MaisPage: React.FC = () => {
 
         {PEQUENO_CATECISMO.map((parte) => (
           <section key={parte.titulo} className="space-y-4">
-            <h2 className="font-serif text-xl font-bold text-stone-900 dark:text-stone-100 border-b border-stone-200/70 dark:border-slate-800/70 pb-2">
+            <h2 className="font-serif text-xl font-bold text-stone-900 dark:text-[#F4EFE4] border-b border-stone-200/70 dark:border-slate-800/70 pb-2">
               {parte.titulo}
             </h2>
             {parte.perguntas.map((q) => (
               <article
                 key={q.numero}
-                className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-5 sm:p-6 space-y-3.5"
+                className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#142030] p-5 sm:p-6 space-y-3.5"
               >
-                <h3 className="font-serif text-lg sm:text-xl font-bold text-stone-950 dark:text-stone-50 leading-snug">
+                <h3 className="font-serif text-lg sm:text-xl font-bold text-stone-950 dark:text-[#F4EFE4] leading-snug">
                   <span className="text-[#8A6D1B] dark:text-[#C9A227]">{q.numero}.</span>{' '}
                   {q.pergunta}
                 </h3>
                 <LiturgicalText content={q.resposta} fontSize={fontSize} />
                 {q.referencias && (
-                  <p className={`${getProseTextClass(fontSize)} text-stone-700 dark:text-stone-300 pt-1`}>
+                  <p className={`${getProseTextClass(fontSize)} text-stone-700 dark:text-[#D8D0C0] pt-1`}>
                     <span className="font-bold">Referências bíblicas:</span>{' '}
                     <BibleRefText
                       text={q.referencias}
-                      linkClassName="underline decoration-stone-500/80 dark:decoration-stone-400/80 underline-offset-2 text-stone-900 dark:text-stone-100 hover:text-amber-800 dark:hover:text-amber-300 hover:decoration-amber-600/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/70 rounded-sm transition-colors font-semibold inline-block px-1 py-1 -my-1"
+                      linkClassName="underline decoration-stone-500/80 dark:decoration-stone-400/80 underline-offset-2 text-stone-900 dark:text-[#F4EFE4] hover:text-amber-800 dark:hover:text-amber-300 hover:decoration-amber-600/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/70 rounded-sm transition-colors font-semibold inline-block px-1 py-1 -my-1"
                     />
                   </p>
                 )}
@@ -1930,23 +1933,23 @@ export const MaisPage: React.FC = () => {
           </section>
         ))}
 
-        <section className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-[#F7F4EC]/80 dark:bg-[#111A27] p-4 sm:p-5 space-y-2">
-          <h2 className="font-serif text-lg font-bold text-stone-900 dark:text-stone-100">Conclusão</h2>
+        <section className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-[#F9F6EE]/80 dark:bg-[#142030] p-4 sm:p-5 space-y-2">
+          <h2 className="font-serif text-lg font-bold text-stone-900 dark:text-[#F4EFE4]">Conclusão</h2>
           <LiturgicalText content={CATECISMO_CONCLUSAO} fontSize={fontSize} />
         </section>
 
         <section className="space-y-2">
-          <h2 className="font-serif text-lg font-bold text-stone-900 dark:text-stone-100">
+          <h2 className="font-serif text-lg font-bold text-stone-900 dark:text-[#F4EFE4]">
             Referências bibliográficas
           </h2>
           <ul className="space-y-1">
             {CATECISMO_REFERENCIAS_BIBLIOGRAFICAS.map((r, i) => (
-              <li key={i} className="text-sm text-stone-700 dark:text-stone-300 leading-relaxed">
+              <li key={i} className="text-sm text-stone-700 dark:text-[#D8D0C0] leading-relaxed">
                 • {r}
               </li>
             ))}
           </ul>
-          <p className="text-sm text-stone-700 dark:text-stone-300 pt-2">
+          <p className="text-sm text-stone-700 dark:text-[#D8D0C0] pt-2">
             Fonte: Planner Escritura e Vida 2027 (Tiago Cesar), p. 225–235.
           </p>
         </section>
@@ -1986,7 +1989,7 @@ export const MaisPage: React.FC = () => {
         {renderBackHeader('Favoritos & Leitura de Hoje', `Itens marcados como lidos hoje: ${todayReadItems.length}.`)}
 
         <section className="space-y-3">
-          <h2 className="font-serif text-xl font-bold text-stone-900 dark:text-stone-100">
+          <h2 className="font-serif text-xl font-bold text-stone-900 dark:text-[#F4EFE4]">
             Meus Ofícios ({favOffs.length})
           </h2>
           {favOffs.length === 0 ? (
@@ -1997,9 +2000,9 @@ export const MaisPage: React.FC = () => {
                 <button
                   key={o.id}
                   onClick={() => openOffice(o.id, false)}
-                  className="p-4 rounded-xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-[#111A27] text-left flex items-center justify-between"
+                  className="p-4 rounded-xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-[#142030] text-left flex items-center justify-between"
                 >
-                  <span className="font-serif font-bold text-stone-900 dark:text-stone-100">{o.title}</span>
+                  <span className="font-serif font-bold text-stone-900 dark:text-[#F4EFE4]">{o.title}</span>
                   <ChevronRight className="w-4 h-4 text-stone-400" />
                 </button>
               ))}
@@ -2008,7 +2011,7 @@ export const MaisPage: React.FC = () => {
         </section>
 
         <section className="space-y-3">
-          <h2 className="font-serif text-xl font-bold text-stone-900 dark:text-stone-100">
+          <h2 className="font-serif text-xl font-bold text-stone-900 dark:text-[#F4EFE4]">
             Minhas Orações ({favPrs.length})
           </h2>
           {favPrs.length === 0 ? (
@@ -2022,11 +2025,11 @@ export const MaisPage: React.FC = () => {
                     setSelectedPrayerId(p.id);
                     setActiveTab('oracoes');
                   }}
-                  className="p-4 rounded-xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-[#111A27] text-left flex items-center justify-between"
+                  className="p-4 rounded-xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-[#142030] text-left flex items-center justify-between"
                 >
                   <div>
                     <div className="text-xs font-bold text-stone-500">#{p.number} · {p.category}</div>
-                    <div className="font-serif font-bold text-stone-900 dark:text-stone-100">{p.title}</div>
+                    <div className="font-serif font-bold text-stone-900 dark:text-[#F4EFE4]">{p.title}</div>
                   </div>
                   <ChevronRight className="w-4 h-4 text-stone-400" />
                 </button>
@@ -2036,7 +2039,7 @@ export const MaisPage: React.FC = () => {
         </section>
 
         <section className="space-y-3">
-          <h2 className="font-serif text-xl font-bold text-stone-900 dark:text-stone-100">
+          <h2 className="font-serif text-xl font-bold text-stone-900 dark:text-[#F4EFE4]">
             Meus Salmos ({favPs.length})
           </h2>
           {favPs.length === 0 ? (
@@ -2050,9 +2053,9 @@ export const MaisPage: React.FC = () => {
                     setSelectedPsalm(c.psalm);
                     setActiveTab('salmos');
                   }}
-                  className="p-4 rounded-xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-[#111A27] text-left flex items-center justify-between"
+                  className="p-4 rounded-xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-[#142030] text-left flex items-center justify-between"
                 >
-                  <span className="font-serif font-bold text-stone-900 dark:text-stone-100">Salmo {c.psalm}</span>
+                  <span className="font-serif font-bold text-stone-900 dark:text-[#F4EFE4]">Salmo {c.psalm}</span>
                   <ChevronRight className="w-4 h-4 text-stone-400" />
                 </button>
               ))}
@@ -2086,14 +2089,14 @@ export const MaisPage: React.FC = () => {
           return (
             <div key={doc.id} className="space-y-4">
               <div className="pt-1 space-y-1">
-                <div className="text-xs uppercase tracking-[0.14em] font-bold text-stone-500 dark:text-stone-400">
+                <div className="text-xs uppercase tracking-[0.14em] font-bold text-stone-500 dark:text-[#BDB3A1]">
                   {doc.id === 'sobre-material'
                     ? 'Apresentação e Propósito'
                     : doc.id === 'sobre-aplicativo'
                       ? 'O aplicativo e seus recursos'
                       : 'Guia do Lecionário'}
                 </div>
-                <h2 className="text-xl sm:text-2xl font-bold text-stone-950 dark:text-stone-50 tracking-tight">
+                <h2 className="text-xl sm:text-2xl font-bold text-stone-950 dark:text-[#F4EFE4] tracking-tight">
                   {doc.title}
                 </h2>
               </div>
@@ -2104,10 +2107,10 @@ export const MaisPage: React.FC = () => {
                   return (
                     <section
                       key={sec.id}
-                      className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-5 sm:p-6 space-y-3.5"
+                      className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#142030] p-5 sm:p-6 space-y-3.5"
                     >
                       {!isIntroEpigraph && (
-                        <h3 className="text-base sm:text-lg font-bold text-stone-950 dark:text-stone-50 tracking-tight pb-2.5 border-b border-stone-200/65 dark:border-slate-800/75">
+                        <h3 className="text-base sm:text-lg font-bold text-stone-950 dark:text-[#F4EFE4] tracking-tight pb-2.5 border-b border-stone-200/65 dark:border-slate-800/75">
                           {sec.title}
                         </h3>
                       )}
@@ -2124,13 +2127,13 @@ export const MaisPage: React.FC = () => {
           href="https://bio.uiclap.com/Reformado.tradicional"
           target="_blank"
           rel="noopener noreferrer"
-          className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] hover:border-stone-400 dark:hover:border-slate-600 p-5 sm:p-6 flex items-center justify-between gap-4 transition-colors"
+          className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#142030] hover:border-stone-400 dark:hover:border-slate-600 p-5 sm:p-6 flex items-center justify-between gap-4 transition-colors"
         >
           <div className="min-w-0">
-            <div className="font-serif text-base sm:text-lg font-bold text-stone-950 dark:text-stone-50">
+            <div className="font-serif text-base sm:text-lg font-bold text-stone-950 dark:text-[#F4EFE4]">
               Adquirir os livros
             </div>
-            <p className="text-xs sm:text-sm text-stone-500 dark:text-stone-400 mt-0.5">
+            <p className="text-xs sm:text-sm text-stone-500 dark:text-[#BDB3A1] mt-0.5">
               Guia Litúrgico Reformado, Ofício Diário Reformado e Planner
               Escritura e Vida — todos os livros do projeto.
             </p>
@@ -2144,13 +2147,13 @@ export const MaisPage: React.FC = () => {
         {/* Play Store — privacidade e exclusão de conta acessíveis no app */}
         <a
           href="/privacidade/"
-          className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] hover:border-stone-400 dark:hover:border-slate-600 p-5 sm:p-6 flex items-center justify-between gap-4 transition-colors"
+          className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#142030] hover:border-stone-400 dark:hover:border-slate-600 p-5 sm:p-6 flex items-center justify-between gap-4 transition-colors"
         >
           <div className="min-w-0">
-            <div className="font-serif text-base sm:text-lg font-bold text-stone-950 dark:text-stone-50">
+            <div className="font-serif text-base sm:text-lg font-bold text-stone-950 dark:text-[#F4EFE4]">
               Política de privacidade
             </div>
-            <p className="text-xs sm:text-sm text-stone-500 dark:text-stone-400 mt-0.5">
+            <p className="text-xs sm:text-sm text-stone-500 dark:text-[#BDB3A1] mt-0.5">
               Quais dados o aplicativo usa e para quê.
             </p>
           </div>
@@ -2159,13 +2162,13 @@ export const MaisPage: React.FC = () => {
 
         <a
           href="/exclusao-de-conta/"
-          className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] hover:border-stone-400 dark:hover:border-slate-600 p-5 sm:p-6 flex items-center justify-between gap-4 transition-colors"
+          className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#142030] hover:border-stone-400 dark:hover:border-slate-600 p-5 sm:p-6 flex items-center justify-between gap-4 transition-colors"
         >
           <div className="min-w-0">
-            <div className="font-serif text-base sm:text-lg font-bold text-stone-950 dark:text-stone-50">
+            <div className="font-serif text-base sm:text-lg font-bold text-stone-950 dark:text-[#F4EFE4]">
               Excluir minha conta e meus dados
             </div>
-            <p className="text-xs sm:text-sm text-stone-500 dark:text-stone-400 mt-0.5">
+            <p className="text-xs sm:text-sm text-stone-500 dark:text-[#BDB3A1] mt-0.5">
               Como pedir a exclusão da conta e dos dados sincronizados.
             </p>
           </div>
@@ -2181,8 +2184,8 @@ export const MaisPage: React.FC = () => {
       {renderBackHeader('Configurações', 'Personalize a leitura, a aparência e os lembretes de oração.')}
 
       {/* Font Size */}
-      <section className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-5 space-y-3">
-        <div className="flex items-center gap-2 text-sm font-bold text-stone-900 dark:text-stone-100">
+      <section className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#142030] p-5 space-y-3">
+        <div className="flex items-center gap-2 text-sm font-bold text-stone-900 dark:text-[#F4EFE4]">
           <BookMarked className="w-4 h-4" />
           <span>Tamanho da fonte</span>
         </div>
@@ -2201,7 +2204,7 @@ export const MaisPage: React.FC = () => {
               className={`min-h-[44px] px-3 rounded-xl text-sm font-medium border transition-colors ${
                 fontSize === id
                   ? 'bg-stone-900 text-stone-50 border-stone-900 dark:bg-stone-100 dark:text-stone-900 dark:border-stone-100'
-                  : 'border-stone-200 dark:border-slate-700 text-stone-700 dark:text-stone-300'
+                  : 'border-stone-200 dark:border-slate-700 text-stone-700 dark:text-[#D8D0C0]'
               }`}
             >
               {lbl}
@@ -2211,7 +2214,7 @@ export const MaisPage: React.FC = () => {
         {/* Fase 17 — fonte reforçada: traço mais grosso nos textos de
             leitura, para idosos e quem tem miopia grave. */}
         <div className="pt-2 space-y-2">
-          <div className="text-sm font-bold text-stone-900 dark:text-stone-100">
+          <div className="text-sm font-bold text-stone-900 dark:text-[#F4EFE4]">
             Peso da fonte de leitura
           </div>
           <div className="grid grid-cols-2 gap-2">
@@ -2229,14 +2232,14 @@ export const MaisPage: React.FC = () => {
                 } ${
                   fontWeight === id
                     ? 'bg-stone-900 text-stone-50 border-stone-900 dark:bg-stone-100 dark:text-stone-900 dark:border-stone-100'
-                    : 'border-stone-200 dark:border-slate-700 text-stone-700 dark:text-stone-300'
+                    : 'border-stone-200 dark:border-slate-700 text-stone-700 dark:text-[#D8D0C0]'
                 }`}
               >
                 {lbl}
               </button>
             ))}
           </div>
-          <p className="text-xs text-stone-500 dark:text-stone-400 leading-relaxed">
+          <p className="text-xs text-stone-500 dark:text-[#BDB3A1] leading-relaxed">
             A fonte reforçada engrossa o traço dos textos de leitura, como os
             ofícios, a Liturgia Comum e as reflexões. Ela combina com qualquer
             tamanho. O ajuste de tamanho de fonte do aparelho também se soma a
@@ -2246,8 +2249,8 @@ export const MaisPage: React.FC = () => {
       </section>
 
       {/* Theme */}
-      <section className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-5 space-y-3">
-        <div className="flex items-center gap-2 text-sm font-bold text-stone-900 dark:text-stone-100">
+      <section className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#142030] p-5 space-y-3">
+        <div className="flex items-center gap-2 text-sm font-bold text-stone-900 dark:text-[#F4EFE4]">
           <Sun className="w-4 h-4" />
           <span>Aparência e modo escuro</span>
         </div>
@@ -2265,7 +2268,7 @@ export const MaisPage: React.FC = () => {
               className={`min-h-[44px] px-3 rounded-xl text-sm font-medium border flex items-center justify-center gap-2 transition-colors ${
                 theme === id
                   ? 'bg-stone-900 text-stone-50 border-stone-900 dark:bg-stone-100 dark:text-stone-900 dark:border-stone-100'
-                  : 'border-stone-200 dark:border-slate-700 text-stone-700 dark:text-stone-300'
+                  : 'border-stone-200 dark:border-slate-700 text-stone-700 dark:text-[#D8D0C0]'
               }`}
             >
               <Icon className="w-4 h-4" />
@@ -2276,8 +2279,8 @@ export const MaisPage: React.FC = () => {
       </section>
 
       {/* Conta & login opcional (Fase 5) */}
-      <section className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-5 space-y-3">
-        <div className="flex items-center gap-2 text-sm font-bold text-stone-900 dark:text-stone-100">
+      <section className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#142030] p-5 space-y-3">
+        <div className="flex items-center gap-2 text-sm font-bold text-stone-900 dark:text-[#F4EFE4]">
           <Users className="w-4 h-4" />
           <span>Conta (opcional)</span>
         </div>
@@ -2285,15 +2288,15 @@ export const MaisPage: React.FC = () => {
       </section>
 
       {/* Daily Prayer Reminder */}
-      <section className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#111A27] p-5 space-y-4">
+      <section className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#142030] p-5 space-y-4">
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-start gap-3">
-            <Bell className="w-5 h-5 text-stone-600 dark:text-stone-300 mt-0.5 shrink-0" />
+            <Bell className="w-5 h-5 text-stone-600 dark:text-[#D8D0C0] mt-0.5 shrink-0" />
             <div>
-              <div className="text-sm font-bold text-stone-900 dark:text-stone-100">
+              <div className="text-sm font-bold text-stone-900 dark:text-[#F4EFE4]">
                 Lembrete diário de oração
               </div>
-              <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
+              <p className="text-xs text-stone-500 dark:text-[#BDB3A1] mt-0.5">
                 Receba uma notificação no horário escolhido enquanto o aplicativo estiver aberto ou autorizado no navegador.
               </p>
             </div>
@@ -2304,7 +2307,7 @@ export const MaisPage: React.FC = () => {
             className={`min-h-[40px] px-4 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors ${
               reminderEnabled
                 ? 'bg-emerald-700 text-white'
-                : 'border border-stone-200 dark:border-slate-700 text-stone-700 dark:text-stone-300'
+                : 'border border-stone-200 dark:border-slate-700 text-stone-700 dark:text-[#D8D0C0]'
             }`}
           >
             {reminderEnabled ? 'Ativo' : 'Ativar'}
@@ -2312,7 +2315,7 @@ export const MaisPage: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-3 pt-2 border-t border-stone-100 dark:border-slate-800/70">
-          <label htmlFor="reminder-time" className="text-xs font-medium text-stone-600 dark:text-stone-400">
+          <label htmlFor="reminder-time" className="text-xs font-medium text-stone-600 dark:text-[#BDB3A1]">
             Horário do lembrete:
           </label>
           <input
@@ -2323,7 +2326,7 @@ export const MaisPage: React.FC = () => {
               setReminderTimeDraft(e.target.value);
               if (reminderEnabled) setReminder(true, e.target.value);
             }}
-            className="min-h-[40px] px-3 rounded-xl border border-stone-200 dark:border-slate-700 bg-[#FBF9F5] dark:bg-slate-900 text-sm tabular-nums"
+            className="min-h-[40px] px-3 rounded-xl border border-stone-200 dark:border-slate-700 bg-[#F6F1E6] dark:bg-[#0D1520] text-sm tabular-nums"
           />
         </div>
       </section>

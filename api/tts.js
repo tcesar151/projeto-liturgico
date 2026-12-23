@@ -98,6 +98,9 @@ function limparTextoNarravel(textoBruto) {
     rotulos.has(normalizar(rotulo)) ? ' ' : rotulo,
   );
   texto = texto.replace(/[\[(][^\])]*(?:https?:\/\/|www\.|@)[^\])]*[\])]/gi, ' ');
+  // Rubricas entre colchetes são instrução de leitura, nunca fala:
+  // somem inteiras, igual à limpeza do aplicativo.
+  texto = texto.replace(/\[\*?[^\]]*\]/g, ' ');
 
   const linhas = texto
     .split('\n')
@@ -122,9 +125,6 @@ function limparTextoNarravel(textoBruto) {
     .map(({ limpa }) => limpa);
 
   return semEnderecos(linhas.join(' '))
-    .replace(/\[([^\]]+)\]/g, (_todo, conteudo) =>
-      rotulos.has(normalizar(conteudo)) ? ' ' : conteudo,
-    )
     .replace(/[*_#`>|▶]/g, ' ')
     .replace(/[^\p{L}\p{N}\s.,;:!?()'"\u2013\u2014-]/gu, ' ')
     .replace(/\(\s*\)/g, ' ')
@@ -216,9 +216,12 @@ export default async function handler(req, res) {
   }
 
   res.setHeader('Content-Type', 'audio/mpeg');
-  // Sem cache HTTP: quem guarda o áudio é o aplicativo, com a voz na
-  // chave do cache. Assim nenhuma camada reaproveita o áudio de uma voz
-  // para outra. O cabeçalho X-Voice confirma qual voz gerou o áudio.
+  // Sem cache HTTP, de propósito (renovação PR3 avaliou e manteve):
+  // o pedido é POST, que navegador e CDN não reaproveitam, e quem
+  // guarda o áudio é o aplicativo, com voz e velocidade na chave do
+  // cache do aparelho. Um Cache-Control público aqui só criaria risco
+  // de uma camada intermediária reaproveitar o áudio de uma voz para
+  // outra, sem ganho. O cabeçalho X-Voice confirma a voz do áudio.
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('X-Voice', voz);
   res.status(200).send(Buffer.from(dados.audioContent, 'base64'));

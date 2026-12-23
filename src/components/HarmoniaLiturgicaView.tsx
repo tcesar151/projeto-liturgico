@@ -115,6 +115,64 @@ export function HarmoniaLiturgicaView({ fontSize, onOpenDocument }: Props) {
                     </div>
                   ))}
                 </div>
+
+                {entry.subtopics && entry.subtopics.length > 0 && (
+                  <div className="space-y-5">
+                    <h3 className="font-serif text-base sm:text-lg font-bold text-stone-950 dark:text-[#F4EFE4]">
+                      Roteiro de ensino do período
+                    </h3>
+                    <p className="text-sm text-stone-600 dark:text-[#BDB3A1]">
+                      Como este tempo dura quase metade do ano, ele foi dividido
+                      em blocos doutrinários para ensinar semana a semana, com
+                      trechos das confissões em cada bloco.
+                    </p>
+                    {entry.subtopics.map((sub) => (
+                      <div
+                        key={sub.title}
+                        className="rounded-xl border border-[#C9A227]/40 bg-[#F9F6EE] dark:bg-[#0D1520]/60 p-4 space-y-3"
+                      >
+                        <div>
+                          <h4 className="font-serif text-base font-bold text-stone-950 dark:text-[#F4EFE4]">
+                            {sub.title}
+                          </h4>
+                          <p className="text-xs uppercase tracking-wide font-bold text-[#8A6D1B] dark:text-[#C9A227]">
+                            {sub.period}
+                          </p>
+                        </div>
+                        <LiturgicalText content={sub.intro} fontSize={fontSize} />
+                        <ul className="list-disc pl-5 space-y-1 text-sm sm:text-base text-stone-800 dark:text-[#D8D0C0]">
+                          {sub.suggestions.map((s) => (
+                            <li key={s}>{s}</li>
+                          ))}
+                        </ul>
+                        <div className="space-y-3">
+                          {sub.excerpts.map((ex) => (
+                            <div
+                              key={`${sub.title}-${ex.docId}-${ex.sectionId}`}
+                              className="rounded-xl border border-stone-200/70 dark:border-slate-800/70 bg-white dark:bg-[#142030] p-4 space-y-2"
+                            >
+                              <div className="font-serif">
+                                <LiturgicalText content={`“${ex.quote}”`} fontSize={fontSize} />
+                              </div>
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <span className="text-sm font-bold text-stone-700 dark:text-[#D8D0C0]">
+                                  {ex.ref}
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => onOpenDocument(ex.docId, ex.sectionId)}
+                                  className="text-sm font-bold text-stone-800 dark:text-[#D8D0C0] underline decoration-stone-500/80 underline-offset-2 hover:text-amber-800 dark:hover:text-amber-300 min-h-[44px] inline-flex items-center px-2 -mx-2"
+                                >
+                                  Ler o texto integral
+                                </button>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
           </section>

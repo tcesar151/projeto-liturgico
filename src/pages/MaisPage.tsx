@@ -24,6 +24,7 @@ import {
 import { LiturgicalCalendarView } from '../components/LiturgicalCalendarView';
 import { LiturgiaComumView } from '../components/LiturgiaComumView';
 import { HarmoniaLiturgicaView } from '../components/HarmoniaLiturgicaView';
+import { HarmoniaAtalho, HarmoniaHinosTema } from '../components/HarmoniaHinos';
 import { ConfessionalDocReader } from '../components/ConfessionalDocReader';
 import { FirebaseLoginButton } from '../components/FirebaseLoginButton';
 import { ProdutividadeView } from '../components/ProdutividadeView';
@@ -807,6 +808,8 @@ export const MaisPage: React.FC = () => {
                 </p>
               </div>
 
+              <HarmoniaHinosTema temaId={topico.id} />
+
               <div className="space-y-4">
                 {topico.excerpts.map((ex) => (
                   <div
@@ -1208,6 +1211,11 @@ export const MaisPage: React.FC = () => {
           'Ciclo de leituras bíblicas, coletas, catecismos, confissões e leituras responsivas.'
         )}
 
+        <HarmoniaAtalho
+          texto="Entenda como ensinar as confissões reformadas em cada estação litúrgica"
+          onClick={() => setMaisSection('harmonia-confissoes')}
+        />
+
         <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
           {(
             [
@@ -1595,6 +1603,10 @@ export const MaisPage: React.FC = () => {
     return (
       <div className="space-y-6 pb-8">
         {renderBackHeader('Calendário Litúrgico Interativo', 'Consulte o tempo litúrgico, a cor e as leituras de qualquer data.')}
+        <HarmoniaAtalho
+          texto="Entenda como ensinar as confissões reformadas em cada estação litúrgica"
+          onClick={() => setMaisSection('harmonia-confissoes')}
+        />
         <LiturgicalCalendarView />
       </div>
     );

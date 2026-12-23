@@ -3,6 +3,7 @@ import { ArrowRight, Calendar, Compass } from 'lucide-react';
 import { useAppState } from '../context/AppStateContext';
 import { SEASON_THEMES } from '../lib/liturgicalCalendar';
 import { LiturgicalSymbolIcon, LiturgicalSymbolId } from './LiturgicalSymbols';
+import { HarmoniaAtalho } from './HarmoniaHinos';
 import { LiturgicalColorId, SeasonId } from '../data/types';
 
 interface CycleStage {
@@ -255,6 +256,13 @@ export const LiturgicalGuideView: React.FC = () => {
             <Calendar className="w-4 h-4" />
             <span>Ver Calendário Interativo</span>
           </button>
+        </div>
+
+        <div className="pt-2">
+          <HarmoniaAtalho
+            texto="Entenda como ensinar as confissões reformadas em cada estação litúrgica"
+            onClick={() => setMaisSection('harmonia-confissoes')}
+          />
         </div>
       </section>
 

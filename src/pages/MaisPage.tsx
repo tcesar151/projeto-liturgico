@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { LiturgicalCalendarView } from '../components/LiturgicalCalendarView';
 import { LiturgiaComumView } from '../components/LiturgiaComumView';
+import { HarmoniaLiturgicaView } from '../components/HarmoniaLiturgicaView';
 import { ConfessionalDocReader } from '../components/ConfessionalDocReader';
 import { FirebaseLoginButton } from '../components/FirebaseLoginButton';
 import { ProdutividadeView } from '../components/ProdutividadeView';
@@ -387,7 +388,7 @@ export const MaisPage: React.FC = () => {
       {
         id: 'harmonia-confissoes',
         title: 'Harmonia Temática das Confissões Reformadas',
-        desc: 'Os mesmos temas da fé em várias confissões: Escritura, Deus, Cristo, justificação, Igreja, sacramentos…',
+        desc: 'Por tempos litúrgicos e por temas: trechos das confissões com sugestões doutrinárias para ensinar',
         icon: BookMarked,
       },
       {
@@ -781,6 +782,15 @@ export const MaisPage: React.FC = () => {
           antigos (séculos XVI–XVII), disponíveis offline no app — toque em
           “Ler o texto integral” para abrir o documento completo.
         </p>
+
+        <HarmoniaLiturgicaView
+          fontSize={fontSize}
+          onOpenDocument={abrirDocumentoConfessional}
+        />
+
+        <h2 className="font-serif text-xl sm:text-2xl font-bold text-stone-950 dark:text-[#F4EFE4] pt-2">
+          Harmonia por temas
+        </h2>
 
         <div className="space-y-5">
           {HARMONIA_TOPICOS.map((topico) => (

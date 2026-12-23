@@ -8,6 +8,15 @@
 
 import type { HarmoniaExcerpt } from './harmoniaTematica';
 
+export interface HarmoniaLiturgicaSubtopic {
+  title: string;
+  period: string;
+  intro: string;
+  suggestions: string[];
+  excerpts: HarmoniaExcerpt[];
+  subtopics?: HarmoniaLiturgicaSubtopic[];
+}
+
 export interface HarmoniaLiturgicaEntry {
   id: string;
   title: string;
@@ -28,8 +37,8 @@ export const HARMONIA_LITURGICA: HarmoniaLiturgicaEntry[] = [
     dates: "Quatro domingos antes do Natal; datas ligadas: 1º ao 4º Domingo do Advento",
     intro: "O Advento ensina a igreja a esperar com vigilância: Deus cumpre suas promessas no tempo certo, Cristo já veio em humildade e voltará em glória. Para ensinar, ligue profecia, eleição graciosa e esperança escatológica sem transformar a espera em ansiedade.",
     lectionary: "Lecionário: domingos do Advento (Anos A/B/C); Liturgia Comum: domingos de dezembro e ensino sobre promessa.",
-    suggestions: ["Ensine os dois adventos de Cristo: encarnação passada e retorno futuro.", "Mostre que a eleição é consolo para quem espera, não especulação fria.", "Use as leituras de Isaías e dos Evangelhos para mostrar promessa e cumprimento."],
-    teachingNotes: ["Cuidado: não reduzir o Advento a preparação sentimental para o Natal.", "Pergunta para a classe: o que significa vigiar sem medo?"],
+    suggestions: ["Ensine os dois adventos de Cristo: encarnação passada e retorno futuro.", "Mostre que a eleição é consolo para quem espera, não especulação fria.", "Use as leituras de Isaías e dos Evangelhos para mostrar promessa e cumprimento.", "Ensine as antífonas do Ó como oração da igreja que espera.", "Ligue João Batista ao arrependimento concreto antes do Natal.", "Mostre Maria como exemplo de fé que recebe a promessa, sem devoção mariana.", "Trabalhe paciência e esperança com quem sofre no fim do ano.", "Use o catecismo litúrgico nas semanas de dezembro para firmar a promessa."],
+    teachingNotes: ["Cuidado: não reduzir o Advento a preparação sentimental para o Natal.", "Pergunta para a classe: o que significa vigiar sem medo?", "Evite transformar profecia em calendário de especulações.", "Pergunta: que promessa de Deus sustenta sua família hoje?", "Aplique: um ato de misericórdia por semana do Advento."],
     excerpts: [
       {
         docId: "escocesa",
@@ -88,8 +97,8 @@ export const HARMONIA_LITURGICA: HarmoniaLiturgicaEntry[] = [
     dates: "25 de dezembro; Vigília e Dia de Natal; domingos do Natal",
     intro: "O Natal confessa que o Filho eterno assumiu verdadeira natureza humana, sem deixar de ser Deus. É doutrina de consolo: o Mediador é Deus conosco, capaz de salvar e de se compadecer.",
     lectionary: "Lecionário: Natal e domingos seguintes; Liturgia Comum: celebrações de dezembro.",
-    suggestions: ["Explique as duas naturezas em uma só pessoa, sem misturar nem separar.", "Ligue manjedoura e cruz: ele nasceu para morrer e ressuscitar.", "Use Heidelberg 35-36 para ensinar o proveito da encarnação."],
-    teachingNotes: ["Cuidado: não falar de Jesus como apenas exemplo moral ou criança especial.", "Pergunta: por que o Salvador precisava ser verdadeiro Deus e verdadeiro homem?"],
+    suggestions: ["Explique as duas naturezas em uma só pessoa, sem misturar nem separar.", "Ligue manjedoura e cruz: ele nasceu para morrer e ressuscitar.", "Use Heidelberg 35-36 para ensinar o proveito da encarnação.", "Ensine a humilhação de Cristo: manjedoura, pobreza e obediência.", "Ligue Natal e adoção: o Filho se fez homem para sermos filhos de Deus.", "Mostre os pastores e magos como graça para simples e distantes.", "Fale da paz de Cristo sem sentimentalismo de fim de ano.", "Use cânticos de Natal para ensinar doutrina cantando."],
+    teachingNotes: ["Cuidado: não falar de Jesus como apenas exemplo moral ou criança especial.", "Pergunta: por que o Salvador precisava ser verdadeiro Deus e verdadeiro homem?", "Cuidado com o consumismo: gratidão e generosidade combinam com o Natal.", "Pergunta: o que muda porque Deus se fez homem?", "Aplique: visite alguém sozinho nesta semana."],
     excerpts: [
       {
         docId: "escocesa",
@@ -172,8 +181,8 @@ export const HARMONIA_LITURGICA: HarmoniaLiturgicaEntry[] = [
     dates: "6 de janeiro; domingos da Epifania; Batismo do Senhor",
     intro: "A Epifania celebra a manifestação de Cristo como luz do mundo e Rei das nações. O ensino deve unir cristologia e missão: quem Cristo é determina por que a igreja o anuncia a todos os povos.",
     lectionary: "Lecionário: Epifania e domingos seguintes; Liturgia Comum: Epifania do Senhor (primeiro domingo de janeiro).",
-    suggestions: ["Mostre Cristo como profeta, sacerdote e rei.", "Ligue os magos, o batismo de Jesus e o chamado dos discípulos.", "Ensine que a luz de Cristo expõe e cura, não apenas inspira."],
-    teachingNotes: ["Cuidado: missão sem cristologia vira ativismo; cristologia sem missão vira museu.", "Pergunta: onde a luz de Cristo precisa ser anunciada em nossa cidade?"],
+    suggestions: ["Mostre Cristo como profeta, sacerdote e rei.", "Ligue os magos, o batismo de Jesus e o chamado dos discípulos.", "Ensine que a luz de Cristo expõe e cura, não apenas inspira.", "Ensine o batismo de Jesus e o nosso batismo em nome do Pai, do Filho e do Espírito.", "Mostre Cristo chamando discípulos comuns para segui-lo.", "Ligue luz e santidade: quem viu a luz não vive nas trevas.", "Trabalhe evangelização pessoal com vizinhos e colegas.", "Use os milagres como sinais do Reino, não espetáculo."],
+    teachingNotes: ["Cuidado: missão sem cristologia vira ativismo; cristologia sem missão vira museu.", "Pergunta: onde a luz de Cristo precisa ser anunciada em nossa cidade?", "Evite reduzir Epifania a história dos magos apenas.", "Pergunta: quem ainda não ouviu de Cristo perto de você?", "Aplique: convide alguém para o culto neste mês."],
     excerpts: [
       {
         docId: "belga",
@@ -238,8 +247,8 @@ export const HARMONIA_LITURGICA: HarmoniaLiturgicaEntry[] = [
     dates: "Quarta-feira de Cinzas e domingos da Quaresma",
     intro: "A Quaresma é tempo de exame, confissão e retorno ao Senhor. As confissões ajudam a ensinar pecado sem desespero: a lei revela a miséria, o evangelho anuncia o Mediador.",
     lectionary: "Lecionário: Cinzas e domingos da Quaresma; Liturgia Comum: confissão e perdão em rotação temática.",
-    suggestions: ["Use a lei como espelho e guia, não como escada para o céu.", "Ensine arrependimento como graça, não como pagamento.", "Prepare a congregação para a Semana Santa com confissão concreta."],
-    teachingNotes: ["Cuidado: jejum e disciplina não substituem fé nem produzem mérito.", "Pergunta: que pecado precisa ser confessado nominalmente nesta semana?"],
+    suggestions: ["Use a lei como espelho e guia, não como escada para o céu.", "Ensine arrependimento como graça, não como pagamento.", "Prepare a congregação para a Semana Santa com confissão concreta.", "Ensine confissão de pecados com a lei e o evangelho lado a lado.", "Trabalhe jejum e oração como meios, não mérito.", "Mostre a tentação de Cristo como vitória do segundo Adão.", "Prepare a igreja para a Ceia com exame e consolo.", "Use salmos penitenciais na devoção da família."],
+    teachingNotes: ["Cuidado: jejum e disciplina não substituem fé nem produzem mérito.", "Pergunta: que pecado precisa ser confessado nominalmente nesta semana?", "Cuidado: Quaresma não é penitência para pagar pecados.", "Pergunta: que pecado você precisa confessar e abandonar?", "Aplique: reconcilie-se com alguém antes da Páscoa."],
     excerpts: [
       {
         docId: "helvetica",
@@ -304,8 +313,8 @@ export const HARMONIA_LITURGICA: HarmoniaLiturgicaEntry[] = [
     dates: "Domingo de Ramos, Quinta-feira Santa, Sexta-feira Santa",
     intro: "Na Semana Santa a igreja contempla a obediência passiva e ativa de Cristo. As confissões guardam a centralidade da satisfação: Cristo morreu pelos pecadores, uma vez por todas.",
     lectionary: "Lecionário: Ramos, Quinta e Sexta-feira Santa; Liturgia Comum: domingos e celebrações da Paixão.",
-    suggestions: ["Ensine a cruz como justiça e amor de Deus juntos.", "Distinga sacrifício único de Cristo e resposta de gratidão do povo.", "Na Ceia, ligue memória, comunhão e proclamação da morte do Senhor."],
-    teachingNotes: ["Cuidado: não apresentar a cruz como derrota temporária nem como exemplo apenas.", "Pergunta: o que a cruz revela sobre Deus e sobre nós?"],
+    suggestions: ["Ensine a cruz como justiça e amor de Deus juntos.", "Distinga sacrifício único de Cristo e resposta de gratidão do povo.", "Na Ceia, ligue memória, comunhão e proclamação da morte do Senhor.", "Ensine a entrada triunfal e o Rei manso que reina pela cruz.", "Mostre a Ceia como comunhão com Cristo crucificado e ressuscitado.", "Explique a expiação: Cristo morreu pelos pecadores, em nosso lugar.", "Trabalhe o silêncio do sábado e a espera com esperança.", "Ligue cruz e vida diária: tomar a cruz é seguir o Senhor."],
+    teachingNotes: ["Cuidado: não apresentar a cruz como derrota temporária nem como exemplo apenas.", "Pergunta: o que a cruz revela sobre Deus e sobre nós?", "Evite detalhes sensacionalistas do sofrimento; pregue o significado.", "Pergunta: o que a cruz diz sobre o amor de Deus por você?", "Aplique: perdoe como você foi perdoado."],
     excerpts: [
       {
         docId: "belga",
@@ -382,8 +391,8 @@ export const HARMONIA_LITURGICA: HarmoniaLiturgicaEntry[] = [
     dates: "Domingo da Ressurreição e domingos da Páscoa",
     intro: "A Páscoa confessa que Cristo ressuscitou corporalmente e que sua vitória é aplicada aos crentes. Ensinar a ressurreição é ensinar justificação, santificação e esperança da ressurreição dos mortos.",
     lectionary: "Lecionário: Vigília Pascal, Domingo da Ressurreição e domingos da Páscoa.",
-    suggestions: ["Mostre os proveitos da ressurreição: justiça, vida nova e garantia futura.", "Ligue batismo e vida nova sem separar sinal e realidade.", "Consolide os enlutados com a esperança corporal, não apenas espiritual."],
-    teachingNotes: ["Cuidado: ressurreição não é metáfora de recomeço pessoal.", "Pergunta: como a ressurreição muda nossa semana comum?"],
+    suggestions: ["Mostre os proveitos da ressurreição: justiça, vida nova e garantia futura.", "Ligue batismo e vida nova sem separar sinal e realidade.", "Consolide os enlutados com a esperança corporal, não apenas espiritual.", "Ensine a ressurreição do corpo, não só imortalidade da alma.", "Mostre Cristo ressuscitado aparecendo aos discípulos com paz.", "Ligue Páscoa e batismo: mortos e ressuscitados com Cristo.", "Trabalhe esperança no luto com a vitória sobre a morte.", "Use os domingos da Páscoa para ensinar a nova criação."],
+    teachingNotes: ["Cuidado: ressurreição não é metáfora de recomeço pessoal.", "Pergunta: como a ressurreição muda nossa semana comum?", "Cuidado: não trate a ressurreição como símbolo apenas.", "Pergunta: como a ressurreição muda seu medo da morte?", "Aplique: console alguém enlutado com essa esperança."],
     excerpts: [
       {
         docId: "escocesa",
@@ -448,8 +457,8 @@ export const HARMONIA_LITURGICA: HarmoniaLiturgicaEntry[] = [
     dates: "Ascensão (40 dias após a Páscoa) e Pentecostes (50 dias)",
     intro: "A Ascensão confessa Cristo entronizado e intercedendo; Pentecostes confessa o Espírito que aplica a redenção, reúne a igreja e capacita para testemunho.",
     lectionary: "Lecionário: Ascensão e Pentecostes; Liturgia Comum: domingos de maio/junho conforme o ano.",
-    suggestions: ["Ensine a sessão de Cristo à direita do Pai como governo presente.", "Mostre o Espírito como pessoa divina, não força impessoal.", "Ligue Pentecostes, pregação, batismo e vida comum da igreja."],
-    teachingNotes: ["Cuidado: não buscar o Espírito separado de Cristo e da Palavra.", "Pergunta: que dons o Espírito deu para servir, não para exibição?"],
+    suggestions: ["Ensine a sessão de Cristo à direita do Pai como governo presente.", "Mostre o Espírito como pessoa divina, não força impessoal.", "Ligue Pentecostes, pregação, batismo e vida comum da igreja.", "Ensine Cristo à direita do Pai intercedendo pela igreja.", "Mostre o Espírito como pessoa divina, não força impessoal.", "Ligue Pentecostes e missão: o Espírito capacita testemunhas.", "Trabalhe dons do Espírito para edificação, com ordem e amor.", "Ensine a igreja como templo do Espírito Santo."],
+    teachingNotes: ["Cuidado: não buscar o Espírito separado de Cristo e da Palavra.", "Pergunta: que dons o Espírito deu para servir, não para exibição?", "Evite buscar experiências acima da Palavra.", "Pergunta: onde você precisa do consolo do Espírito hoje?", "Aplique: ore pelo avivamento da igreja local."],
     excerpts: [
       {
         docId: "escocesa",
@@ -520,8 +529,8 @@ export const HARMONIA_LITURGICA: HarmoniaLiturgicaEntry[] = [
     dates: "Domingo da Trindade e domingos após Pentecostes",
     intro: "O Tempo Comum é a escola longa da vida cristã: conhecer o Deus Trino, crescer em santificação, orar, guardar o Dia do Senhor e viver a lei como gratidão.",
     lectionary: "Lecionário: domingos após Pentecostes; Liturgia Comum: ensino bíblico mensal e catecismo em rotação.",
-    suggestions: ["Ensine a Trindade a partir do batismo e da bênção, não como enigma abstrato.", "Use os Dez Mandamentos como caminho de gratidão.", "Forme hábitos: Palavra, oração, Ceia, comunhão e serviço."],
-    teachingNotes: ["Cuidado: vida cristã não é moralismo; é fruto da união com Cristo.", "Pergunta: que prática simples sustenta nossa fé neste mês?"],
+    suggestions: ["Ensine a Trindade a partir do batismo e da bênção, não como enigma abstrato.", "Use os Dez Mandamentos como caminho de gratidão.", "Forme hábitos: Palavra, oração, Ceia, comunhão e serviço.", "Divida o período em blocos: Trindade, criação, Palavra, fé, santificação, lei, oração, igreja, vocação e missão.", "Percorra os Dez Mandamentos e o Pai Nosso em séries de semanas.", "Use o catecismo em rotação para cobrir a doutrina ao longo dos meses.", "Ensine mordomia, família e trabalho como parte da vida cristã.", "Feche o período preparando a igreja para Cristo Rei e o Advento."],
+    teachingNotes: ["Cuidado: vida cristã não é moralismo; é fruto da união com Cristo.", "Pergunta: que prática simples sustenta nossa fé neste mês?", "Cuidado: Tempo Comum não é tempo vazio; é a escola longa da fé.", "Pergunta: que doutrina sua igreja mais precisa reaprender?", "Aplique: escolha um bloco por mês e ensine com constância."],
     excerpts: [
       {
         docId: "artigos-39",
@@ -578,6 +587,488 @@ export const HARMONIA_LITURGICA: HarmoniaLiturgicaEntry[] = [
         quote: "A responsabilidade primária da igreja é a adoração a Deus. A natureza e o conteúdo dessa 16 adoração são determinados pelo próprio Deus, conforme nos são revelados na Escritura. A adoração deve incluir o cântico de louvor a Deus, a leitura e a pregação da Escritura e a oração.",
       },
     ],
+    subtopics: [
+          {
+                "title": "Trindade e conhecimento de Deus",
+                "period": "Domingo da Trindade e primeiras semanas",
+                "intro": "Ensine quem Deus é antes de ensinar o que fazer: um só Deus em três pessoas, conhecido pela Escritura e confessado no batismo e na bênção.",
+                "suggestions": [
+                      "Comece pelo Credo: Pai criador, Filho redentor, Espírito santificador.",
+                      "Mostre que a Trindade aparece na oração, no batismo e na bênção, não só na doutrina.",
+                      "Evite analogias que dividem Deus em partes ou fazem das pessoas máscaras."
+                ],
+                "excerpts": [
+                      {
+                            "docId": "helvetica",
+                            "sectionId": "helvetica-s3",
+                            "ref": "Segunda Confissão Helvética, Capítulo 3 — De Deus, sua unidade e Trindade",
+                            "quote": "Deus é uno. Cremos e ensinamos que Deus é um em essência ou natureza, subsistindo por si mesmo, todo suficiente em si mesmo, invisível, incorpóreo, imenso, eterno, criador de todas as coisas, visíveis e invisíveis, o supremo-bem, vivo, vivificador e preservador de todas as coisas, onipotente e supremamente sábio, clemente ou misericordioso, justo e verdadeiro."
+                      },
+                      {
+                            "docId": "galicana",
+                            "sectionId": "galicana-s6",
+                            "ref": "Confissão Galicana (La Rochelle), Artigo 6 — A Trindade",
+                            "quote": "Esta Escritura Santa ensina-nos que na única e simples essência divina que confessamos, há três Pessoas, O Pai, o Filho e o Santo Espírito: O Pai é a primeira causa, princípio e origem de todas as coisas. O Filho, a sua Palavra e sabedoria eterna. O Espírito Santo, a sua virtude, poder e eficácia."
+                      },
+                      {
+                            "docId": "frm",
+                            "sectionId": "frm-s7",
+                            "ref": "Declaração de Fé da Fraternidade Reformada Mundial, I. A doutrina de Deus — 5. O Pai, o Filho e o Espírito Santo formam uma Trindade de pessoas iguais",
+                            "quote": "Em Jesus Cristo, Deus se revela como uma Trindade de pessoas, tornando o cristianismo singular entre as religiões monoteístas do mundo. Deus não é uma mônada solitária, mas uma Trindade de Pai, Filho e Espírito Santo, os quais vivem em comunhão pessoal para sempre."
+                      },
+                      {
+                            "docId": "belga",
+                            "sectionId": "belga-s8",
+                            "ref": "Confissão Belga, Artigo 8",
+                            "quote": "A TRINDADE: UM SÓ DEUS, TRÊS PESSOAS Conforme esta verdade e esta palavra de Deus, cremos em um só Deus [1], que é um único ser, em que há três Pessoas: o Pai, o Filho e o Espírito Santo [2]. Estas são, realmente e desde a eternidade, distintas conforme os atributos próprios de cada Pessoa. O Pai é a causa, a origem e o princípio de todas as coisas visíveis e invisíveis [3]."
+                      },
+                      {
+                            "docId": "heidelberg",
+                            "sectionId": "heidelberg-s25",
+                            "ref": "Catecismo de Heidelberg, Pergunta 25 — Domingo 8",
+                            "quote": "Por que você fala de três Pessoas: Pai, Filho e Espírito Santo, visto que há um só Deus (1) ? R. Porque Deus se revelou, em sua Palavra, de tal maneira que estas três Pessoas distintas são o único, verdadeiro e eterno Deus (2). (1) Dt 6:4; Is 44:6; Is 45:5; 1Co 8:4,6; Ef 4:5,6."
+                      },
+                      {
+                            "docId": "breve-catecismo",
+                            "sectionId": "breve-catecismo-s6",
+                            "ref": "Breve Catecismo de Westminster, Pergunta 6",
+                            "quote": "Quantas pessoas há na Divindade? R. Há três pessoas na Divindade: o Pai, o Filho e o Espírito Santo, e estas três são um Deus, da mesma substância, iguais em poder e glória. Ref. Mt 3.16-17; 28.19; 2Co 13.13; Jo 1.1; 3.18; At 5.3-4; Hb 1.3; Jo 10.30."
+                      }
+                ]
+          },
+          {
+                "title": "Criação e providência",
+                "period": "Semanas após a Trindade",
+                "intro": "Deus fez todas as coisas e governa todas as coisas. O Tempo Comum ensina gratidão pela criação e confiança na providência no trabalho, na família e no sofrimento.",
+                "suggestions": [
+                      "Ligue criação e mordomia: o mundo é de Deus, somos administradores.",
+                      "Ensine providência sem fatalismo: Deus usa meios, oração e trabalho.",
+                      "Nos dias difíceis, a providência é consolo, não explicação fria de cada dor."
+                ],
+                "excerpts": [
+                      {
+                            "docId": "westminster-cfw",
+                            "sectionId": "westminster-cfw-s4",
+                            "ref": "Confissão de Fé de Westminster, Capítulo IV — DA CRIAÇÃO",
+                            "quote": "I. Ao princípio aprouve a Deus o Pai, o Filho e o Espírito Santo, para a manifestação da glória do seu eterno poder, sabedoria e bondade, criar ou fazer do nada, no espaço de seis dias, e tudo muito bom, o mundo e tudo o que nele há, visíveis ou invisíveis. Rom. 9:36; Heb. 1:2; João 1:2-3, Rom. 1:20; Sal. 104:24; Jer. 10: 12; Gen. 1; At. 17:24; Col. 1: 16; Exo. 20: 11. II."
+                      },
+                      {
+                            "docId": "belga",
+                            "sectionId": "belga-s12",
+                            "ref": "Confissão Belga, Artigo 12 — A CRIAÇÃO DO MUNDO; OS ANJOS",
+                            "quote": "Cremos que o Pai, por seu Verbo - quer dizer: por seu Filho -, criou, do nada, o céu, a terra e todas as criaturas, quando bem Lhe aprouve [1]. A cada criatura Ele deu sua própria natureza e forma e sua própria função para servir ao seu Criador."
+                      },
+                      {
+                            "docId": "belga",
+                            "sectionId": "belga-s13",
+                            "ref": "Confissão Belga, Artigo 13 — A PROVIDÊNCIA DE DEUS",
+                            "quote": "Cremos que o bom Deus, depois de ter criado todas as coisas, não as abandonou, nem as entregou ao acaso ou a sorte [1], mas que as dirige e governa conforme sua santa vontade, de tal maneira que neste mundo nada acontece sem sua determinação [2]. Contudo, Deus não é o autor, nem tem culpa do pecado que se comete [3]."
+                      },
+                      {
+                            "docId": "galicana",
+                            "sectionId": "galicana-s8",
+                            "ref": "Confissão Galicana (La Rochelle), Artigo 8 — A providência de Deus",
+                            "quote": "Nós cremos não somente que Deus criou todas as coisas, mas que ele as governa e as conduz, dispondo tudo o que acontece no mundo e dirigindo tudo segundo sua vontade. Certamente nós não cremos que Deus seja o autor do mal ou que alguma culpa lhe possa ser atribuída, porque, ao contrário, sua vontade é a regra soberana e infalível de toda a retidão e verdadeira justiça."
+                      },
+                      {
+                            "docId": "helvetica",
+                            "sectionId": "helvetica-s6",
+                            "ref": "Segunda Confissão Helvética, Capítulo 6 — Da providência de Deus",
+                            "quote": "Todas as coisas são governadas pela providência de Deus. Cremos que tudo o que há no céu e na terra, e em todas as criaturas, é preservado e governado pela providência deste Deus sábio, eterno e onipotente. Davi o testifica e diz: “Excelso é o Senhor acima de todas as nações, e a sua glória acima dos céus."
+                      },
+                      {
+                            "docId": "heidelberg",
+                            "sectionId": "heidelberg-s27",
+                            "ref": "Catecismo de Heidelberg, Pergunta 27 — Domingo 10",
+                            "quote": "O que é a providência de Deus? R. É a força Todo-Poderoso e presente (1) , com que Deus, pela sua mão, sustenta e governa o céu, a terra e todas as criaturas (2). Assim, ervas e plantas, chuva e seca (3) , anos frutíferos e infrutíferos, comida e bebida, saúde e doença, riqueza e pobreza e todas as coisas (4) não nos sobrevêm por acaso, mas de sua mão paternal (5)."
+                      }
+                ]
+          },
+          {
+                "title": "Escritura, pregação e meios de graça",
+                "period": "Ao longo de todo o Tempo Comum",
+                "intro": "A igreja vive da Palavra pregada, dos sacramentos e da oração. Reserve semanas para ensinar como Deus alimenta seu povo pelos meios que ele mesmo instituiu.",
+                "suggestions": [
+                      "Mostre a pregação como meio ordinário de fé, não palestra religiosa.",
+                      "Ensine a ler a Bíblia em casa com o lecionário e o catecismo.",
+                      "Ligue Palavra e sacramentos: os sinais confirmam a promessa ouvida."
+                ],
+                "excerpts": [
+                      {
+                            "docId": "helvetica",
+                            "sectionId": "helvetica-s1",
+                            "ref": "Segunda Confissão Helvética, Capítulo 1 — Da Sagrada Escritura como a verdadeira Palavra de Deus",
+                            "quote": "Escritura Canônica. Cremos e confessamos que as Escrituras Canônicas dos santos profetas e apóstolos de ambos os Testamentos são a verdadeira Palavra de Deus, e têm suficiente autoridade de si mesmas e não dos homens. O próprio Deus falou aos patriarcas, aos profetas e aos apóstolos, e ainda nos fala a nós pelas Santas Escrituras."
+                      },
+                      {
+                            "docId": "belga",
+                            "sectionId": "belga-s3",
+                            "ref": "Confissão Belga, Artigo 3 — A PALAVRA DE DEUS",
+                            "quote": "Confessamos que a palavra de Deus não foi enviada nem produzida \"por vontade humana, mas homens falaram da parte de Deus, movidos pelo Espírito Santo\", como diz o apóstolo Pedro (2 Pedro 1:21). Depois, Deus, por seu cuidado especial para conosco e para com a nossa salvação, mandou seus servos, os profetas e os apóstolos, escreverem sua palavra revelada [1]."
+                      },
+                      {
+                            "docId": "galicana",
+                            "sectionId": "galicana-s25",
+                            "ref": "Confissão Galicana (La Rochelle), Artigo 25 — O ministério da pregação e dos Sacramentos",
+                            "quote": "V. A IGREJA E SUA NATUREZA Porque nós conhecemos Jesus Cristo e todas as suas graças somente pelo Evangelho, cremos que a ordem da Igreja, a qual foi estabelecida por Cristo, deve ser sagrada e inviolável, e que, por conseguinte, a Igreja não pode se manter sem que haja pastores encarregados de a ensinar."
+                      },
+                      {
+                            "docId": "heidelberg",
+                            "sectionId": "heidelberg-s65",
+                            "ref": "Catecismo de Heidelberg, Pergunta 65 — Domingo 25",
+                            "quote": "Visto que somente a fé nos faz participar de Cristo e de todos os seus benefícios, de onde vem esta fé? R. Vem do Espírito Santo (1) que a produz em nossos corações pela pregação do Evangelho (2) , e a fortalece pelo uso dos sacramentos (3). (1) Jo 3:5; 1Co 2:12; 1Co 12:3; Ef 1:17, 18; Ef 2:8; Fp 1:29. (2) At 16:14; Rm 10:17; 1Pe 1:23. (3) Mt 28:19."
+                      },
+                      {
+                            "docId": "frm",
+                            "sectionId": "frm-s43",
+                            "ref": "Declaração de Fé da Fraternidade Reformada Mundial, VII. As Escrituras Sagradas — 4. As Escrituras são aplicadas por Deus, o Espírito Santo",
+                            "quote": "Deus traz para si homens e mulheres pela pregação da sua Palavra. O Espírito Santo usa a pregação, o ensino e o estudo das Escrituras para nos tornar sábios para a salvação mediante a fé em Cristo Jesus e para nos dar a mente dele."
+                      },
+                      {
+                            "docId": "catecismo-maior",
+                            "sectionId": "catecismo-maior-s3",
+                            "ref": "Catecismo Maior de Westminster, Pergunta 3",
+                            "quote": "Que é a Palavra de Deus? As Escrituras Sagradas, o Velho e o Novo Testamento, são a Palavra de Deus, a única regra de fé e prática. II Tim. 3:16; II Pedro 1:19 21; Isa. 8:20; Luc. 16:29, 31; Gal. 1:8-9."
+                      }
+                ]
+          },
+          {
+                "title": "Fé, arrependimento e justificação",
+                "period": "Primeira metade do Tempo Comum",
+                "intro": "Antes de falar de obras, firme o fundamento: somos aceitos por Deus somente pela fé em Cristo, e a fé verdadeira sempre vem acompanhada de arrependimento.",
+                "suggestions": [
+                      "Distinga justificação e santificação sem separar as duas.",
+                      "Ensine arrependimento como volta diária, não só conversão inicial.",
+                      "Aponte para Cristo quando a consciência acusar: a certeza não está no desempenho."
+                ],
+                "excerpts": [
+                      {
+                            "docId": "westminster-cfw",
+                            "sectionId": "westminster-cfw-s11",
+                            "ref": "Confissão de Fé de Westminster, Capítulo XI — DA JUSTIFICAÇÃO",
+                            "quote": "I. Os que Deus chama eficazmente, também livremente justifica. Esta justificação não consiste em Deus infundir neles a justiça, mas em perdoar os seus pecados e em considerar e aceitar as suas pessoas como justas."
+                      },
+                      {
+                            "docId": "westminster-cfw",
+                            "sectionId": "westminster-cfw-s14",
+                            "ref": "Confissão de Fé de Westminster, Capítulo XIV — DA FÉ SALVADORA",
+                            "quote": "I. A graça da fé, pela qual os eleitos são habilitados a crer para a salvação das suas almas, é a obra que o Espírito de Cristo faz nos corações deles, e é ordinariamente operada pelo ministério da palavra; por esse ministério, bem como pela administração dos sacramentos e pela oração, ela é aumentada e fortalecida. Heb. 10:39; II Cor. 4:13; Ef. 1:17-20, e 2:8; Mat."
+                      },
+                      {
+                            "docId": "westminster-cfw",
+                            "sectionId": "westminster-cfw-s15",
+                            "ref": "Confissão de Fé de Westminster, Capítulo XV — DO ARREPENDIMENTO PARA A VIDA",
+                            "quote": "I. O arrependimento para a vida é uma graça evangélica, cuja doutrina deve ser tão pregada por todo o ministro do Evangelho como a da fé em Cristo. At. 11: 18; Luc. 24:47; Mar. 1: 15; At. 20:21. II."
+                      },
+                      {
+                            "docId": "belga",
+                            "sectionId": "belga-s22",
+                            "ref": "Confissão Belga, Artigo 22",
+                            "quote": "A JUSTIFICAÇÃO PELA FÉ EM CRISTO Cremos que, para obtermos verdadeiro conhecimento desse grande mistério, o Espírito Santo acende, em nosso coração, verdadeira fé [1]. Esta fé abraça Jesus Cristo com todos os seus méritos, apropria-se dEle e nada mais busca fora dEle [2]."
+                      },
+                      {
+                            "docId": "galicana",
+                            "sectionId": "galicana-s20",
+                            "ref": "Confissão Galicana (La Rochelle), Artigo 20 — A justificação pela fé",
+                            "quote": "Nós cremos que Deus nos faz participar desta justiça (art.18) pela fé somente, porque ele disse que Jesus Cristo sofreu para obter nossa salvação, para que todo aquele que nEle crê não pereça."
+                      },
+                      {
+                            "docId": "heidelberg",
+                            "sectionId": "heidelberg-s21",
+                            "ref": "Catecismo de Heidelberg, Pergunta 21 — Domingo 7",
+                            "quote": "O que é a verdadeira fé? R. A verdadeira fé é o conhecimento e a certeza de que é verdade tudo o que Deus nos revelou em sua Palavra(1). É também a plena confiança (2) de que Deus concedeu, por pura graça, não só a outros, mas também a mim, a remissão dos pecados, a justiça eterna e a salvação (3) , somente pelos méritos de Cristo (4)."
+                      }
+                ]
+          },
+          {
+                "title": "Santificação e boas obras",
+                "period": "Meio do Tempo Comum",
+                "intro": "A vida cristã é fruto da união com Cristo. Boas obras são gratidão, não moeda para comprar o céu.",
+                "suggestions": [
+                      "Use Heidelberg 86-91: libertados pela graça, vivemos em gratidão.",
+                      "Ensine mortificação e vivificação com linguagem simples e pastoral.",
+                      "Celebre frutos pequenos e constantes, sem exigir perfeição imediata."
+                ],
+                "excerpts": [
+                      {
+                            "docId": "belga",
+                            "sectionId": "belga-s24",
+                            "ref": "Confissão Belga, Artigo 24 — A SANTIFICAÇÃO",
+                            "quote": "Cremos que a verdadeira fé, tendo sido acesa no homem pelo ouvir da Palavra de Deus e pela obra do Espírito Santo [1], regenera o homem e o torna um homem novo [2]. Esta verdadeira fé o faz viver na vida nova e o liberta da escravidão do pecado [3]. Por isso, é impossível que esta fé justificadora leve os homens a se descuidarem da vida piedosa e santa [4]."
+                      },
+                      {
+                            "docId": "frm",
+                            "sectionId": "frm-s34",
+                            "ref": "Declaração de Fé da Fraternidade Reformada Mundial, V. A obra de salvação realizada por Deus — 10. A obra de santificação do Espírito Santo",
+                            "quote": "O Espírito Santo trabalha na vida dos que foram justificados e adotados para fazê-los santos e transformá-los à semelhança de Cristo. A obra de Deus nos crentes inclui a vontade de fazer e de cumprir aquilo que ele requer. A obediência ativa aos mandamentos de Deus é essencial."
+                      },
+                      {
+                            "docId": "artigos-39",
+                            "sectionId": "artigos-39-s12",
+                            "ref": "Trinta e Nove Artigos da Religião, Artigo XII — DAS BOAS OBRAS",
+                            "quote": "Ainda que as Boas Obras, que são os frutos da Fé, e seguem a Justificação, não possam expiar os nossos pecados, nem suportar a severidade do juízo de Deus, são, todavia, agradáveis e aceitáveis a Deus em Cristo e brotam necessariamente de uma verdadeira e viva Fé; tanto que por elas se pode conhecer tão evidentemente uma Fé viva como uma árvore se julga pelo fruto."
+                      },
+                      {
+                            "docId": "helvetica",
+                            "sectionId": "helvetica-s16",
+                            "ref": "Segunda Confissão Helvética, Capítulo 16 — Da fé e das boas obras, e da sua recompensa, e do mérito do homem",
+                            "quote": "Que é a fé? A fé cristã não é opinião e convicção humana, mas confiança extremamente firme, e o claro e inabalável assentimento do espírito, e finalmente a apreensão certíssima da verdade de Deus apresentadas nas Escrituras e no Credo dos Apóstolos, assim como apreensão do próprio Deus, o supremo bem, e especialmente da promessa de Deus e de Cristo, que é o cumprimento de todas"
+                      },
+                      {
+                            "docId": "escocesa",
+                            "sectionId": "escocesa-s13",
+                            "ref": "Confissão Escocesa, Capítulo 13 — A Causa das Boas Obras",
+                            "quote": "Assim, confessamos que a causa das boas obras não é nosso livre arbítrio, mas o Espírito de Jesus, nosso Senhor, que habita em nossos corações pela verdadeira fé, produz as obras, quais Deus as preparou para que andássemos nelas."
+                      },
+                      {
+                            "docId": "heidelberg",
+                            "sectionId": "heidelberg-s88",
+                            "ref": "Catecismo de Heidelberg, Pergunta 88 — Domingo 33",
+                            "quote": "Quantas partes há na verdadeira conversão do homem? R. Duas: a morte do velho homem e o nascimento do novo homem (1). (1) Rm 6:4-6; 1Co 5:7; 2Co 7:10; Ef 4:22-24; Cl 3:5-10."
+                      }
+                ]
+          },
+          {
+                "title": "Lei de Deus e gratidão",
+                "period": "Semanas dos Dez Mandamentos",
+                "intro": "A lei mostra o pecado, refreia o mal e guia o crente agradecido. Percorra os mandamentos um a um nas semanas longas do Tempo Comum.",
+                "suggestions": [
+                      "Ensine cada mandamento com seu lado positivo: o que Deus protege e promove.",
+                      "Ligue lei e evangelho: Cristo cumpriu a lei e escreve a lei no coração.",
+                      "Aplique à vida real: família, trabalho, palavras, bens e descanso."
+                ],
+                "excerpts": [
+                      {
+                            "docId": "westminster-cfw",
+                            "sectionId": "westminster-cfw-s19",
+                            "ref": "Confissão de Fé de Westminster, Capítulo XIX — DA LEI DE DEUS",
+                            "quote": "I. Deus deu a Adão uma lei como um pacto de obras. Por este pacto Deus o obrigou, bem como toda sua posteridade, a uma obediência pessoal, inteira, exata e perpétua; prometeu-lhe a vida sob a condição dele cumprir com a lei e o ameaçou com a morte no caso dele violá-la; e dotou-o com o poder e capacidade de guardá-la. Gen. 1:26, e 2:17; Ef. 4:24; Rom."
+                      },
+                      {
+                            "docId": "helvetica",
+                            "sectionId": "helvetica-s12",
+                            "ref": "Segunda Confissão Helvética, Capítulo 12 — Da lei de Deus",
+                            "quote": "A vontade de Deus nos é exposta na lei de Deus. Ensinamos que a vontade de Deus nos é exposta na Lei de Deus: o que ele quer ou não quer que façamos, o que é bom e justo, ou o que é mau e injusto. Portanto, confessamos que a Lei é boa e santa. A lei natural."
+                      },
+                      {
+                            "docId": "frm",
+                            "sectionId": "frm-s66",
+                            "ref": "Declaração de Fé da Fraternidade Reformada Mundial, XI. Lei e ética — 3. Cristo como o cumprimento da lei",
+                            "quote": "Cristo cumpriu as exigências da lei, fazendo-se maldição em favor do seu povo escolhido. Aqueles que foram trazidos à fé em Cristo expressam seu amor pelo Senhor na obediência aos seus mandamentos segundo a capacitação do Espírito Santo."
+                      },
+                      {
+                            "docId": "belga",
+                            "sectionId": "belga-s25",
+                            "ref": "Confissão Belga, Artigo 25 — CRISTO, O CUMPRIMENTO DA LEI",
+                            "quote": "Cremos que as cerimônias e figuras da lei terminaram com a vinda de Cristo e que, assim, todas as sombras chegaram ao fim [1]. Por isso, os cristãos não devem mais usá-las. Contudo, para nós, sua verdade e substância permanecem em Cristo Jesus, em quem têm seu cumprimento [2]."
+                      },
+                      {
+                            "docId": "heidelberg",
+                            "sectionId": "heidelberg-s91",
+                            "ref": "Catecismo de Heidelberg, Pergunta 91 — Domingo 33",
+                            "quote": "Que são boas obras? R. São somente aquelas que são feitas com verdadeira fé (1) conforme a lei de Deus (2) e para sua glória (5) ; não são aquelas que se baseiam em nossa própria opinião ou em tradições humanas (4). (1) Rm 14:23. (2) Lv 18:4; 1Sm 15:22; Ef 2:10. (3) 1Co 10:31. (4) Is 29:13,14; Ez 20:18,19; Mt 15:7-9."
+                      },
+                      {
+                            "docId": "heidelberg",
+                            "sectionId": "heidelberg-s94",
+                            "ref": "Catecismo de Heidelberg, Pergunta 94 — Domingo 34",
+                            "quote": "O que Deus ordena no primeiro mandamento? R. Primeiro: para não perder minha salvação, devo evitar e fugir de toda idolatria (1) , feitiçaria, adivinhação e superstição (2). Também não posso invocar os santos ou outras criaturas (3)."
+                      }
+                ]
+          },
+          {
+                "title": "Oração, culto e Dia do Senhor",
+                "period": "Ao longo do Tempo Comum",
+                "intro": "O povo de Deus se reúne no Dia do Senhor e ora em nome de Cristo. Ensine a oração do Pai Nosso petição por petição.",
+                "suggestions": [
+                      "Percorra o Pai Nosso em seis semanas, uma petição por domingo.",
+                      "Ensine o domingo como dom e descanso, não fardo nem dia comum.",
+                      "Forme o hábito: culto público, devoção em família e oração pessoal."
+                ],
+                "excerpts": [
+                      {
+                            "docId": "helvetica",
+                            "sectionId": "helvetica-s22",
+                            "ref": "Segunda Confissão Helvética, Capítulo 22 — Do culto e das reuniões na Igreja",
+                            "quote": "Como deve ser o culto. Embora se permita a todos os homens lerem as Escrituras particularmente em casa, pela instrução edificando-se mutuamente na verdadeira religião, no entanto, para que a Palavra de Deus seja anunciada convenientemente ao povo, e se façam publicamente orações e súplicas, bem como sejam os sacramentos administrados de modo próprio, e se levantem ofertas para "
+                      },
+                      {
+                            "docId": "helvetica",
+                            "sectionId": "helvetica-s5",
+                            "ref": "Segunda Confissão Helvética, Capítulo 5 — Da adoração, do culto e da invocação de Deus por Jesus Cristo, único Mediador",
+                            "quote": "Somente Deus deve ser adorado e cultuado. Ensinamos que somente o verdadeiro Deus deve ser adorado e cultuado. Esta honra não concedemos a nenhum outro, segundo o mandamento do Senhor: “Ao Senhor teu Deus adorarás, e só a ele darás culto” (Mt 4.10)."
+                      },
+                      {
+                            "docId": "genebra",
+                            "sectionId": "genebra-s13",
+                            "ref": "Confissão de Genebra, Artigo XIII — A oração inteligível",
+                            "quote": "Além disso, sendo a oração nada mais do que hipocrisia e fantasia se não proceder dos afetos interiores do coração, concordamos que todas as orações devem ser feitas com claro entendimento. E, por esta razão, aprendemos a oração de nosso Senhor para compreender devidamente o que Lhe devemos pedir: \"Pai nosso que estás nos céus... mas livra-nos do mal."
+                      },
+                      {
+                            "docId": "heidelberg",
+                            "sectionId": "heidelberg-s103",
+                            "ref": "Catecismo de Heidelberg, Pergunta 103 — Domingo 38",
+                            "quote": "O que Deus ordena no quarto mandamento? R. Primeiro: o ministério do Evangelho e as escolas cristãs devem ser mantidos (1) , e eu devo reunir-me fielmente com o povo de Deus, especialmente no dia de descanso (2) , para conhecer a palavra de Deus (3) , para participar dos sacramentos (4) , para invocar publicamente ao Senhor Deus (5) e para praticar a caridade cristã para com os"
+                      },
+                      {
+                            "docId": "heidelberg",
+                            "sectionId": "heidelberg-s116",
+                            "ref": "Catecismo de Heidelberg, Pergunta 116 — Domingo 45",
+                            "quote": "Por que a oração e necessária aos cristãos? R. Porque a oração é a parte principal da gratidão, que Deus requer de nós (1). Além disto, Deus quer conceder sua graça e seu Espírito Santo somente aos que continuamente Lhe pedem e agradecem, de todo o coração (2). (1) Sl 50:14,15. (2) Mt 7:7,8; Lc 11:9,10; 1Ts 5:17,18."
+                      },
+                      {
+                            "docId": "heidelberg",
+                            "sectionId": "heidelberg-s117",
+                            "ref": "Catecismo de Heidelberg, Pergunta 117 — Domingo 45",
+                            "quote": "Como devemos orar, para que a oração seja agradável a Deus e Ele nos ouça? R. Primeiro: devemos invocar, de todo o coração (1) , o único e verdadeiro Deus, que se revelou a nós em sua palavra (2) , e orar por tudo o que Ele nos ordenou pedir (3). Segundo: devemos muito bem conhecer nossa necessidade e miséria (4) , a fim de nos humilharmos perante sua majestade (5)."
+                      }
+                ]
+          },
+          {
+                "title": "Igreja, comunhão e ofícios",
+                "period": "Segunda metade do Tempo Comum",
+                "intro": "Cristo reúne, protege e conserva sua igreja por sua Palavra e Espírito. Ensine membros, ofícios, disciplina e comunhão dos santos.",
+                "suggestions": [
+                      "Ensine a igreja como corpo, não plateia de consumidores.",
+                      "Explique presbíteros, diáconos e pastor como serviço, não status.",
+                      "Disciplina é remédio para restaurar, exercida com mansidão."
+                ],
+                "excerpts": [
+                      {
+                            "docId": "westminster-cfw",
+                            "sectionId": "westminster-cfw-s25",
+                            "ref": "Confissão de Fé de Westminster, Capítulo XXV — DA IGREJA",
+                            "quote": "I. A Igreja Católica ou Universal, que é invisível, consta do número total dos eleitos que já foram, dos que agora são e dos que ainda serão reunidos em um só corpo sob Cristo, seu cabeça; ela é a esposa, o corpo, a plenitude daquele que cumpre tudo em todas as coisas. Ef. 1: 10, 22-23; Col. 1: 18. II."
+                      },
+                      {
+                            "docId": "westminster-cfw",
+                            "sectionId": "westminster-cfw-s26",
+                            "ref": "Confissão de Fé de Westminster, Capítulo XXVI — DA COMUNHÃO DOS SANTOS",
+                            "quote": "I. Todos os santos que pelo seu Espírito e pela fé estão unidos a Jesus Cristo, seu Cabeça, têm com Ele comunhão nas suas graças, nos seus sofrimentos, na sua morte, na sua ressurreição e na sua glória, e, estando unidos uns aos outros no amor, participam dos mesmos dons e graças e estão obrigados ao cumprimento dos deveres públicos e particulares que contribuem para o seu mútu"
+                      },
+                      {
+                            "docId": "belga",
+                            "sectionId": "belga-s28",
+                            "ref": "Confissão Belga, Artigo 28 — O DEVER DE JUNTAR-SE À IGREJA",
+                            "quote": "Esta santa assembléia é a congregação daqueles que são salvos, e fora dela não há salvação [1]. Cremos, então, que ninguém, qualquer que seja a posição ou qualidade, deve viver afastado dela e contentar-se com sua própria pessoa."
+                      },
+                      {
+                            "docId": "belga",
+                            "sectionId": "belga-s30",
+                            "ref": "Confissão Belga, Artigo 30 — O GOVERNO DA IGREJA",
+                            "quote": "Cremos que esta verdadeira igreja deve ser governada conforme a ordem espiritual, que nosso Senhor nos ensinou na sua Palavra [1]. Deve haver ministros ou pastores para pregarem a Palavra de Deus e administrarem os sacramentos [2]; deve haver também presbíteros [3] e diaconos [4] para formarem, com os pastores, o conselho da igreja [5]."
+                      },
+                      {
+                            "docId": "helvetica",
+                            "sectionId": "helvetica-s18",
+                            "ref": "Segunda Confissão Helvética, Capítulo 18 — Dos ministros da Igreja, sua instituição e deveres",
+                            "quote": "Deus usa ministros na edificação da Igreja. Deus sempre usou ministros para reunir ou estabelecer para si a Igreja, e para o governo e preservação da mesma; e ainda os usa e sempre os usará, enquanto a Igreja permanecer na terra. Portanto, a origem, a instituição e o ofício de ministros é uma ordenação muito antiga de Deus mesmo e não inovação de homens."
+                      },
+                      {
+                            "docId": "heidelberg",
+                            "sectionId": "heidelberg-s55",
+                            "ref": "Catecismo de Heidelberg, Pergunta 55 — Domingo 21",
+                            "quote": "Como você entende as palavras: \"a comunhão dos santos\"? R. Primeiro: entendo que todos os crentes, juntos e cada um por si, têm, como membros, comunhão com Cristo, o Senhor, e todos os seus ricos dons (1). Segundo: que todos devem sentir-se obrigados a usar seus dons com vontade e alegria para o bem dos outros membros (2). (1) Rm 8:32; 1Co 6:17; 1Co 12:12,13; 1Jo 1:3."
+                      }
+                ]
+          },
+          {
+                "title": "Família, vocação, mordomia e vida pública",
+                "period": "Semanas de ensino prático",
+                "intro": "A fé reformada alcança casa, trabalho, dinheiro e cidade. O Tempo Comum é o lugar de ensinar vocação, mordomia e o papel das autoridades.",
+                "suggestions": [
+                      "Ensine trabalho como vocação diante de Deus, qualquer que seja o ofício.",
+                      "Mordomia: dízimos, ofertas, generosidade e cuidado com a criação.",
+                      "Ore pelas autoridades e ensine cidadania sem partidarismo no púlpito."
+                ],
+                "excerpts": [
+                      {
+                            "docId": "westminster-cfw",
+                            "sectionId": "westminster-cfw-s23",
+                            "ref": "Confissão de Fé de Westminster, Capítulo XXIII — DO MAGISTRADO CIVIL",
+                            "quote": "I. Deus, o Senhor Supremo e Rei de todo o mundo, para a sua glória e para o bem público, constituiu sobre o povo magistrados civis que lhe são sujeitos, e a este fim, os armou com o poder da espada para defesa e incentivo dos bons e castigo dos malfeitores. Rom. 13:1-4; I Ped. 2:13-14. II."
+                      },
+                      {
+                            "docId": "westminster-cfw",
+                            "sectionId": "westminster-cfw-s24",
+                            "ref": "Confissão de Fé de Westminster, Capítulo XXIV — DO MATRIMÔNIO E DO DIVÓRCIO",
+                            "quote": "I. O casamento deve ser entre um homem e uma mulher; ao homem não é licito ter mais de urna mulher nem à mulher mais de um marido, ao mesmo tempo. Gen. 2:24; Mat. 19:4-6; Rom. 7:3. II. O matrimônio foi ordenado para o mútuo auxílio de marido e mulher, para a propagação da raça humana por uma sucessão legítima e da Igreja por uma semente santa, e para impedir a impureza. Gen."
+                      },
+                      {
+                            "docId": "helvetica",
+                            "sectionId": "helvetica-s29",
+                            "ref": "Segunda Confissão Helvética, Capítulo 29 — Do celibato, casamento e administração dos negócios domésticos.",
+                            "quote": "Pessoas solteiras. Os que têm do céu o dom do celibato, de modo que, de coração ou de toda a alma podem ser puros e continentes e não são levados pelos ardores do sexo, sirvam ao Senhor nessa vocação, enquanto se sentirem dotados do dom divino. E não se julguem melhores do que os outros, mas sirvam o Senhor continuamente em simplicidade e humildade (1 Co 7.7 ss)."
+                      },
+                      {
+                            "docId": "helvetica",
+                            "sectionId": "helvetica-s28",
+                            "ref": "Segunda Confissão Helvética, Capítulo 28 — Dos bens da Igreja",
+                            "quote": "Os bens da Igreja e seu justo uso. A Igreja de Cristo conta com recursos provindos da generosidade de príncipes e da liberalidade dos fiéis, que doaram seus bens à Igreja. Necessita a Igreja de tais recursos, e desde os tempos antigos têm-nos tido para a manutenção de tudo o que lhe é necessário."
+                      },
+                      {
+                            "docId": "escocesa",
+                            "sectionId": "escocesa-s24",
+                            "ref": "Confissão Escocesa, Capítulo 24 — Do Magistrado Civil",
+                            "quote": "Confessamos e reconhecemos que impérios, reinos, domínios e cidades foram diferenciados e ordenados por Deus; o poder e a autoridade neles – dos imperadores nos impérios, dos reis nos reinos, dos duques e príncipes em seus domínios, e dos outros magistrados nas cidades – são uma santa ordenança de Deus destinada à manifestação de sua própria glória e à singular utilidade do gên"
+                      },
+                      {
+                            "docId": "galicana",
+                            "sectionId": "galicana-s40",
+                            "ref": "Confissão Galicana (La Rochelle), Artigo 40 — A obediência devida às autoridades",
+                            "quote": "Nós afirmamos, portanto, que é preciso obedecer às suas leis e regulamentos, pagar os impostos, tributos e outros encargos e consentir esta obediência de boa e franca vontade – mesmo que as autoridades possam ser infiéis - desde que a soberania absoluta de Deus permaneça intocada."
+                      }
+                ]
+          },
+          {
+                "title": "Missão, compaixão e perseverança",
+                "period": "Reta final do Tempo Comum, rumo a Cristo Rei",
+                "intro": "A igreja anuncia Cristo com palavras e obras e persevera até o fim porque Deus guarda os seus. Feche o período com missão e certeza da salvação.",
+                "suggestions": [
+                      "Missão nasce da compaixão e da verdade, não de técnicas de mercado.",
+                      "Ensine perseverança como obra de Deus que sustenta, não força humana.",
+                      "Prepare a igreja para o Advento: quem persevera espera o Rei."
+                ],
+                "excerpts": [
+                      {
+                            "docId": "frm",
+                            "sectionId": "frm-s60",
+                            "ref": "Declaração de Fé da Fraternidade Reformada Mundial, X. Missão e evangelismo — 1. Nosso chamado para sermos testemunhas de Deus com palavras e obras",
+                            "quote": "Nossa missão no mundo decorre da nossa paixão pela glória de Deus e de nossa certeza da vinda do seu reino. A igreja, como comunidade de Cristo, é o instrumento de Deus para o evangelismo, que é a pregação e o partilhar do evangelho de Jesus Cristo, por meio de palavras e obras, segundo o qual Cristo morreu pelos nossos pecados e foi ressuscitado dos mortos conforme as Escritur"
+                      },
+                      {
+                            "docId": "frm",
+                            "sectionId": "frm-s62",
+                            "ref": "Declaração de Fé da Fraternidade Reformada Mundial, X. Missão e evangelismo — 3. A compaixão dos cristãos pelo mundo",
+                            "quote": "Reiteramos a grande necessidade de os cristãos se revestirem de compaixão em nome de Cristo, em meio de pobreza, enfermidades, injustiças e todas as formas da miséria humana. Preocupamo-nos por haver milhões de pessoas neste mundo vivendo em pobreza desesperada."
+                      },
+                      {
+                            "docId": "westminster-cfw",
+                            "sectionId": "westminster-cfw-s17",
+                            "ref": "Confissão de Fé de Westminster, Capítulo XVII — DA PERSEVERANÇA DOS SANTOS",
+                            "quote": "I. Os que Deus aceitou em seu Bem-amado, os que ele chamou eficazmente e santificou pelo seu Espírito, não podem decair do estado da graça, nem total, nem finalmente; mas, com toda a certeza hão de perseverar nesse estado até o fim e serão eternamente salvos. Fil. 1: 6; João 10: 28-29; I Ped. 1:5, 9. II."
+                      },
+                      {
+                            "docId": "westminster-cfw",
+                            "sectionId": "westminster-cfw-s18",
+                            "ref": "Confissão de Fé de Westminster, Capítulo XVIII — DA CERTEZA DA GRAÇA E DA SALVAÇÃO",
+                            "quote": "I. Ainda que os hipócritas e os outros não regenerados podem iludir-se vãmente com falsas esperanças e carnal presunção de se acharem no favor de Deus e em estado de Salvação, esperança essa que perecerá, contudo, os que verdadeiramente crêem no Senhor Jesus e o amam com sinceridade, procurando andar diante dele em toda a boa consciência, podem, nesta vida, certificar-se de se "
+                      },
+                      {
+                            "docId": "dort",
+                            "sectionId": "dort-s4",
+                            "ref": "Cânones de Dort, Cabeça V — A Perseverança dos Santos",
+                            "quote": "1. Aqueles que, de acordo com o seu propósito, Deus chama à comunhão do seu Filho, nosso Senhor Jesus Cristo, e regenera pelo seu Santo Espírito, Ele certamente os livra do domínio e da escravidão do pecado. Mas nesta vida, Ele não os livra totalmente da carne e do corpo de pecado (Rom 7:24). 2."
+                      },
+                      {
+                            "docId": "frm",
+                            "sectionId": "frm-s63",
+                            "ref": "Declaração de Fé da Fraternidade Reformada Mundial, X. Missão e evangelismo — 4. A transformação da comunidade humana",
+                            "quote": "Entendemos que a transformação da comunidade humana seja a reversão completa, na totalidade da vida e da Terra, dos efeitos do pecado, que alienaram homens e mulheres de Deus, de si mesmos, dos outros, do ambiente e da restauração da ordem de Deus na criação. A intenção de Deus é que todos os seres humanos sejam plenos portadores da sua imagem."
+                      }
+                ]
+          }
+    ],
   },
   {
     id: "igreja-sacramentos",
@@ -586,8 +1077,8 @@ export const HARMONIA_LITURGICA: HarmoniaLiturgicaEntry[] = [
     dates: "Batismo, Santa Ceia, profissão de fé e domingos comuns",
     intro: "As confissões ensinam que Cristo alimenta sua igreja pela Palavra e pelos sacramentos. Batismo e Ceia são sinais e selos da aliança, eficazes pelo Espírito e recebidos pela fé.",
     lectionary: "Lecionário e Liturgia Comum: catecismo, afirmação de fé, batismo e Ceia ao longo do ano.",
-    suggestions: ["Ensine sacramento como sinal e selo, não como magia nem mero símbolo vazio.", "Prepare para a Ceia com exame, fé e reconciliação.", "Valorize a igreja visível, seus ofícios e disciplina pastoral."],
-    teachingNotes: ["Cuidado: eficácia sacramental não depende do ministro, mas de Cristo e do Espírito.", "Pergunta: como temos recebido os meios de graça com fé?"],
+    suggestions: ["Ensine sacramento como sinal e selo, não como magia nem mero símbolo vazio.", "Prepare para a Ceia com exame, fé e reconciliação.", "Valorize a igreja visível, seus ofícios e disciplina pastoral.", "Ensine batismo como sinal e selo da aliança, uma só vez.", "Mostre a Ceia como alimento espiritual e comunhão com Cristo.", "Explique profissão de fé e admissão à mesa com cuidado pastoral.", "Trabalhe disciplina e restauração de membros.", "Ligue sacramentos e pregação: Palavra visível e audível juntas."],
+    teachingNotes: ["Cuidado: eficácia sacramental não depende do ministro, mas de Cristo e do Espírito.", "Pergunta: como temos recebido os meios de graça com fé?", "Cuidado: sacramentos não são magia nem simples lembrança.", "Pergunta: o que Deus promete no batismo e na Ceia?", "Aplique: prepare-se para a próxima Ceia com exame e gratidão."],
     excerpts: [
       {
         docId: "belga",
@@ -670,8 +1161,8 @@ export const HARMONIA_LITURGICA: HarmoniaLiturgicaEntry[] = [
     dates: "31 de outubro; Domingo da Reforma; Dia da Bíblia",
     intro: "A Reforma recolocou a Escritura como regra suprema e Cristo como único Mediador. Ensinar esse tempo é formar discernimento: tradição serve à Palavra, não a substitui.",
     lectionary: "Lecionário: domingos próximos a 31/10; Liturgia Comum: ensino sobre Escritura e confissão.",
-    suggestions: ["Apresente os cinco solas como resumo do evangelho, não como slogans.", "Ensine a ler a Bíblia com a igreja histórica e sob a Bíblia.", "Mostre justificação pela fé como consolo para consciências aflitas."],
-    teachingNotes: ["Cuidado: celebrar a Reforma sem arrependimento vira triunfalismo.", "Pergunta: que tradição nossa precisa ser testada pela Escritura?"],
+    suggestions: ["Apresente os cinco solas como resumo do evangelho, não como slogans.", "Ensine a ler a Bíblia com a igreja histórica e sob a Bíblia.", "Mostre justificação pela fé como consolo para consciências aflitas.", "Ensine os cinco solas com textos das confissões.", "Mostre a Reforma como retorno à Escritura, não invenção nova.", "Trabalhe justificação pela fé como artigo que sustenta a igreja.", "Conte a história com gratidão, sem triunfalismo denominacional.", "Ligue Reforma e culto: Palavra, oração, salmos e sacramentos."],
+    teachingNotes: ["Cuidado: celebrar a Reforma sem arrependimento vira triunfalismo.", "Pergunta: que tradição nossa precisa ser testada pela Escritura?", "Evite caricaturas de outros cristãos ao ensinar a Reforma.", "Pergunta: onde nossa igreja precisa voltar à Escritura?", "Aplique: leia uma confissão reformada neste mês."],
     excerpts: [
       {
         docId: "belga",
@@ -754,8 +1245,8 @@ export const HARMONIA_LITURGICA: HarmoniaLiturgicaEntry[] = [
     dates: "Últimos domingos do ano cristão; Cristo Rei",
     intro: "O ano termina olhando para o fim: Cristo voltará, julgará vivos e mortos e renovará todas as coisas. A escatologia reformada produz vigilância, consolo e santidade.",
     lectionary: "Lecionário: últimos domingos após Pentecostes e Cristo Rei, antes do Advento.",
-    suggestions: ["Ensine juízo final com seriedade e esperança para os que estão em Cristo.", "Ligue perseverança e certeza da graça.", "Mostre a nova criação como destino da história, não fuga do mundo."],
-    teachingNotes: ["Cuidado: não usar profecia para especulação de datas.", "Pergunta: como viver hoje à luz do retorno de Cristo?"],
+    suggestions: ["Ensine juízo final com seriedade e esperança para os que estão em Cristo.", "Ligue perseverança e certeza da graça.", "Mostre a nova criação como destino da história, não fuga do mundo.", "Ensine a volta de Cristo como esperança e vigilância.", "Mostre o juízo final com seriedade e consolo para os crentes.", "Trabalhe céu, nova criação e ressurreição do corpo.", "Fale da morte do crente como ganho, sem negar o luto.", "Feche o ano ligando Cristo Rei ao Advento que recomeça."],
+    teachingNotes: ["Cuidado: não usar profecia para especulação de datas.", "Pergunta: como viver hoje à luz do retorno de Cristo?", "Evite datas e especulações sobre o fim.", "Pergunta: você está pronto para encontrar o Senhor?", "Aplique: viva hoje como quem espera o Rei."],
     excerpts: [
       {
         docId: "belga",

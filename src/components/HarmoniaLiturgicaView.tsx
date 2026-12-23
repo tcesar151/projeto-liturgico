@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { HARMONIA_LITURGICA } from '../data/harmoniaLiturgica';
 import { LiturgicalText } from './LiturgicalMark';
+import { HarmoniaHinosTempo } from './HarmoniaHinos';
 import type { FontSizeOption } from '../context/AppStateContext';
 
 interface Props {
@@ -84,6 +85,8 @@ export function HarmoniaLiturgicaView({ fontSize, onOpenDocument }: Props) {
                     {entry.lectionary}
                   </p>
                 </div>
+
+                <HarmoniaHinosTempo tempoId={entry.id} />
 
                 <div className="space-y-4">
                   <h3 className="font-serif text-base sm:text-lg font-bold text-stone-950 dark:text-[#F4EFE4]">

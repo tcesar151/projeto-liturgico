@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, ExternalLink, Music } from 'lucide-react';
 import { useAppState } from '../context/AppStateContext';
+import { HarmoniaAtalho } from './HarmoniaHinos';
 import { CREEDS } from '../data/creeds';
 import { getConfessionalDoc } from '../data/confessionalDocs';
 import { LITURGY_MODELS } from '../data/liturgies';
@@ -740,6 +741,14 @@ export const LiturgiaComumView: React.FC<{ initialDate?: Date }> = ({
           </div>
         </details>
       )}
+
+      <HarmoniaAtalho
+        texto="Ensine as confissões reformadas por temas na Harmonia Temática"
+        onClick={() => {
+          setActiveTab('mais');
+          setMaisSection('harmonia-confissoes');
+        }}
+      />
 
       <Rubrica>{RUBRICAS_FASE17.edificacao}</Rubrica>
 

@@ -24,6 +24,17 @@ const VELOCIDADE_NEURAL = 0.92;
 const TETO_MENSAL_CARACTERES = VOZ_NEURAL_PADRAO.includes('Wavenet') ? 3_600_000 : 900_000;
 const CHAVE_USO_MENSAL = 'narracao-neural-uso-mensal';
 const CACHE_AUDIO = 'narracao-neural-audio-v2';
+/**
+ * Teto do cache de áudio no aparelho (renovação PR3): sem teto, cada
+ * trecho novo ficava guardado para sempre. Mantém os 80 trechos
+ * ouvidos mais recentemente (LRU pelo carimbo X-Odr-Ouvido-Em) e
+ * apaga os não ouvidos há mais de 30 dias. Trechos guardados antes
+ * deste carimbo não têm data: contam como os mais antigos para o
+ * teto, mas não são apagados só pela idade.
+ */
+const CACHE_AUDIO_MAX_TRECHOS = 80;
+const CACHE_AUDIO_MAX_IDADE_MS = 30 * 24 * 60 * 60 * 1000;
+const CABECALHO_OUVIDO_EM = 'X-Odr-Ouvido-Em';
 
 function synthSupported(): boolean {
   return typeof window !== 'undefined' && 'speechSynthesis' in window;
@@ -94,9 +105,16 @@ function removerEnderecos(texto: string): string {
 
 /**
  * Prepara o texto para ser narrado: tira links, endereços, e-mails,
- * chave Pix, códigos e rótulos de navegação ("ouvir", "clique aqui"),
- * preservando o conteúdo litúrgico, as orações, as leituras e as
- * referências bíblicas (Salmo 23, João 3:16).
+ * chave Pix, códigos, rótulos de navegação ("ouvir", "clique aqui") e
+ * rubricas entre colchetes ([...] e [*...*] são instrução de leitura,
+ * nunca texto falado: somem inteiras), preservando o conteúdo
+ * litúrgico, as orações, as leituras e as referências bíblicas
+ * (Salmo 23, João 3:16).
+ *
+ * As quebras de parágrafo são preservadas (linha em branco vira
+ * separador): a divisão em trechos respeita seção e parágrafo, então
+ * uma oração fixa gera sempre o mesmo trecho e reaproveita o áudio já
+ * guardado no aparelho, mesmo quando a leitura do dia muda.
  */
 export function cleanSpeechText(raw: string): string {
   let texto = raw.replace(/\r\n?/g, '\n');
@@ -109,58 +127,68 @@ export function cleanSpeechText(raw: string): string {
   );
   // Parênteses e colchetes que só guardam um endereço somem inteiros.
   texto = texto.replace(/[\[(][^\])]*(?:https?:\/\/|www\.|@)[^\])]*[\])]/gi, ' ');
+  // Rubricas: tudo o que resta entre colchetes é instrução, não fala.
+  texto = texto.replace(/\[\*?[^\]]*\]/g, ' ');
 
-  const linhas = texto
-    .split('\n')
-    .map((original) => ({
-      original,
-      limpa: removerEnderecos(original)
-        .trim()
-        // Comando de navegação no fim da linha, depois de separador:
-        // "NC 148, Santo! Santo! Santo! - Ouvir" vira só o título do hino.
-        .replace(/[\s\-–—:·|]+(?:ouvir|assistir|clique aqui|abrir link|acessar)\.?$/i, '')
+  const linhaNarravel = (original: string): string | null => {
+    const linha = removerEnderecos(original)
+      .trim()
+      // Comando de navegação no fim da linha, depois de separador:
+      // "NC 148, Santo! Santo! Santo! - Ouvir" vira só o título do hino.
+      .replace(/[\s\-–—:·|]+(?:ouvir|assistir|clique aqui|abrir link|acessar)\.?$/i, '')
+      .trim();
+    if (!linha) return null;
+    // Linha que era só um rótulo com endereço: "Pix: <chave>",
+    // "Contato: <e-mail>", "Apoie o projeto: <link> ou <link>".
+    const semEndereco = removerEnderecos(original).trim();
+    if (
+      semEndereco !== original.trim() &&
+      /^(?:pix|chave pix|contato|e-?mail|site|link|instagram|youtube|apoie[^:]*|adquira[^:]*|compre[^:]*)\s*:\s*(?:ou|e)?$/i.test(
+        semEndereco,
+      )
+    ) {
+      return null;
+    }
+    // Linha que é só um comando de navegação não é narrada.
+    if (ehRotuloDeAcao(linha)) return null;
+    // Linha curta de entrada de link de hino ou vídeo, sem frase.
+    if (
+      linha.length <= 40 &&
+      /^(?:▶\s*)?(?:ouvir|assistir)\b/i.test(linha) &&
+      /\b(?:hino|c[âa]ntico|v[íi]deo|salmo cantado)\b/i.test(linha)
+    ) {
+      return null;
+    }
+    return linha;
+  };
+
+  // Parágrafos: linha em branco separa; linhas do mesmo parágrafo se
+  // juntam com espaço, como antes.
+  const paragrafos: string[][] = [[]];
+  for (const original of texto.split('\n')) {
+    if (!original.trim()) {
+      if (paragrafos[paragrafos.length - 1].length > 0) paragrafos.push([]);
+      continue;
+    }
+    const linha = linhaNarravel(original);
+    if (linha) paragrafos[paragrafos.length - 1].push(linha);
+  }
+
+  return paragrafos
+    .map((linhas) =>
+      removerEnderecos(linhas.join(' '))
+        .replace(/[*_#`>|▶]/g, ' ')
+        // Símbolos e caracteres de controle que alguns sintetizadores
+        // recusam (causa de erro em trechos longos de salmos): viram espaço.
+        .replace(/[^\p{L}\p{N}\s.,;:!?()'"\u2013\u2014-]/gu, ' ')
+        .replace(/\(\s*\)/g, ' ')
+        .replace(/\s+([,.;:!?])/g, '$1')
+        .replace(/([.!?])\1+/g, '$1')
+        .replace(/\s+/g, ' ')
         .trim(),
-    }))
-    .filter(({ original, limpa: linha }) => {
-      if (!linha) return false;
-      // Linha que era só um rótulo com endereço: "Pix: <chave>",
-      // "Contato: <e-mail>", "Apoie o projeto: <link> ou <link>".
-      const semEndereco = removerEnderecos(original).trim();
-      if (
-        semEndereco !== original.trim() &&
-        /^(?:pix|chave pix|contato|e-?mail|site|link|instagram|youtube|apoie[^:]*|adquira[^:]*|compre[^:]*)\s*:\s*(?:ou|e)?$/i.test(
-          semEndereco,
-        )
-      ) {
-        return false;
-      }
-      // Linha que é só um comando de navegação não é narrada.
-      if (ehRotuloDeAcao(linha)) return false;
-      // Linha curta de entrada de link de hino ou vídeo, sem frase.
-      if (
-        linha.length <= 40 &&
-        /^(?:▶\s*)?(?:ouvir|assistir)\b/i.test(linha) &&
-        /\b(?:hino|c[âa]ntico|v[íi]deo|salmo cantado)\b/i.test(linha)
-      ) {
-        return false;
-      }
-      return true;
-    })
-    .map(({ limpa }) => limpa);
-
-  return removerEnderecos(linhas.join(' '))
-    .replace(/\[([^\]]+)\]/g, (_todo, conteudo: string) =>
-      ehRotuloDeAcao(conteudo) ? ' ' : conteudo,
     )
-    .replace(/[*_#`>|▶]/g, ' ')
-    // Símbolos e caracteres de controle que alguns sintetizadores
-    // recusam (causa de erro em trechos longos de salmos): viram espaço.
-    .replace(/[^\p{L}\p{N}\s.,;:!?()'"\u2013\u2014-]/gu, ' ')
-    .replace(/\(\s*\)/g, ' ')
-    .replace(/\s+([,.;:!?])/g, '$1')
-    .replace(/([.!?])\1+/g, '$1')
-    .replace(/\s+/g, ' ')
-    .trim();
+    .filter(Boolean)
+    .join('\n\n');
 }
 
 /**
@@ -168,6 +196,8 @@ export function cleanSpeechText(raw: string): string {
  *
  * Ordem de preferência: parágrafos e linhas, frases (. ! ? ;),
  * cláusulas separadas por vírgula ou dois-pontos, e por fim palavras.
+ * Parágrafos nunca se misturam num trecho só: é isso que faz a parte
+ * fixa do ofício reaproveitar o áudio em cache dia após dia.
  * Nenhum trecho passa do limite, e nenhum trecho é cortado no meio
  * de uma palavra, salvo palavra única maior que o limite. Trechos
  * longos de salmos, com versículos e poucas pausas, eram o ponto em
@@ -290,6 +320,60 @@ async function hashTexto(texto: string): Promise<string> {
     .join('');
 }
 
+let podandoCacheAudio = false;
+
+/** Aplica o teto LRU/idade do cache de áudio. Nunca lança erro. */
+async function podarCacheAudio(cache: Cache): Promise<void> {
+  if (podandoCacheAudio) return;
+  podandoCacheAudio = true;
+  try {
+    const chaves = await cache.keys();
+    if (chaves.length <= CACHE_AUDIO_MAX_TRECHOS) {
+      // Mesmo abaixo do teto, a idade é conferida de vez em quando:
+      // só quando há trechos suficientes para valer a varredura.
+      if (chaves.length < 20) return;
+    }
+    const agora = Date.now();
+    const entradas: { pedido: Request; ouvidoEm: number | null }[] = [];
+    for (const pedido of chaves) {
+      const resposta = await cache.match(pedido);
+      const carimbo = resposta?.headers.get(CABECALHO_OUVIDO_EM);
+      const ouvidoEm = carimbo ? Number(carimbo) : null;
+      entradas.push({ pedido, ouvidoEm: Number.isFinite(ouvidoEm) ? ouvidoEm : null });
+    }
+    const apagar = new Set<Request>();
+    for (const entrada of entradas) {
+      if (entrada.ouvidoEm !== null && agora - entrada.ouvidoEm > CACHE_AUDIO_MAX_IDADE_MS) {
+        apagar.add(entrada.pedido);
+      }
+    }
+    const restantes = entradas
+      .filter((entrada) => !apagar.has(entrada.pedido))
+      // Mais antigos primeiro; sem carimbo conta como o mais antigo.
+      .sort((a, b) => (a.ouvidoEm ?? 0) - (b.ouvidoEm ?? 0));
+    for (const entrada of restantes.slice(
+      0,
+      Math.max(0, restantes.length - CACHE_AUDIO_MAX_TRECHOS),
+    )) {
+      apagar.add(entrada.pedido);
+    }
+    await Promise.all([...apagar].map((pedido) => cache.delete(pedido)));
+  } catch {
+    // Podar é manutenção: falhar aqui nunca atrapalha a narração.
+  } finally {
+    podandoCacheAudio = false;
+  }
+}
+
+function respostaAudioParaCache(audio: Blob): Response {
+  return new Response(audio, {
+    headers: {
+      'Content-Type': 'audio/mpeg',
+      [CABECALHO_OUVIDO_EM]: String(Date.now()),
+    },
+  });
+}
+
 /**
  * Busca o áudio de um trecho: primeiro no cache do aparelho, depois na
  * função /api/tts. Devolve null em qualquer falha, para cair na voz local.
@@ -302,7 +386,15 @@ async function buscarAudioNeural(trecho: string, voz: string): Promise<Blob | nu
     if ('caches' in window) {
       const cache = await caches.open(CACHE_AUDIO);
       const guardado = await cache.match(chaveCache);
-      if (guardado) return await guardado.blob();
+      if (guardado) {
+        const audio = await guardado.blob();
+        // Renova o carimbo de uso (LRU) sem travar a narração.
+        void cache
+          .put(chaveCache, respostaAudioParaCache(audio))
+          .then(() => podarCacheAudio(cache))
+          .catch(() => undefined);
+        return audio;
+      }
     }
   } catch {
     // Cache indisponível: segue para a rede.
@@ -343,10 +435,8 @@ async function buscarAudioNeural(trecho: string, voz: string): Promise<Blob | nu
     try {
       if ('caches' in window) {
         const cache = await caches.open(CACHE_AUDIO);
-        await cache.put(
-          chaveCache,
-          new Response(audio, { headers: { 'Content-Type': 'audio/mpeg' } }),
-        );
+        await cache.put(chaveCache, respostaAudioParaCache(audio));
+        void podarCacheAudio(cache);
       }
     } catch {
       // Sem cache, o áudio toca do mesmo jeito.
@@ -618,38 +708,38 @@ export function useSpeech(): {
       pausadoRef.current = false;
       setError(null);
 
-      // Trechos um pouco menores: a síntese de cada um volta mais
-      // rápido e a geração inteira anda em paralelo.
+      // Trechos por seção/parágrafo (cleanSpeechText preserva as
+      // quebras e splitIntoChunks não mistura parágrafos): a parte
+      // fixa do ofício gera sempre o mesmo trecho e bate no cache.
       const trechos = splitIntoChunks(text, 500);
       let algumTrechoFalado = false;
-      const audios: (Blob | null)[] = new Array(trechos.length).fill(null);
 
-      // Gera o áudio do ofício inteiro antes de tocar o primeiro
-      // trecho. Assim, durante a reprodução não há rede no caminho:
-      // nada trava no meio por espera de síntese. A pessoa vê o
-      // progresso ("Gerando narração… X de Y") enquanto isso.
+      // Fila progressiva (renovação PR3): antes o ofício inteiro era
+      // gerado antes do primeiro som, gastando franquia mesmo se a
+      // pessoa parasse no começo. Agora gera os 2 primeiros trechos,
+      // começa a tocar e mantém 2 trechos gerados à frente do atual.
+      // Parar a narração para também a geração do restante.
       mudarStatus('generating');
       setProgress({ done: 0, total: trechos.length });
       let concluidos = 0;
-      let proximo = 0;
-      const gerarTudo = async (): Promise<boolean> => {
-        const trabalhador = async () => {
-          while (proximo < trechos.length) {
-            if (sessaoRef.current !== sessao) return;
-            const indice = proximo;
-            proximo += 1;
-            audios[indice] = await buscarAudioNeural(trechos[indice], VOZ_NEURAL_PADRAO);
-            concluidos += 1;
-            if (sessaoRef.current === sessao) {
-              setProgress({ done: concluidos, total: trechos.length });
-            }
-          }
-        };
-        const trabalhadores = Array.from({ length: Math.min(5, trechos.length) }, () =>
-          trabalhador(),
-        );
-        await Promise.all(trabalhadores);
-        return sessaoRef.current === sessao;
+      let proximoParaGerar = 0;
+      const promessas: (Promise<Blob | null> | null)[] = new Array(trechos.length).fill(null);
+      const gerarAte = (limite: number) => {
+        const ultimo = Math.min(limite, trechos.length - 1);
+        while (proximoParaGerar <= ultimo) {
+          if (sessaoRef.current !== sessao) return;
+          const indice = proximoParaGerar;
+          proximoParaGerar += 1;
+          promessas[indice] = buscarAudioNeural(trechos[indice], VOZ_NEURAL_PADRAO).then(
+            (audio) => {
+              concluidos += 1;
+              if (sessaoRef.current === sessao) {
+                setProgress({ done: concluidos, total: trechos.length });
+              }
+              return audio;
+            },
+          );
+        }
       };
 
       const tocarTrecho = async (indice: number): Promise<void> => {
@@ -663,7 +753,11 @@ export function useSpeech(): {
           return;
         }
         if (!(await esperarRetomada(sessao))) return;
-        const audio = audios[indice];
+        // Mantém 2 trechos à frente gerando enquanto este toca.
+        gerarAte(indice + 2);
+        const audio = promessas[indice] ? await promessas[indice] : null;
+        if (sessaoRef.current !== sessao) return;
+        if (!(await esperarRetomada(sessao))) return;
 
         if (!audio) {
           // Falha ou limite mensal neste trecho: só ele sai na voz do
@@ -686,7 +780,10 @@ export function useSpeech(): {
       };
 
       void (async () => {
-        if (!(await gerarTudo())) return;
+        // Só os 2 primeiros trechos antes do primeiro som.
+        gerarAte(1);
+        await Promise.all(promessas.slice(0, Math.min(2, trechos.length)));
+        if (sessaoRef.current !== sessao) return;
         setProgress(null);
         mudarStatus('speaking');
         void tocarTrecho(0);

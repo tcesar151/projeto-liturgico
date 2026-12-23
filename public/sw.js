@@ -1,26 +1,54 @@
 /* Service worker do Ofício Diário Reformado (Fase 2).
  * Sem dependências: service worker simples, registrado só em produção.
- * - Arquivos estáticos: cache-first.
- * - Bíblia local (/data/biblia-ara.json) e navegação: stale-while-revalidate
- *   (mostra o conteúdo salvo e atualiza em segundo plano).
+ * Caches separados (renovação PR3):
+ * - odr-shell-vX: casca do aplicativo (página, manifesto, arquivos com
+ *   hash). É o único cache trocado a cada atualização do aplicativo.
+ * - odr-bible-v1: só a Bíblia local (/data/biblia-ara.json, ~4 MB).
+ *   Não é apagado nem baixado de novo quando o aplicativo atualiza;
+ *   só muda se a versão deste nome for trocada à mão (ex.: odr-bible-v2
+ *   quando o texto da Bíblia for corrigido).
+ * - narracao-neural-audio-v2: áudios da narração, gerido pelo próprio
+ *   aplicativo (src/lib/speech.ts, com teto LRU). O service worker só
+ *   o preserva na limpeza; antes ele era apagado a cada atualização.
+ * - Arquivos estáticos: cache-first. Bíblia: cache-first no cache dela.
  * - Navegação sem rede: cai para a página inicial em cache.
- * Nova versão: skipWaiting + limpeza de caches antigos, aplicada na
- * próxima visita, sem limpar cache manualmente.
+ * Nova versão: skipWaiting + limpeza dos caches antigos da casca,
+ * aplicada na próxima visita, sem limpar cache manualmente.
  */
-const CACHE_VERSION = 'oficio-diario-v4';
-const PRECACHE_URLS = [
-  '/',
-  '/index.html',
-  '/manifest.webmanifest',
-  '/favicon.ico',
-  '/data/biblia-ara.json',
-];
+const SHELL_CACHE = 'odr-shell-v5';
+const BIBLE_CACHE = 'odr-bible-v1';
+const AUDIO_CACHE = 'narracao-neural-audio-v2';
+const CACHES_MANTIDOS = new Set([SHELL_CACHE, BIBLE_CACHE, AUDIO_CACHE]);
+const BIBLE_URL = '/data/biblia-ara.json';
+const PRECACHE_URLS = ['/', '/index.html', '/manifest.webmanifest', '/favicon.ico'];
+
+/**
+ * Garante a Bíblia no cache dela sem baixar de novo: se já estiver lá,
+ * não faz nada; se estiver num cache antigo (oficio-diario-v4, de antes
+ * da separação), copia de lá; só busca na rede se não houver cópia.
+ * Falha aqui não impede a instalação: a Bíblia entra no primeiro uso.
+ */
+async function garantirBiblia() {
+  const cacheBiblia = await caches.open(BIBLE_CACHE);
+  if (await cacheBiblia.match(BIBLE_URL)) return;
+  const copiaAntiga = await caches.match(BIBLE_URL);
+  if (copiaAntiga) {
+    await cacheBiblia.put(BIBLE_URL, copiaAntiga);
+    return;
+  }
+  try {
+    await cacheBiblia.add(BIBLE_URL);
+  } catch {
+    // Sem rede na instalação: o fetch da Bíblia guarda depois.
+  }
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
-      .open(CACHE_VERSION)
+      .open(SHELL_CACHE)
       .then((cache) => cache.addAll(PRECACHE_URLS))
+      .then(garantirBiblia)
       .then(() => self.skipWaiting()),
   );
 });
@@ -31,9 +59,7 @@ self.addEventListener('activate', (event) => {
       .keys()
       .then((keys) =>
         Promise.all(
-          keys
-            .filter((key) => key !== CACHE_VERSION)
-            .map((key) => caches.delete(key)),
+          keys.filter((key) => !CACHES_MANTIDOS.has(key)).map((key) => caches.delete(key)),
         ),
       )
       .then(() => self.clients.claim()),
@@ -48,19 +74,20 @@ self.addEventListener('fetch', (event) => {
 
   // Navegação: tenta a rede primeiro; sem rede, usa a página em cache.
   // Só a página inicial do aplicativo atualiza o cache de '/index.html':
-  // páginas estáticas como /privacidade/ não podem sobrescrever o aplicativo.
+  // páginas estáticas como /privacidade/ e /exclusao-de-conta/ não
+  // podem sobrescrever o aplicativo.
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request)
         .then((response) => {
           if (url.pathname === '/' || url.pathname === '/index.html') {
             const copy = response.clone();
-            caches.open(CACHE_VERSION).then((cache) => cache.put('/index.html', copy));
+            caches.open(SHELL_CACHE).then((cache) => cache.put('/index.html', copy));
           }
           return response;
         })
         .catch(() =>
-          caches.match('/index.html').then((cached) => {
+          caches.open(SHELL_CACHE).then((cache) => cache.match('/index.html')).then((cached) => {
             if (cached) return cached;
             return new Response('Você está offline. Reabra o aplicativo quando houver conexão.', {
               status: 503,
@@ -72,57 +99,49 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Conteúdo do dia / Bíblia: serve o salvo e atualiza em segundo plano.
-  if (url.pathname === '/data/biblia-ara.json') {
+  // Bíblia: cache-first no cache próprio dela. Não baixa de novo a
+  // cada visita nem a cada atualização do aplicativo; a rede só entra
+  // se ainda não houver cópia guardada.
+  if (url.pathname === BIBLE_URL) {
     event.respondWith(
-      caches.match(request).then((cached) => {
-        const network = fetch(request)
-          .then((response) => {
-            if (response.ok) {
-              const copy = response.clone();
-              caches.open(CACHE_VERSION).then((cache) => cache.put(request, copy));
-            }
-            return response;
-          })
-          .catch(() => cached);
-        return cached || network;
+      caches.open(BIBLE_CACHE).then(async (cache) => {
+        const cached = await cache.match(BIBLE_URL);
+        if (cached) return cached;
+        const response = await fetch(request);
+        if (response.ok) cache.put(BIBLE_URL, response.clone());
+        return response;
       }),
     );
     return;
   }
 
-  // Arquivos estáticos com hash (/assets/...): cache-first.
+  // Arquivos estáticos com hash (/assets/...): cache-first na casca.
   if (url.pathname.startsWith('/assets/')) {
     event.respondWith(
-      caches.match(request).then(
-        (cached) =>
-          cached ||
-          fetch(request).then((response) => {
-            if (response.ok) {
-              const copy = response.clone();
-              caches.open(CACHE_VERSION).then((cache) => cache.put(request, copy));
-            }
-            return response;
-          }),
-      ),
+      caches.open(SHELL_CACHE).then(async (cache) => {
+        const cached = await cache.match(request);
+        if (cached) return cached;
+        const response = await fetch(request);
+        if (response.ok) cache.put(request, response.clone());
+        return response;
+      }),
     );
     return;
   }
 
-  // Demais GETs do mesmo domínio: stale-while-revalidate.
+  // Demais GETs do mesmo domínio: stale-while-revalidate na casca.
   event.respondWith(
-    caches.match(request).then((cached) => {
-      const network = fetch(request)
-        .then((response) => {
-          if (response.ok) {
-            const copy = response.clone();
-            caches.open(CACHE_VERSION).then((cache) => cache.put(request, copy));
-          }
-          return response;
-        })
-        .catch(() => cached);
-      return cached || network;
-    }),
+    caches.open(SHELL_CACHE).then((cache) =>
+      cache.match(request).then((cached) => {
+        const network = fetch(request)
+          .then((response) => {
+            if (response.ok) cache.put(request, response.clone());
+            return response;
+          })
+          .catch(() => cached);
+        return cached || network;
+      }),
+    ),
   );
 });
 

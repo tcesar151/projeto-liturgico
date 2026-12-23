@@ -46,9 +46,57 @@ function loadSavedIndex(storageKey: string, total: number): number {
 
 function saveIndex(storageKey: string, index: number): void {
   try {
-    localStorage.setItem(`odr_scroll_${storageKey}`, JSON.stringify({ index }));
+    localStorage.setItem(
+      `odr_scroll_${storageKey}`,
+      JSON.stringify({ index, savedAt: Date.now() }),
+    );
   } catch {
     // ignore
+  }
+}
+
+/**
+ * Limpeza das posições antigas do Scroll (renovação PR3): cada dia
+ * cria uma chave odr_scroll_* nova e nenhuma era apagada. Mantém só
+ * os últimos 7 dias. A idade vem do savedAt guardado junto da posição
+ * ou, nas chaves antigas sem savedAt, da data ISO que já faz parte da
+ * chave (oficio:<id>:2026-12-22, reflexao:2026-12-22). Chave sem data
+ * nenhuma e que não é a atual também sai. A chave atual nunca sai.
+ */
+const SCROLL_RETENCAO_MS = 7 * 24 * 60 * 60 * 1000;
+
+function limparPosicoesAntigasDoScroll(storageKeyAtual: string): void {
+  try {
+    const limite = Date.now() - SCROLL_RETENCAO_MS;
+    const atual = `odr_scroll_${storageKeyAtual}`;
+    const apagar: string[] = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const chave = localStorage.key(i);
+      if (!chave || !chave.startsWith('odr_scroll_') || chave === atual) continue;
+      let quando: number | null = null;
+      try {
+        const parsed = JSON.parse(localStorage.getItem(chave) ?? '') as {
+          savedAt?: number;
+        };
+        if (typeof parsed.savedAt === 'number') quando = parsed.savedAt;
+      } catch {
+        // Valor ilegível: tenta a data da chave abaixo.
+      }
+      if (quando === null) {
+        const dataNaChave = chave.match(/(\d{4})-(\d{2})-(\d{2})/);
+        if (dataNaChave) {
+          quando = new Date(
+            Number(dataNaChave[1]),
+            Number(dataNaChave[2]) - 1,
+            Number(dataNaChave[3]),
+          ).getTime();
+        }
+      }
+      if (quando === null || quando < limite) apagar.push(chave);
+    }
+    for (const chave of apagar) localStorage.removeItem(chave);
+  } catch {
+    // localStorage indisponível: a leitura segue sem limpeza.
   }
 }
 
@@ -127,6 +175,12 @@ export const ScrollReader: React.FC<ScrollReaderProps> = ({
   useEffect(() => {
     saveIndex(storageKey, index);
   }, [storageKey, index]);
+
+  // Uma vez por abertura: apaga posições de mais de 7 dias.
+  useEffect(() => {
+    limparPosicoesAntigasDoScroll(storageKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Ao chegar à conclusão pela primeira vez nesta abertura, dispara o
   // gatilho (marcar leitura/hábito). Voltar e avançar de novo não

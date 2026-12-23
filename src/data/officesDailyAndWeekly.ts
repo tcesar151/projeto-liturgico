@@ -26,43 +26,43 @@ export const DAILY_AND_WEEKLY_OFFICES: Office[] = [
     "sections": [
       {
         "title": "Acolhida, Chamada à Adoração & Oração Inicial",
-        "content": "Estamos aqui juntos hoje como família para nos lembrarmos do nosso Criador, Redentor e Santificador — Deus Pai, Filho e Espírito Santo. É um momento especial de comunhão, amor e adoração.\n\nVersículo de comunhão: “Como é bom e agradável quando os irmãos convivem em união!” (Salmo 133:1)\n\nChamada à adoração:\n“Venham a mim, todos os que estão cansados e sobrecarregados, e eu lhes darei descanso.” (Mateus 11:28)\n“Vamos à presença dele com ações de graças; vamos aclamá-lo com cânticos de louvor.” (Salmos 95:2)\n\n[*Orientações para o momento de oração inicial: Convidar todos a fechar os olhos, respirar fundo e pedir a presença de Deus, rogando a iluminação do Espírito Santo para ouvir e compreender a Sua Palavra.*]"
+        "content": "Estamos aqui juntos hoje como família para nos lembrarmos do nosso Criador, Redentor e Santificador — Deus Pai, Filho e Espírito Santo. É um momento especial de comunhão, amor e adoração.\n\nVersículo de comunhão: “Como é bom e agradável quando os irmãos convivem em união!” (Salmo 133:1)\n\nChamada à adoração:\n“Venham a mim, todos os que estão cansados e sobrecarregados, e eu lhes darei descanso.” (Mateus 11:28)\n“Vamos à presença dele com ações de graças; vamos aclamá-lo com cânticos de louvor.” (Salmos 95:2)\n\n[Orientações para o momento de oração inicial: Convidar todos a fechar os olhos, respirar fundo e pedir a presença de Deus, rogando a iluminação do Espírito Santo para ouvir e compreender a Sua Palavra.]"
       },
       {
         "title": "Contrição & Certeza do Perdão",
-        "content": "Reconhecemos nossos pecados e nossas falhas diante de Deus e pedimos Seu perdão.\n\n[*Sugestões de passagens bíblicas para leitura neste momento — escolha uma das passagens:*]\n1. Salmo 51:1–12\n2. Isaías 1:18\n3. Jeremias 17:9–10\n4. 1 João 1:8–9\n5. Salmo 32:5\n6. Provérbios 28:13\n7. Daniel 9:4–5\n8. Salmo 38:18\n9. Tiago 4:7–10\n10. Romanos 3:23–24\n\n[*Após a leitura, faça um momento de silêncio e reflexão.*]\n[*Orientações para oração espontânea de confissão: Cada membro da família pode expressar a Deus suas falhas e pedir perdão de forma breve e sincera.*]\n\nCerteza do perdão: “Se confessarmos os nossos pecados, ele é fiel e justo para perdoar os nossos pecados e nos purificar de toda injustiça.” (1 João 1:9)"
+        "content": "Reconhecemos nossos pecados e nossas falhas diante de Deus e pedimos Seu perdão.\n\n[Sugestões de passagens bíblicas para leitura neste momento — escolha uma das passagens:]\n1. Salmo 51:1–12\n2. Isaías 1:18\n3. Jeremias 17:9–10\n4. 1 João 1:8–9\n5. Salmo 32:5\n6. Provérbios 28:13\n7. Daniel 9:4–5\n8. Salmo 38:18\n9. Tiago 4:7–10\n10. Romanos 3:23–24\n\n[Após a leitura, faça um momento de silêncio e reflexão.]\n[Orientações para oração espontânea de confissão: Cada membro da família pode expressar a Deus suas falhas e pedir perdão de forma breve e sincera.]\n\nCerteza do perdão: “Se confessarmos os nossos pecados, ele é fiel e justo para perdoar os nossos pecados e nos purificar de toda injustiça.” (1 João 1:9)"
       },
       {
         "title": "Salmo do Dia, Louvor & Gratidão",
-        "content": "Salmo do Dia:\n[*Leia o salmo correspondente ao dia no Lecionário abaixo ou escolha um destes Salmos:*]\n• Salmo 23\n• Salmo 27\n• Salmo 34\n• Salmo 46\n• Salmo 63\n• Salmo 91\n• Salmo 100\n• Salmo 103\n• Salmo 121\n• Salmo 133\n\nLouvor:\n[*Cante dois hinos, cânticos ou salmos que possam ser compartilhados em família.*]\n\nMomento de Gratidão:\n[*Cada membro da família faz uma oração curta, expressando pelo que é grato no dia, na semana ou na vida.*]"
+        "content": "Salmo do Dia:\n[Leia o salmo correspondente ao dia no Lecionário abaixo ou escolha um destes Salmos:]\n• Salmo 23\n• Salmo 27\n• Salmo 34\n• Salmo 46\n• Salmo 63\n• Salmo 91\n• Salmo 100\n• Salmo 103\n• Salmo 121\n• Salmo 133\n\nLouvor:\n[Cante dois hinos, cânticos ou salmos que possam ser compartilhados em família.]\n\nMomento de Gratidão:\n[Cada membro da família faz uma oração curta, expressando pelo que é grato no dia, na semana ou na vida.]"
       },
       {
         "title": "Oração por Iluminação",
-        "content": "[*Peça a Deus que abra os corações e as mentes para compreender e aplicar Sua Palavra antes das leituras bíblicas.*]\n\nSenhor Deus, abre os nossos olhos para que contemplemos as maravilhas da Tua lei, e inclina o nosso coração para amar e obedecer à Tua Palavra em nosso lar. Por Jesus Cristo, nosso Senhor. Amém."
+        "content": "[Peça a Deus que abra os corações e as mentes para compreender e aplicar Sua Palavra antes das leituras bíblicas.]\n\nSenhor Deus, abre os nossos olhos para que contemplemos as maravilhas da Tua lei, e inclina o nosso coração para amar e obedecer à Tua Palavra em nosso lar. Por Jesus Cristo, nosso Senhor. Amém."
       },
       {
         "title": "Leituras Bíblicas",
-        "content": "[*Leia as passagens do Antigo e do Novo Testamento do lecionário (abaixo), ou utilize um livro devocional. Recomenda-se que a leitura seja feita em revezamento por todos os que sabem ler.*]"
+        "content": "[Leia as passagens do Antigo e do Novo Testamento do lecionário (abaixo), ou utilize um livro devocional. Recomenda-se que a leitura seja feita em revezamento por todos os que sabem ler.]"
       },
       {
         "title": "Reflexão e Partilha na Palavra",
-        "content": "[*Após a leitura bíblica, conduza a família seguindo as três etapas abaixo:*]\n\n1. Observação — O que o texto diz?\n• Quem são os personagens principais?\n• O que acontece no texto?\n• Quais palavras ou frases chamam atenção?\n• Qual é o tom ou clima da passagem?\n\n2. Interpretação — O que o texto quer dizer?\n• Por que estes eventos ou palavras são importantes?\n• O que Deus está comunicando?\n• Há promessas, advertências ou instruções?\n• Como o contexto ajuda a compreender o significado?\n\n3. Aplicação — Como podemos viver isso?\n• Como aplicar os ensinamentos em nossa casa e no dia a dia?\n• Que atitude ou pensamento precisamos mudar?\n• Como podemos ajudar uns aos outros a praticar o que aprendemos?\n• O que cada membro da família pode fazer nesta semana para honrar a Deus?"
+        "content": "[Após a leitura bíblica, conduza a família seguindo as três etapas abaixo:]\n\n1. Observação — O que o texto diz?\n• Quem são os personagens principais?\n• O que acontece no texto?\n• Quais palavras ou frases chamam atenção?\n• Qual é o tom ou clima da passagem?\n\n2. Interpretação — O que o texto quer dizer?\n• Por que estes eventos ou palavras são importantes?\n• O que Deus está comunicando?\n• Há promessas, advertências ou instruções?\n• Como o contexto ajuda a compreender o significado?\n\n3. Aplicação — Como podemos viver isso?\n• Como aplicar os ensinamentos em nossa casa e no dia a dia?\n• Que atitude ou pensamento precisamos mudar?\n• Como podemos ajudar uns aos outros a praticar o que aprendemos?\n• O que cada membro da família pode fazer nesta semana para honrar a Deus?"
       },
       {
         "title": "Afirmação de Fé — Credo Apostólico",
-        "content": "[*Confessem juntos a fé cristã histórica em unidade no lar:*]\n\nCreio em Deus Pai Todo-Poderoso, Criador dos céus e da terra;\nE em Jesus Cristo, seu único Filho, nosso Senhor,\no qual foi concebido por obra do Espírito Santo,\nnasceu da Virgem Maria,\npadeceu sob o poder de Pôncio Pilatos,\nfoi crucificado, morto e sepultado,\ndesceu ao Hades,\nressuscitou dos mortos ao terceiro dia,\nsubiu aos céus,\nestá sentado à direita de Deus Pai Todo-Poderoso,\nde onde há de vir para julgar os vivos e os mortos.\nCreio no Espírito Santo,\nna Santa Igreja universal,\nna comunhão dos santos,\nna remissão dos pecados,\nna ressurreição do corpo,\ne na vida eterna. Amém!"
+        "content": "[Confessem juntos a fé cristã histórica em unidade no lar:]\n\nCreio em Deus Pai Todo-Poderoso, Criador dos céus e da terra;\nE em Jesus Cristo, seu único Filho, nosso Senhor,\no qual foi concebido por obra do Espírito Santo,\nnasceu da Virgem Maria,\npadeceu sob o poder de Pôncio Pilatos,\nfoi crucificado, morto e sepultado,\ndesceu ao Hades,\nressuscitou dos mortos ao terceiro dia,\nsubiu aos céus,\nestá sentado à direita de Deus Pai Todo-Poderoso,\nde onde há de vir para julgar os vivos e os mortos.\nCreio no Espírito Santo,\nna Santa Igreja universal,\nna comunhão dos santos,\nna remissão dos pecados,\nna ressurreição do corpo,\ne na vida eterna. Amém!"
       },
       {
         "title": "Oração do Pai Nosso",
-        "content": "[*Orem juntos pausadamente a oração que o Senhor Jesus ensinou:*]\n\nPai nosso que estás nos céus, santificado seja o teu nome;\nvenha o teu reino;\nseja feita a tua vontade, assim na terra como no céu.\nO pão nosso de cada dia nos dá hoje;\ne perdoa as nossas dívidas, assim como nós perdoamos aos nossos devedores;\ne não nos deixes cair em tentação, mas livra-nos do mal;\npois teu é o reino, o poder e a glória, para sempre. Amém!"
+        "content": "[Orem juntos pausadamente a oração que o Senhor Jesus ensinou:]\n\nPai nosso que estás nos céus, santificado seja o teu nome;\nvenha o teu reino;\nseja feita a tua vontade, assim na terra como no céu.\nO pão nosso de cada dia nos dá hoje;\ne perdoa as nossas dívidas, assim como nós perdoamos aos nossos devedores;\ne não nos deixes cair em tentação, mas livra-nos do mal;\npois teu é o reino, o poder e a glória, para sempre. Amém!"
       },
       {
         "title": "Conversa Familiar & Intercessão",
-        "content": "Momento de Conversa e Reflexão Familiar:\n[*Reserve um tempo para que cada membro compartilhe com diálogo respeitoso, ouvindo atentamente cada pessoa:*]\n• Algo que aconteceu no dia ou na semana\n• Uma experiência de aprendizado ou desafio\n• Algo especial pelo qual deseja agradecer ou pedir orientação\n\nMomento de Intercessão:\n[*Após este momento de partilha, faça uma oração de intercessão pelas principais necessidades da família, da igreja, cidade, país, enfermos e aflitos.*]"
+        "content": "Momento de Conversa e Reflexão Familiar:\n[Reserve um tempo para que cada membro compartilhe com diálogo respeitoso, ouvindo atentamente cada pessoa:]\n• Algo que aconteceu no dia ou na semana\n• Uma experiência de aprendizado ou desafio\n• Algo especial pelo qual deseja agradecer ou pedir orientação\n\nMomento de Intercessão:\n[Após este momento de partilha, faça uma oração de intercessão pelas principais necessidades da família, da igreja, cidade, país, enfermos e aflitos.]"
       },
       {
         "title": "Oração de Encerramento & Cântico Final",
-        "content": "Oração Final:\nSenhor Deus, agradecemos este tempo juntos. Obrigado por Sua presença, pela Palavra que nos guia, pelo perdão que recebemos e pelo amor que une nossa família. Ajude-nos a viver de acordo com Seus ensinamentos, a apoiar uns aos outros e a confiar plenamente em Ti. Que nossa casa seja um lugar de paz, alegria e fé. Por Jesus Cristo, nosso Senhor. Amém.\n\nCântico Final:\n[*Escolha um hino ou salmo alegre para encerrar o culto, exaltando a presença de Deus e a alegria da família em comunhão.*]"
+        "content": "Oração Final:\nSenhor Deus, agradecemos este tempo juntos. Obrigado por Sua presença, pela Palavra que nos guia, pelo perdão que recebemos e pelo amor que une nossa família. Ajude-nos a viver de acordo com Seus ensinamentos, a apoiar uns aos outros e a confiar plenamente em Ti. Que nossa casa seja um lugar de paz, alegria e fé. Por Jesus Cristo, nosso Senhor. Amém.\n\nCântico Final:\n[Escolha um hino ou salmo alegre para encerrar o culto, exaltando a presença de Deus e a alegria da família em comunhão.]"
       }
     ]
   },
@@ -75,39 +75,39 @@ export const DAILY_AND_WEEKLY_OFFICES: Office[] = [
     "sections": [
       {
         "title": "Acolhida, Chamada à Adoração & Oração Inicial",
-        "content": "[*Este ofício é adaptado para reuniões pequenas, como grupos familiares, de pastoreio ou de crescimento espiritual. O foco é ser acolhedor e acessível, especialmente para visitantes que estão conhecendo o evangelho pela primeira vez.*]\n\nBem-vindos! Estamos reunidos aqui como um grupo pequeno para nos conectarmos com Deus, nosso Criador e Salvador. É um momento de paz, amor e aprendizado juntos.\n\nVersículo de comunhão: “Como é bom e agradável quando os irmãos convivem em união!” (Salmo 133:1)\n[*Explique brevemente: Este versículo fala sobre como é bom estar juntos como família ou amigos.*]\n\nVersículo de convite à presença de Deus: “Venham a mim, todos os que estão cansados e sobrecarregados, e eu lhes darei descanso.” (Mateus 11:28)\n[*Explique: Jesus nos convida a descansar nele, como em um abraço acolhedor.*]\n\n“Vamos à presença dele com ações de graças; vamos aclamá-lo com cânticos de louvor.” (Salmos 95:2)\n\nOração inicial:\nSenhor, obrigado por nos dar a oportunidade de estarmos aqui reunidos para vivermos em comunhão, para aprendermos da Tua santa Palavra e orarmos uns pelos outros. Abençoa a todos nós e nos dá entendimento e devoção para nos enchermos da Tua santa presença. Em nome de Jesus, amém!"
+        "content": "[Este ofício é adaptado para reuniões pequenas, como grupos familiares, de pastoreio ou de crescimento espiritual. O foco é ser acolhedor e acessível, especialmente para visitantes que estão conhecendo o evangelho pela primeira vez.]\n\nBem-vindos! Estamos reunidos aqui como um grupo pequeno para nos conectarmos com Deus, nosso Criador e Salvador. É um momento de paz, amor e aprendizado juntos.\n\nVersículo de comunhão: “Como é bom e agradável quando os irmãos convivem em união!” (Salmo 133:1)\n[Explique brevemente: Este versículo fala sobre como é bom estar juntos como família ou amigos.]\n\nVersículo de convite à presença de Deus: “Venham a mim, todos os que estão cansados e sobrecarregados, e eu lhes darei descanso.” (Mateus 11:28)\n[Explique: Jesus nos convida a descansar nele, como em um abraço acolhedor.]\n\n“Vamos à presença dele com ações de graças; vamos aclamá-lo com cânticos de louvor.” (Salmos 95:2)\n\nOração inicial:\nSenhor, obrigado por nos dar a oportunidade de estarmos aqui reunidos para vivermos em comunhão, para aprendermos da Tua santa Palavra e orarmos uns pelos outros. Abençoa a todos nós e nos dá entendimento e devoção para nos enchermos da Tua santa presença. Em nome de Jesus, amém!"
       },
       {
         "title": "Contrição & Certeza do Perdão",
-        "content": "[*Explique brevemente o que é pecado e que todos pecaram e precisam se arrepender, até mesmo quem já serve a Deus. Leia uma destas passagens:*]\n1. Atos 3:19 — \"Arrependei-vos, pois, e convertei-vos, para que sejam apagados os vossos pecados, e venham, assim, os tempos do refrigério pela presença do Senhor.\"\n2. Atos 17:30 — \"No passado, Deus não levou em conta a ignorância das pessoas acerca dessas coisas, mas agora ele ordena que todos, em todo lugar, se arrependam.\"\n3. Romanos 3:23 — \"Todos pecaram e estão destituídos da glória de Deus.\"\n4. Romanos 3:10-12 — \"Como está escrito: Não há nenhum justo, nem um sequer; não há ninguém que entenda, ninguém que busque a Deus...\"\n\n[*Peça a um membro experiente do grupo para fazer uma oração curta pedindo perdão pelos pecados.*]\n\nOração de confissão:\n\"Deus misericordioso, reconhecemos nossos pecados e falhas. Pedimos perdão por nossas ações, palavras e pensamentos que nos afastam de Ti. Purifica nossos corações e ajuda-nos a viver de acordo com Tua vontade. Em nome de Jesus, amém.\"\n\nCerteza do perdão: “Se confessarmos os nossos pecados, ele é fiel e justo para perdoar os nossos pecados e nos purificar de toda injustiça.” (1 João 1:9)\n[*Explique brevemente que Deus julga com retidão, porém perdoa todos aqueles que se arrependem sinceramente, por causa da graça de Cristo, que morreu e ressuscitou para salvar todo aquele que nele crer.*]"
+        "content": "[Explique brevemente o que é pecado e que todos pecaram e precisam se arrepender, até mesmo quem já serve a Deus. Leia uma destas passagens:]\n1. Atos 3:19 — \"Arrependei-vos, pois, e convertei-vos, para que sejam apagados os vossos pecados, e venham, assim, os tempos do refrigério pela presença do Senhor.\"\n2. Atos 17:30 — \"No passado, Deus não levou em conta a ignorância das pessoas acerca dessas coisas, mas agora ele ordena que todos, em todo lugar, se arrependam.\"\n3. Romanos 3:23 — \"Todos pecaram e estão destituídos da glória de Deus.\"\n4. Romanos 3:10-12 — \"Como está escrito: Não há nenhum justo, nem um sequer; não há ninguém que entenda, ninguém que busque a Deus...\"\n\n[Peça a um membro experiente do grupo para fazer uma oração curta pedindo perdão pelos pecados.]\n\nOração de confissão:\n\"Deus misericordioso, reconhecemos nossos pecados e falhas. Pedimos perdão por nossas ações, palavras e pensamentos que nos afastam de Ti. Purifica nossos corações e ajuda-nos a viver de acordo com Tua vontade. Em nome de Jesus, amém.\"\n\nCerteza do perdão: “Se confessarmos os nossos pecados, ele é fiel e justo para perdoar os nossos pecados e nos purificar de toda injustiça.” (1 João 1:9)\n[Explique brevemente que Deus julga com retidão, porém perdoa todos aqueles que se arrependem sinceramente, por causa da graça de Cristo, que morreu e ressuscitou para salvar todo aquele que nele crer.]"
       },
       {
         "title": "Louvor & Momento de Gratidão",
-        "content": "Louvor:\n[*Cante 1 ou 2 músicas simples que todos conheçam ou possam acompanhar, como um hino ou cântico de louvor que comunique claramente o evangelho. Prefira canções conhecidas ou disponibilize a letra.*]\n\nMomento de Gratidão:\n[*Cada pessoa compartilha rapidamente (em uma frase) algo pelo qual é grata hoje ou nesta semana.*]"
+        "content": "Louvor:\n[Cante 1 ou 2 músicas simples que todos conheçam ou possam acompanhar, como um hino ou cântico de louvor que comunique claramente o evangelho. Prefira canções conhecidas ou disponibilize a letra.]\n\nMomento de Gratidão:\n[Cada pessoa compartilha rapidamente (em uma frase) algo pelo qual é grata hoje ou nesta semana.]"
       },
       {
         "title": "Oração por Iluminação",
-        "content": "[*Orem juntos antes de abrir as Escrituras:*]\n\nDeus, abre os nossos olhos e o nosso coração para entendermos a Tua Palavra e a aplicarmos em nossa vida diária. Por Cristo, nosso Senhor. Amém."
+        "content": "[Orem juntos antes de abrir as Escrituras:]\n\nDeus, abre os nossos olhos e o nosso coração para entendermos a Tua Palavra e a aplicarmos em nossa vida diária. Por Cristo, nosso Senhor. Amém."
       },
       {
         "title": "Leituras Bíblicas",
-        "content": "[*Escolha uma leitura curta do Antigo ou Novo Testamento do lecionário (abaixo) ou do guia de estudos do grupo. Para visitantes, passagens narrativas como a Parábola do Filho Pródigo (Lucas 15:11-32) ou a aliança com Noé (Gênesis 6–9) são especialmente acolhedoras. Incentive a participação sem pressa ou imposição.*]"
+        "content": "[Escolha uma leitura curta do Antigo ou Novo Testamento do lecionário (abaixo) ou do guia de estudos do grupo. Para visitantes, passagens narrativas como a Parábola do Filho Pródigo (Lucas 15:11-32) ou a aliança com Noé (Gênesis 6–9) são especialmente acolhedoras. Incentive a participação sem pressa ou imposição.]"
       },
       {
         "title": "Reflexão e Partilha em Grupo",
-        "content": "[*Após a leitura, converse em grupo seguindo estas perguntas simples (15–20 minutos no total), incentivando todos a participar sem pressão:*]\n\n1. Observação — O que o texto diz?\n• O que acontece? Quem são as pessoas? Quais palavras chamam atenção?\n\n2. Interpretação — O que isso significa?\n• O que Deus quer nos ensinar? Há uma lição ou promessa?\n\n3. Aplicação — Como viver isso?\n• Como podemos aplicar isso em nossa vida hoje? Há algo concreto que podemos praticar esta semana?"
+        "content": "[Após a leitura, converse em grupo seguindo estas perguntas simples (15–20 minutos no total), incentivando todos a participar sem pressão:]\n\n1. Observação — O que o texto diz?\n• O que acontece? Quem são as pessoas? Quais palavras chamam atenção?\n\n2. Interpretação — O que isso significa?\n• O que Deus quer nos ensinar? Há uma lição ou promessa?\n\n3. Aplicação — Como viver isso?\n• Como podemos aplicar isso em nossa vida hoje? Há algo concreto que podemos praticar esta semana?"
       },
       {
         "title": "Afirmação de Fé — Credo Apostólico",
-        "content": "[*Antes de ler o Credo Apostólico, explique a importância: ajuda os cristãos a lembrar os fundamentos da fé, resume verdades bíblicas essenciais e faz parte da herança histórica da Igreja cristã.*]\n\nCreio em Deus Pai Todo-Poderoso, Criador do céu e da terra;\nE em Jesus Cristo, seu único Filho, nosso Senhor,\no qual foi concebido por obra do Espírito Santo;\nnasceu da Virgem Maria;\npadeceu sob o poder de Pôncio Pilatos,\nfoi crucificado, morto e sepultado;\ndesceu ao Hades;\nressuscitou dos mortos ao terceiro dia;\nsubiu ao céu;\nestá sentado à mão direita de Deus Pai Todo-Poderoso,\nde onde há de vir para julgar os vivos e os mortos.\nCreio no Espírito Santo,\nna Santa Igreja universal;\nna comunhão dos santos;\nna remissão dos pecados;\nna ressurreição do corpo;\nna vida eterna. Amém!"
+        "content": "[Antes de ler o Credo Apostólico, explique a importância: ajuda os cristãos a lembrar os fundamentos da fé, resume verdades bíblicas essenciais e faz parte da herança histórica da Igreja cristã.]\n\nCreio em Deus Pai Todo-Poderoso, Criador do céu e da terra;\nE em Jesus Cristo, seu único Filho, nosso Senhor,\no qual foi concebido por obra do Espírito Santo;\nnasceu da Virgem Maria;\npadeceu sob o poder de Pôncio Pilatos,\nfoi crucificado, morto e sepultado;\ndesceu ao Hades;\nressuscitou dos mortos ao terceiro dia;\nsubiu ao céu;\nestá sentado à mão direita de Deus Pai Todo-Poderoso,\nde onde há de vir para julgar os vivos e os mortos.\nCreio no Espírito Santo,\nna Santa Igreja universal;\nna comunhão dos santos;\nna remissão dos pecados;\nna ressurreição do corpo;\nna vida eterna. Amém!"
       },
       {
         "title": "Oração do Pai Nosso",
-        "content": "[*Antes de orar o Pai Nosso, explique que, apesar de existirem diferentes traduções (“vosso” e “teu”), todas expressam o mesmo sentido. Este é o modelo perfeito de oração que Jesus ensinou.*]\n\nPai nosso que estás nos céus, santificado seja o teu nome;\nvenha o teu reino;\nseja feita a tua vontade, assim na terra como nos céus.\nO pão nosso de cada dia nos dá hoje;\nperdoa as nossas dívidas, assim como nós perdoamos aos nossos devedores;\ne não nos deixes cair em tentação, mas livra-nos do mal.\nPois teu é o reino, o poder e a glória para sempre. Amém!"
+        "content": "[Antes de orar o Pai Nosso, explique que, apesar de existirem diferentes traduções (“vosso” e “teu”), todas expressam o mesmo sentido. Este é o modelo perfeito de oração que Jesus ensinou.]\n\nPai nosso que estás nos céus, santificado seja o teu nome;\nvenha o teu reino;\nseja feita a tua vontade, assim na terra como nos céus.\nO pão nosso de cada dia nos dá hoje;\nperdoa as nossas dívidas, assim como nós perdoamos aos nossos devedores;\ne não nos deixes cair em tentação, mas livra-nos do mal.\nPois teu é o reino, o poder e a glória para sempre. Amém!"
       },
       {
         "title": "Partilha, Intercessão & Encerramento",
-        "content": "Momento de Conversa e Reflexão em Grupo:\n[*Reserve 5 a 10 minutos para compartilhar, ouvindo com atenção e encorajando perguntas abertas:*]\n• Algo bom que aconteceu recentemente\n• Um desafio ou aprendizado\n• Algo para agradecer ou pedir ajuda\n\n[*Após a partilha, orem juntos pelas necessidades do grupo, famílias, igreja, cidade e enfermos.*]\n\nOração de Encerramento:\nSenhor Deus, obrigado por este tempo juntos. Agradecemos por Sua presença, pela Palavra que nos guia e pelo amor que nos une. Ajude-nos a viver com fé, apoiar uns aos outros e confiar em Ti. Que nosso grupo seja um lugar de paz e alegria. Por Jesus Cristo, nosso Senhor. Amém.\n\nCântico Final & Comunhão:\n[*Cante um salmo de louvor ou hino alegre para encerrar e, no momento de lanche e comunhão, acolha especialmente os visitantes com naturalidade.*]"
+        "content": "Momento de Conversa e Reflexão em Grupo:\n[Reserve 5 a 10 minutos para compartilhar, ouvindo com atenção e encorajando perguntas abertas:]\n• Algo bom que aconteceu recentemente\n• Um desafio ou aprendizado\n• Algo para agradecer ou pedir ajuda\n\n[Após a partilha, orem juntos pelas necessidades do grupo, famílias, igreja, cidade e enfermos.]\n\nOração de Encerramento:\nSenhor Deus, obrigado por este tempo juntos. Agradecemos por Sua presença, pela Palavra que nos guia e pelo amor que nos une. Ajude-nos a viver com fé, apoiar uns aos outros e confiar em Ti. Que nosso grupo seja um lugar de paz e alegria. Por Jesus Cristo, nosso Senhor. Amém.\n\nCântico Final & Comunhão:\n[Cante um salmo de louvor ou hino alegre para encerrar e, no momento de lanche e comunhão, acolha especialmente os visitantes com naturalidade.]"
       }
     ]
   },
@@ -120,8 +120,56 @@ export const DAILY_AND_WEEKLY_OFFICES: Office[] = [
     "pageStart": 72,
     "sections": [
       {
-        "title": "Oração inicial",
-        "content": "Pai celestial, graças te dou por Jesus Cristo, teu amado Filho, por me haveres defendido de todo dano e de todos os perigos da noite passada, e peço-te que me preserves também neste dia do pecado e de todo mal, para que todas as minhas ações e a minha vida te agradem. Nas tuas mãos, entrego-me de corpo e alma, bem como todas as coisas. Esteja comigo a tua santa providência, para que o inimigo maligno não tenha poder algum sobre mim. Amém. (Lutero, adaptado) Invocação (Hino 12 Novo Cântico): Santo, Santo, Santo, Deus dos exércitos, a terra e os céus proclamam tua glória. Glória a ti, glória a ti, ó Deus. Eternamente. Amém!\nLeitura breve do salmo do dia e oração espontânea de louvor baseada no salmo. Confissão de pecados: Lucas 13:3: Eu digo que não! Mas, se não se arrependerem, todos vocês também perecerão. Kyrie (Livro de Canto IECLB): Senhor, tem piedade de nós, Cristo, tem piedade de nós, Senhor, tem piedade de nós.\n[Silêncio para reflexão e oração de arrependimento pedindo misericórdia e renovação.] Certeza do perdão: Creio na graça do perdão de Cristo, confiando que Deus não lembrará mais dos meus pecados. Amém.\n• Leitura da Bíblia e reflexão breve.\nMomento de oração:\nFaça um momento de oração espontânea de:\n1. Gratidão Agradeço ao Senhor pela salvação e pela provisão diária. Especialmente por [citar motivos de gratidão].\n2. Intercessão Senhor, intercedo neste momento e suplico a Tua infinita misericórdia pela família, amigos, igreja, expansão do evangelho, pátria e enfermos. Especialmente por [citar nomes das pessoas].\n3. Súplica Imploro que Deus fortaleça minha fé, santifique-me e me guie nos caminhos retos. Afirmação de fé Creio em Deus Pai, meu fiel criador, que me sustenta dia após dia e me provê abundantemente em todas as minhas necessidades; em Jesus Cristo, meu Redentor, que se entregou por mim, ressuscitou ao terceiro dia, virá novamente para julgar os vivos e os mortos e me levará às moradas celestiais de perpétua felicidade; e no Espírito Santo, meu Consolador e guia, que me mantém na verdadeira fé dia após dia. Amém.\n• Pai Nosso.\nConclusão:\nObrigado, Senhor, por este tempo breve, porém muito proveitoso de devoção e alegria na tua majestosa presença. Que a tua graça frutifique em mim para a glória de Cristo, nosso Senhor. Amém."
+        "title": "1. Oração Inicial",
+        "content": "Pai celestial, graças te dou por Jesus Cristo, teu amado Filho, por me haveres defendido de todo dano e de todos os perigos da noite passada, e peço-te que me preserves também neste dia do pecado e de todo mal, para que todas as minhas ações e a minha vida te agradem. Nas tuas mãos, entrego-me de corpo e alma, bem como todas as coisas. Esteja comigo a tua santa providência, para que o inimigo maligno não tenha poder algum sobre mim. Amém. (Lutero, adaptado)"
+      },
+      {
+        "title": "2. Invocação",
+        "content": "Invocação (Hino 12 Novo Cântico): Santo, Santo, Santo, Deus dos exércitos, a terra e os céus proclamam tua glória. Glória a ti, glória a ti, ó Deus. Eternamente. Amém!"
+      },
+      {
+        "title": "3. Salmo e Louvor",
+        "content": "[Leitura breve do salmo do dia e oração espontânea de louvor baseada no salmo]"
+      },
+      {
+        "title": "4. Confissão de Pecados",
+        "content": "Confissão de pecados: Lucas 13:3: Eu digo que não! Mas, se não se arrependerem, todos vocês também perecerão.\n\nKyrie (Livro de Canto IECLB): Senhor, tem piedade de nós, Cristo, tem piedade de nós, Senhor, tem piedade de nós."
+      },
+      {
+        "title": "5. Silêncio e Arrependimento",
+        "content": "[Silêncio para reflexão e oração de arrependimento pedindo misericórdia e renovação]"
+      },
+      {
+        "title": "6. Certeza do Perdão",
+        "content": "Certeza do perdão: Cremos na graça do perdão de Cristo, confiando que Deus não lembrará mais dos nossos pecados. Amém."
+      },
+      {
+        "title": "7. Leitura Bíblica e Reflexão",
+        "content": "• Leitura da Bíblia e reflexão breve."
+      },
+      {
+        "title": "8. Gratidão",
+        "content": "Momento de oração espontânea:\n\nGratidão: Agradecemos ao Senhor pela salvação e pela provisão diária. Especialmente por [citar motivos de gratidão]."
+      },
+      {
+        "title": "9. Intercessão",
+        "content": "Intercessão: Senhor, intercedemos neste momento e suplicamos a Tua infinita misericórdia pela família, amigos, igreja, expansão do evangelho, pátria e enfermos. Especialmente por [citar nomes das pessoas]."
+      },
+      {
+        "title": "10. Súplica",
+        "content": "Súplica: Imploramos que Deus fortaleça nossa fé, santifique-nos e nos guie nos caminhos retos."
+      },
+      {
+        "title": "11. Afirmação de Fé",
+        "content": "Afirmação de fé: Cremos em Deus Pai, nosso fiel criador, que nos sustenta dia após dia e nos provê abundantemente em todas as nossas necessidades; em Jesus Cristo, nosso Redentor, que se entregou por nós, ressuscitou ao terceiro dia, virá novamente para julgar os vivos e os mortos e nos levará às moradas celestiais de perpétua felicidade; e no Espírito Santo, nosso Consolador e guia, que nos mantém na verdadeira fé dia após dia. Amém."
+      },
+      {
+        "title": "12. Pai Nosso",
+        "content": "• Pai Nosso."
+      },
+      {
+        "title": "13. Conclusão",
+        "content": "Conclusão:\n\nAgradecemos-te, Senhor, por este tempo breve, porém muito proveitoso de devoção e alegria na tua majestosa presença. Que a tua graça frutifique em nós para a glória de Cristo, nosso Senhor. Amém."
       }
     ]
   },
@@ -134,16 +182,60 @@ export const DAILY_AND_WEEKLY_OFFICES: Office[] = [
     "pageStart": 74,
     "sections": [
       {
-        "title": "Preparação",
-        "content": "Este é o dia que o Senhor fez. Alegrar-me-ei e regozijarei nele. Senhor, abre meus lábios e proclamarei os teus louvores, dá-me a alegria da tua salvação e sustenta em mim um espírito inabalável. Invocação (HINO 12 NOVO CÂNTICO): Santo, Santo, Santo, Deus dos exércitos a terra e os céus proclamam tua glória. Glória a ti, glória a ti, ó Deus. Eternamente. Amém!\n• Leitura do salmo da manhã do Lecionário.\n• Oração espontânea parafraseando as palavras do salmo."
+        "title": "1. Preparação",
+        "content": "Este é o dia que o Senhor fez. Alegrar-nos-emos e nos regozijaremos nele. Senhor, abre os nossos lábios e proclamaremos os teus louvores, dá-nos a alegria da tua salvação e sustenta em nós um espírito inabalável."
       },
       {
-        "title": "Confissão de pecados",
-        "content": "Lucas 13:3: Eu digo que não! Mas, se não se arrependerem, todos vocês também perecerão. KYRIE (LIVRO DE CANTO IECLB): Senhor, tem piedade de nós, Cristo, tem piedade de nós, Senhor, tem piedade de nós Sim, tem piedade de nós.\n[Silêncio por alguns instantes e reflexão sobre os pecados cometidos] Senhor, neste momento peço que tenhas misericórdia de mim. Ajuda-me a reconhecer meus pecados e a me arrepender verdadeiramente. Que o poder do teu Espírito Santo me capacite a viver em obediência aos teus mandamentos e a seguir os caminhos retos que me conduzem a ti. Não permitas que a condenação me alcance, mas me guia na tua graça e amor. Em nome de Jesus, amém. Certeza do Perdão: Senhor, descanso na Tua providência, crendo que já recebi o perdão dos pecados. Porque és misericordioso para com minhas falhas, e de meus pecados o Senhor não se lembrará mais. Em nome de Jesus, eu recebo a certeza do Teu amor. Amém! (baseado em Hebreus 8.12) Súplica por Santidade: Uma Oração Pela Humildade, Paciência e Justiça Eu peço ao Senhor que me conceda a graça de ser humilde, penitente, paciente, amoroso, misericordioso, purificado, pacífico e fiel. Que eu possa retribuir o bem com reta justiça, ajudar os necessitados e perseverar mesmo nos tempos mais difíceis. Peço ao Senhor que me livre do orgulho, da dureza de coração, da impureza moral, dos desejos carnais, da inimizade, da infidelidade e das pressões do mundo. Que eu possa sempre viver de acordo com a Sua vontade e ser um instrumento de paz e justiça em um mundo conturbado. Tenha piedade de mim, que sou um simples pecador. Amém!\nGratidão:\nEu bendigo a ti, meu Deus, Criador e Redentor, pela tua glória e misericórdia sobre mim. Tu criaste o universo do nada e formaste-me à tua imagem e semelhança. Tens guiado teu povo através do vale da sombra da morte para um novo nascimento em Cristo, que vive e triunfa. Que a tua luz sempre ilumine meu caminho para que eu possa oferecer sacrifícios de louvor e gratidão. Bendito seja Deus, Pai, Filho e Espírito Santo; bendito seja Deus para sempre. Amém!\n• Reflexão e oração espontânea pelos motivos de gratidão.\nAntes das leituras bíblicas:\nSenhor, peço que me ajude a ser um praticante da Tua palavra e não apenas um ouvinte. Ajuda-me a colocar em prática os ensinamentos da Bíblia, a fim de não enganar a mim mesmo. Que eu seja fiel às Tuas palavras e que elas sejam uma lâmpada para meus pés e luz para o meu caminho. Amém. (baseado em Tiago 1.22 e Salmos 119.105)\n• Leituras do Antigo e Novo Testamento do lecionário."
+        "title": "2. Invocação",
+        "content": "Invocação (HINO 12 NOVO CÂNTICO): Santo, Santo, Santo, Deus dos exércitos a terra e os céus proclamam tua glória. Glória a ti, glória a ti, ó Deus. Eternamente. Amém!"
       },
       {
-        "title": "Afirmação de fé",
-        "content": "Eu creio em Deus, que criou a mim e a todas as criaturas, me sustenta e me provê com todas as necessidades da vida. Creio em Jesus Cristo, verdadeiro Deus e verdadeiro homem, que me remiu do pecado, da morte e do poder do maligno, e me concede uma nova vida. Creio no Espírito Santo, que me chama pelo Evangelho, me santifica e me mantém na verdadeira fé. Confio que Ele me perdoará e me ressuscitará no último dia, para a vida eterna com Ele. Amém.\n• Oração do Pai Nosso Intercessão e súplica:\n• Pela Família: Senhor, abençoe a mim e a todos os membros da minha família, especialmente [citar nomes das pessoas]; cure as enfermidades, ampare os que sofrem e supra suas necessidades físicas e espirituais. Peço também que aqueles que estão afastados do Senhor se convertam por meio do Seu evangelho.\n• Pelos amigos: Pai, entrego a ti aqueles que me são queridos à tua proteção e amor, especialmente [citar nomes das pessoas], certo de que tu farás muito mais por eles do que eu posso pedir.\n• Pela igreja: Peço a ti, Deus, que envies Seu Espírito Santo sobre os líderes da igreja, especialmente [citar nomes das pessoas], e sobre todos os que servem nela, para que possam ser gratos a ti e recebam Sua bênção.\n• Pela Expansão do Evangelho: Peço a ti, Senhor, que aqueles que não conhecem a redenção por meio de Cristo abram seus corações à fé, à esperança e à caridade do evangelho. Peço-te especialmente pelas pessoas que me são queridas e não te conhecem de forma pessoal [citar nomes das pessoas].\n• Pela pátria: Suplico a ti, Pai, pelos governantes do Brasil e pela transformação das almas que estão nas trevas por meio do evangelho.\n• Pelos enfermos: Deus, peço que tenha misericórdia dos enfermos, especialmente de [citar nomes das pessoas]; visite e alivie seus sofrimentos, os conforte e proteja do mal. Em nome de Jesus é que eu faço todas essas súplicas, certo de que o Senhor ouve as minhas orações e as responderá. Amém!\nConclusão:\nAgradeço ao Senhor de todo o poder e majestade por este momento devocional e peço que enxerte em meu coração o amor do Seu nome. Que o Senhor aumente em mim a verdadeira religião, me nutra com toda a bondade e frutifique em mim as boas obras, tudo isso por Jesus Cristo, nosso Senhor, que vive e reina contigo e com o Espírito Santo, um só Deus, agora e sempre. Amém."
+        "title": "3. Salmo da Manhã",
+        "content": "• Leitura do salmo da manhã do Lecionário.\n• Oração espontânea parafraseando as palavras do salmo."
+      },
+      {
+        "title": "4. Confissão de Pecados",
+        "content": "Lucas 13:3: Eu digo que não! Mas, se não se arrependerem, todos vocês também perecerão.\n\nKYRIE (LIVRO DE CANTO IECLB): Senhor, tem piedade de nós, Cristo, tem piedade de nós, Senhor, tem piedade de nós Sim, tem piedade de nós."
+      },
+      {
+        "title": "5. Silêncio e Oração de Confissão",
+        "content": "[Silêncio por alguns instantes e reflexão sobre os pecados cometidos]\n\nSenhor, neste momento peço que tenhas misericórdia de mim. Ajuda-me a reconhecer meus pecados e a me arrepender verdadeiramente. Que o poder do teu Espírito Santo me capacite a viver em obediência aos teus mandamentos e a seguir os caminhos retos que me conduzem a ti. Não permitas que a condenação me alcance, mas me guia na tua graça e amor. Em nome de Jesus, amém."
+      },
+      {
+        "title": "6. Certeza do Perdão",
+        "content": "Certeza do Perdão: Senhor, descansamos na Tua providência, crendo que já recebemos o perdão dos pecados. Porque és misericordioso para com as nossas falhas, e dos nossos pecados o Senhor não se lembrará mais. Em nome de Jesus, recebemos a certeza do Teu amor. Amém! (baseado em Hebreus 8.12)"
+      },
+      {
+        "title": "7. Súplica por Santidade",
+        "content": "Uma oração pela humildade, paciência e justiça.\n\nPedimos ao Senhor que nos conceda a graça de sermos humildes, penitentes, pacientes, amorosos, misericordiosos, purificados, pacíficos e fiéis. Que possamos retribuir o bem com reta justiça, ajudar os necessitados e perseverar mesmo nos tempos mais difíceis. Pedimos ao Senhor que nos livre do orgulho, da dureza de coração, da impureza moral, dos desejos carnais, da inimizade, da infidelidade e das pressões do mundo. Que possamos sempre viver de acordo com a Sua vontade e ser instrumentos de paz e justiça em um mundo conturbado. Tem piedade de nós, que somos simples pecadores. Amém!"
+      },
+      {
+        "title": "8. Gratidão",
+        "content": "Gratidão:\n\nBendizemos-te, nosso Deus, Criador e Redentor, pela tua glória e misericórdia sobre nós. Tu criaste o universo do nada e formaste-nos à tua imagem e semelhança. Tens guiado teu povo através do vale da sombra da morte para um novo nascimento em Cristo, que vive e triunfa. Que a tua luz sempre ilumine o nosso caminho para que possamos oferecer sacrifícios de louvor e gratidão. Bendito seja Deus, Pai, Filho e Espírito Santo; bendito seja Deus para sempre. Amém!\n\n• Reflexão e oração espontânea pelos motivos de gratidão."
+      },
+      {
+        "title": "9. Oração por Iluminação",
+        "content": "Antes das leituras bíblicas:\n\nSenhor, pedimos que nos ajudes a sermos praticantes da Tua palavra e não apenas ouvintes. Ajuda-nos a colocar em prática os ensinamentos da Bíblia, a fim de não enganarmos a nós mesmos. Que sejamos fiéis às Tuas palavras e que elas sejam uma lâmpada para os nossos pés e luz para o nosso caminho. Amém. (baseado em Tiago 1.22 e Salmos 119.105)"
+      },
+      {
+        "title": "10. Leituras Bíblicas",
+        "content": "• Leituras do Antigo e Novo Testamento do lecionário."
+      },
+      {
+        "title": "11. Afirmação de Fé",
+        "content": "Cremos em Deus, que nos criou e a todas as criaturas, nos sustenta e nos provê com todas as necessidades da vida. Cremos em Jesus Cristo, verdadeiro Deus e verdadeiro homem, que nos remiu do pecado, da morte e do poder do maligno, e nos concede uma nova vida. Cremos no Espírito Santo, que nos chama pelo Evangelho, nos santifica e nos mantém na verdadeira fé. Confiamos que Ele nos perdoará e nos ressuscitará no último dia, para a vida eterna com Ele. Amém."
+      },
+      {
+        "title": "12. Pai Nosso",
+        "content": "• Oração do Pai Nosso."
+      },
+      {
+        "title": "13. Intercessão e Súplica",
+        "content": "Intercessão e súplica:\n\n• Pela Família: Senhor, abençoe a nós e a todos os membros da nossa família, especialmente [citar nomes das pessoas]; cure as enfermidades, ampare os que sofrem e supra suas necessidades físicas e espirituais. Pedimos também que aqueles que estão afastados do Senhor se convertam por meio do Seu evangelho.\n• Pelos amigos: Pai, entregamos a ti aqueles que nos são queridos à tua proteção e amor, especialmente [citar nomes das pessoas], certos de que tu farás muito mais por eles do que podemos pedir.\n• Pela igreja: Pedimos a ti, Deus, que envies Seu Espírito Santo sobre os líderes da igreja, especialmente [citar nomes das pessoas], e sobre todos os que servem nela, para que possam ser gratos a ti e recebam Sua bênção.\n• Pela Expansão do Evangelho: Pedimos a ti, Senhor, que aqueles que não conhecem a redenção por meio de Cristo abram seus corações à fé, à esperança e à caridade do evangelho. Pedimos-te especialmente pelas pessoas que nos são queridas e não te conhecem de forma pessoal [citar nomes das pessoas].\n• Pela pátria: Suplicamos a ti, Pai, pelos governantes do Brasil e pela transformação das almas que estão nas trevas por meio do evangelho.\n• Pelos enfermos: Deus, pedimos que tenha misericórdia dos enfermos, especialmente de [citar nomes das pessoas]; visite e alivie seus sofrimentos, os conforte e proteja do mal. Em nome de Jesus é que fazemos todas essas súplicas, certos de que o Senhor ouve as nossas orações e as responderá. Amém!"
+      },
+      {
+        "title": "14. Conclusão",
+        "content": "Conclusão:\n\nAgradecemos ao Senhor de todo o poder e majestade por este momento devocional e pedimos que enxertes em nossos corações o amor do Seu nome. Que o Senhor aumente em nós a verdadeira religião, nos nutra com toda a bondade e frutifique em nós as boas obras, tudo isso por Jesus Cristo, nosso Senhor, que vive e reina contigo e com o Espírito Santo, um só Deus, agora e sempre. Amém."
       }
     ]
   },
@@ -156,43 +248,47 @@ export const DAILY_AND_WEEKLY_OFFICES: Office[] = [
     "pageStart": 76,
     "sections": [
       {
-        "title": "1. PREPARAÇÃO E LOUVOR",
+        "title": "1. Preparação e Louvor",
         "content": "Ó Deus todo-poderoso, Criador e Sustentador de todas as coisas, pausamos no meio deste dia para aquietar as nossas mentes e voltar os nossos corações à tua presença. Graças te damos pelo teu amor infalível, pela vida que nos concedes e pelas bênçãos com que nos cercam a cada manhã. Tu és digno de todo o louvor, honra e majestade, e alegramo-nos em tua soberania paternal."
       },
       {
-        "title": "2. VERSÍCULO INTRODUTÓRIO",
-        "content": "\"À tarde, pela manhã e ao meio-dia, oraremos e clamaremos, e ele ouvirá a nossa voz.\" (Salmo 55:17) \"O nosso socorro vem do Senhor, que fez o céu e a terra.\" (Salmo 124:8)\n3. HINO 5 DO NOVO CÂNTICO (GLÓRIA PATRI)\nGlória seja ao Pai, ao Filho e ao Santo Espírito!\nComo era no princípio, e hoje e para sempre, Eternamente! Amém! Amém!"
+        "title": "2. Versículo Introdutório",
+        "content": "\"À tarde, pela manhã e ao meio-dia, oraremos e clamaremos, e ele ouvirá a nossa voz.\" (Salmo 55:17) \"O nosso socorro vem do Senhor, que fez o céu e a terra.\" (Salmo 124:8)"
       },
       {
-        "title": "4. CONTRIÇÃO",
+        "title": "3. Hino 5 do Novo Cântico (Glória Patri)",
+        "content": "Glória seja ao Pai, ao Filho e ao Santo Espírito!\nComo era no princípio, e hoje e para sempre, Eternamente! Amém! Amém!"
+      },
+      {
+        "title": "4. Contrição",
         "content": "\"Se confessarmos os nossos pecados, ele é fiel e justo para nos perdoar os pecados e nos purificar de toda injustiça.\" (1 João 1:9)"
       },
       {
-        "title": "5. ORAÇÃO DE CONTRIÇÃO",
+        "title": "5. Oração de Contrição",
         "content": "Deus misericordioso, confessamos diante de ti que neste dia falhamos em pensamentos, palavras e ações. Tantas vezes nos deixamos levar pela ansiedade, pela impaciência ou pelo orgulho, esquecendo-nos da tua presença constante. Perdoa as nossas transgressões por amor de Jesus Cristo, limpa o nosso coração de toda impureza e renova em nós um espírito reto e obediente. Por Jesus Cristo, nosso Senhor. Amém!"
       },
       {
-        "title": "6. VERSÍCULO DE CERTEZA DO PERDÃO",
+        "title": "6. Versículo de Certeza do Perdão",
         "content": "\"Eis o meu pacto: perdoarei as iniquidades deles, e dos seus pecados não me lembrarei mais.\" (Hebreus 8:12)"
       },
       {
-        "title": "7. VERSÍCULO DE GRATIDÃO",
+        "title": "7. Versículo de Gratidão",
         "content": "\"Entrai por suas portas com ações de graças e nos seus átrios com louvor; rendei-lhe graças e bendizei o seu nome. Porque o Senhor é bom, a sua misericórdia dura para sempre, e a sua fidelidade, de geração em geração.\" (Salmo 100:4-5)"
       },
       {
-        "title": "8. LEITURA DE SALMO",
-        "content": "Salmo 121:\n\"Elevamos os nossos olhos para os montes: de onde nos virá o socorro? O nosso socorro vem do Senhor, que fez o céu e a terra. Ele não permitirá que os nossos pés vacilem; não dormitará aquele que nos guarda. Eis que não dormitará nem dormirá o guarda de Israel. O Senhor é quem nos guarda; o Senhor é a nossa sombra à nossa direita. O sol não nos molestará de dia, nem a lua, de noite. O Senhor nos guardará de todo o mal; ele guardará a nossa alma. O Senhor guardará a nossa saída e a nossa entrada, desde agora e para sempre.\" 5 Sugestões Alternativas de Salmos:\n• Salmo 23: O descanso na condução do Bom Pastor e o suprimento gracioso em meio aos vales.\n• Salmo 46: O refúgio e fortaleza nas tribulações e a quietude na soberania divina.\n• Salmo 91: A habitação no esconderijo do Altíssimo e a promessa de proteção sob suas asas.\n• Salmo 103:1-14: O louvor pelas bênçãos do Senhor, que perdoa as nossas iniquidades e lembra que somos pó.\n• Salmo 138: A gratidão de todo o coração e a confiança de que o Senhor completará a sua obra em nós."
+        "title": "8. Leitura de Salmo",
+        "content": "Salmo 121:\n\"Elevamos os nossos olhos para os montes: de onde nos virá o socorro? O nosso socorro vem do Senhor, que fez o céu e a terra. Ele não permitirá que os nossos pés vacilem; não dormitará aquele que nos guarda. Eis que não dormitará nem dormirá o guarda de Israel. O Senhor é quem nos guarda; o Senhor é a nossa sombra à nossa direita. O sol não nos molestará de dia, nem a lua, de noite. O Senhor nos guardará de todo o mal; ele guardará a nossa alma. O Senhor guardará a nossa saída e a nossa entrada, desde agora e para sempre.\"\n\n[Sugestões alternativas de salmos]\n• Salmo 23: O descanso na condução do Bom Pastor e o suprimento gracioso em meio aos vales.\n• Salmo 46: O refúgio e fortaleza nas tribulações e a quietude na soberania divina.\n• Salmo 91: A habitação no esconderijo do Altíssimo e a promessa de proteção sob suas asas.\n• Salmo 103:1-14: O louvor pelas bênçãos do Senhor, que perdoa as nossas iniquidades e lembra que somos pó.\n• Salmo 138: A gratidão de todo o coração e a confiança de que o Senhor completará a sua obra em nós."
       },
       {
-        "title": "9. PAI NOSSO",
+        "title": "9. Pai Nosso",
         "content": "Pai nosso, que estás nos céus, santificado seja o teu nome;\nvenha o teu reino;\nseja feita a tua vontade, assim na terra como no céu.\nO pão nosso de cada dia nos dá hoje;\ne perdoa-nos as nossas dívidas, assim como nós perdoamos aos nossos devedores; e não nos deixes cair em tentação, mas livra-nos do mal; pois teu é o reino, e o poder, e a glória, para sempre. Amém."
       },
       {
-        "title": "10. AFIRMAÇÃO DE FÉ",
+        "title": "10. Afirmação de Fé",
         "content": "Cremos em Deus Pai Todo-Poderoso, infinito, eterno e imutável em sua sabedoria, poder, santidade, justiça, bondade e verdade. Cremos que ele criou todas as coisas boas e perfeitas para a sua própria glória. Cremos que, embora a humanidade tenha caído em pecado e miséria por sua própria rebelião, Deus, em seu infinito amor, enviou seu Filho unigênito, Jesus Cristo, para nos redimir pelo seu sacrifício na cruz e ressurreição triunfante. Cremos que o Espírito Santo habita em nós, aplicando a redenção e renovando-nos diariamente. Cremos na firme providência de Deus, que governa todas as criaturas e eventos, garantindo que nada nos acontece por acaso, mas por sua mão paternal. E aguardamos com esperança a consumação de todas as coisas, quando Cristo voltará em glória para estabelecer o novo céu e a nova terra, onde reinaremos com ele para sempre. Amém."
       },
       {
-        "title": "11. ORAÇÃO DE CONSAGRAÇÃO E ENTREGA",
+        "title": "11. Oração de Consagração e Entrega",
         "content": "Ó Deus de misericórdia e graça, consagramos a ti o restante deste dia. Entregamos-te os nossos trabalhos, pensamentos, decisões e relacionamentos. Capacita-nos a agir com integridade, amor e zelo em todas as tarefas que realizarmos nesta tarde. Guarda o nosso coração de toda ganância, ansiedade e murmuração. Que a tua paz, que excede todo o entendimento, guarde os nossos corações e as nossas mentes em Cristo Jesus, para que tudo o que fizermos seja para a glória do teu santo nome. Por Jesus Cristo, nosso Senhor. Amém."
       }
     ]
@@ -206,12 +302,48 @@ export const DAILY_AND_WEEKLY_OFFICES: Office[] = [
     "pageStart": 79,
     "sections": [
       {
-        "title": "Preparação",
-        "content": "Senhor, que a luz e a paz de Jesus estejam comigo nesta noite. Guia-me e afasta toda escuridão do meu coração. Amém.\nInvocação (Glória Patri nº 5 Novo Cântico):\nGlória seja ao Pai, ao Filho e ao Santo Espírito, Como era no princípio, é hoje e para sempre, Eternamente! Amém! Amém!\n• Leitura breve do salmo da noite e oração espontânea."
+        "title": "1. Preparação",
+        "content": "Senhor, que a luz e a paz de Jesus estejam conosco nesta noite. Guia-nos e afasta toda escuridão dos nossos corações. Amém."
       },
       {
-        "title": "Confissão de pecados",
-        "content": "Arrependei-vos, pois, e convertei-vos, para que sejam apagados os vossos pecados, e venham, assim, os tempos do refrigério pela presença do Senhor. Atos 3:19\n• Oração espontânea de confissão de pecados Certeza do perdão: Confio que Deus me perdoa pela graça de Cristo Jesus, esquece minhas faltas e me conduz em bondade pelo Seu Espírito. Amém.\nGratidão:\nBendito seja Deus, minha luz e salvação. Que eu glorifique Seu nome e entre na luz da Sua presença. Te agradeço, Senhor, pela Tua imensa bondade e misericórdia para comigo ao longo deste dia. Pelo sustento, provisão, proteção e bênçãos abundantes que vivenciei hoje pela Tua misericórdia e graça. Te agradeço especialmente por [citar motivos de gratidão]. Glória seja dada a Ti, pelos séculos dos séculos sem fim. Amém.\n• Leituras do Antigo e Novo Testamento do lecionário.\n• Afirmação de fé:\nCreio em Deus Pai Todo-Poderoso, Criador e Provedor de todas as coisas. Creio em Jesus Cristo, Seu único Filho, nosso Senhor e Salvador, que redimiu um povo para Si e que o congrega a cada dia pelo poder do Espírito Santo, nosso Mestre, Consolador e Santificador. Firmo minha vida na glorificação da Santíssima Trindade e me alegro na comunhão diária com Deus, sustentado pela Sua graça e bondade em cada detalhe do meu caminho, até a consumação dos séculos, na gloriosa volta de nosso Senhor Jesus Cristo. Vigilante e cheio de esperança, espero a manifestação da Sua glória. Amém.\n• Pai Nosso.\n• Intercessão e súplica:\nSenhor Deus, nosso Criador e Guardião, ao findar deste dia entrego-me confiante ao Teu cuidado nesta noite. Guarda com graça e bondade meus familiares, amigos, irmãos em Cristo, o povo desta cidade e nação, especialmente aqueles que necessitam ardentemente da luz da Tua verdade. Protege os governantes, fortalece os perseguidos por amor ao Teu nome, cura os enfermos pela Tua misericórdia, consola os que choram, renova a fé dos desanimados, ergue os abatidos e sustenta os que enfrentam a hora da morte. Neste momento, coloco diante de Ti especialmente [citar nomes e motivos], confiando em Tua providência amorosa para vigiar e guardar-nos. Que eu possa repousar em paz, seguro no Teu amor fiel, e que minhas forças sejam renovadas para servir-Te com alegria no novo dia. Por Jesus Cristo, nosso Senhor, que vive e reina contigo e o Espírito Santo, um só Deus, agora e para sempre. Amém.\nHino (base em HNC 9):\nÓ meu Senhor, eu deitarei em paz, Pois tua graça é que me satisfaz; Sou teu servo, em ti esperarei. Amém! Aleluia!"
+        "title": "2. Invocação",
+        "content": "Invocação (Glória Patri nº 5 Novo Cântico):\nGlória seja ao Pai, ao Filho e ao Santo Espírito, Como era no princípio, é hoje e para sempre, Eternamente! Amém! Amém!"
+      },
+      {
+        "title": "3. Salmo da Noite",
+        "content": "• Leitura breve do salmo da noite e oração espontânea."
+      },
+      {
+        "title": "4. Confissão de Pecados",
+        "content": "Arrependei-vos, pois, e convertei-vos, para que sejam apagados os vossos pecados, e venham, assim, os tempos do refrigério pela presença do Senhor. Atos 3:19\n\n• Oração espontânea de confissão de pecados."
+      },
+      {
+        "title": "5. Certeza do Perdão",
+        "content": "Certeza do perdão: Confiamos que Deus nos perdoa pela graça de Cristo Jesus, esquece as nossas faltas e nos conduz em bondade pelo Seu Espírito. Amém."
+      },
+      {
+        "title": "6. Gratidão",
+        "content": "Gratidão:\n\nBendito seja Deus, nossa luz e salvação. Que glorifiquemos Seu nome e entremos na luz da Sua presença. Agradecemos-te, Senhor, pela Tua imensa bondade e misericórdia conosco ao longo deste dia. Pelo sustento, provisão, proteção e bênçãos abundantes que vivenciamos hoje pela Tua misericórdia e graça. Agradecemos-te especialmente por [citar motivos de gratidão]. Glória seja dada a Ti, pelos séculos dos séculos sem fim. Amém."
+      },
+      {
+        "title": "7. Leituras Bíblicas",
+        "content": "• Leituras do Antigo e Novo Testamento do lecionário."
+      },
+      {
+        "title": "8. Afirmação de Fé",
+        "content": "Afirmação de fé:\n\nCremos em Deus Pai Todo-Poderoso, Criador e Provedor de todas as coisas. Cremos em Jesus Cristo, Seu único Filho, nosso Senhor e Salvador, que redimiu um povo para Si e que o congrega a cada dia pelo poder do Espírito Santo, nosso Mestre, Consolador e Santificador. Firmamos nossa vida na glorificação da Santíssima Trindade e nos alegramos na comunhão diária com Deus, sustentados pela Sua graça e bondade em cada detalhe do nosso caminho, até a consumação dos séculos, na gloriosa volta de nosso Senhor Jesus Cristo. Vigilantes e cheios de esperança, esperamos a manifestação da Sua glória. Amém."
+      },
+      {
+        "title": "9. Pai Nosso",
+        "content": "• Pai Nosso."
+      },
+      {
+        "title": "10. Intercessão e Súplica",
+        "content": "Intercessão e súplica:\n\nSenhor Deus, nosso Criador e Guardião, ao findar deste dia entregamo-nos confiantes ao Teu cuidado nesta noite. Guarda com graça e bondade nossos familiares, amigos, irmãos em Cristo, o povo desta cidade e nação, especialmente aqueles que necessitam ardentemente da luz da Tua verdade. Protege os governantes, fortalece os perseguidos por amor ao Teu nome, cura os enfermos pela Tua misericórdia, consola os que choram, renova a fé dos desanimados, ergue os abatidos e sustenta os que enfrentam a hora da morte. Neste momento, colocamos diante de Ti especialmente [citar nomes e motivos], confiando em Tua providência amorosa para vigiar e guardar-nos. Que possamos repousar em paz, seguros no Teu amor fiel, e que nossas forças sejam renovadas para servir-Te com alegria no novo dia. Por Jesus Cristo, nosso Senhor, que vive e reina contigo e o Espírito Santo, um só Deus, agora e para sempre. Amém."
+      },
+      {
+        "title": "11. Hino Final",
+        "content": "Hino (base em HNC 9):\nÓ meu Senhor, eu deitarei em paz, Pois tua graça é que me satisfaz; Sou teu servo, em ti esperarei. Amém! Aleluia!"
       }
     ]
   },
@@ -224,16 +356,64 @@ export const DAILY_AND_WEEKLY_OFFICES: Office[] = [
     "pageStart": 80,
     "sections": [
       {
-        "title": "Liturgia do Ofício",
-        "content": "Preparação: Que a luz e a paz de Jesus Cristo estejam comigo nesta noite. Fui erguido e sustentado pela glória de Deus em Jesus. Cantarei e me alegrarei sempre. Peço ao Senhor que me salve e socorra. Conduza-me à liberdade e afasta toda escuridão do meu coração e da minha mente. Amém!\nInvocação (Glória Patri nº 5 Novo Cântico):\nGlória seja ao Pai, ao Filho e ao Espírito Santo Como era no princípio, é hoje e para sempre, Eternamente! Amém! Amém!\n• Leitura do salmo da noite indicado no Lecionário\n• Oração espontânea parafraseando o salmo Confissão de pecados: Arrependo-me e converto-me, assim meus pecados serão perdoados e os tempos de refrigério virão com a presença do Senhor. (paráfrase Atos 3:19) Se confessarmos os nossos pecados, ele é fiel e justo para nos perdoar os pecados e nos purificar de toda injustiça. 1 João 1:9 Silêncio por alguns instantes e reflexão sobre os pecados cometidos ao longo do dia. Pai celestial, misericordioso e bondoso, por meio de meu Senhor Jesus Cristo, confesso que pequei em pensamentos, palavras e ações. Meu coração está distante do Teu amor e não amo meu próximo como deveria. Peço a Tua misericórdia e perdão pelos meus erros. Que me renoves por completo e guies meus passos, para que eu possa viver com justiça, amor e humildade em Tua presença. Amém."
+        "title": "1. Preparação",
+        "content": "Preparação: Que a luz e a paz de Jesus Cristo estejam conosco nesta noite. Fomos erguidos e sustentados pela glória de Deus em Jesus. Cantaremos e nos alegraremos sempre. Pedimos ao Senhor que nos salve e socorra. Conduze-nos à liberdade e afasta toda escuridão dos nossos corações e das nossas mentes. Amém!"
       },
       {
-        "title": "Certeza do perdão",
-        "content": "Quem, ó Deus, é semelhante a Ti? Eu sei que perdoas minha iniquidade e esqueces minha rebelião. Tua ira não dura para sempre, pois tens prazer em ser bondoso. (paráfrase de Miqueias 7:18) Súplica por santidade (Ex 20.3-17): 1| Não terás outros deuses além de mim. Senhor, eu me afasto de tudo fora de Ti que compete com minha suprema afeição por Ti. 2| Não farás para ti imagem esculpida. Ajuda-me a não Te moldar de acordo com meus próprios temores e ideias, mas sim a confiar e seguir-Te, como Abraão, no desconhecido. 3| Não tomarás o nome do Senhor teu Deus em vão. Capacita-me a representar-Te bem em toda conversa e interação. 4| Lembra-te do sábado, para o santificar. Prepara-me para que eu possa descansar de todos os meus trabalhos de cada dia e separar um dia para cessar todas as ansiedades terrenas, a fim de me alegrar em Ti. 5| Honra teu pai e tua mãe. Ajuda-me a honrar meus pais de forma correta. Que eu me lembre de que, da mesma forma que os tratar, poderei ser tratado algum dia. 6| Não matarás. Que minhas interações hoje com os outros, bem como minhas palavras, produzam vida e não morte, edifiquem e não destruam. 7| Não adulterarás. Liberta-me para que eu tenha uma vida pura, correta e respeitosa para comigo mesmo e com os outros. 8| Não furtarás. Ajuda-me a não ser ganancioso, mas a compartilhar alegremente com os outros. 9| Não darás falso testemunho. Senhor, ajuda-me a andar na verdade e evitar falsas suposições sobre outras pessoas e situações – não somente em minha própria mente, como também nas conversas com os outros. 10| Não cobiçarás. Que eu ame a Ti acima de tudo, porque \"Teu amor é melhor que a vida\". Gratidão: Bendito és Tu, Deus Supremo, minha luz e salvação. Que eu glorifique e louve Teu nome para sempre. Conduziste Teus filhos à liberdade, iluminando-os com a coluna de nuvem pelo dia e a coluna de fogo à noite. Possa eu entrar na Luz da Tua presença e aclamar o Teu Cristo, que ressurgiu gloriosamente. Que toda escuridão seja banida do meu coração e mente. Bendito seja Deus, Trindade Santa — Pai, Filho e Espírito Santo. Amém!\n• Reflexão sobre os motivos de gratidão e oração espontânea.\nAntes das leituras Bíblicas:\nSenhor, peço que me ajude a ser um praticante da Tua palavra e não apenas um ouvinte. Ajuda-me a colocar em prática os ensinamentos da Bíblia, a fim de não enganar a mim mesmo. Que eu seja fiel às Tuas palavras e que elas sejam uma lâmpada para meus pés e luz para o meu caminho. Amém. (baseado em Tiago 1.22 e Salmos 119.105)\n• Leituras do Antigo e Novo Testamento do lecionário."
+        "title": "2. Invocação",
+        "content": "Invocação (Glória Patri nº 5 Novo Cântico):\nGlória seja ao Pai, ao Filho e ao Espírito Santo Como era no princípio, é hoje e para sempre, Eternamente! Amém! Amém!"
       },
       {
-        "title": "Afirmação de fé",
-        "content": "Creio em um só Deus, que subsiste em três pessoas: Pai, Filho e Espírito Santo. Cada pessoa é eterna, onipotente e Deus. O Filho é gerado eternamente do Pai e o Espírito Santo procede do Pai e do Filho. Essas três pessoas são coiguais e coeternas, formando a Trindade. Creio na encarnação do Senhor Jesus Cristo, que é Deus e homem em uma só pessoa. Ele sofreu por nossa salvação, ressuscitou dos mortos e ascendeu ao céu, onde se sentou à direita de Deus Pai. Na sua segunda vinda, todos serão ressuscitados e julgados. Aqueles que fizeram o bem irão para a vida eterna e aqueles que fizeram o mal, para o fogo eterno. Esta é a fé universal, a qual, a não ser que um homem creia firmemente nela, não pode ser salvo. Amém!\n• Oração do Pai Nosso Salmo da noite (Sl 4):\nEu clamo a Ti, ó Deus, que me fazes justiça. Peço que me livres da angústia e que ouças a minha oração. Até quando permitirás que a minha reputação seja difamada? Que eu possa confiar no Senhor e na Sua proteção, pois Ele é o guardião dos fiéis. Não deixarei que a ira me domine, oferecerei os sacrifícios exigidos e confiarei na bondade do Senhor. Que Sua face brilhe sobre mim e me encha de alegria. Com a certeza de que estou seguro sob a Sua proteção, dormirei em paz. Amém!\nIntercessão e súplica:\nQue Deus abençoe a mim, minha família, amigos e irmãos em Cristo, especialmente [Citar nomes das pessoas], protegendo-nos de todo mal e guiando-nos para a vida eterna. Senhor, nesta noite, fique com aqueles que sofrem de insônia, os que estão acordados ou choram. Pela tua providência, proteja os que dormem e ilumine aqueles que estão nas trevas. Cuide dos doentes, restaure os cansados, acalme os que sofrem, tenha compaixão dos angustiados e sustente aqueles que estão morrendo. Com fé no teu amor, eu te peço. Amém.\nConclusão Querido Pai Celestial, gostaria de expressar minha gratidão por Jesus Cristo, teu amado filho, e por teres bondosamente me protegido durante todo o dia. Peço perdão por quaisquer pecados ou erros cometidos e que me guardes com tua graça durante a noite. Confiando em ti, entrego meu corpo, minha alma e todos os meus pertences. Que tua santa Providência me acompanhe, impedindo que o mal tenha qualquer poder sobre mim. Amém.\nHino (b. em HNC 9):\nÓ meu Senhor, eu deitarei em paz Pois tua graça é que me satisfaz Sou teu servo, em ti esperarei. Amém! Aleluia!"
+        "title": "3. Salmo da Noite",
+        "content": "• Leitura do salmo da noite indicado no Lecionário.\n• Oração espontânea parafraseando o salmo."
+      },
+      {
+        "title": "4. Confissão de Pecados",
+        "content": "Confissão de pecados: Arrependemo-nos e convertemo-nos, assim os nossos pecados serão perdoados e os tempos de refrigério virão com a presença do Senhor. (paráfrase Atos 3:19)\n\nSe confessarmos os nossos pecados, ele é fiel e justo para nos perdoar os pecados e nos purificar de toda injustiça. 1 João 1:9\n\n[Silêncio por alguns instantes e reflexão sobre os pecados cometidos ao longo do dia]\n\nPai celestial, misericordioso e bondoso, por meio de meu Senhor Jesus Cristo, confesso que pequei em pensamentos, palavras e ações. Meu coração está distante do Teu amor e não amo meu próximo como deveria. Peço a Tua misericórdia e perdão pelos meus erros. Que me renoves por completo e guies meus passos, para que eu possa viver com justiça, amor e humildade em Tua presença. Amém."
+      },
+      {
+        "title": "5. Certeza do Perdão",
+        "content": "Quem, ó Deus, é semelhante a Ti? Sabemos que perdoas a nossa iniquidade e esqueces a nossa rebelião. Tua ira não dura para sempre, pois tens prazer em ser bondoso. (paráfrase de Miqueias 7:18)"
+      },
+      {
+        "title": "6. Súplica por Santidade",
+        "content": "Súplica por santidade (Ex 20.3-17): 1| Não terás outros deuses além de mim. Senhor, eu me afasto de tudo fora de Ti que compete com minha suprema afeição por Ti. 2| Não farás para ti imagem esculpida. Ajuda-me a não Te moldar de acordo com meus próprios temores e ideias, mas sim a confiar e seguir-Te, como Abraão, no desconhecido. 3| Não tomarás o nome do Senhor teu Deus em vão. Capacita-me a representar-Te bem em toda conversa e interação. 4| Lembra-te do sábado, para o santificar. Prepara-me para que eu possa descansar de todos os meus trabalhos de cada dia e separar um dia para cessar todas as ansiedades terrenas, a fim de me alegrar em Ti. 5| Honra teu pai e tua mãe. Ajuda-me a honrar meus pais de forma correta. Que eu me lembre de que, da mesma forma que os tratar, poderei ser tratado algum dia. 6| Não matarás. Que minhas interações hoje com os outros, bem como minhas palavras, produzam vida e não morte, edifiquem e não destruam. 7| Não adulterarás. Liberta-me para que eu tenha uma vida pura, correta e respeitosa para comigo mesmo e com os outros. 8| Não furtarás. Ajuda-me a não ser ganancioso, mas a compartilhar alegremente com os outros. 9| Não darás falso testemunho. Senhor, ajuda-me a andar na verdade e evitar falsas suposições sobre outras pessoas e situações – não somente em minha própria mente, como também nas conversas com os outros. 10| Não cobiçarás. Que eu ame a Ti acima de tudo, porque \"Teu amor é melhor que a vida\"."
+      },
+      {
+        "title": "7. Gratidão",
+        "content": "Gratidão: Bendito és Tu, Deus Supremo, nossa luz e salvação. Que glorifiquemos e louvemos Teu nome para sempre. Conduziste Teus filhos à liberdade, iluminando-os com a coluna de nuvem pelo dia e a coluna de fogo à noite. Possamos entrar na Luz da Tua presença e aclamar o Teu Cristo, que ressurgiu gloriosamente. Que toda escuridão seja banida dos nossos corações e mentes. Bendito seja Deus, Trindade Santa — Pai, Filho e Espírito Santo. Amém!\n\n• Reflexão sobre os motivos de gratidão e oração espontânea."
+      },
+      {
+        "title": "8. Oração por Iluminação",
+        "content": "Antes das leituras Bíblicas:\n\nSenhor, pedimos que nos ajudes a sermos praticantes da Tua palavra e não apenas ouvintes. Ajuda-nos a colocar em prática os ensinamentos da Bíblia, a fim de não enganarmos a nós mesmos. Que sejamos fiéis às Tuas palavras e que elas sejam uma lâmpada para os nossos pés e luz para o nosso caminho. Amém. (baseado em Tiago 1.22 e Salmos 119.105)"
+      },
+      {
+        "title": "9. Leituras Bíblicas",
+        "content": "• Leituras do Antigo e Novo Testamento do lecionário."
+      },
+      {
+        "title": "10. Afirmação de Fé",
+        "content": "Creio em um só Deus, que subsiste em três pessoas: Pai, Filho e Espírito Santo. Cada pessoa é eterna, onipotente e Deus. O Filho é gerado eternamente do Pai e o Espírito Santo procede do Pai e do Filho. Essas três pessoas são coiguais e coeternas, formando a Trindade. Creio na encarnação do Senhor Jesus Cristo, que é Deus e homem em uma só pessoa. Ele sofreu por nossa salvação, ressuscitou dos mortos e ascendeu ao céu, onde se sentou à direita de Deus Pai. Na sua segunda vinda, todos serão ressuscitados e julgados. Aqueles que fizeram o bem irão para a vida eterna e aqueles que fizeram o mal, para o fogo eterno. Esta é a fé universal, a qual, a não ser que um homem creia firmemente nela, não pode ser salvo. Amém!"
+      },
+      {
+        "title": "11. Pai Nosso",
+        "content": "• Oração do Pai Nosso."
+      },
+      {
+        "title": "12. Salmo da Noite (Sl 4)",
+        "content": "Salmo da noite (Sl 4):\n\nClamamos a Ti, ó Deus, que nos fazes justiça. Pedimos que nos livres da angústia e que ouças a nossa oração. Até quando permitirás que a nossa reputação seja difamada? Que possamos confiar no Senhor e na Sua proteção, pois Ele é o guardião dos fiéis. Não deixaremos que a ira nos domine, ofereceremos os sacrifícios exigidos e confiaremos na bondade do Senhor. Que Sua face brilhe sobre nós e nos encha de alegria. Com a certeza de que estamos seguros sob a Sua proteção, dormiremos em paz. Amém!"
+      },
+      {
+        "title": "13. Intercessão e Súplica",
+        "content": "Intercessão e súplica:\n\nQue Deus abençoe a nós, nossas famílias, amigos e irmãos em Cristo, especialmente [Citar nomes das pessoas], protegendo-nos de todo mal e guiando-nos para a vida eterna. Senhor, nesta noite, fique com aqueles que sofrem de insônia, os que estão acordados ou choram. Pela tua providência, proteja os que dormem e ilumine aqueles que estão nas trevas. Cuide dos doentes, restaure os cansados, acalme os que sofrem, tenha compaixão dos angustiados e sustente aqueles que estão morrendo. Com fé no teu amor, nós te pedimos. Amém."
+      },
+      {
+        "title": "14. Conclusão",
+        "content": "Conclusão: Querido Pai Celestial, gostaria de expressar minha gratidão por Jesus Cristo, teu amado filho, e por teres bondosamente me protegido durante todo o dia. Peço perdão por quaisquer pecados ou erros cometidos e que me guardes com tua graça durante a noite. Confiando em ti, entrego meu corpo, minha alma e todos os meus pertences. Que tua santa Providência me acompanhe, impedindo que o mal tenha qualquer poder sobre mim. Amém."
+      },
+      {
+        "title": "15. Hino Final",
+        "content": "Hino (b. em HNC 9):\nÓ meu Senhor, eu deitarei em paz Pois tua graça é que me satisfaz Sou teu servo, em ti esperarei. Amém! Aleluia!"
       }
     ]
   },

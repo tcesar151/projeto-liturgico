@@ -19,7 +19,12 @@ import { buildLiturgiaComumPlainText } from '../lib/plainText';
 import { buildExportFilename } from '../lib/exportText';
 import { OFERTORIO_HINOS_HNC, OFERTORIO_REFERENCIAS } from '../data/liturgiaComum';
 import {
+  ADAPTACAO_LITURGIA_LOCAL,
   BENCAOS_ROTACAO,
+  CHAMADAS_ADORACAO_ROTACAO,
+  escolherRotacao,
+  ORACOES_INVOCACAO_ROTACAO,
+  VOTOS_SAUDACAO_ROTACAO,
   FORMA_BREVE_CEIA,
   LEI_GUIA_NOVA_VIDA,
   NOTA_BENCAO_PRESBITERO,
@@ -220,6 +225,21 @@ export const LiturgiaComumView: React.FC<{ initialDate?: Date }> = ({
     [res.semanasDesdeAdvento]
   );
 
+  // Abertura em rotação semanal: chamada, voto e invocação variam a
+  // cada domingo, de forma determinística, como a bênção.
+  const chamadaAdoracao = useMemo(
+    () => escolherRotacao(CHAMADAS_ADORACAO_ROTACAO, res.semanasDesdeAdvento, 0),
+    [res.semanasDesdeAdvento]
+  );
+  const votoSaudacao = useMemo(
+    () => escolherRotacao(VOTOS_SAUDACAO_ROTACAO, res.semanasDesdeAdvento, 3),
+    [res.semanasDesdeAdvento]
+  );
+  const oracaoInvocacao = useMemo(
+    () => escolherRotacao(ORACOES_INVOCACAO_ROTACAO, res.semanasDesdeAdvento, 1),
+    [res.semanasDesdeAdvento]
+  );
+
   const ceia44 = useMemo(
     () => LITURGY_MODELS.find((l) => l.id === 'ceia-44') || null,
     []
@@ -388,9 +408,26 @@ export const LiturgiaComumView: React.FC<{ initialDate?: Date }> = ({
         </div>
       )}
 
-      <div className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-[#F7F4EC]/80 dark:bg-slate-900/55 px-4 py-3 text-sm font-bold italic text-stone-700 dark:text-stone-300">
-        [Essa liturgia pode ser adaptada a realidade da igreja local.]
-      </div>
+      {/* Rubrica inicial de adaptação, expansível, com explicação
+          didática de cada tipo de ajuste. */}
+      <details className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-[#F7F4EC]/80 dark:bg-slate-900/55 p-5 sm:p-6">
+        <summary className="text-sm font-bold italic text-stone-700 dark:text-stone-300 cursor-pointer">
+          [Essa liturgia pode ser adaptada à realidade da igreja local.
+          Toque para ver como adaptar, sem perder o caminho do culto.]
+        </summary>
+        <div className="pt-4 space-y-4">
+          {ADAPTACAO_LITURGIA_LOCAL.map((a) => (
+            <div key={a.titulo} className="space-y-1">
+              <h3 className="text-sm font-bold text-stone-900 dark:text-stone-100">
+                {a.titulo}
+              </h3>
+              <p className="text-sm text-stone-700 dark:text-stone-300 leading-relaxed">
+                {a.texto}
+              </p>
+            </div>
+          ))}
+        </div>
+      </details>
 
       {/* Fase 17 — orientações para quem dirige o culto. Recolhidas
           por padrão; quem dirige pode deixar sempre aberto. */}
@@ -432,7 +469,21 @@ export const LiturgiaComumView: React.FC<{ initialDate?: Date }> = ({
 
       <Rubrica>{RUBRICAS_FASE17.preludio}</Rubrica>
 
-      <Secao numero="01" titulo="Acolhida">
+      <Secao numero="01" titulo="Chamada à adoração e acolhida">
+        <Rubrica>
+          A congregação fica de pé. O dirigente lê a chamada à adoração,
+          que varia a cada domingo em rotação. Toque na referência para
+          ler o texto completo na Bíblia local.
+        </Rubrica>
+        <div className="space-y-2">
+          <h3 className="text-sm font-bold text-stone-900 dark:text-stone-100">
+            Chamada à adoração — {chamadaAdoracao.rotulo}
+          </h3>
+          <LiturgicalText content={chamadaAdoracao.texto} fontSize={fontSize} />
+          <p className="text-xs text-stone-500 dark:text-stone-400">
+            <BibleRefText text={chamadaAdoracao.referencia} />
+          </p>
+        </div>
         {domingo.acolhida ? (
           <LiturgicalText content={domingo.acolhida} fontSize={fontSize} />
         ) : (
@@ -442,9 +493,35 @@ export const LiturgiaComumView: React.FC<{ initialDate?: Date }> = ({
         )}
       </Secao>
 
-      <Rubrica>Oração de invocação</Rubrica>
-
       <Rubrica>{RUBRICAS_FASE17.adoracao}</Rubrica>
+
+      <Secao numero="01b" titulo="Voto, saudação e oração de invocação">
+        <Rubrica>
+          Depois do cântico, um breve silêncio de oração, ainda de pé. Em
+          seguida, o dirigente pronuncia o voto e a saudação, a
+          congregação responde, e todos oram a invocação, pedindo a
+          presença e a direção do Espírito Santo sobre o culto. Os textos
+          variam a cada domingo, em rotação.
+        </Rubrica>
+        <div className="space-y-2">
+          <h3 className="text-sm font-bold text-stone-900 dark:text-stone-100">
+            Voto e saudação — {votoSaudacao.rotulo}
+          </h3>
+          <LiturgicalText content={votoSaudacao.texto} fontSize={fontSize} />
+          <p className="text-xs text-stone-500 dark:text-stone-400">
+            <BibleRefText text={votoSaudacao.referencia} />
+          </p>
+        </div>
+        <div className="space-y-2">
+          <h3 className="text-sm font-bold text-stone-900 dark:text-stone-100">
+            Oração de invocação — {oracaoInvocacao.rotulo}
+          </h3>
+          <LiturgicalText content={oracaoInvocacao.texto} fontSize={fontSize} />
+          <p className="text-xs text-stone-500 dark:text-stone-400">
+            <BibleRefText text={oracaoInvocacao.referencia} />
+          </p>
+        </div>
+      </Secao>
 
       <Secao numero="02" titulo="O que celebramos">
         {domingo.explicacao ? (
@@ -887,22 +964,32 @@ export const LiturgiaComumView: React.FC<{ initialDate?: Date }> = ({
       <Secao numero="13" titulo="Bênção e envio">
         {/* Fase 17 — bênção bíblica em rotação, antes do envio do
             Guia, que permanece sem alteração. */}
-        <div className="space-y-2">
-          <h3 className="text-sm font-bold text-stone-900 dark:text-stone-100">
+        <Rubrica>
+          A congregação fica de pé. A bênção é pronunciada olhando para a
+          igreja, devagar, frase por frase. Ela varia a cada domingo, em
+          rotação. Depois da bênção, vem a palavra de envio.
+        </Rubrica>
+        <div className="rounded-xl border border-amber-700/25 dark:border-amber-500/25 bg-[#F7F4EC] dark:bg-[#142030] px-5 py-5 space-y-3">
+          <h3 className="text-xs uppercase tracking-[0.14em] font-bold text-stone-600 dark:text-stone-300">
             Bênção — {bencao.rotulo}
           </h3>
-          <p className="text-sm text-stone-800 dark:text-stone-200">
+          <div className="font-serif text-lg sm:text-xl leading-relaxed text-stone-950 dark:text-stone-50 whitespace-pre-line">
+            {bencao.texto}
+          </div>
+          <p className="text-xs text-stone-500 dark:text-stone-400">
             <BibleRefText text={bencao.referencia} />
-            <span className="text-xs text-stone-500 dark:text-stone-400">
-              {' '}— toque para ler na Bíblia local. A bênção varia a cada
-              domingo, em rotação.
-            </span>
-          </p>
-          <p className="text-xs text-stone-500 dark:text-stone-400 leading-relaxed">
-            {NOTA_BENCAO_PRESBITERO}
+            <span> — toque para ler na Bíblia local.</span>
           </p>
         </div>
-        <LiturgicalText content={domingo.envio} fontSize={fontSize} />
+        <p className="text-xs text-stone-500 dark:text-stone-400 leading-relaxed">
+          {NOTA_BENCAO_PRESBITERO}
+        </p>
+        <div className="space-y-2">
+          <h3 className="text-xs uppercase tracking-[0.14em] font-bold text-stone-600 dark:text-stone-300">
+            Envio
+          </h3>
+          <LiturgicalText content={domingo.envio} fontSize={fontSize} />
+        </div>
         <Rubrica>{RUBRICAS_FASE17.amemCantado}</Rubrica>
       </Secao>
 

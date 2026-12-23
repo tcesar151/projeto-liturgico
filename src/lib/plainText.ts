@@ -20,10 +20,15 @@ import { dedupePsalmReadings, isShortOfficeId, StructuredLiturgicalOffice } from
 import { LiturgiaComumResolucao, getTemaCentralDoMes, resolverLinksHino } from './liturgiaComum';
 import { OFERTORIO_HINOS_HNC, OFERTORIO_REFERENCIAS } from '../data/liturgiaComum';
 import {
+  ADAPTACAO_LITURGIA_LOCAL,
   BENCAOS_ROTACAO,
+  CHAMADAS_ADORACAO_ROTACAO,
+  escolherRotacao,
   FORMA_BREVE_CEIA,
   NOTA_BENCAO_PRESBITERO,
+  ORACOES_INVOCACAO_ROTACAO,
   RUBRICAS_FASE17,
+  VOTOS_SAUDACAO_ROTACAO,
 } from '../data/fase17';
 import { ParsedLiturgySection } from './liturgyFormatter';
 import { ReflexaoDiaria } from '../data/reflexoesDiarias';
@@ -654,21 +659,48 @@ export function buildLiturgiaComumPlainText(input: LiturgiaComumPlainTextInput):
   if (res.fallback && res.fallbackNota) {
     parts.push(cleanLiturgicalMarkup(res.fallbackNota), '');
   }
-  parts.push('[Essa liturgia pode ser adaptada a realidade da igreja local.]', '');
+  parts.push(
+    '[Essa liturgia pode ser adaptada à realidade da igreja local.]',
+    ''
+  );
+  parts.push('COMO ADAPTAR À IGREJA LOCAL');
+  for (const a of ADAPTACAO_LITURGIA_LOCAL) {
+    parts.push(a.titulo);
+    parts.push(a.texto);
+  }
+  parts.push('');
 
   // Fase 17 — movimento e pré-lúdio, como na tela.
   parts.push('CONVITE E PREPARAÇÃO');
   parts.push(`[${RUBRICAS_FASE17.preludio}]`, '');
 
-  // 01 Acolhida
-  parts.push('01. ACOLHIDA');
+  // 01 Chamada à adoração e acolhida, em rotação semanal
+  const chamada = escolherRotacao(
+    CHAMADAS_ADORACAO_ROTACAO,
+    res.semanasDesdeAdvento,
+    0
+  );
+  const voto = escolherRotacao(VOTOS_SAUDACAO_ROTACAO, res.semanasDesdeAdvento, 3);
+  const invocacao = escolherRotacao(
+    ORACOES_INVOCACAO_ROTACAO,
+    res.semanasDesdeAdvento,
+    1
+  );
+  parts.push('01. CHAMADA À ADORAÇÃO E ACOLHIDA');
+  parts.push(`Chamada à adoração — ${chamada.rotulo} (${chamada.referencia})`);
+  parts.push(chamada.texto);
   parts.push(
     domingo.acolhida
       ? cleanLiturgicalMarkup(domingo.acolhida)
       : 'Sem acolhida registrada no Guia para este domingo.'
   );
-  parts.push('', '[Oração de invocação]', '');
-  parts.push(`[${RUBRICAS_FASE17.adoracao}]`, '');
+  parts.push('', `[${RUBRICAS_FASE17.adoracao}]`, '');
+  parts.push('01b. VOTO, SAUDAÇÃO E ORAÇÃO DE INVOCAÇÃO');
+  parts.push(`Voto e saudação — ${voto.rotulo} (${voto.referencia})`);
+  parts.push(voto.texto);
+  parts.push(`Oração de invocação — ${invocacao.rotulo} (${invocacao.referencia})`);
+  parts.push(invocacao.texto);
+  parts.push('');
 
   // 02 O que celebramos — Fase 7 (ajuste): sem explicação própria,
   // usa-se o tema central do mês (título mensal do Guia).
@@ -882,8 +914,10 @@ export function buildLiturgiaComumPlainText(input: LiturgiaComumPlainTextInput):
       ((res.semanasDesdeAdvento % BENCAOS_ROTACAO.length) + BENCAOS_ROTACAO.length) %
         BENCAOS_ROTACAO.length
     ];
-  parts.push(`Bênção — ${bencao.rotulo}: ${bencao.referencia}`);
+  parts.push(`Bênção — ${bencao.rotulo} (${bencao.referencia})`);
+  parts.push(bencao.texto);
   parts.push(NOTA_BENCAO_PRESBITERO);
+  parts.push('Envio');
   parts.push(cleanLiturgicalMarkup(domingo.envio));
   parts.push(`[${RUBRICAS_FASE17.amemCantado}]`);
   parts.push('');

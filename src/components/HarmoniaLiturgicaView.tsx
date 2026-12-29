@@ -4,6 +4,7 @@ import { HARMONIA_LITURGICA } from '../data/harmoniaLiturgica';
 import { LiturgicalText } from './LiturgicalMark';
 import { HarmoniaHinosTempo } from './HarmoniaHinos';
 import type { FontSizeOption } from '../context/AppStateContext';
+import { HARMONIA_ABRIR_KEY } from './EstacaoDoutrinaCard';
 
 interface Props {
   fontSize: FontSizeOption;
@@ -16,7 +17,20 @@ interface Props {
  * Pensada para pastores e quem ensina na igreja.
  */
 export function HarmoniaLiturgicaView({ fontSize, onOpenDocument }: Props) {
-  const [openId, setOpenId] = useState<string | null>(HARMONIA_LITURGICA[0]?.id ?? null);
+  const [openId, setOpenId] = useState<string | null>(() => {
+    // Fase 44: o botão "Ver na Harmonia" de uma estação pede a abertura
+    // já na entrada correspondente.
+    try {
+      const pedido = sessionStorage.getItem(HARMONIA_ABRIR_KEY);
+      if (pedido) {
+        sessionStorage.removeItem(HARMONIA_ABRIR_KEY);
+        if (HARMONIA_LITURGICA.some((e) => e.id === pedido)) return pedido;
+      }
+    } catch {
+      // Sem sessionStorage, abre na primeira entrada.
+    }
+    return HARMONIA_LITURGICA[0]?.id ?? null;
+  });
 
   return (
     <div className="space-y-4">

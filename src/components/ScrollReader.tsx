@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { BookOpen, ChevronUp, ExternalLink, Flame, Home, Music, X } from 'lucide-react';
+import { BookOpen, ChevronUp, ExternalLink, Flame, Home, Minus, Music, Pause, Play, Plus, X } from 'lucide-react';
 import { useAppState } from '../context/AppStateContext';
 import { ScrollCard } from '../lib/scrollMode';
 import { resolveSungPsalmsFromReferenceText } from '../lib/sungPsalmLinks';
@@ -110,7 +110,7 @@ function vibrateLight(): void {
   }
 }
 
-const SungPsalmButton: React.FC<{ referenceText: string }> = ({ referenceText }) => {
+const SungPsalmButton: React.FC<{ referenceText: string; onOpen?: () => void }> = ({ referenceText, onOpen }) => {
   const sungItems = useMemo(
     () => resolveSungPsalmsFromReferenceText(referenceText),
     [referenceText]
@@ -124,6 +124,7 @@ const SungPsalmButton: React.FC<{ referenceText: string }> = ({ referenceText })
           href={psalm.url}
           target="_blank"
           rel="noopener noreferrer"
+          onClick={onOpen}
           className="min-h-[44px] px-4 rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900/70 text-xs sm:text-sm font-bold text-stone-900 dark:text-stone-100 inline-flex items-center gap-2"
         >
           <Music className="w-4 h-4 shrink-0" />
@@ -137,6 +138,45 @@ const SungPsalmButton: React.FC<{ referenceText: string }> = ({ referenceText })
     </div>
   );
 };
+
+
+// Fase 44 — rolagem automática opcional e regulável. Nasce desligada;
+// a preferência (ligada/desligada e velocidade) fica salva no aparelho
+// e vale para ofícios e reflexão. Quatro níveis nomeados.
+const AUTO_PREF_KEY = 'odr_scroll_auto';
+const AUTO_SPEEDS = [
+  { label: 'Muito lenta', pxPerSec: 8, wordsPerMin: 80 },
+  { label: 'Lenta', pxPerSec: 14, wordsPerMin: 110 },
+  { label: 'Normal', pxPerSec: 24, wordsPerMin: 160 },
+  { label: 'Rápida', pxPerSec: 38, wordsPerMin: 220 },
+] as const;
+const AUTO_MIN_DWELL_S = 4;
+const AUTO_MAX_DWELL_S = 45;
+
+function loadAutoPref(): { enabled: boolean; speed: number } {
+  try {
+    const raw = localStorage.getItem(AUTO_PREF_KEY);
+    if (!raw) return { enabled: false, speed: 2 };
+    const parsed = JSON.parse(raw) as { enabled?: boolean; speed?: number };
+    const speed =
+      typeof parsed.speed === 'number'
+        ? Math.min(Math.max(Math.round(parsed.speed), 0), AUTO_SPEEDS.length - 1)
+        : 2;
+    return { enabled: parsed.enabled === true, speed };
+  } catch {
+    return { enabled: false, speed: 2 };
+  }
+}
+
+function countCardWords(card: ScrollCard): number {
+  const parts: string[] = [card.title ?? '', card.footer ?? ''];
+  if (card.content) parts.push(card.content);
+  if (card.verses) parts.push(card.verses.map((v) => v.text).join(' '));
+  if (card.suplicaItem) {
+    parts.push(card.suplicaItem.commandment, card.suplicaItem.prayer);
+  }
+  return parts.join(' ').split(/\s+/).filter(Boolean).length;
+}
 
 export const ScrollReader: React.FC<ScrollReaderProps> = ({
   title,
@@ -158,6 +198,16 @@ export const ScrollReader: React.FC<ScrollReaderProps> = ({
   const touchStartScrollTop = useRef(0);
   const scrollAreaRef = useRef<HTMLDivElement | null>(null);
   const [hasMoreBelow, setHasMoreBelow] = useState(false);
+  const [autoPref, setAutoPref] = useState(loadAutoPref);
+  const [playing, setPlaying] = useState(false);
+  const reducedMotionRef = useRef(
+    typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  );
+  // Progresso da rolagem automática no cartão atual (segundos decorridos
+  // e posição inicial), para pausar e continuar sem saltos.
+  const autoProgressRef = useRef({ index: -1, elapsed: 0, startTop: 0 });
 
   const isCompletion = index >= total;
   const card = isCompletion ? null : cards[index];
@@ -175,6 +225,28 @@ export const ScrollReader: React.FC<ScrollReaderProps> = ({
   useEffect(() => {
     saveIndex(storageKey, index);
   }, [storageKey, index]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(AUTO_PREF_KEY, JSON.stringify(autoPref));
+    } catch {
+      // ignore
+    }
+  }, [autoPref]);
+
+  // Sair de foco (trocar de app/aba) pausa a rolagem automática; ela só
+  // continua pelo botão, nunca sozinha.
+  useEffect(() => {
+    const onVisibility = () => {
+      if (document.visibilityState !== 'visible') setPlaying(false);
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('blur', onVisibility);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('blur', onVisibility);
+    };
+  }, []);
 
   // Uma vez por abertura: apaga posições de mais de 7 dias.
   useEffect(() => {
@@ -195,11 +267,11 @@ export const ScrollReader: React.FC<ScrollReaderProps> = ({
     }
   }, [isCompletion, onComplete]);
 
-  const goNext = () => {
+  const goNext = (comVibracao = true) => {
     if (index >= total) return;
     setDirection(1);
     setIndex((i) => Math.min(i + 1, total));
-    vibrateLight();
+    if (comVibracao) vibrateLight();
   };
 
   const goPrev = () => {
@@ -235,6 +307,8 @@ export const ScrollReader: React.FC<ScrollReaderProps> = ({
   // quando o texto já está no fim (avançando) ou no topo (voltando)
   // e o gesto não rolou nada.
   const handleTouchStart = (e: React.TouchEvent) => {
+    // Tocar na tela pausa a rolagem automática; só continua pelo botão.
+    if (playing) setPlaying(false);
     touchStartY.current = e.touches[0]?.clientY ?? null;
     touchStartScrollTop.current = scrollAreaRef.current?.scrollTop ?? 0;
   };
@@ -264,6 +338,7 @@ export const ScrollReader: React.FC<ScrollReaderProps> = ({
   // quando o texto chega ao fim ou ao topo.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (playing) setPlaying(false);
       const area = scrollAreaRef.current;
       if (e.key === 'ArrowDown' || e.key === 'PageDown') {
         if (area && area.scrollTop + area.clientHeight < area.scrollHeight - 4) {
@@ -282,7 +357,73 @@ export const ScrollReader: React.FC<ScrollReaderProps> = ({
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [index, total]);
+  }, [index, total, playing]);
+
+  // Rolagem automática: dentro do cartão, a área rola de forma contínua
+  // (requestAnimationFrame com o tempo real entre quadros, igual em
+  // 60 Hz e 120 Hz); entre cartões, espera um tempo de permanência
+  // proporcional às palavras do trecho e avança sem vibração. No
+  // último cartão, para na conclusão e não avança sozinha para fora.
+  useEffect(() => {
+    if (!autoPref.enabled || !playing || isCompletion || !card) return;
+    const speed = AUTO_SPEEDS[autoPref.speed];
+    const words = countCardWords(card);
+    const dwell = Math.min(
+      Math.max((words / speed.wordsPerMin) * 60, AUTO_MIN_DWELL_S),
+      AUTO_MAX_DWELL_S,
+    );
+    if (autoProgressRef.current.index !== index) {
+      autoProgressRef.current = {
+        index,
+        elapsed: 0,
+        startTop: scrollAreaRef.current?.scrollTop ?? 0,
+      };
+    }
+    let raf = 0;
+    let last = performance.now();
+    let bottomSince: number | null = null;
+    const tick = (now: number) => {
+      const dt = Math.min((now - last) / 1000, 0.1);
+      last = now;
+      const prog = autoProgressRef.current;
+      prog.elapsed += dt;
+      const area = scrollAreaRef.current;
+      // Espera a animação de entrada do cartão (0,28 s) terminar.
+      const active = Math.max(0, prog.elapsed - 0.35);
+      let atBottom = true;
+      if (area && !reducedMotionRef.current) {
+        const maxTop = Math.max(0, area.scrollHeight - area.clientHeight);
+        if (maxTop > 4) {
+          const target = Math.min(maxTop, prog.startTop + speed.pxPerSec * active);
+          if (Math.abs(area.scrollTop - target) > 0.5) area.scrollTop = target;
+          atBottom = target >= maxTop - 1;
+        }
+      }
+      if (atBottom) {
+        if (bottomSince === null) bottomSince = prog.elapsed;
+      } else {
+        bottomSince = null;
+      }
+      const bottomWait =
+        area && area.scrollHeight - area.clientHeight > 4 && !reducedMotionRef.current
+          ? 1.2
+          : 0;
+      if (
+        prog.elapsed >= dwell &&
+        atBottom &&
+        bottomSince !== null &&
+        prog.elapsed - bottomSince >= bottomWait
+      ) {
+        autoProgressRef.current = { index: -1, elapsed: 0, startTop: 0 };
+        goNext(false);
+        return;
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoPref.enabled, autoPref.speed, playing, index, isCompletion]);
 
   const progress = total === 0 ? 1 : Math.min((index + 1) / (total + 1), 1);
 
@@ -294,6 +435,9 @@ export const ScrollReader: React.FC<ScrollReaderProps> = ({
       aria-label={`Modo Scroll — ${title}`}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
+      onWheel={() => {
+        if (playing) setPlaying(false);
+      }}
     >
       {/* Barra lateral discreta de progresso, como no BibleScroll */}
       <div
@@ -445,7 +589,7 @@ export const ScrollReader: React.FC<ScrollReaderProps> = ({
 
                     {card.referenceText && (
                       <div className="pt-5">
-                        <SungPsalmButton referenceText={card.referenceText} />
+                        <SungPsalmButton referenceText={card.referenceText} onOpen={() => setPlaying(false)} />
                       </div>
                     )}
                   </div>
@@ -464,11 +608,86 @@ export const ScrollReader: React.FC<ScrollReaderProps> = ({
 
       {/* Rodapé: dica de deslize */}
       {!isCompletion && (
-        <div className="pb-safe px-5 pb-4 pt-1 flex flex-col items-center gap-0.5 text-stone-400 dark:text-stone-500">
-          <ChevronUp className="w-5 h-5 odr-deslize-dica" aria-hidden="true" />
-          <span className="text-xs font-bold">
-            {hasMoreBelow ? 'Deslize para ler o resto deste trecho' : 'Deslize para continuar'}
-          </span>
+        <div className="pb-safe px-3 pb-4 pt-1 flex flex-col items-center gap-2">
+          <div
+            className="flex items-center justify-center gap-1.5 max-w-full"
+            onTouchStart={(e) => e.stopPropagation()}
+            onTouchEnd={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              role="switch"
+              aria-checked={autoPref.enabled}
+              aria-label="Rolagem automática"
+              onClick={() => {
+                const enabled = !autoPref.enabled;
+                setAutoPref((p) => ({ ...p, enabled }));
+                setPlaying(enabled && !reducedMotionRef.current ? true : enabled);
+              }}
+              className={`min-h-[44px] px-2.5 rounded-xl border text-[11px] sm:text-sm font-bold inline-flex items-center gap-1 whitespace-nowrap ${
+                autoPref.enabled
+                  ? 'border-amber-700 bg-amber-700 text-white dark:border-amber-500 dark:bg-amber-500 dark:text-stone-950'
+                  : 'border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900/70 text-stone-800 dark:text-stone-100'
+              }`}
+            >
+              <span>Rolagem automática: {autoPref.enabled ? 'ligada' : 'desligada'}</span>
+            </button>
+
+            {autoPref.enabled && (
+              <>
+                <button
+                  type="button"
+                  aria-label={playing ? 'Pausar rolagem automática' : 'Continuar rolagem automática'}
+                  onClick={() => setPlaying((v) => !v)}
+                  className="min-h-[44px] min-w-[44px] px-3 rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900/70 text-stone-800 dark:text-stone-100 inline-flex items-center justify-center"
+                >
+                  {playing ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5" />}
+                </button>
+                <button
+                  type="button"
+                  aria-label="Diminuir velocidade da rolagem automática"
+                  disabled={autoPref.speed <= 0}
+                  onClick={() =>
+                    setAutoPref((p) => ({ ...p, speed: Math.max(0, p.speed - 1) }))
+                  }
+                  className="min-h-[44px] min-w-[44px] px-3 rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900/70 text-stone-800 dark:text-stone-100 inline-flex items-center justify-center disabled:opacity-40"
+                >
+                  <Minus className="w-5 h-5" />
+                </button>
+                <span
+                  className="text-xs sm:text-sm font-bold text-stone-700 dark:text-stone-200 min-w-[62px] text-center"
+                  aria-live="polite"
+                >
+                  {AUTO_SPEEDS[autoPref.speed].label}
+                </span>
+                <button
+                  type="button"
+                  aria-label="Aumentar velocidade da rolagem automática"
+                  disabled={autoPref.speed >= AUTO_SPEEDS.length - 1}
+                  onClick={() =>
+                    setAutoPref((p) => ({
+                      ...p,
+                      speed: Math.min(AUTO_SPEEDS.length - 1, p.speed + 1),
+                    }))
+                  }
+                  className="min-h-[44px] min-w-[44px] px-3 rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900/70 text-stone-800 dark:text-stone-100 inline-flex items-center justify-center disabled:opacity-40"
+                >
+                  <Plus className="w-5 h-5" />
+                </button>
+              </>
+            )}
+          </div>
+
+          <div className="flex flex-col items-center gap-0.5 text-stone-400 dark:text-stone-500">
+            <ChevronUp className="w-5 h-5 odr-deslize-dica" aria-hidden="true" />
+            <span className="text-xs font-bold">
+              {autoPref.enabled && playing
+                ? 'Rolando sozinho. Toque na tela para pausar.'
+                : hasMoreBelow
+                  ? 'Deslize para ler o resto deste trecho'
+                  : 'Deslize para continuar'}
+            </span>
+          </div>
         </div>
       )}
     </div>

@@ -5,6 +5,8 @@ import { SEASON_THEMES } from '../lib/liturgicalCalendar';
 import { LiturgicalSymbolIcon, LiturgicalSymbolId } from './LiturgicalSymbols';
 import { HarmoniaAtalho } from './HarmoniaHinos';
 import { LiturgicalColorId, SeasonId } from '../data/types';
+import { getEstacaoDoutrinaByStageId } from '../data/estacoesDoutrina';
+import { EstacaoDoutrinaCard } from './EstacaoDoutrinaCard';
 
 interface CycleStage {
   id: string;
@@ -321,6 +323,19 @@ export const LiturgicalGuideView: React.FC = () => {
                   </strong>
                   {stage.redemptionFocus}
                 </p>
+
+                {(() => {
+                  const estacao = getEstacaoDoutrinaByStageId(stage.id);
+                  if (!estacao) return null;
+                  return (
+                    <div className="pt-3 border-t border-stone-100 dark:border-slate-800/70">
+                      <EstacaoDoutrinaCard
+                        estacao={estacao}
+                        onVerHarmonia={() => setMaisSection('harmonia-confissoes')}
+                      />
+                    </div>
+                  );
+                })()}
               </div>
             );
           })}

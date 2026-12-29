@@ -39,6 +39,7 @@ import {
   getSeasonStage,
   LITURGICAL_COLORS_INFO,
 } from '../components/LiturgicalGuideView';
+import { getEstacaoDoutrinaByStageId } from '../data/estacoesDoutrina';
 import { SupportProject } from '../components/SupportProject';
 import { getSeasonSymbol, LiturgicalSymbolIcon, LiturgicalTrail } from '../components/LiturgicalSymbols';
 import { PsalmCollectCard } from '../components/PsalmCollectCard';
@@ -494,6 +495,26 @@ export const HojePage: React.FC = () => {
                 </strong>
                 {seasonStage.redemptionFocus}
               </p>
+              {(() => {
+                const estacao = getEstacaoDoutrinaByStageId(seasonStage.id);
+                if (!estacao) return null;
+                return (
+                  <>
+                    <p className="text-xs sm:text-sm leading-relaxed text-stone-600 dark:text-[#BDB3A1]">
+                      <strong className="font-bold text-stone-800 dark:text-[#D8D0C0]">
+                        Nesta estação, a igreja confessa:{' '}
+                      </strong>
+                      {estacao.confessa}.
+                    </p>
+                    <p className="text-xs sm:text-sm leading-relaxed text-stone-600 dark:text-[#BDB3A1]">
+                      <strong className="font-bold text-stone-800 dark:text-[#D8D0C0]">
+                        Leituras predominantes:{' '}
+                      </strong>
+                      {estacao.leiturasResumo}.
+                    </p>
+                  </>
+                );
+              })()}
               {seasonColorInfo && (
                 <p className="text-xs sm:text-sm leading-relaxed text-stone-600 dark:text-[#BDB3A1]">
                   <strong className="font-bold text-stone-800 dark:text-[#D8D0C0]">

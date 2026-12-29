@@ -71,6 +71,8 @@ import { SEASONAL_OFFICES } from '../data/officesSeasonal';
 import { PRAYERS, SICK_PRAYERS } from '../data/prayers';
 import { PSALM_COLLECTS } from '../data/psalms';
 import { LiturgyModel, SeasonId } from '../data/types';
+import { getEstacaoDoutrinaBySeasonId } from '../data/estacoesDoutrina';
+import { EstacaoDoutrinaCard } from '../components/EstacaoDoutrinaCard';
 
 const LITURGY_CATEGORY_LABELS: Record<LiturgyModel['category'], string> = {
   culto: 'Culto Solene & EBD',
@@ -1242,6 +1244,26 @@ export const MaisPage: React.FC = () => {
           ))}
         </div>
 
+        {lectSeason !== 'all' &&
+          (() => {
+            const estacao = getEstacaoDoutrinaBySeasonId(lectSeason);
+            if (!estacao) return null;
+            return (
+              <section
+                aria-label={`Doutrinas e leituras da estação ${estacao.titulo}`}
+                className="rounded-2xl border border-[#C9A227]/50 bg-white dark:bg-[#142030] p-5 sm:p-6 space-y-3 odr-sombra-suave"
+              >
+                <h2 className="font-serif text-xl sm:text-2xl font-bold text-stone-950 dark:text-[#F4EFE4]">
+                  {estacao.titulo}: o que esta estação ensina
+                </h2>
+                <EstacaoDoutrinaCard
+                  estacao={estacao}
+                  onVerHarmonia={() => setMaisSection('harmonia-confissoes')}
+                />
+              </section>
+            );
+          })()}
+
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <div className="lg:col-span-5 space-y-2 max-h-[65vh] overflow-y-auto pr-1">
             {filteredLect.map((item) => {
@@ -1379,6 +1401,26 @@ export const MaisPage: React.FC = () => {
                         </div>
                       )}
                     </div>
+                  );
+                })()}
+
+                {(() => {
+                  const estacao = getEstacaoDoutrinaBySeasonId(activeLect.season);
+                  if (!estacao) return null;
+                  return (
+                    <section
+                      aria-label={`Doutrinas e leituras da estação ${estacao.titulo}`}
+                      className="rounded-2xl border border-[#C9A227]/50 bg-white dark:bg-[#142030] p-5 sm:p-7 space-y-3"
+                    >
+                      <h3 className="font-serif text-lg sm:text-xl font-bold text-stone-950 dark:text-[#F4EFE4]">
+                        Nesta estação ({estacao.titulo})
+                      </h3>
+                      <EstacaoDoutrinaCard
+                        estacao={estacao}
+                        compacto
+                        onVerHarmonia={() => setMaisSection('harmonia-confissoes')}
+                      />
+                    </section>
                   );
                 })()}
 

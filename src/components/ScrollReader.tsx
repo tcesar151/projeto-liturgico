@@ -592,6 +592,22 @@ export const ScrollReader: React.FC<ScrollReaderProps> = ({
                         <SungPsalmButton referenceText={card.referenceText} onOpen={() => setPlaying(false)} />
                       </div>
                     )}
+
+                    {card.link && (
+                      <div className="pt-5 flex justify-center">
+                        <a
+                          href={card.link.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={() => setPlaying(false)}
+                          className="min-h-[44px] px-4 rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900/70 text-xs sm:text-sm font-bold text-stone-900 dark:text-stone-100 inline-flex items-center gap-2"
+                        >
+                          <Music className="w-4 h-4 shrink-0" />
+                          <span>{card.link.label}</span>
+                          <ExternalLink className="w-3.5 h-3.5 shrink-0 opacity-75" />
+                        </a>
+                      </div>
+                    )}
                   </div>
                 </div>
 

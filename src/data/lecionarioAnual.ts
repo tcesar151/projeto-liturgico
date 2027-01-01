@@ -14667,7 +14667,7 @@ export const DIAS_LECIONARIO_ANUAL: DiaLecionarioAnual[] = [
     "versiculos": 12
    },
    {
-    "referencia": "Is 40:15–53:2",
+    "referencia": "Is 52:9–53:12",
     "versiculos": 19
    },
    {
@@ -14707,7 +14707,7 @@ export const DIAS_LECIONARIO_ANUAL: DiaLecionarioAnual[] = [
     "versiculos": 12
    },
    {
-    "referencia": "Is 53:3–60:9",
+    "referencia": "Is 54:1–55:2",
     "versiculos": 19
    },
    {
@@ -14787,8 +14787,8 @@ export const DIAS_LECIONARIO_ANUAL: DiaLecionarioAnual[] = [
     "versiculos": 12
    },
    {
-    "referencia": "Is 61:7–65:13",
-    "versiculos": 18
+    "referencia": "Is 61:7–62:12",
+    "versiculos": 17
    },
    {
     "referencia": "Lc 1:76–2:14",
@@ -14809,7 +14809,7 @@ export const DIAS_LECIONARIO_ANUAL: DiaLecionarioAnual[] = [
     "versiculos": 12
    }
   ],
-  "totalVersiculos": 80,
+  "totalVersiculos": 79,
   "eixo": "A nova criação é prometida por Deus, e Zacarias e Isabel recebem a promessa do precursor.",
   "trechoConfessional": {
    "referencia": "Confissão de Fé de Westminster, Capítulo XXXIII",

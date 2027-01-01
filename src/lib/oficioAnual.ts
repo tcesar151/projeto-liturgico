@@ -494,7 +494,10 @@ export function buildOficioAnualScrollCards(
     footer?: string,
     moment?: string,
   ) => {
-    chunkLiturgicalText(text, options).forEach((chunk, indice) => {
+    chunkLiturgicalText(text, {
+      ...options,
+      overheadPx: 44 + (footer ? 30 : 0),
+    }).forEach((chunk, indice) => {
       cards.push({
         id: `${idPrefix}-${indice}`,
         kind: 'texto',

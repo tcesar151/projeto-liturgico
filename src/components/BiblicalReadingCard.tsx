@@ -3,7 +3,7 @@ import { BookOpen, ChevronDown, ChevronUp, Copy } from 'lucide-react';
 import { FontSizeOption, useAppState } from '../context/AppStateContext';
 import { BiblicalReading, ResolvedBibleVerse } from '../data/types';
 import { BIBLE_NOT_FOUND_MESSAGE, POST_READING_LITURGICAL_RESPONSE } from '../lib/bibleRepository';
-import { getProseTextClass } from './LiturgicalMark';
+import { getBiblicalReadingTextClass } from './LiturgicalMark';
 import { AudioControls } from './AudioControls';
 
 const FONT_STEPS: FontSizeOption[] = ['sm', 'md', 'lg', 'xl'];
@@ -32,7 +32,7 @@ export const BiblicalReadingCard: React.FC<BiblicalReadingCardProps> = ({
   const panelId = useId();
 
   const heading = headingOverride || reading.label;
-  const proseClass = getProseTextClass(fontSize, readingMode);
+  const proseClass = getBiblicalReadingTextClass(fontSize, readingMode);
 
   const groupedChapters = useMemo(() => {
     const groups: { bookName: string; chapter: number; verses: ResolvedBibleVerse[] }[] = [];
@@ -167,7 +167,7 @@ export const BiblicalReadingCard: React.FC<BiblicalReadingCardProps> = ({
                 {groupedChapters.map((group) => (
                   <div key={`${group.bookName}-${group.chapter}`} className="space-y-2">
                     {groupedChapters.length > 1 && (
-                      <h4 className="text-sm font-bold text-stone-950 dark:text-stone-50 pt-1">
+                      <h4 className="text-[1em] font-bold text-stone-950 dark:text-stone-50 pt-1">
                         {group.bookName} {group.chapter}
                       </h4>
                     )}

@@ -49,6 +49,32 @@ export function getProseTextClass(fontSize: FontSizeOption, readingMode = false)
   }
 }
 
+/**
+ * Leituras bíblicas no modo normal dos ofícios, pedido do Tiago em
+ * 01/01/2027: ele achava as leituras pequenas mesmo aumentando a
+ * letra nas configurações. No modo normal elas sobem 2px em cada
+ * tamanho da configuração, de 14/16/18/20px para 16/18/20/22px,
+ * respeitando a escolha da pessoa. No modo leitura ficam como
+ * estavam, 17/19/21/23px. Só o texto bíblico sobe; o restante do
+ * ofício segue o tamanho da configuração.
+ */
+export function getBiblicalReadingTextClass(
+  fontSize: FontSizeOption,
+  readingMode = false,
+): string {
+  if (readingMode) return getProseTextClass(fontSize, true);
+  switch (fontSize) {
+    case 'sm':
+      return 'text-[16px] leading-[1.78]';
+    case 'md':
+      return 'text-[18px] leading-[1.82]';
+    case 'lg':
+      return 'text-[20px] leading-[1.86]';
+    case 'xl':
+      return 'text-[22px] leading-[1.9]';
+  }
+}
+
 export const BibleRefText: React.FC<{
   text: string;
   linkClassName?: string;

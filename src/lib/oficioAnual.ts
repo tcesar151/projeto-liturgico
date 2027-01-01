@@ -39,7 +39,9 @@ import {
 import {
   buildReadingScrollCards,
   chunkLiturgicalText,
+  finalizeScrollCards,
   ScrollCard,
+  ScrollChunkOptions,
 } from './scrollMode';
 
 export interface TrechoConfessionalAnual {
@@ -437,6 +439,7 @@ export function buildOficioAnual(params: {
 export function buildOficioAnualScrollCards(
   oficio: OficioAnualDoDia,
   coletaSemana: string,
+  options?: ScrollChunkOptions,
 ): ScrollCard[] {
   const cards: ScrollCard[] = [];
   const pushText = (
@@ -444,44 +447,48 @@ export function buildOficioAnualScrollCards(
     title: string,
     text: string,
     footer?: string,
+    moment?: string,
   ) => {
-    chunkLiturgicalText(text).forEach((chunk, indice) => {
+    chunkLiturgicalText(text, options).forEach((chunk, indice) => {
       cards.push({
         id: `${idPrefix}-${indice}`,
         kind: 'texto',
         title,
         footer,
         content: chunk,
+        moment: moment ?? idPrefix,
       });
     });
   };
 
   for (const passo of oficio.passos) {
     if (passo.key === 'palavra') {
-      if (passo.rubric) pushText('anual-rubrica-palavra', passo.title, passo.rubric);
+      // Rubrica, tema, eixo e coleta abrem o bloco da Palavra como um
+      // só momento equilibrado, com os títulos preservados no texto,
+      // em vez de quatro cartões miúdos seguidos.
       const temas = oficio.semanas
         .map(
           (semana) =>
             `Semana ${semana.semana} · ${semana.estacao}\n${semana.temaDoutrinario}`,
         )
         .join('\n\n');
-      if (temas) pushText('anual-tema', 'Tema doutrinário da semana', temas);
-      pushText(
-        'anual-eixo',
-        'Eixo do dia',
-        oficio.diasModelo
+      const abertura = [
+        passo.rubric,
+        temas ? `Tema doutrinário da semana\n${temas}` : '',
+        `Eixo do dia\n${oficio.diasModelo
           .map((dia) =>
             oficio.diasModelo.length > 1
               ? `Dia ${dia.dia} do ano-modelo, ${dia.desdobramento}: ${dia.eixo}`
               : dia.eixo,
           )
-          .join('\n\n'),
-      );
-      if (coletaSemana) {
-        pushText('anual-coleta', 'Coleta da semana', coletaSemana);
-      }
+          .join('\n\n')}`,
+        coletaSemana ? `Coleta da semana\n${coletaSemana}` : '',
+      ]
+        .filter(Boolean)
+        .join('\n\n');
+      pushText('anual-palavra-abertura', passo.title, abertura, undefined, 'anual-palavra-abertura');
       for (const leitura of oficio.leituras) {
-        cards.push(...buildReadingScrollCards(leitura, leitura.label));
+        cards.push(...buildReadingScrollCards(leitura, leitura.label, undefined, options));
       }
       for (const item of oficio.trechosConfessionais) {
         pushText(
@@ -489,30 +496,29 @@ export function buildOficioAnualScrollCards(
           'Trecho confessional do dia',
           item.trecho ? `“${item.trecho.quote}”` : item.referenciaIndicada,
           item.trecho?.ref ?? item.referenciaIndicada,
+          `anual-trecho-${item.diaModelo}`,
         );
       }
       continue;
     }
 
-    if (passo.rubric) {
-      pushText(`anual-rubrica-${passo.key}`, passo.title, passo.rubric);
+    // Rubrica e conteúdo são o mesmo momento: ficam no mesmo bloco
+    // equilibrado, como nos ofícios existentes.
+    const textoPasso = [passo.rubric, passo.content].filter(Boolean).join('\n\n');
+    if (textoPasso) {
+      pushText(`anual-${passo.key}`, passo.title, textoPasso, undefined, `anual-${passo.key}`);
     }
-    if (passo.content) {
-      pushText(`anual-${passo.key}`, passo.title, passo.content);
-    }
-    if (passo.key === 'invocacao') {
-      cards.push({
-        id: 'anual-introito-link',
-        kind: 'texto',
-        title: 'Hino intróito',
-        footer: oficio.introito.fonte,
-        content: `${oficio.introito.titulo}\n${oficio.introito.primeiraLinha}`,
-        link: { label: 'Ouvir o intróito', url: oficio.introito.url },
-      });
+    if (passo.key === 'invocacao' && cards.length > 0) {
+      // O intróito já está no texto da invocação; o link fica com o
+      // último bloco dela, em vez de repetir título e primeira linha
+      // num cartão miúdo separado.
+      const ultimo = cards[cards.length - 1];
+      ultimo.link = { label: 'Ouvir o intróito', url: oficio.introito.url };
+      ultimo.footer = oficio.introito.fonte;
     }
   }
 
-  return cards;
+  return finalizeScrollCards(cards, options);
 }
 
 export function diasEntreDatas(inicio: Date, fim: Date): number {

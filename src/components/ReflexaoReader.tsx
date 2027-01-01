@@ -41,7 +41,7 @@ export const ReflexaoReader: React.FC<ReflexaoReaderProps> = ({
   const { setActiveTab } = useAppState();
   const proseClass = getProseTextClass(fontSize);
 
-  const scrollCards = useMemo(() => buildReflexaoScrollCards(reflexao), [reflexao]);
+  const scrollCards = useMemo(() => buildReflexaoScrollCards(reflexao, fontSize), [reflexao, fontSize]);
 
   // Fase 20 — ao concluir a reflexão no Scroll, marca o hábito de
   // reflexão/leitura na Produtividade, se ele existir.

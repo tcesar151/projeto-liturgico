@@ -212,7 +212,13 @@ function textoVersiculos(
   return leitura.verses.map((versiculo) => versiculo.text).join(' ');
 }
 
-function encontrarTrechoConfessional(
+/**
+ * Trecho confessional de um dia do ano-modelo e a entrada da
+ * Harmonia onde ele mora, para o botão Ver na Harmonia. Exportado
+ * no PR 2 da melhoria (navegação) para o detalhe da semana no
+ * Lecionário Reformado Completo usar o mesmo caminho do leitor.
+ */
+export function encontrarTrechoConfessional(
   dia: DiaLecionarioAnual,
 ): TrechoConfessionalAnual {
   const sectionId = dia.trechoConfessional.sectionId;

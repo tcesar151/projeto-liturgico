@@ -289,6 +289,11 @@ export const OficiosPage: React.FC = () => {
       {/* Tab 1: Diários & Família */}
       {tab === 'diarios' && (
         <div className="space-y-8">
+          {/* Melhoria do Lecionário Reformado Anual, PR 2, marca 2a:
+              cartão do anual como primeiro bloco da aba, antes do
+              título Ofícios Diários e da grade. */}
+          <LecionarioAnualCartaoOficios onAbrirTurno={setAnualTurno} />
+
           <section>
             <div className="flex items-center gap-2 mb-4">
               <BookOpen className="w-4 h-4 text-stone-500" />
@@ -299,8 +304,6 @@ export const OficiosPage: React.FC = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {dailyOffices.map(renderOfficeCard)}
             </div>
-
-            <LecionarioAnualCartaoOficios onAbrirTurno={setAnualTurno} />
           </section>
 
           <section>

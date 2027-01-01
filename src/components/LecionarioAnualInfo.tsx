@@ -3,14 +3,18 @@ import { ArrowRight, ChevronDown } from 'lucide-react';
 import { useAppState } from '../context/AppStateContext';
 import type { TurnoOficioAnual } from '../data/cicloOficioAnual';
 import { abrirOficiosTab } from '../pages/OficiosPage';
+import { pedirOficioAnual } from '../lib/oficioAnualNav';
 
-// Melhoria do Lecionário Reformado Anual, PR 1 (explicação): textos
-// pedagógicos novos da proposta aprovada pelo Tiago em
+// Melhoria do Lecionário Reformado Anual, PR 1 (explicação) e PR 2
+// (navegação): textos pedagógicos da proposta aprovada pelo Tiago em
 // melhoria-explicacao-e-navegacao.md, explicando como o anual
 // funciona, os sete desdobramentos da semana e como ele reforça a
-// doutrina reformada. Neste PR nenhum lugar muda de posição: a
-// navegação nova é o PR 2. Cada lugar tem o seu texto, sem repetir
-// o mesmo em todos.
+// doutrina reformada. No PR 2 a faixa compacta entra na tela inicial
+// (marca 1c, mantendo também o cartão depois das leituras), o cartão
+// de Ofícios sobe para o topo da aba (marca 2a) e o cartão do
+// Lecionário Reformado Completo sai, porque o seletor das duas
+// vistas faz o papel dele (marca 3a). Cada lugar tem o seu texto,
+// sem repetir o mesmo em todos.
 
 const cartaoClass =
   'rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#142030] p-5 sm:p-6 space-y-3';
@@ -31,14 +35,24 @@ const useAbrirOficiosAnual = () => {
   };
 };
 
+/** Abre direto o ofício anual de hoje, manhã ou noite, em Ofícios. */
+export const useAbrirTurnoAnual = () => {
+  const { setActiveTab } = useAppState();
+  return (turno: TurnoOficioAnual) => {
+    pedirOficioAnual(turno);
+    setActiveTab('oficios');
+  };
+};
+
 /**
  * Explicação pedagógica curta de como o anual funciona, expandível
  * sem sair da tela. Em Ofícios ela ganha também os sete
  * desdobramentos em lista curta.
  */
-const ComoFuncionaAnual: React.FC<{ comDesdobramentos?: boolean }> = ({
-  comDesdobramentos = false,
-}) => {
+export const ComoFuncionaAnual: React.FC<{
+  comDesdobramentos?: boolean;
+  rotulo?: string;
+}> = ({ comDesdobramentos = false, rotulo = 'Como funciona' }) => {
   const [aberto, setAberto] = useState(false);
   return (
     <div>
@@ -48,7 +62,7 @@ const ComoFuncionaAnual: React.FC<{ comDesdobramentos?: boolean }> = ({
         aria-expanded={aberto}
         className={botaoSecundarioClass}
       >
-        <span>Como funciona</span>
+        <span>{rotulo}</span>
         <ChevronDown
           className={`w-4 h-4 shrink-0 transition-transform ${aberto ? 'rotate-180' : ''}`}
         />
@@ -86,7 +100,44 @@ const ComoFuncionaAnual: React.FC<{ comDesdobramentos?: boolean }> = ({
   );
 };
 
-/** Tela inicial: cartão depois do painel das leituras do dia. */
+/**
+ * Tela inicial, marca 1c: faixa compacta como segundo bloco, logo
+ * abaixo do cartão grande do ofício do dia e antes da Reflexão do
+ * dia, com Manhã, Noite e Como funciona. O cartão depois das
+ * leituras do dia continua existindo também.
+ */
+export const LecionarioAnualFaixaInicial: React.FC = () => {
+  const abrirTurno = useAbrirTurnoAnual();
+  return (
+    <section
+      aria-label="Lecionário Reformado Anual"
+      className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-[#F9F6EE]/75 dark:bg-[#142030] p-4 sm:p-5 space-y-2.5"
+    >
+      <h2 className={tituloClass}>Lecionário Reformado Anual</h2>
+      <p className={textoClass}>
+        Bíblia toda em um ano, manhã e noite, no ritmo do ano cristão. O Lecionário Reformado segue
+        por estação, como está.
+      </p>
+      <div className="flex flex-wrap gap-2">
+        <button type="button" onClick={() => abrirTurno('manha')} className={botaoClass}>
+          <span>Manhã</span>
+          <ArrowRight className="w-4 h-4" />
+        </button>
+        <button
+          type="button"
+          onClick={() => abrirTurno('noite')}
+          className={botaoSecundarioClass}
+        >
+          <span>Noite</span>
+          <ArrowRight className="w-4 h-4" />
+        </button>
+        <ComoFuncionaAnual />
+      </div>
+    </section>
+  );
+};
+
+/** Tela inicial: cartão depois do painel das leituras do dia (marca 1c mantém os dois lugares). */
 export const LecionarioAnualCartaoInicial: React.FC = () => {
   const abrir = useAbrirOficiosAnual();
   return (
@@ -108,13 +159,14 @@ export const LecionarioAnualCartaoInicial: React.FC = () => {
 };
 
 /**
- * Ofícios, aba Diários & Família: cartão do anual com os botões de
- * manhã e noite. A posição mais para cima é o PR 2 (navegação).
+ * Ofícios, aba Diários & Família, marca 2a: cartão do anual como
+ * primeiro bloco da aba, antes do título Ofícios Diários e da grade,
+ * com os botões de manhã e noite.
  */
 export const LecionarioAnualCartaoOficios: React.FC<{
   onAbrirTurno: (turno: TurnoOficioAnual) => void;
 }> = ({ onAbrirTurno }) => (
-  <div className="mt-4 rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-[#F9F6EE]/75 dark:bg-[#142030] p-5 sm:p-6">
+  <div className="rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-[#F9F6EE]/75 dark:bg-[#142030] p-5 sm:p-6">
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div className="min-w-0">
         <div className="text-xs uppercase tracking-[0.14em] text-stone-500 dark:text-[#BDB3A1] font-bold">
@@ -251,32 +303,6 @@ export const LecionarioAnualSobre: React.FC = () => (
     </p>
   </section>
 );
-
-/** Lecionário Reformado Completo: cartão abaixo do cabeçalho. */
-export const LecionarioAnualCartaoCompleto: React.FC = () => {
-  const abrir = useAbrirOficiosAnual();
-  return (
-    <section aria-label="Quer ler a Bíblia toda em um ano?" className={cartaoClass}>
-      <h2 className={tituloClass}>Quer ler a Bíblia toda em um ano?</h2>
-      <p className={textoClass}>
-        Este lecionário traz as leituras de cada estação, com coletas, catecismos e trechos das
-        confissões. É o caminho de quem acompanha o culto e a oração de cada estação.
-      </p>
-      <p className={textoClass}>
-        O Lecionário Reformado Anual lê os 66 livros em um ano, manhã e noite, seguindo o ano
-        cristão. Cada semana tem um tema doutrinário desdobrado em promessa, cumprimento, contraste,
-        exemplo, ensino, prática e descanso, e cada dia um eixo ligando Antigo e Novo Testamento e
-        um trecho das confissões. Indicado para quem nunca leu a Bíblia toda e quer mais
-        consistência, sem deixar a doutrina reformada de lado: a leitura inteira da Escritura anda
-        junto com a fé que a igreja confessa.
-      </p>
-      <button type="button" onClick={abrir} className={botaoClass}>
-        <span>Ver os ofícios do Lecionário Reformado Anual</span>
-        <ArrowRight className="w-4 h-4" />
-      </button>
-    </section>
-  );
-};
 
 /** Entendendo o Calendário Litúrgico: última seção do guia. */
 export const LecionarioAnualEntendendo: React.FC = () => (

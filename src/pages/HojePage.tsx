@@ -33,7 +33,10 @@ import {
   resolveSungPsalmsFromReferenceText,
 } from '../lib/sungPsalmLinks';
 import { DailyLectionaryPanel } from '../components/DailyLectionaryPanel';
-import { LecionarioAnualCartaoInicial } from '../components/LecionarioAnualInfo';
+import {
+  LecionarioAnualCartaoInicial,
+  LecionarioAnualFaixaInicial,
+} from '../components/LecionarioAnualInfo';
 import { DuvidasComunsModal } from '../components/DuvidasComunsModal';
 import { BibleRefText, ColorSwatchDot } from '../components/LiturgicalMark';
 import {
@@ -461,6 +464,12 @@ export const HojePage: React.FC = () => {
             </div>
           </div>
 
+          {/* Melhoria do Lecionário Reformado Anual, PR 2, marca 1c:
+              faixa compacta do anual como segundo bloco, logo abaixo
+              do cartão grande do ofício do dia e antes da Reflexão do
+              dia. O cartão depois das leituras do dia continua. */}
+          <LecionarioAnualFaixaInicial />
+
           {/* Fase 14 — Reflexão do dia, logo depois das opções de
               ofício: só o botão "Ler reflexão de hoje", que abre a
               tela dedicada da reflexão. */}
@@ -574,8 +583,10 @@ export const HojePage: React.FC = () => {
             />
           )}
 
-          {/* Fase 4 do Lecionário Reformado Anual, marca 2a: cartão
-              sempre visível depois das leituras do dia. */}
+          {/* Fase 4 do Lecionário Reformado Anual: cartão sempre
+              visível depois das leituras do dia. A marca 1c da
+              melhoria mantém este cartão além da faixa compacta
+              logo abaixo do cartão do ofício do dia. */}
           <LecionarioAnualCartaoInicial />
 
           {/* Quick Shortcuts Strip — ajuste da Fase 22 (18/12/2026):

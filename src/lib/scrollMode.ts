@@ -81,10 +81,68 @@ const MAX_VERSES_PER_CARD = 6;
 export interface ScrollChunkOptions {
   fontSize?: ScrollFontSize;
   moment?: string;
+  /** Altura estimada do enfeite do cartão, título, rodapé, botão e
+   * intro, em px do modelo de celular estreito. Entra no peso da
+   * repartição para cartão com mais enfeite receber menos texto. */
+  overheadPx?: number;
 }
 
 function targetChars(options?: ScrollChunkOptions): number {
   return TARGET_CHARS_BY_FONT[options?.fontSize ?? 'md'];
+}
+
+// Melhoria do anual, PR 3, marca 6b do Tiago: aperto parcial da
+// distribuição, só as duas mudanças mais seguras da proposta.
+// Primeira: peso por altura estimada, não só por caracteres. O
+// modelo é o mesmo da auditoria, celular estreito de 360px, área de
+// texto de 296px, largura média de caractere de 0,47em e as fontes
+// do modo leitura. Parágrafo pesa pelas linhas que ocupa, com o
+// respiro entre parágrafos, e o enfeite do cartão, título, rodapé,
+// botão e intro, entra no peso de cada bloco. O alvo continua o
+// mesmo de antes, acrescido do enfeite típico, para a média não
+// mudar de propósito: quem tem mais enfeite recebe menos texto,
+// quem tem menos recebe mais, e os cartões ficam mais parecidos em
+// altura, que é o que a pessoa sente ao rolar.
+const FONT_METRICS: Record<ScrollFontSize, { px: number; lineHeight: number }> = {
+  sm: { px: 17, lineHeight: 1.82 },
+  md: { px: 19, lineHeight: 1.85 },
+  lg: { px: 21, lineHeight: 1.88 },
+  xl: { px: 23, lineHeight: 1.9 },
+};
+const TEXT_WIDTH_PX = 296;
+const PARAGRAPH_GAP_PX = 18;
+const TITLE_PX = 44;
+const FOOTER_PX = 30;
+const BUTTON_PX = 64;
+/** Enfeite típico de um cartão, título, rodapé e parte do botão. */
+const TYPICAL_OVERHEAD_PX = 92;
+
+function charsPerLine(fontSize: ScrollFontSize): number {
+  return Math.max(12, Math.floor(TEXT_WIDTH_PX / (FONT_METRICS[fontSize].px * 0.47)));
+}
+
+function linePx(fontSize: ScrollFontSize): number {
+  const metric = FONT_METRICS[fontSize];
+  return metric.px * metric.lineHeight;
+}
+
+/** Converte altura em px para o peso em caracteres equivalentes. */
+function pxToWeight(px: number, fontSize: ScrollFontSize): number {
+  return (px / linePx(fontSize)) * charsPerLine(fontSize);
+}
+
+/** Peso de um parágrafo pela altura: linhas inteiras e respiro. */
+function paragraphWeight(text: string, fontSize: ScrollFontSize): number {
+  const lines = Math.max(1, Math.ceil(text.trim().length / charsPerLine(fontSize)));
+  return lines * charsPerLine(fontSize) + pxToWeight(PARAGRAPH_GAP_PX, fontSize);
+}
+
+/** Peso de um texto com parágrafos, pela altura estimada. */
+function textHeightWeight(text: string, fontSize: ScrollFontSize): number {
+  return text
+    .split(/\n{1,}/)
+    .filter((paragraph) => paragraph.trim().length > 0)
+    .reduce((sum, paragraph) => sum + paragraphWeight(paragraph, fontSize), 0);
 }
 
 interface BalanceUnit {
@@ -102,24 +160,35 @@ function balanceUnits<T extends { weight: number }>(
   units: T[],
   target: number,
   maxUnitsPerBlock = Number.POSITIVE_INFINITY,
+  overheadWeight = 0,
+  typicalOverheadWeight = 0,
 ): T[][] {
   if (units.length === 0) return [];
   const total = units.reduce((sum, unit) => sum + unit.weight, 0);
-  const maxChars = target * 1.25;
-  let blocks = Math.max(1, Math.round(total / target));
-  blocks = Math.max(blocks, Math.ceil(total / maxChars));
+  // Alvo total do cartão, texto mais enfeite típico. O enfeite real
+  // de cada cartão entra na conta do bloco, então cartão com botão
+  // e rodapé recebe menos texto que cartão só com título.
+  const effectiveTarget = target + typicalOverheadWeight;
+  // Segunda mudança da marca 6b: um bloco a mais quando o resto
+  // aperta. Se a média por bloco passaria de cerca de 1,05 do alvo,
+  // reparte em mais um bloco, em vez de deixar blocos de 1,2 alvo
+  // perto do teto. Bloco um pouco mais leve é melhor que bloco que
+  // estoura a tela, e a penalidade de bloco miúdo continua
+  // guardando o outro lado.
+  const capacityPerBlock = Math.max(1, effectiveTarget * 1.05 - overheadWeight);
+  let blocks = Math.max(1, Math.ceil(total / capacityPerBlock));
   blocks = Math.max(blocks, Math.ceil(units.length / maxUnitsPerBlock));
   blocks = Math.min(blocks, units.length);
-  if (total <= target * 1.25 && units.length <= maxUnitsPerBlock) blocks = 1;
+  if (total + overheadWeight <= effectiveTarget * 1.25 && units.length <= maxUnitsPerBlock) blocks = 1;
 
   const prefix = [0];
   for (const unit of units) prefix.push(prefix[prefix.length - 1] + unit.weight);
   const cost = (from: number, to: number): number => {
-    const weight = prefix[to] - prefix[from];
-    const ratio = weight / target;
+    const weight = prefix[to] - prefix[from] + overheadWeight;
+    const ratio = weight / effectiveTarget;
     let value = (ratio - 1) ** 2;
-    if (weight > maxChars) value += ((weight - maxChars) / target) ** 2 * 4;
-    if (weight < target * 0.5) value += ((target * 0.5 - weight) / target) ** 2 * 2;
+    if (ratio > 1.25) value += (ratio - 1.25) ** 2 * 4;
+    if (ratio < 0.5) value += (0.5 - ratio) ** 2 * 2;
     return value;
   };
 
@@ -155,7 +224,7 @@ function balanceUnits<T extends { weight: number }>(
   return result.filter((block) => block.length > 0);
 }
 
-function splitLongParagraph(paragraph: string, target: number): BalanceUnit[] {
+function splitLongParagraph(paragraph: string, target: number, fontSize: ScrollFontSize): BalanceUnit[] {
   const maxChars = target * 1.25;
   const sentences =
     paragraph.match(/[^.!?…]+[.!?…]+["”']?\s*|[^.!?…]+$/g) || [paragraph];
@@ -164,7 +233,7 @@ function splitLongParagraph(paragraph: string, target: number): BalanceUnit[] {
     const text = sentence.trim();
     if (!text) continue;
     if (text.length <= maxChars) {
-      units.push({ text, weight: text.length, separator: ' ' });
+      units.push({ text, weight: paragraphWeight(text, fontSize), separator: ' ' });
       continue;
     }
     // Frase isolada maior que o teto: parte por palavras em pedaços
@@ -174,7 +243,7 @@ function splitLongParagraph(paragraph: string, target: number): BalanceUnit[] {
     const perPiece = Math.ceil(words.length / pieces);
     for (let i = 0; i < words.length; i += perPiece) {
       const piece = words.slice(i, i + perPiece).join(' ');
-      units.push({ text: piece, weight: piece.length, separator: ' ' });
+      units.push({ text: piece, weight: paragraphWeight(piece, fontSize), separator: ' ' });
     }
   }
   return units;
@@ -188,6 +257,10 @@ export function chunkLiturgicalText(
 ): string[] {
   const target =
     typeof options === 'number' ? options : targetChars(options);
+  const fontSize: ScrollFontSize =
+    typeof options === 'number' ? 'md' : options?.fontSize ?? 'md';
+  const overheadPx =
+    typeof options === 'number' ? TITLE_PX : options?.overheadPx ?? TITLE_PX;
   const maxChars = target * 1.25;
   const paragraphs = text
     .split(/\n{1,}/)
@@ -198,9 +271,9 @@ export function chunkLiturgicalText(
   const units: BalanceUnit[] = [];
   for (const paragraph of paragraphs) {
     if (paragraph.length <= maxChars) {
-      units.push({ text: paragraph, weight: paragraph.length, separator: '\n\n' });
+      units.push({ text: paragraph, weight: paragraphWeight(paragraph, fontSize), separator: '\n\n' });
     } else {
-      const pieces = splitLongParagraph(paragraph, target);
+      const pieces = splitLongParagraph(paragraph, target, fontSize);
       pieces.forEach((piece, idx) => {
         units.push({
           ...piece,
@@ -215,14 +288,14 @@ export function chunkLiturgicalText(
   const glued: BalanceUnit[] = [];
   for (const unit of units) {
     const last = glued[glued.length - 1];
-    if (unit.weight < 45 && last) {
+    if (unit.text.length < 45 && last) {
       last.text = `${last.text}${unit.separator}${unit.text}`;
       last.weight += unit.weight;
     } else {
       glued.push({ ...unit });
     }
   }
-  if (glued.length > 1 && glued[0].weight < 45) {
+  if (glued.length > 1 && glued[0].text.length < 45) {
     const [first, second, ...rest] = glued;
     glued.splice(
       0,
@@ -236,7 +309,13 @@ export function chunkLiturgicalText(
     );
   }
 
-  return balanceUnits(glued, target).map((block) =>
+  return balanceUnits(
+    glued,
+    target,
+    Number.POSITIVE_INFINITY,
+    pxToWeight(overheadPx, fontSize),
+    pxToWeight(TYPICAL_OVERHEAD_PX, fontSize),
+  ).map((block) =>
     block
       .map((unit, idx) => (idx === 0 ? unit.text : `${unit.separator}${unit.text}`))
       .join(''),
@@ -274,9 +353,14 @@ function chunkVerses(
       weight: units[units.length - 1].weight + trailerWeight,
     };
   }
-  return balanceUnits(units, target, MAX_VERSES_PER_CARD).map((block) =>
-    block.map((unit) => unit.verse),
-  );
+  const fontSize: ScrollFontSize = options?.fontSize ?? 'md';
+  return balanceUnits(
+    units,
+    target,
+    MAX_VERSES_PER_CARD,
+    pxToWeight(TITLE_PX + FOOTER_PX + BUTTON_PX, fontSize),
+    pxToWeight(TYPICAL_OVERHEAD_PX, fontSize),
+  ).map((block) => block.map((unit) => unit.verse));
 }
 
 /** Peso estimado do cartão em caracteres equivalentes. */
@@ -378,7 +462,8 @@ export function buildReadingScrollCards(
     }
   }
   const trailerWeight = trailers.reduce(
-    (sum, trailer) => sum + trailer.title.length + trailer.content.length,
+    (sum, trailer) =>
+      sum + textHeightWeight(`${trailer.title}\n${trailer.content}`, options?.fontSize ?? 'md'),
     0,
   );
 
@@ -438,7 +523,10 @@ function suplicaCards(options?: ScrollChunkOptions): ScrollCard[] {
     // de virar um cartão miúdo sozinha. A gratidão final fica como
     // fecho do último bloco.
     const isLastItem = itemIdx === SUPLICA_POR_SANTIDADE.items.length - 1;
-    const prayerChunks = chunkLiturgicalText(item.prayer, options);
+    const prayerChunks = chunkLiturgicalText(item.prayer, {
+      ...options,
+      overheadPx: TITLE_PX + FOOTER_PX,
+    });
     prayerChunks.forEach((chunk, idx) => {
       if (idx === 0) {
         cards.push({
@@ -465,7 +553,10 @@ function suplicaCards(options?: ScrollChunkOptions): ScrollCard[] {
       // A gratidão final é longa: blocos equilibrados próprios do
       // mesmo momento, em vez de pesar o último mandamento.
       const gratidao = `${SUPLICA_POR_SANTIDADE.gratitudeTitle} ${SUPLICA_POR_SANTIDADE.gratitudePrayer}`;
-      chunkLiturgicalText(gratidao, options).forEach((chunk, idx) => {
+      chunkLiturgicalText(gratidao, {
+        ...options,
+        overheadPx: TITLE_PX + FOOTER_PX,
+      }).forEach((chunk, idx) => {
         cards.push({
           id: `suplica-gratidao-${idx}`,
           kind: 'suplica',
@@ -507,7 +598,10 @@ export function buildOfficeScrollCards(
     footer?: string,
     moment?: string,
   ) => {
-    chunkLiturgicalText(text, chunkOptions).forEach((chunk, idx) => {
+    chunkLiturgicalText(text, {
+      ...chunkOptions,
+      overheadPx: TITLE_PX + (footer ? FOOTER_PX : 0),
+    }).forEach((chunk, idx) => {
       cards.push({
         id: `${idPrefix}-${idx}`,
         kind: 'texto',
@@ -632,7 +726,11 @@ export function buildReflexaoScrollCards(
     moment: string,
     intro?: string,
   ) => {
-    chunkLiturgicalText(text, chunkOptions).forEach((chunk, idx) => {
+    chunkLiturgicalText(text, {
+      ...chunkOptions,
+      overheadPx:
+        TITLE_PX + (footer ? FOOTER_PX : 0) + (intro ? BUTTON_PX : 0),
+    }).forEach((chunk, idx) => {
       cards.push({
         id: `${idPrefix}-${idx}`,
         kind: 'texto',

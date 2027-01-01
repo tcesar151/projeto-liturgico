@@ -76,7 +76,7 @@ function quantil(valores: number[], q: number): number {
   return ordenados[pos];
 }
 
-function resumir(rotulo: string, cards: ScrollCard[]): void {
+function resumir(rotulo: string, cards: ScrollCard[], fontes: FontSize[] = ['md', 'xl']): void {
   const chars = cards.map(caracteresDoCartao);
   const media = chars.reduce((a, b) => a + b, 0) / Math.max(1, chars.length);
   const desvio = Math.sqrt(
@@ -87,7 +87,7 @@ function resumir(rotulo: string, cards: ScrollCard[]): void {
     `caracteres min ${Math.min(...chars)} · p25 ${Math.round(quantil(chars, 0.25))} · mediana ${Math.round(quantil(chars, 0.5))} · p75 ${Math.round(quantil(chars, 0.75))} · max ${Math.max(...chars)}`,
     `variação ${media ? Math.round((desvio / media) * 100) : 0}%`,
   ];
-  for (const fontSize of ['md', 'xl'] as FontSize[]) {
+  for (const fontSize of fontes) {
     const alturas = cards.map((card) => alturaEstimada(card, fontSize));
     const pct = (n: number) => `${Math.round((n / Math.max(1, alturas.length)) * 100)}%`;
     partes.push(
@@ -156,6 +156,18 @@ const maisLongos = [...existentes]
 
 for (const caso of casos) resumir(caso.rotulo, caso.montar('md'));
 for (const caso of maisLongos) resumir(caso.rotulo, caso.montar('md'));
+for (const fonte of ['sm', 'lg'] as FontSize[]) {
+  resumir(
+    `anual conjunto (4 ofícios, fonte ${fonte})`,
+    casos.flatMap((caso) => caso.montar(fonte)),
+    [fonte],
+  );
+  resumir(
+    `existentes conjunto (${existentes.length} ofícios, fonte ${fonte})`,
+    existentes.flatMap((caso) => caso.montar(fonte)),
+    [fonte],
+  );
+}
 resumir(
   `anual conjunto (4 ofícios, fonte md)`,
   casos.flatMap((caso) => caso.montar('md')),

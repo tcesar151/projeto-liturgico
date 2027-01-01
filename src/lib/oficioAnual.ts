@@ -105,17 +105,29 @@ export function linhaDesdobramentoAnual(dia: DiaLecionarioAnual): string {
 }
 
 /**
- * Bloco do eixo de cada dia-modelo, sempre com o desdobramento e a
- * frase curta antes do eixo, também em dia agrupado ou flutuante.
+ * Nota breve para o dia agrupado, quando o calendário real reúne as
+ * leituras de mais de um dia na mesma data. Linguagem simples, sem
+ * termos de bastidor, para quem usa entender por que há leituras a
+ * mais hoje. Devolve null em dia comum.
+ */
+export function notaDiaAgrupadoAnual(quantidadeDias: number): string | null {
+  if (quantidadeDias < 2) return null;
+  const dias = quantidadeDias === 2 ? 'dois' : String(quantidadeDias);
+  return `Hoje as leituras de ${dias} dias foram reunidas neste ofício, para nenhuma ficar de fora e a Bíblia toda ser lida no ano.`;
+}
+
+/**
+ * Bloco do eixo de cada dia, sempre com o desdobramento e a frase
+ * curta antes do eixo, também em dia agrupado ou de releitura. Em
+ * dia agrupado a nota breve abre o bloco, no modo normal e no
+ * Scroll.
  */
 export function textoEixosAnual(diasModelo: DiaLecionarioAnual[]): string {
-  return diasModelo
-    .map((dia) =>
-      diasModelo.length > 1
-        ? `Dia ${dia.dia} do ano-modelo. ${linhaDesdobramentoAnual(dia)}\nEixo do dia: ${dia.eixo}`
-        : `${linhaDesdobramentoAnual(dia)}\nEixo do dia: ${dia.eixo}`,
-    )
+  const nota = notaDiaAgrupadoAnual(diasModelo.length);
+  const eixos = diasModelo
+    .map((dia) => `${linhaDesdobramentoAnual(dia)}\nEixo do dia: ${dia.eixo}`)
     .join('\n\n');
+  return nota ? `${nota}\n\n${eixos}` : eixos;
 }
 
 function isoLocal(data: Date): string {
@@ -311,10 +323,7 @@ export function buildOficioAnual(params: {
       buildBiblicalReading({
         id: `anual-${dia.dia}-${turno}-${indice}`,
         kind: 'lecionario',
-        label:
-          diasModelo.length > 1
-            ? `${rotuloLeitura(turno, indice, dia[turno].length)} · Dia ${dia.dia} do ano-modelo`
-            : rotuloLeitura(turno, indice, dia[turno].length),
+        label: `${rotuloLeitura(turno, indice, dia[turno].length)} · Leituras de hoje`,
         referenceText: porcao.referencia,
         dataset: bibleDataset,
         references: referenciasAnuaisExplicitas(porcao.referencia),

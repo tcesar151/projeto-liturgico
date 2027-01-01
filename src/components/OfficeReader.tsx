@@ -42,6 +42,8 @@ import { getSungPsalmForOffice, resolveSungPsalmsFromReferenceText } from '../li
 import { buildOfficeScrollCards } from '../lib/scrollMode';
 import { marcarHabitoDoOficioScroll } from '../lib/produtividadeSync';
 import { ScrollReader } from './ScrollReader';
+import { LerOficioAnualOpcao } from './LerOficioAnualOpcao';
+import type { TurnoOficioAnual } from '../data/cicloOficioAnual';
 import { DailyLectionaryPanel } from './DailyLectionaryPanel';
 import { BiblicalReadingCard } from './BiblicalReadingCard';
 import { PsalmCollectCard } from './PsalmCollectCard';
@@ -161,7 +163,10 @@ export const OfficeReader: React.FC<{
    * ofício seguem o plano cronológico do Planner (lectio continua) em
    * vez do lecionário; o resto do ofício não muda. */
   leituraCronologica?: { dia: number; leitura: string } | null;
-}> = ({ office, onBack, leituraCronologica = null, onOpenChronological }) => {
+  // Fase 4 do Lecionário Reformado Anual, marca 1B: dentro do ofício
+  // já aberto, a opção de ler o ofício anual da manhã ou da noite.
+  onOpenAnual?: (turno: TurnoOficioAnual) => void;
+}> = ({ office, onBack, leituraCronologica = null, onOpenChronological, onOpenAnual }) => {
   const {
     readingMode,
     setReadingMode,
@@ -794,6 +799,10 @@ export const OfficeReader: React.FC<{
             </span>
           </span>
         </button>
+      )}
+
+      {onOpenAnual && (
+        <LerOficioAnualOpcao variante="oficio" onOpenAnual={onOpenAnual} />
       )}
 
       {/* Fixed Morning/Evening Chant/Hymn Card */}

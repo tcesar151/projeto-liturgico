@@ -2,6 +2,8 @@ import React, { useMemo, useState } from 'react';
 import { ArrowRight, BookOpen, Check, Heart, Users } from 'lucide-react';
 import { OfficeReader } from '../components/OfficeReader';
 import { LecionarioAnualOfficeReader } from '../components/LecionarioAnualOfficeReader';
+import { LerOficioAnualOpcao } from '../components/LerOficioAnualOpcao';
+import { consumirPedidoOficioAnual } from '../lib/oficioAnualNav';
 import type { TurnoOficioAnual } from '../data/cicloOficioAnual';
 import { ColorSwatchDot } from '../components/LiturgicalMark';
 import { getOfficeSymbol, LiturgicalSymbolIcon } from '../components/LiturgicalSymbols';
@@ -69,9 +71,12 @@ export const OficiosPage: React.FC = () => {
     getDiaCronologico(new Date())
   );
   const [cronologicoOfficeId, setCronologicoOfficeId] = useState<string | null>(null);
-  // Fase 3 do Lecionário Reformado Anual: entrada mínima para testar o
-  // ofício anual. A navegação completa é a fase 4.
-  const [anualTurno, setAnualTurno] = useState<TurnoOficioAnual | null>(null);
+  // Lecionário Reformado Anual: turno aberto nesta página. Na fase 4,
+  // outras páginas podem pedir a abertura direta de um turno
+  // (oficioAnualNav); o pedido é lido e limpo ao montar.
+  const [anualTurno, setAnualTurno] = useState<TurnoOficioAnual | null>(() =>
+    consumirPedidoOficioAnual()
+  );
   const leituraCronologica = useMemo(
     () => getLeituraCronologica(cronologicoDia),
     [cronologicoDia]
@@ -128,6 +133,10 @@ export const OficiosPage: React.FC = () => {
         office={cronologicoOffice}
         onBack={() => setCronologicoOfficeId(null)}
         leituraCronologica={leituraCronologica}
+        onOpenAnual={(turno) => {
+          setCronologicoOfficeId(null);
+          setAnualTurno(turno);
+        }}
       />
     );
   }
@@ -143,6 +152,10 @@ export const OficiosPage: React.FC = () => {
           closeOffice();
           setTab('cronologico');
           setCronologicoOfficeId(activeOffice.id);
+        }}
+        onOpenAnual={(turno) => {
+          closeOffice();
+          setAnualTurno(turno);
         }}
       />
     );
@@ -225,6 +238,7 @@ export const OficiosPage: React.FC = () => {
             Iniciar leitura
           </button>
         </div>
+        <LerOficioAnualOpcao onOpenAnual={setAnualTurno} />
       </div>
     );
   };
@@ -295,7 +309,7 @@ export const OficiosPage: React.FC = () => {
                     Ofícios do Lecionário Reformado Anual
                   </h3>
                   <p className="text-sm text-stone-600 dark:text-[#BDB3A1] mt-1">
-                    Ofício de hoje com as leituras do ciclo anual.
+                    Ofício de hoje, manhã e noite, para ler a Bíblia toda em um ano.
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-2 shrink-0">

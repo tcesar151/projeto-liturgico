@@ -22,6 +22,12 @@ import {
   Users,
 } from 'lucide-react';
 import { LiturgicalCalendarView } from '../components/LiturgicalCalendarView';
+import {
+  LecionarioAnualCartaoCompleto,
+  LecionarioAnualDiferencaExpansivel,
+  LecionarioAnualEntendendo,
+  LecionarioAnualSobre,
+} from '../components/LecionarioAnualInfo';
 import { LiturgiaComumView } from '../components/LiturgiaComumView';
 import { HarmoniaLiturgicaView } from '../components/HarmoniaLiturgicaView';
 import { HarmoniaAtalho, HarmoniaHinosTema } from '../components/HarmoniaHinos';
@@ -1213,6 +1219,8 @@ export const MaisPage: React.FC = () => {
           'Ciclo de leituras bíblicas, coletas, catecismos, confissões e leituras responsivas.'
         )}
 
+        <LecionarioAnualCartaoCompleto />
+
         <HarmoniaAtalho
           texto="Entenda como ensinar as confissões reformadas em cada estação litúrgica"
           onClick={() => setMaisSection('harmonia-confissoes')}
@@ -1650,6 +1658,7 @@ export const MaisPage: React.FC = () => {
           onClick={() => setMaisSection('harmonia-confissoes')}
         />
         <LiturgicalCalendarView />
+        <LecionarioAnualDiferencaExpansivel />
       </div>
     );
   }
@@ -1663,6 +1672,7 @@ export const MaisPage: React.FC = () => {
           'O Ciclo da Fé, o significado das cores litúrgicas e a santificação do tempo na história da redenção.'
         )}
         <LiturgicalGuideView />
+        <LecionarioAnualEntendendo />
       </div>
     );
   }
@@ -2186,6 +2196,8 @@ export const MaisPage: React.FC = () => {
             </div>
           );
         })}
+
+        <LecionarioAnualSobre />
 
         <a
           href="https://bio.uiclap.com/Reformado.tradicional"

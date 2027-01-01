@@ -33,6 +33,7 @@ import {
   resolveSungPsalmsFromReferenceText,
 } from '../lib/sungPsalmLinks';
 import { DailyLectionaryPanel } from '../components/DailyLectionaryPanel';
+import { LecionarioAnualCartaoInicial } from '../components/LecionarioAnualInfo';
 import { DuvidasComunsModal } from '../components/DuvidasComunsModal';
 import { BibleRefText, ColorSwatchDot } from '../components/LiturgicalMark';
 import {
@@ -572,6 +573,10 @@ export const HojePage: React.FC = () => {
               variant="hoje"
             />
           )}
+
+          {/* Fase 4 do Lecionário Reformado Anual, marca 2a: cartão
+              sempre visível depois das leituras do dia. */}
+          <LecionarioAnualCartaoInicial />
 
           {/* Quick Shortcuts Strip — ajuste da Fase 22 (18/12/2026):
               expandido por padrão, dentro de um cartão com contraste

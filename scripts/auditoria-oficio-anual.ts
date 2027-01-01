@@ -11,8 +11,14 @@ import { gerarAnoLecionarioAnual } from '../src/lib/lecionarioAnualCalendario';
 import {
   buildOficioAnual,
   buildOficioAnualScrollCards,
+  linhaDesdobramentoAnual,
+  notaDiaAgrupadoAnual,
   referenciasAnuaisExplicitas,
 } from '../src/lib/oficioAnual';
+import {
+  buildOficioAnualMainPartsPlainText,
+  buildOficioAnualPlainText,
+} from '../src/lib/plainText';
 
 const dataset = JSON.parse(
   readFileSync(new URL('../public/data/biblia-ara.json', import.meta.url), 'utf8'),
@@ -124,6 +130,95 @@ for (const anoAdvento of anosTeste) {
   }
 }
 
+// Exportação (copiar, baixar .txt, salvar como PDF): o texto completo
+// tem de levar o ofício inteiro do dia, tema da semana,
+// desdobramento, eixo, leituras com referência e texto, trecho
+// confessional e, em dia agrupado, a nota breve. Conferido num dia
+// agrupado real, 2027-01-01, e num dia comum, manhã e noite.
+let exportacoesConferidas = 0;
+for (const [rotulo, data] of [
+  ['dia agrupado', new Date(2027, 0, 1, 12)],
+  ['dia comum', new Date(2027, 0, 4, 12)],
+] as const) {
+  for (const turno of ['manha', 'noite'] as const) {
+    const oficio = buildOficioAnual({
+      data,
+      turno,
+      bibleDataset: dataset,
+      coletaSemana: 'Coleta de conferência.',
+    });
+    const entrada = {
+      oficio,
+      titulo: turno === 'manha' ? 'Ofício da Manhã' : 'Ofício da Noite',
+      dataFormatada: 'data de conferência',
+      coletaSemana: 'Coleta de conferência.',
+    };
+    const texto = buildOficioAnualPlainText(entrada);
+    const partesPrincipais = buildOficioAnualMainPartsPlainText(entrada);
+    exportacoesConferidas += 1;
+    const exigidos: [string, string][] = [
+      ...oficio.semanas.map(
+        (semana) =>
+          [`Tema da semana: ${semana.temaDoutrinario}`, 'tema da semana'] as [
+            string,
+            string,
+          ],
+      ),
+      ...oficio.diasModelo.flatMap((dia) => [
+        [linhaDesdobramentoAnual(dia), 'desdobramento'] as [string, string],
+        [dia.eixo, 'eixo do dia'] as [string, string],
+      ]),
+      ...oficio.leituras.map(
+        (leitura) =>
+          [`${leitura.label}: ${leitura.referenceText}`, 'referência da leitura'] as [
+            string,
+            string,
+          ],
+      ),
+      ...oficio.trechosConfessionais.map(
+        (item) =>
+          [
+            item.trecho ? item.trecho.ref : item.referenciaIndicada,
+            'trecho confessional',
+          ] as [string, string],
+      ),
+      ['Coleta de conferência.', 'coleta da semana'],
+      [oficio.introito.url, 'link do intróito'],
+    ];
+    for (const [trecho, nome] of exigidos) {
+      if (!texto.includes(trecho)) {
+        erros.push(
+          `Exportação ${rotulo} ${turno}: falta ${nome} (${trecho.slice(0, 60)})`,
+        );
+      }
+    }
+    const nota = notaDiaAgrupadoAnual(oficio.diasModelo.length);
+    if (nota && !texto.includes(nota)) {
+      erros.push(`Exportação ${rotulo} ${turno}: falta a nota de dia agrupado`);
+    }
+    if (!nota && texto.includes('foram reunidas neste ofício')) {
+      erros.push(`Exportação ${rotulo} ${turno}: nota de agrupado em dia comum`);
+    }
+    if (texto.includes('[texto bíblico não disponível]')) {
+      erros.push(`Exportação ${rotulo} ${turno}: leitura sem texto`);
+    }
+    if (texto.includes('[*') || partesPrincipais.includes('[*')) {
+      erros.push(`Exportação ${rotulo} ${turno}: marcação litúrgica vazou`);
+    }
+    if (!partesPrincipais.includes('Tema da semana:')) {
+      erros.push(`Partes principais ${rotulo} ${turno}: falta o tema da semana`);
+    }
+    if (partesPrincipais.length >= texto.length) {
+      erros.push(
+        `Partes principais ${rotulo} ${turno}: não é menor que o texto completo`,
+      );
+    }
+    console.log(
+      `Exportação ${rotulo} ${turno}: ${texto.length} caracteres, partes principais ${partesPrincipais.length}.`,
+    );
+  }
+}
+
 if (divergencias.length > 0) {
   avisos.push(
     `${divergencias.length} porções com contagem dos dados diferente do texto ARA resolvido: ${divergencias.join('; ')}`,
@@ -141,6 +236,7 @@ console.log(
     `Dias flutuantes nos anos testados: ${diasFlutuantes}`,
     `Carga diária registrada: ${menorCarga} a ${maiorCarga} versículos`,
     `Trechos sem ligação com a Harmonia: ${trechosSemHarmonia}`,
+    `Exportações conferidas: ${exportacoesConferidas}`,
     `Conjuntos: ${CONJUNTOS_OFICIO_ANUAL.length}; intróitos: ${INTROITOS_OFICIO_ANUAL.length}; pedidos de intercessão: ${PEDIDOS_INTERCESSAO_ANUAL.length}`,
   ].join('\n'),
 );

@@ -19,7 +19,13 @@ import {
   linhaDesdobramentoAnual,
   notaDiaAgrupadoAnual,
 } from '../lib/oficioAnual';
+import { buildExportFilename } from '../lib/exportText';
+import {
+  buildOficioAnualMainPartsPlainText,
+  buildOficioAnualPlainText,
+} from '../lib/plainText';
 import { BiblicalReadingCard } from './BiblicalReadingCard';
+import { ExportTextActions } from './ExportTextActions';
 import { pedirAbrirHarmonia } from './EstacaoDoutrinaCard';
 import { LiturgicalText } from './LiturgicalMark';
 import { LiturgicalSymbolIcon } from './LiturgicalSymbols';
@@ -72,11 +78,36 @@ export const LecionarioAnualOfficeReader: React.FC<{
     [oficio, coletaSemana, fontSize],
   );
 
-  const seasonTheme = SEASON_THEMES[liturgicalToday.colorId];
+  // Exportação como nos outros ofícios: copiar, baixar (.txt),
+  // compartilhar e salvar como PDF, com o ofício inteiro do dia.
+  // Como nos ofícios existentes, as opções ficam no modo normal, no
+  // cabeçalho; o Scroll é tela cheia de leitura e não as repete.
   const titulo =
     turno === 'manha'
       ? 'Ofício da Manhã · Lecionário Reformado Anual'
       : 'Ofício da Noite · Lecionário Reformado Anual';
+  const textoCompleto = useMemo(
+    () =>
+      buildOficioAnualPlainText({
+        oficio,
+        titulo,
+        dataFormatada: liturgicalToday.formattedDate,
+        coletaSemana,
+      }),
+    [oficio, titulo, liturgicalToday.formattedDate, coletaSemana],
+  );
+  const textoPartesPrincipais = useMemo(
+    () =>
+      buildOficioAnualMainPartsPlainText({
+        oficio,
+        titulo,
+        dataFormatada: liturgicalToday.formattedDate,
+        coletaSemana,
+      }),
+    [oficio, titulo, liturgicalToday.formattedDate, coletaSemana],
+  );
+
+  const seasonTheme = SEASON_THEMES[liturgicalToday.colorId];
   const readId = `lecionario-anual-${turno}`;
   const readDone = isReadToday(readId);
 
@@ -218,6 +249,22 @@ export const LecionarioAnualOfficeReader: React.FC<{
             <BookOpenText className="w-4 h-4" />
             <span>{readDone ? 'Lido hoje' : 'Já li hoje'}</span>
           </button>
+          {/* Mesmas opções de exportação dos outros ofícios, no
+              cabeçalho do modo normal. Enquanto a Bíblia local ainda
+              está a carregar, os botões ficam desativados para não
+              produzir uma exportação parcial em silêncio. */}
+          <ExportTextActions
+            text={textoCompleto}
+            filename={buildExportFilename(
+              'oficio-anual',
+              liturgicalToday.date,
+              turno,
+            )}
+            title={titulo}
+            disabled={bibleLoading}
+            copyLabel="Copiar todo o ofício"
+            mainPartsText={textoPartesPrincipais}
+          />
         </div>
 
         <div className="mt-5 pt-4 border-t border-stone-200/60 dark:border-slate-800/60 flex items-center gap-1.5 overflow-x-auto no-scrollbar">

@@ -38,6 +38,8 @@ export interface ScrollCard {
   referenceText?: string;
   /** Item da Súplica por Santidade (mandamento + oração). */
   suplicaItem?: { number: number; commandment: string; prayer: string };
+  /** Link externo opcional do cartão, por exemplo o hino intróito. */
+  link?: { label: string; url: string };
 }
 
 // Limites conservadores (correção Fase 20): com a fonte de leitura
@@ -145,7 +147,7 @@ function chunkVerses(verses: ResolvedBibleVerse[]): ResolvedBibleVerse[][] {
   return chunks;
 }
 
-function readingCards(
+export function buildReadingScrollCards(
   reading: BiblicalReading,
   titlePrefix: string,
   excludePsalmNumbers?: ReadonlySet<number>
@@ -310,7 +312,7 @@ export function buildOfficeScrollCards(
       });
       for (const reading of turnPsalms) {
         cards.push(
-          ...readingCards(
+          ...buildReadingScrollCards(
             reading,
             isChronologicalOffice
               ? 'Salmo do ofício'
@@ -322,7 +324,7 @@ export function buildOfficeScrollCards(
 
       // Leituras bíblicas completas do turno.
       for (const reading of dedupedReadings.filter((r) => r.kind === 'lecionario')) {
-        cards.push(...readingCards(reading, reading.label));
+        cards.push(...buildReadingScrollCards(reading, reading.label));
       }
 
       if (bundle.catechism) {

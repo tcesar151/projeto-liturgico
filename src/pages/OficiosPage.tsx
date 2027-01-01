@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { ArrowRight, BookOpen, Check, Heart, Users } from 'lucide-react';
 import { OfficeReader } from '../components/OfficeReader';
 import { LecionarioAnualOfficeReader } from '../components/LecionarioAnualOfficeReader';
+import { LecionarioAnualCartaoOficios } from '../components/LecionarioAnualInfo';
 import { LerOficioAnualOpcao } from '../components/LerOficioAnualOpcao';
 import { consumirPedidoOficioAnual } from '../lib/oficioAnualNav';
 import type { TurnoOficioAnual } from '../data/cicloOficioAnual';
@@ -299,39 +300,7 @@ export const OficiosPage: React.FC = () => {
               {dailyOffices.map(renderOfficeCard)}
             </div>
 
-            <div className="mt-4 rounded-2xl border border-stone-200/80 dark:border-slate-800 bg-[#F9F6EE]/75 dark:bg-[#142030] p-5 sm:p-6">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div className="min-w-0">
-                  <div className="text-xs uppercase tracking-[0.14em] text-stone-500 dark:text-[#BDB3A1] font-bold">
-                    Lecionário Reformado Anual
-                  </div>
-                  <h3 className="font-serif text-lg sm:text-xl font-bold text-stone-950 dark:text-[#F4EFE4] mt-1">
-                    Ofícios do Lecionário Reformado Anual
-                  </h3>
-                  <p className="text-sm text-stone-600 dark:text-[#BDB3A1] mt-1">
-                    Ofício de hoje, manhã e noite, para ler a Bíblia toda em um ano.
-                  </p>
-                </div>
-                <div className="flex flex-wrap gap-2 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => setAnualTurno('manha')}
-                    className="min-h-[44px] px-4 rounded-xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 text-sm font-bold inline-flex items-center gap-2"
-                  >
-                    <span>Manhã</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setAnualTurno('noite')}
-                    className="min-h-[44px] px-4 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-[#0D1520]/60 text-sm font-bold text-stone-900 dark:text-[#F4EFE4] inline-flex items-center gap-2"
-                  >
-                    <span>Noite</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
-            </div>
+            <LecionarioAnualCartaoOficios onAbrirTurno={setAnualTurno} />
           </section>
 
           <section>

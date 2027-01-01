@@ -17,6 +17,7 @@ import {
   buildOficioAnual,
   buildOficioAnualScrollCards,
   linhaDesdobramentoAnual,
+  notaDiaAgrupadoAnual,
 } from '../lib/oficioAnual';
 import { BiblicalReadingCard } from './BiblicalReadingCard';
 import { pedirAbrirHarmonia } from './EstacaoDoutrinaCard';
@@ -339,6 +340,11 @@ export const LecionarioAnualOfficeReader: React.FC<{
                       </p>
                     </div>
                   ))}
+                  {notaDiaAgrupadoAnual(oficio.diasModelo.length) && (
+                    <p className="text-sm sm:text-base leading-relaxed text-stone-700 dark:text-[#D8D0C0]">
+                      {notaDiaAgrupadoAnual(oficio.diasModelo.length)}
+                    </p>
+                  )}
                   <div className="space-y-2">
                     <h3 className="text-sm font-bold uppercase tracking-wide text-stone-700 dark:text-[#D8D0C0]">
                       Eixo do dia
@@ -346,9 +352,6 @@ export const LecionarioAnualOfficeReader: React.FC<{
                     {oficio.diasModelo.map((dia) => (
                       <div key={dia.dia} className="space-y-1">
                         <p className="text-sm sm:text-base leading-relaxed text-stone-800 dark:text-[#D8D0C0]">
-                          {oficio.diasModelo.length > 1 && (
-                            <strong>Dia {dia.dia} do ano-modelo. </strong>
-                          )}
                           <strong>{linhaDesdobramentoAnual(dia)}</strong>
                         </p>
                         <p className="text-sm sm:text-base leading-relaxed text-stone-800 dark:text-[#D8D0C0]">

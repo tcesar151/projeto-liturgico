@@ -66,8 +66,8 @@ export const LecionarioAnualOfficeReader: React.FC<{
     [liturgicalToday.date, turno, bibleDataset, coletaSemana],
   );
   const scrollCards = useMemo(
-    () => buildOficioAnualScrollCards(oficio, coletaSemana),
-    [oficio, coletaSemana],
+    () => buildOficioAnualScrollCards(oficio, coletaSemana, { fontSize }),
+    [oficio, coletaSemana, fontSize],
   );
 
   const seasonTheme = SEASON_THEMES[liturgicalToday.colorId];

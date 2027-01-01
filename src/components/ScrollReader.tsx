@@ -170,11 +170,16 @@ function loadAutoPref(): { enabled: boolean; speed: number } {
 
 function countCardWords(card: ScrollCard): number {
   const parts: string[] = [card.title ?? '', card.footer ?? ''];
+  if (card.intro) parts.push(card.intro);
   if (card.content) parts.push(card.content);
   if (card.verses) parts.push(card.verses.map((v) => v.text).join(' '));
   if (card.suplicaItem) {
     parts.push(card.suplicaItem.commandment, card.suplicaItem.prayer);
   }
+  for (const trailer of card.trailers ?? []) {
+    parts.push(trailer.title, trailer.content);
+  }
+  if (card.link) parts.push(card.link.label);
   return parts.join(' ').split(/\s+/).filter(Boolean).length;
 }
 
@@ -368,8 +373,18 @@ export const ScrollReader: React.FC<ScrollReaderProps> = ({
     if (!autoPref.enabled || !playing || isCompletion || !card) return;
     const speed = AUTO_SPEEDS[autoPref.speed];
     const words = countCardWords(card);
+    // Permanência proporcional às palavras e à altura do bloco já
+    // equilibrado: bloco mais alto, mesmo com fonte maior e menos
+    // palavras por cartão, não passa mais depressa que um bloco
+    // baixo. A altura real renderizada entra quando ela existe.
+    const areaAtual = scrollAreaRef.current;
+    const alturaReal = areaAtual ? areaAtual.scrollHeight : 0;
+    const alturaEstimada = (card.weight ?? words * 6) * 1.55;
+    const alturaBloco = Math.max(alturaReal, alturaEstimada);
+    const dwellPalavras = (words / speed.wordsPerMin) * 60;
+    const dwellAltura = (alturaBloco / speed.pxPerSec) * 0.65;
     const dwell = Math.min(
-      Math.max((words / speed.wordsPerMin) * 60, AUTO_MIN_DWELL_S),
+      Math.max(dwellPalavras, dwellAltura, AUTO_MIN_DWELL_S),
       AUTO_MAX_DWELL_S,
     );
     if (autoProgressRef.current.index !== index) {
@@ -549,6 +564,11 @@ export const ScrollReader: React.FC<ScrollReaderProps> = ({
                   className="flex-1 min-h-0 overflow-y-auto no-scrollbar flex flex-col"
                 >
                   <div className="max-w-xl w-full mx-auto my-auto py-2">
+                    {card.intro && (
+                      <div className="pb-4">
+                        <LiturgicalText content={card.intro} fontSize={fontSize} readingMode />
+                      </div>
+                    )}
                     {card.verses ? (
                       <div
                         className={`${proseClass} font-sans text-stone-800 dark:text-stone-200 ${
@@ -586,6 +606,15 @@ export const ScrollReader: React.FC<ScrollReaderProps> = ({
                     ) : card.content ? (
                       <LiturgicalText content={card.content} fontSize={fontSize} readingMode />
                     ) : null}
+
+                    {card.trailers?.map((trailer) => (
+                      <div key={trailer.title} className="pt-5">
+                        <p className="text-center text-xs sm:text-sm font-bold uppercase tracking-[0.12em] text-stone-500 dark:text-stone-400 pb-2">
+                          {trailer.title}
+                        </p>
+                        <LiturgicalText content={trailer.content} fontSize={fontSize} readingMode />
+                      </div>
+                    ))}
 
                     {card.referenceText && (
                       <div className="pt-5">

@@ -542,6 +542,7 @@ export const OfficeReader: React.FC<{
         isChronologicalOffice,
         credoApostolicoContent: credoApostolico ? credoApostolico.content : null,
         ofereceCredoApostolico,
+        fontSize,
       }),
     [
       structuredFlow,
@@ -551,6 +552,7 @@ export const OfficeReader: React.FC<{
       isChronologicalOffice,
       credoApostolico,
       ofereceCredoApostolico,
+      fontSize,
     ]
   );
 

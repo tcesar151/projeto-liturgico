@@ -33,6 +33,11 @@ import {
 import { ParsedLiturgySection } from './liturgyFormatter';
 import { ReflexaoDiaria } from '../data/reflexoesDiarias';
 import { SungPsalm } from '../data/psalms';
+import {
+  linhaDesdobramentoAnual,
+  notaDiaAgrupadoAnual,
+  OficioAnualDoDia,
+} from './oficioAnual';
 import { ResolvedSungPsalm, resolveSungPsalmsFromReferenceText } from './sungPsalmLinks';
 
 /** Marcador explícito quando o texto bíblico não está disponível: a cópia
@@ -966,4 +971,140 @@ export function buildReflexaoPlainText(reflexao: ReflexaoDiaria): string {
   parts.push('Fonte: O Ciclo Diário (The Daily Round), reflexão adaptada — Ofício Diário Reformado.');
 
   return parts.join('\n');
+}
+
+/**
+ * Exportação do ofício do Lecionário Reformado Anual (manhã e noite):
+ * as mesmas saídas dos outros ofícios, copiar, baixar (.txt),
+ * compartilhar e salvar como PDF, pelo mesmo `ExportTextActions`.
+ * O texto completo espelha a tela do ofício anual na mesma ordem:
+ * cabeçalho, os oito passos com rubrica e conteúdo e, no bloco da
+ * Palavra, tema da semana, nota de dia agrupado quando houver,
+ * desdobramento e eixo do dia, coleta da semana, leituras com
+ * referência e texto integral e trecho confessional do dia.
+ */
+export interface OficioAnualPlainTextInput {
+  oficio: OficioAnualDoDia;
+  /** Título da tela, ex.: "Ofício da Manhã · Lecionário Reformado Anual". */
+  titulo: string;
+  /** Data formatada como na tela, ex.: "sexta-feira, 1 de janeiro de 2027". */
+  dataFormatada: string;
+  coletaSemana: string;
+}
+
+function cabecalhoOficioAnual(input: OficioAnualPlainTextInput): string[] {
+  const { oficio, titulo, dataFormatada } = input;
+  const semanas =
+    oficio.semanas
+      .map((semana) => `Semana ${semana.semana} · ${semana.estacao}`)
+      .join(' · ') +
+    (oficio.diaAnoReal.flutuante ? ' · Dia flutuante de releitura' : '') +
+    (oficio.diaAnoReal.ancora ? ` · ${oficio.diaAnoReal.ancora}` : '');
+  return [titulo, `Lecionário Reformado Anual · ${dataFormatada}`, semanas, ''];
+}
+
+function blocoPalavraAnual(
+  input: OficioAnualPlainTextInput,
+  options?: { partesPrincipais?: boolean }
+): string[] {
+  const { oficio, coletaSemana } = input;
+  const partesPrincipais = options?.partesPrincipais === true;
+  const parts: string[] = [];
+
+  for (const semana of oficio.semanas) {
+    parts.push(
+      `Semana ${semana.semana} · ${semana.estacao}\nTema da semana: ${semana.temaDoutrinario}`
+    );
+  }
+  const nota = notaDiaAgrupadoAnual(oficio.diasModelo.length);
+  if (nota) parts.push(nota);
+  parts.push(
+    [
+      'Eixo do dia',
+      ...oficio.diasModelo.map(
+        (dia) => `${linhaDesdobramentoAnual(dia)}\n${dia.eixo}`
+      ),
+    ].join('\n')
+  );
+  if (coletaSemana) {
+    parts.push(`Coleta da semana\n${cleanLiturgicalMarkup(coletaSemana)}`);
+  }
+  for (const leitura of oficio.leituras) {
+    parts.push(
+      partesPrincipais
+        ? formatBiblicalReading(leitura, undefined, {
+            includePsalmCollects: false,
+            includeSungPsalmLinks: false,
+          })
+        : formatBiblicalReading(leitura)
+    );
+  }
+  if (!partesPrincipais) {
+    parts.push(
+      [
+        'Trecho confessional do dia',
+        ...oficio.trechosConfessionais.map((item) =>
+          item.trecho
+            ? `“${item.trecho.quote}”\n${item.trecho.ref}`
+            : item.referenciaIndicada
+        ),
+      ].join('\n\n')
+    );
+  }
+  return parts;
+}
+
+export function buildOficioAnualPlainText(
+  input: OficioAnualPlainTextInput
+): string {
+  const { oficio } = input;
+  const parts: string[] = cabecalhoOficioAnual(input);
+
+  for (const passo of oficio.passos) {
+    parts.push(
+      `${String(passo.stepNumber).padStart(2, '0')}. ${passo.title.toUpperCase()}`
+    );
+    if (passo.rubric) parts.push(cleanLiturgicalMarkup(passo.rubric));
+    if (passo.key === 'palavra') {
+      parts.push(...blocoPalavraAnual(input));
+    } else if (passo.content) {
+      parts.push(cleanLiturgicalMarkup(passo.content));
+      if (passo.key === 'invocacao') {
+        parts.push(`Ouvir o intróito: ${oficio.introito.url}`);
+      }
+    }
+    parts.push('');
+  }
+
+  return parts.join('\n\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+
+/**
+ * "Copiar partes principais" do ofício anual, como nos outros
+ * ofícios: só o essencial, invocação, confissão, iluminação, tema,
+ * eixo, coleta e leituras sem coletas dos salmos nem links, credo,
+ * Pai Nosso e só a rubrica da intercessão. Ficam de fora a lectio
+ * divina, o trecho confessional e o link do intróito.
+ */
+export function buildOficioAnualMainPartsPlainText(
+  input: OficioAnualPlainTextInput
+): string {
+  const { oficio } = input;
+  const parts: string[] = cabecalhoOficioAnual(input);
+
+  for (const passo of oficio.passos) {
+    if (passo.key === 'lectio') continue;
+    parts.push(
+      `${String(passo.stepNumber).padStart(2, '0')}. ${passo.title.toUpperCase()}`
+    );
+    if (passo.rubric) parts.push(cleanLiturgicalMarkup(passo.rubric));
+    if (passo.key === 'palavra') {
+      parts.push(...blocoPalavraAnual(input, { partesPrincipais: true }));
+    } else if (passo.key !== 'intercessao' && passo.content) {
+      parts.push(cleanLiturgicalMarkup(passo.content));
+    }
+    parts.push('');
+  }
+
+  return parts.join('\n\n').replace(/\n{3,}/g, '\n\n').trim();
 }

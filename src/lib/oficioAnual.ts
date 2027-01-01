@@ -73,6 +73,51 @@ export interface OficioAnualDoDia {
 
 const DIA_MS = 86400000;
 
+/**
+ * Melhoria do Lecionário Reformado Anual (PR 1, explicação): frase
+ * curta de cada desdobramento da semana, para a pessoa aprender o
+ * ritmo promessa, cumprimento, contraste, exemplo, ensino, prática e
+ * descanso usando o ofício, manhã, noite e Scroll (marca 5a).
+ */
+export const FRASES_DESDOBRAMENTO_ANUAL: Record<string, string> = {
+  promessa:
+    'O que Deus prometeu. A semana abre olhando para a palavra que Deus deu e que sustenta a fé do povo dele.',
+  cumprimento:
+    'Como Deus cumpriu, e cumpre, o que prometeu, acima de tudo em Cristo.',
+  contraste:
+    'O que se opõe à promessa: o pecado, o mundo e o coração que resiste. É o dia de enxergar o problema sem disfarce.',
+  exemplo:
+    'Pessoas e situações da Bíblia que mostram o tema acontecendo na vida real, para imitar o que é bom e fugir do que é mau. No meio da semana, o trecho confessional do dia é uma pergunta de catecismo, Heidelberg, Breve Catecismo ou Genebra, em rodízio.',
+  ensino:
+    'A doutrina da semana explicada com calma, para a cabeça entender o que o coração já ouviu nas leituras.',
+  'prática':
+    'O que muda na vida: arrependimento, obediência, oração e amor ao próximo, sem ficar só na teoria.',
+  descanso:
+    'A semana fecha em confiança e exame diante de Deus, descansando na graça antes de um novo domingo.',
+};
+
+/** "Hoje é dia de promessa. ..." com a frase curta do desdobramento. */
+export function linhaDesdobramentoAnual(dia: DiaLecionarioAnual): string {
+  const frase = FRASES_DESDOBRAMENTO_ANUAL[dia.desdobramento];
+  return frase
+    ? `Hoje é dia de ${dia.desdobramento}. ${frase}`
+    : `Hoje é dia de ${dia.desdobramento}.`;
+}
+
+/**
+ * Bloco do eixo de cada dia-modelo, sempre com o desdobramento e a
+ * frase curta antes do eixo, também em dia agrupado ou flutuante.
+ */
+export function textoEixosAnual(diasModelo: DiaLecionarioAnual[]): string {
+  return diasModelo
+    .map((dia) =>
+      diasModelo.length > 1
+        ? `Dia ${dia.dia} do ano-modelo. ${linhaDesdobramentoAnual(dia)}\nEixo do dia: ${dia.eixo}`
+        : `${linhaDesdobramentoAnual(dia)}\nEixo do dia: ${dia.eixo}`,
+    )
+    .join('\n\n');
+}
+
 function isoLocal(data: Date): string {
   const ano = data.getFullYear();
   const mes = String(data.getMonth() + 1).padStart(2, '0');
@@ -290,13 +335,7 @@ export function buildOficioAnual(params: {
     versiculoGratidao.texto,
   );
 
-  const eixos = diasModelo
-    .map((dia) =>
-      diasModelo.length > 1
-        ? `Dia ${dia.dia} do ano-modelo, ${dia.desdobramento}: ${dia.eixo}`
-        : dia.eixo,
-    )
-    .join('\n\n');
+  const eixos = textoEixosAnual(diasModelo);
   const temas = semanas
     .map(
       (semana) =>
@@ -363,7 +402,7 @@ export function buildOficioAnual(params: {
         '[*Leia com atenção as Escrituras, os Salmos, a Coleta e os documentos da fé nesta sequência.*]',
       content: [
         temas,
-        `Eixo do dia\n${eixos}`,
+        eixos,
         coletaSemana ? `Coleta da semana\n${coletaSemana}` : '',
         leituras
           .map((leitura) => `${leitura.label}: ${leitura.referenceText}`)
@@ -475,13 +514,7 @@ export function buildOficioAnualScrollCards(
       const abertura = [
         passo.rubric,
         temas ? `Tema doutrinário da semana\n${temas}` : '',
-        `Eixo do dia\n${oficio.diasModelo
-          .map((dia) =>
-            oficio.diasModelo.length > 1
-              ? `Dia ${dia.dia} do ano-modelo, ${dia.desdobramento}: ${dia.eixo}`
-              : dia.eixo,
-          )
-          .join('\n\n')}`,
+        textoEixosAnual(oficio.diasModelo),
         coletaSemana ? `Coleta da semana\n${coletaSemana}` : '',
       ]
         .filter(Boolean)

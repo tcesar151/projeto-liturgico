@@ -16,6 +16,7 @@ import { marcarHabitoDoOficioScroll } from '../lib/produtividadeSync';
 import {
   buildOficioAnual,
   buildOficioAnualScrollCards,
+  linhaDesdobramentoAnual,
 } from '../lib/oficioAnual';
 import { BiblicalReadingCard } from './BiblicalReadingCard';
 import { pedirAbrirHarmonia } from './EstacaoDoutrinaCard';
@@ -334,7 +335,7 @@ export const LecionarioAnualOfficeReader: React.FC<{
                         Semana {semana.semana} · {semana.estacao}
                       </p>
                       <p className="text-sm sm:text-base font-bold text-stone-950 dark:text-[#F4EFE4]">
-                        {semana.temaDoutrinario}
+                        Tema da semana: {semana.temaDoutrinario}
                       </p>
                     </div>
                   ))}
@@ -343,15 +344,17 @@ export const LecionarioAnualOfficeReader: React.FC<{
                       Eixo do dia
                     </h3>
                     {oficio.diasModelo.map((dia) => (
-                      <p
-                        key={dia.dia}
-                        className="text-sm sm:text-base leading-relaxed text-stone-800 dark:text-[#D8D0C0]"
-                      >
-                        {oficio.diasModelo.length > 1 && (
-                          <strong>Dia {dia.dia} do ano-modelo, {dia.desdobramento}: </strong>
-                        )}
-                        {dia.eixo}
-                      </p>
+                      <div key={dia.dia} className="space-y-1">
+                        <p className="text-sm sm:text-base leading-relaxed text-stone-800 dark:text-[#D8D0C0]">
+                          {oficio.diasModelo.length > 1 && (
+                            <strong>Dia {dia.dia} do ano-modelo. </strong>
+                          )}
+                          <strong>{linhaDesdobramentoAnual(dia)}</strong>
+                        </p>
+                        <p className="text-sm sm:text-base leading-relaxed text-stone-800 dark:text-[#D8D0C0]">
+                          {dia.eixo}
+                        </p>
+                      </div>
                     ))}
                   </div>
                   {coletaSemana && (

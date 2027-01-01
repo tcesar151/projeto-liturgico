@@ -1,7 +1,9 @@
 // Auditoria da fase 2 do Lecionário Reformado Anual.
 // Rodar com: npx tsx scripts/auditoria-harmonia-anual.ts
 // Confere: dias com sectionId resolvido na Harmonia, cada trecho novo
-// como corte literal da seção fonte e os dias de Genebra ainda pendentes.
+// como corte literal da seção fonte e os dias de Genebra resolvidos
+// pela edição da Editora Cultura Cristã, tradução de Eduardo Assis
+// Gonçalves e Timóteo Klein Cardoso, fonte registrada na entrada.
 declare const process: { exit(code: number): never };
 import { DIAS_LECIONARIO_ANUAL } from '../src/data/lecionarioAnual';
 import { HARMONIA_LITURGICA } from '../src/data/harmoniaLiturgica';
@@ -48,9 +50,11 @@ for (const sid of NOVOS_FASE_2) {
 
 console.log(`dias: ${DIAS_LECIONARIO_ANUAL.length}`);
 console.log(`dias com sectionId resolvido na Harmonia: ${resolvidos}`);
-console.log(`dias pendentes (Catecismo de Genebra): ${pendentes.join(', ')}`);
+console.log(`dias pendentes: ${pendentes.length ? pendentes.join(', ') : 'nenhum'}`);
 console.log(`dias sem trecho na Harmonia: ${semTrecho.length ? semTrecho.join(', ') : 'nenhum'}`);
 console.log(`trechos da Harmonia como corte literal da fonte: ${cortesLiterais} de ${NOVOS_FASE_2.size} novos da fase 2`);
 console.log(`trechos fora da fonte literal: ${cortesInvalidos.length ? cortesInvalidos.join(', ') : 'nenhum'}`);
+const genebra = trechos.get('catecismo-genebra-s1-2');
+console.log(`Catecismo de Genebra, Perguntas 1 a 2: ${genebra ? 'presente na Harmonia, fonte Editora Cultura Cristã' : 'ausente'}`);
 
-if (semTrecho.length > 0) process.exit(1);
+if (semTrecho.length > 0 || pendentes.length > 0 || !genebra) process.exit(1);

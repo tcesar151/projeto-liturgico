@@ -89,6 +89,12 @@ export const HARMONIA_LITURGICA: HarmoniaLiturgicaEntry[] = [
         ref: "Cânones de Dort, Cabeça I — A Divina Eleição e Reprovação",
         quote: "1. Todos os homens pecaram em Adão, estão debaixo da maldição de Deus e são condenados à morte eterna. Por isso Deus não teria feito injustiça a ninguém se Ele tivesse resolvido deixar toda a raça humana no pecado e sob a maldição e condená-la por causa do seu pecado, de acordo com estas palavras do apóstolo: \"...",
       },
+      {
+        docId: "catecismo-genebra",
+        sectionId: "catecismo-genebra-s1-2",
+        ref: "Catecismo da Igreja de Genebra, Perguntas 1 a 2 — Editora Cultura Cristã, tradução de Eduardo Assis Gonçalves e Timóteo Klein Cardoso",
+        quote: "1. O ministro: Qual é o principal propósito da vida humana? O discípulo: É conhecer a Deus. 2. O ministro: Por que você diz isso? O discípulo: Porque ele nos criou e nos colocou no mundo para ser glorificado em nós. E é justo que dediquemos nossa vida à sua glória, já que ele é o princípio de tudo.",
+      },
     ],
   },
   {

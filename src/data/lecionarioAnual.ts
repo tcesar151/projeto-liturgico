@@ -1045,7 +1045,7 @@ export const DIAS_LECIONARIO_ANUAL: DiaLecionarioAnual[] = [
   "eixo": "No monte do Senhor a morte é vencida, e a regeneração pela misericórdia renova quem crê.",
   "trechoConfessional": {
    "referencia": "Catecismo de Genebra, Perguntas 1 a 2",
-   "sectionId": null
+   "sectionId": "catecismo-genebra-s1-2"
   }
  },
  {
@@ -3565,7 +3565,7 @@ export const DIAS_LECIONARIO_ANUAL: DiaLecionarioAnual[] = [
   "eixo": "Ageu chama o povo a reconstruir a casa de Deus, e Cristo é fiel como Filho sobre a casa de Deus.",
   "trechoConfessional": {
    "referencia": "Catecismo de Genebra, Perguntas 1 a 2",
-   "sectionId": null
+   "sectionId": "catecismo-genebra-s1-2"
   }
  },
  {
@@ -6645,7 +6645,7 @@ export const DIAS_LECIONARIO_ANUAL: DiaLecionarioAnual[] = [
   "eixo": "O Servo do Senhor carrega as dores do povo, e a igreja sofre e canta na prisão confiando em Deus.",
   "trechoConfessional": {
    "referencia": "Catecismo de Genebra, Perguntas 1 a 2",
-   "sectionId": null
+   "sectionId": "catecismo-genebra-s1-2"
   }
  },
  {
@@ -9173,7 +9173,7 @@ export const DIAS_LECIONARIO_ANUAL: DiaLecionarioAnual[] = [
   "eixo": "Os levitas e cantores servem em ordem, e os trabalhadores da vinha recebem pela graça, não pelo mérito.",
   "trechoConfessional": {
    "referencia": "Catecismo de Genebra, Perguntas 1 a 2",
-   "sectionId": null
+   "sectionId": "catecismo-genebra-s1-2"
   }
  },
  {
@@ -12253,7 +12253,7 @@ export const DIAS_LECIONARIO_ANUAL: DiaLecionarioAnual[] = [
   "eixo": "A glória se afasta do templo profanado, e a plenitude de Deus habita em Cristo.",
   "trechoConfessional": {
    "referencia": "Catecismo de Genebra, Perguntas 1 a 2",
-   "sectionId": null
+   "sectionId": "catecismo-genebra-s1-2"
   }
  },
  {
@@ -14773,7 +14773,7 @@ export const DIAS_LECIONARIO_ANUAL: DiaLecionarioAnual[] = [
   "eixo": "O Espírito unge o mensageiro de boas novas, e o rio da vida corre do trono de Deus e do Cordeiro.",
   "trechoConfessional": {
    "referencia": "Catecismo de Genebra, Perguntas 1 a 2",
-   "sectionId": null
+   "sectionId": "catecismo-genebra-s1-2"
   }
  },
  {

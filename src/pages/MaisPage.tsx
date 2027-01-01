@@ -23,11 +23,11 @@ import {
 } from 'lucide-react';
 import { LiturgicalCalendarView } from '../components/LiturgicalCalendarView';
 import {
-  LecionarioAnualCartaoCompleto,
   LecionarioAnualDiferencaExpansivel,
   LecionarioAnualEntendendo,
   LecionarioAnualSobre,
 } from '../components/LecionarioAnualInfo';
+import { LecionarioAnualVistaCompleto } from '../components/LecionarioAnualVistaCompleto';
 import { LiturgiaComumView } from '../components/LiturgiaComumView';
 import { HarmoniaLiturgicaView } from '../components/HarmoniaLiturgicaView';
 import { HarmoniaAtalho, HarmoniaHinosTema } from '../components/HarmoniaHinos';
@@ -327,6 +327,11 @@ export const MaisPage: React.FC = () => {
   };
   const [liturgyCat, setLiturgyCat] = useState<string>('all');
   const [selectedLiturgyId, setSelectedLiturgyId] = useState<string | null>(null);
+  // Melhoria do Lecionário Reformado Anual, PR 2, marca 3a: seletor
+  // das duas vistas do Lecionário Reformado Completo, abrindo na
+  // opção por estação como sempre foi. As duas vistas ficam
+  // montadas, então trocar de opção não perde o lugar de cada uma.
+  const [vistaLecionario, setVistaLecionario] = useState<'estacao' | 'anual'>('estacao');
   const [lectSeason, setLectSeason] = useState<SeasonId | 'all'>(liturgicalToday.season);
   const [selectedLectId, setSelectedLectId] = useState<string | null>(liturgicalToday.lectionaryId);
   const [selectedGuideId, setSelectedGuideId] = useState<string | null>(null);
@@ -1215,12 +1220,72 @@ export const MaisPage: React.FC = () => {
     return (
       <div className="space-y-6 pb-8">
         {renderBackHeader(
-          'Lecionário Reformado Completo',
+          vistaLecionario === 'anual'
+            ? 'Lecionário Reformado Anual'
+            : 'Lecionário Reformado Completo',
           'Ciclo de leituras bíblicas, coletas, catecismos, confissões e leituras responsivas.'
         )}
 
-        <LecionarioAnualCartaoCompleto />
+        {/* Marca 3a: seletor logo abaixo do cabeçalho, com nome e
+            linha de diferença. O cartão antigo do anual saiu: o
+            seletor faz o papel dele. */}
+        <div
+          role="tablist"
+          aria-label="Escolha o lecionário"
+          className="grid grid-cols-1 sm:grid-cols-2 gap-2"
+        >
+          {(
+            [
+              [
+                'estacao',
+                'Lecionário Reformado',
+                'leituras por estação, com a igreja',
+              ],
+              [
+                'anual',
+                'Lecionário Reformado Anual',
+                'Bíblia toda em um ano, manhã e noite',
+              ],
+            ] as ['estacao' | 'anual', string, string][]
+          ).map(([id, nome, diferenca]) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={vistaLecionario === id}
+              onClick={() => setVistaLecionario(id)}
+              className={`min-h-[56px] px-4 py-3 rounded-xl text-left transition-colors ${
+                vistaLecionario === id
+                  ? 'bg-stone-900 text-stone-50 dark:bg-stone-100 dark:text-stone-900'
+                  : 'border border-stone-200 dark:border-slate-800 bg-white dark:bg-[#142030] text-stone-900 dark:text-[#F4EFE4] hover:border-stone-400'
+              }`}
+            >
+              <span className="block font-serif text-base sm:text-lg font-bold leading-snug">
+                {nome}
+              </span>
+              <span
+                className={`block text-xs sm:text-sm leading-snug ${
+                  vistaLecionario === id
+                    ? 'text-stone-200 dark:text-stone-700'
+                    : 'text-stone-500 dark:text-[#BDB3A1]'
+                }`}
+              >
+                {diferenca}
+              </span>
+            </button>
+          ))}
+        </div>
 
+        <p className="text-sm text-stone-600 dark:text-[#BDB3A1] leading-relaxed">
+          {vistaLecionario === 'anual'
+            ? 'Os 66 livros em um ano, manhã e noite, seguindo o ano cristão. Cada semana tem um tema doutrinário desdobrado em promessa, cumprimento, contraste, exemplo, ensino, prática e descanso, e cada dia um trecho das confissões. Indicado para quem nunca leu a Bíblia toda e quer mais consistência, sem deixar a doutrina reformada de lado: a leitura inteira da Escritura anda junto com a fé que a igreja confessa.'
+            : 'Leituras de cada tempo do ano cristão, com coletas, catecismos e trechos das confissões. É o caminho de quem acompanha o culto e a oração de cada estação. Para ler a Bíblia inteira em um ano, abra a aba do anual aqui em cima.'}
+        </p>
+
+        {/* Vista por estação, comportamento atual sem mudança: atalho
+            da Harmonia, filtros, cartão de doutrinas, lista e
+            detalhe. Fica montada ao trocar para o anual. */}
+        <div className={vistaLecionario === 'estacao' ? 'space-y-6' : 'hidden'}>
         <HarmoniaAtalho
           texto="Entenda como ensinar as confissões reformadas em cada estação litúrgica"
           onClick={() => setMaisSection('harmonia-confissoes')}
@@ -1643,6 +1708,13 @@ export const MaisPage: React.FC = () => {
               </div>
             )}
           </div>
+        </div>
+        </div>
+
+        {/* Marca 4a: vista do anual na mesma tela, também montada ao
+            trocar de opção, para a semana aberta não se perder. */}
+        <div className={vistaLecionario === 'anual' ? '' : 'hidden'}>
+          <LecionarioAnualVistaCompleto />
         </div>
       </div>
     );
